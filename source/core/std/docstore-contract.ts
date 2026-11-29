@@ -7,9 +7,8 @@
 PURPOSE
 ───────────────────────────────────────────────────────────────────────────────
 Defines the document hierarchy, namespace ─* bucket ─* document, independently
-of storage. DocumentAddresses (docstore-document-addresses.ts) builds, parses,
-and formats addresses. Provider support and identity producers serve the
-document store kernel and providers in core/cli.
+of storage. Registry supplies the path grammar and RegistryCatalogContract the
+shared operations. The kernel and providers exchange plain RegistryLineage.
 
 IDENTITIES
 ───────────────────────────────────────────────────────────────────────────────
@@ -18,6 +17,7 @@ NodeId                             Any level's identity.
 namespaceIdentity(lineage)         Construct a namespace identity.
 bucketIdentity(lineage)            Construct a bucket identity.
 documentIdentity(lineage)          Construct a document identity.
+toDocumentId(reference)            Read a reference without a lookup.
 
 METADATA
 ───────────────────────────────────────────────────────────────────────────────
@@ -32,23 +32,15 @@ DocumentLink                       Temporary document access.
 
 ADDRESSES
 ───────────────────────────────────────────────────────────────────────────────
-AddressSegment                     A name or an explicit UUID segment.
-DocumentAddress                    One to three validated segments.
+DocumentAddress                    A Registry path at any of the three depths.
 
 NODE CONTRACTS
 ───────────────────────────────────────────────────────────────────────────────
-StoreNodeContract                  Common node operations.
-├ get                              Read metadata.
-├ find                             Match names within a parent.
-├ list                             Read direct children.
-├ resolve                          Resolve an address at this level.
-├ update                           Rename a node.
-└ delete                           Remove nodes; empty containers only.
-NamespaceContract                  Extends StoreNodeContract.
+NamespaceContract                  Extends RegistryCatalogContract.
 └ create                           Create a named namespace.
-BucketContract                     Extends StoreNodeContract.
+BucketContract                     Extends RegistryCatalogContract.
 └ create                           Create within a namespace.
-DocumentContract                   Extends StoreNodeContract.
+DocumentContract                   Extends RegistryCatalogContract.
 ├ create                           Create immutable content in a bucket.
 ├ read                             Read document bytes.
 └ link                             Mint a temporary browser URL.
@@ -59,10 +51,6 @@ ApiDocumentStoreContract           The three node levels.
 
 PROVIDER CONTRACT
 ───────────────────────────────────────────────────────────────────────────────
-Lineage                            Unbranded UUID lineage.
-├ namespace                        Namespace UUID.
-├ bucket                           Bucket UUID, when present.
-└ document                         Document UUID, when present.
 LineageMetadata                    Provider metadata.
 ├ lineage                          Unbranded identity.
 ├ name                             Human name.
@@ -90,6 +78,10 @@ import type { DeleteResult } from './api-contracts.ts'
 import type { When } from './datetime.ts'
 import type { Id } from './identifier.ts'
 import type { NominalType } from './nominal-type.ts'
+import type { RegistryCatalogContract } from './registry-catalog-contract.ts'
+import { Registry } from './registry-grammar.ts'
+import type { RegistryLineage, RegistryPath } from './registry-grammar.ts'
+import { notValid } from './validators.ts'
 
 // ────────────────────────────────────────────────────────────────────────────
 // IDENTITIES
@@ -109,7 +101,7 @@ export type BucketId = NominalType<
 /** Document identity; produced only by the store or its reference grammar. */
 declare const documentBrand: unique symbol
 export type DocumentId = NominalType<
-  { readonly namespace: Id; readonly bucket: Id; readonly document: Id },
+  { readonly namespace: Id; readonly bucket: Id; readonly entry: Id },
   typeof documentBrand
 >
 
@@ -117,16 +109,25 @@ export type DocumentId = NominalType<
 export type NodeId = NamespaceId | BucketId | DocumentId
 
 /** Construct a namespace identity from provider lineage; for the core/cli kernel. */
-export const namespaceIdentity = (node: Lineage): NamespaceId =>
+export const namespaceIdentity = (node: RegistryLineage): NamespaceId =>
   ({ namespace: node.namespace }) as NamespaceId
 
 /** Construct a bucket identity from provider lineage; for the core/cli kernel. */
-export const bucketIdentity = (node: Lineage): BucketId =>
+export const bucketIdentity = (node: RegistryLineage): BucketId =>
   ({ namespace: node.namespace, bucket: node.bucket }) as BucketId
 
 /** Construct a document identity from validated lineage; for the core/cli kernel. */
-export const documentIdentity = (node: Lineage): DocumentId =>
-  ({ namespace: node.namespace, bucket: node.bucket, document: node.document }) as DocumentId
+export const documentIdentity = (node: RegistryLineage): DocumentId =>
+  ({ namespace: node.namespace, bucket: node.bucket, entry: node.entry }) as DocumentId
+
+/** Convert a three-level id or verbose reference to a DocumentId without a lookup. */
+export const toDocumentId = (reference: string | RegistryPath): DocumentId => {
+  const lineage = Registry.lineage(typeof reference === 'string' ? Registry.parse(reference) : reference)
+  if (lineage.bucket === undefined || lineage.entry === undefined) {
+    return notValid('Document reference requires three id segments')
+  }
+  return documentIdentity(lineage)
+}
 
 // ────────────────────────────────────────────────────────────────────────────
 // METADATA
@@ -147,38 +148,31 @@ export type DocumentLink = { url: string; expiresAt: When }
 // ADDRESSES
 // ────────────────────────────────────────────────────────────────────────────
 
-/** A human name or an explicit UUID; text form is name or id:{uuid}. */
-export type AddressSegment = string | { id: Id }
-
-/** A namespace, bucket, or document address, validated by the grammar. */
-export type DocumentAddress = readonly AddressSegment[]
+/** A namespace, bucket, or document Registry path. */
+export type DocumentAddress = RegistryPath
 
 // ────────────────────────────────────────────────────────────────────────────
 // NODE CONTRACTS
 // ────────────────────────────────────────────────────────────────────────────
 
-/** Common operations for one exact node level. */
-export interface StoreNodeContract<Self extends NodeId, Parent = void> {
-  get(id: Self): Promise<NodeMetadata<Self>>
-  find(parent: Parent, name: string): Promise<readonly NodeMetadata<Self>[]>
-  list(parent: Parent): Promise<readonly NodeMetadata<Self>[]>
-  resolve(address: string | DocumentAddress): Promise<NodeMetadata<Self>>
-  update(id: Self, name: string): Promise<NodeMetadata<Self>>
-  delete(id: Self): Promise<DeleteResult>
-}
-
-/** Namespace operations; extends the common node contract. */
-export interface NamespaceContract extends StoreNodeContract<NamespaceId> {
+/** Namespaces, the hierarchy's root. */
+export interface NamespaceContract
+  extends RegistryCatalogContract<NamespaceId, NodeMetadata<NamespaceId>>
+{
   create(name: string, id?: Id): Promise<NodeMetadata<NamespaceId>>
 }
 
-/** Bucket operations within an existing namespace. */
-export interface BucketContract extends StoreNodeContract<BucketId, NamespaceId> {
+/** Buckets within an existing namespace. */
+export interface BucketContract
+  extends RegistryCatalogContract<BucketId, NodeMetadata<BucketId>, NamespaceId>
+{
   create(parent: NamespaceId, name: string, id?: Id): Promise<NodeMetadata<BucketId>>
 }
 
 /** Immutable document bytes, renameable metadata, and temporary links. */
-export interface DocumentContract extends StoreNodeContract<DocumentId, BucketId> {
+export interface DocumentContract
+  extends RegistryCatalogContract<DocumentId, NodeMetadata<DocumentId>, BucketId>
+{
   create(parent: BucketId, name: string, body: Blob, id?: Id): Promise<NodeMetadata<DocumentId>>
   read(id: DocumentId): Promise<Blob>
   link(id: DocumentId): Promise<DocumentLink>
@@ -195,23 +189,20 @@ export interface ApiDocumentStoreContract {
 // PROVIDER CONTRACT
 // ────────────────────────────────────────────────────────────────────────────
 
-/** Validated lineage passed between the kernel and its provider. */
-export type Lineage = { readonly namespace: Id; readonly bucket?: Id; readonly document?: Id }
-
 /** Provider metadata; identities acquire their brands in the kernel. */
-export type LineageMetadata = { lineage: Lineage; name: string; createdAt: When; count: number }
+export type LineageMetadata = { lineage: RegistryLineage; name: string; createdAt: When; count: number }
 
 /**
  * Public storage contract; providers never parse addresses or mint identities.
  * Creating at an existing lineage returns its unchanged node, including bytes.
  */
 export interface DocumentProviderContract {
-  get(node: Lineage): Promise<LineageMetadata>
-  find(parent: Lineage | null, name: string): Promise<readonly LineageMetadata[]>
-  list(parent: Lineage | null): Promise<readonly LineageMetadata[]>
-  create(node: Lineage, name: string, body?: Blob): Promise<LineageMetadata>
-  update(node: Lineage, name: string): Promise<LineageMetadata>
-  delete(node: Lineage): Promise<DeleteResult>
-  read(node: Lineage): Promise<Blob>
-  link(node: Lineage, expiresAt: When): Promise<string>
+  get(node: RegistryLineage): Promise<LineageMetadata>
+  find(parent: RegistryLineage | null, name: string): Promise<readonly LineageMetadata[]>
+  list(parent: RegistryLineage | null): Promise<readonly LineageMetadata[]>
+  create(node: RegistryLineage, name: string, body?: Blob): Promise<LineageMetadata>
+  update(node: RegistryLineage, name: string): Promise<LineageMetadata>
+  delete(node: RegistryLineage): Promise<DeleteResult>
+  read(node: RegistryLineage): Promise<Blob>
+  link(node: RegistryLineage, expiresAt: When): Promise<string>
 }

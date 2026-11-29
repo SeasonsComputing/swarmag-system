@@ -21,13 +21,7 @@ DocumentStore                            Storage-neutral document kernel.
 
 import { id, toWhen, ValidatorError } from '@core/std'
 import type { Id } from '@core/std'
-import {
-  ApiError,
-  bucketIdentity,
-  DocumentAddresses,
-  documentIdentity,
-  namespaceIdentity
-} from '@core/stdx'
+import { ApiError, bucketIdentity, documentIdentity, namespaceIdentity, Registry } from '@core/stdx'
 import type {
   ApiDocumentStoreContract,
   BucketId,
@@ -36,12 +30,12 @@ import type {
   DocumentId,
   DocumentLink,
   DocumentProviderContract,
-  Lineage,
   LineageMetadata,
   NamespaceId,
   NodeId,
   NodeMetadata,
-  StoreNodeContract
+  RegistryCatalogContract,
+  RegistryLineage
 } from '@core/stdx'
 
 /** Document hierarchy over a provider; link lifetime is in milliseconds. */
@@ -56,7 +50,7 @@ export class DocumentStore implements ApiDocumentStoreContract {
     /** A provider's metadata with its lineage produced as this level's nominal identity. */
     const metadata = <I extends NodeId>(
       row: LineageMetadata,
-      produce: (node: Lineage) => I
+      produce: (node: RegistryLineage) => I
     ): NodeMetadata<I> => ({
       id: produce(row.lineage),
       name: row.name,
@@ -65,29 +59,29 @@ export class DocumentStore implements ApiDocumentStoreContract {
     })
 
     /** The operations every level shares, at its depth and producing its identity. */
-    const common = <I extends NodeId, P extends Lineage | void>(
+    const common = <I extends NodeId, P extends RegistryLineage | void>(
       depth: number,
-      produce: (node: Lineage) => I
-    ): StoreNodeContract<I, P> => {
+      produce: (node: RegistryLineage) => I
+    ): RegistryCatalogContract<I, NodeMetadata<I>, P> => {
       return {
         async get(node: I): Promise<NodeMetadata<I>> {
           return metadata(await provider.get(node), produce)
         },
         async find(parent: P, name: string): Promise<readonly NodeMetadata<I>[]> {
           readDocumentStoreName(name)
-          return (await provider.find(depth === 1 ? null : parent as Lineage, name)).map(row =>
+          return (await provider.find(depth === 1 ? null : parent as RegistryLineage, name)).map(row =>
             metadata(row, produce)
           )
         },
         async list(parent: P): Promise<readonly NodeMetadata<I>[]> {
-          return (await provider.list(depth === 1 ? null : parent as Lineage)).map(row =>
+          return (await provider.list(depth === 1 ? null : parent as RegistryLineage)).map(row =>
             metadata(row, produce)
           )
         },
         async resolve(address: string | DocumentAddress): Promise<NodeMetadata<I>> {
           const segments = readDocumentStoreAddress(address)
           if (segments.length !== depth) throw new ApiError('Address has the wrong node depth', 400)
-          let parent: Lineage | null = null
+          let parent: RegistryLineage | null = null
           let found: LineageMetadata | undefined
           for (const segment of segments) {
             if (typeof segment === 'string') {
@@ -158,7 +152,7 @@ export class DocumentStore implements ApiDocumentStoreContract {
 /** Validate a node name by the address grammar, failing as a 422 ApiError. */
 const readDocumentStoreName = (name: string): void => {
   try {
-    DocumentAddresses.build(name)
+    Registry.build(name)
   } catch (error) {
     if (error instanceof ValidatorError) throw new ApiError(error.message, 422)
     throw error
@@ -166,17 +160,17 @@ const readDocumentStoreName = (name: string): void => {
 }
 
 /** A child's lineage: its parent's lineage extended by its own id. */
-const childLineage = (parent: Lineage | null, child: Id): Lineage => {
+const childLineage = (parent: RegistryLineage | null, child: Id): RegistryLineage => {
   if (parent === null) return { namespace: child }
   if (parent.bucket === undefined) return { namespace: parent.namespace, bucket: child }
-  return { namespace: parent.namespace, bucket: parent.bucket, document: child }
+  return { namespace: parent.namespace, bucket: parent.bucket, entry: child }
 }
 
 /** Parse raw text or check segmented address grammar, trusting typed ids; failures are 422. */
 const readDocumentStoreAddress = (address: string | DocumentAddress): DocumentAddress => {
   try {
-    if (typeof address === 'string') return DocumentAddresses.parse(address)
-    DocumentAddresses.format(address)
+    if (typeof address === 'string') return Registry.parse(address)
+    Registry.format(address)
     return address
   } catch (error) {
     if (error instanceof ValidatorError) throw new ApiError(error.message, 422)

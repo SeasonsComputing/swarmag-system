@@ -31,7 +31,12 @@ import { IndexedDb } from '@core/db/indexeddb.ts'
 import { when } from '@core/std'
 import type { Id, When } from '@core/std'
 import { ApiError } from '@core/stdx'
-import type { DeleteResult, DocumentProviderContract, Lineage, LineageMetadata } from '@core/stdx'
+import type {
+  DeleteResult,
+  DocumentProviderContract,
+  LineageMetadata,
+  RegistryLineage
+} from '@core/stdx'
 import type { DBSchema, IDBPDatabase, IDBPTransaction } from '@idb'
 
 /** Provider over the browser's IndexedDB; every operation is one transaction over both stores. */
@@ -80,17 +85,17 @@ export class IndexedDbDocumentProvider implements DocumentProviderContract {
   }
 
   /** Read a node's metadata. */
-  async get(node: Lineage): Promise<LineageMetadata> {
+  async get(node: RegistryLineage): Promise<LineageMetadata> {
     return await this.#run('readonly', async tx => this.#metadata(tx, await this.#node(tx, keyOf(node))))
   }
 
   /** Match a parent's children by name; names need not be unique, so several may match. */
-  async find(parent: Lineage | null, name: string): Promise<readonly LineageMetadata[]> {
+  async find(parent: RegistryLineage | null, name: string): Promise<readonly LineageMetadata[]> {
     return await this.#children(parent, name)
   }
 
   /** Read a parent's children. */
-  async list(parent: Lineage | null): Promise<readonly LineageMetadata[]> {
+  async list(parent: RegistryLineage | null): Promise<readonly LineageMetadata[]> {
     return await this.#children(parent)
   }
 
@@ -98,7 +103,7 @@ export class IndexedDbDocumentProvider implements DocumentProviderContract {
    * Create a node under an existing parent. Any node already at that lineage is returned
    * unchanged, preserving its name, timestamp, and bytes.
    */
-  async create(node: Lineage, name: string, body?: Blob): Promise<LineageMetadata> {
+  async create(node: RegistryLineage, name: string, body?: Blob): Promise<LineageMetadata> {
     return await this.#run('readwrite', async tx => {
       const lineage = keyOf(node)
       const nodes = tx.objectStore('Nodes')
@@ -123,7 +128,7 @@ export class IndexedDbDocumentProvider implements DocumentProviderContract {
   }
 
   /** Rename a node; only its name changes. */
-  async update(node: Lineage, name: string): Promise<LineageMetadata> {
+  async update(node: RegistryLineage, name: string): Promise<LineageMetadata> {
     return await this.#run('readwrite', async tx => {
       const row = await this.#node(tx, keyOf(node))
       row.name = name
@@ -136,7 +141,7 @@ export class IndexedDbDocumentProvider implements DocumentProviderContract {
    * Delete a node; a container only when empty, counted in the same transaction so no child can
    * arrive between the check and the delete.
    */
-  async delete(node: Lineage): Promise<DeleteResult> {
+  async delete(node: RegistryLineage): Promise<DeleteResult> {
     return await this.#run('readwrite', async tx => {
       const lineage = keyOf(node)
       const row = await this.#node(tx, lineage)
@@ -150,7 +155,7 @@ export class IndexedDbDocumentProvider implements DocumentProviderContract {
   }
 
   /** Read a document's bytes. */
-  async read(node: Lineage): Promise<Blob> {
+  async read(node: RegistryLineage): Promise<Blob> {
     return await this.#run('readonly', async tx => {
       await this.#node(tx, keyOf(node))
       return await this.#body(tx, keyOf(node))
@@ -158,7 +163,7 @@ export class IndexedDbDocumentProvider implements DocumentProviderContract {
   }
 
   /** Mint a `blob:` URL for a document, revoked when the kernel's expiry passes. */
-  async link(node: Lineage, expiresAt: When): Promise<string> {
+  async link(node: RegistryLineage, expiresAt: When): Promise<string> {
     const body = await this.read(node)
     const remaining = new Date(expiresAt).getTime() - Date.now()
     if (remaining <= 0) throw new ApiError('Document link expired before issuance completed', 410)
@@ -168,7 +173,7 @@ export class IndexedDbDocumentProvider implements DocumentProviderContract {
   }
 
   /** Read a parent's children, all or those with one name; a null parent lists namespaces. */
-  async #children(parent: Lineage | null, name?: string): Promise<readonly LineageMetadata[]> {
+  async #children(parent: RegistryLineage | null, name?: string): Promise<readonly LineageMetadata[]> {
     return await this.#run('readonly', async tx => {
       const parentKey = parent === null ? [] : keyOf(parent)
       if (parent !== null) await this.#node(tx, parentKey)
@@ -228,15 +233,15 @@ type DocumentTransaction<Mode extends 'readonly' | 'readwrite' = 'readonly' | 'r
   >
 
 /** A lineage as its array key, one id per level. */
-const keyOf = (node: Lineage): Id[] => {
-  if (node.document !== undefined) return [node.namespace, node.bucket!, node.document]
+const keyOf = (node: RegistryLineage): Id[] => {
+  if (node.entry !== undefined) return [node.namespace, node.bucket, node.entry]
   if (node.bucket !== undefined) return [node.namespace, node.bucket]
   return [node.namespace]
 }
 
 /** An array key as a lineage, the inverse of keyOf. */
-const lineageOf = (key: Id[]): Lineage => {
-  if (key.length === 3) return { namespace: key[0], bucket: key[1], document: key[2] }
+const lineageOf = (key: Id[]): RegistryLineage => {
+  if (key.length === 3) return { namespace: key[0], bucket: key[1], entry: key[2] }
   if (key.length === 2) return { namespace: key[0], bucket: key[1] }
   return { namespace: key[0] }
 }

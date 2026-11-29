@@ -78,7 +78,7 @@ export class FieldBinderSource {
     }
     const candidates = await this.#server.document.find(
       bucket.id,
-      FieldBinderMetadata.catalog.inventoryName
+      FieldBinderMetadata.placement.inventoryName
     )
     const document = [...candidates].sort(FieldBinderMetadata.compare).at(-1)
     if (document === undefined) return undefined
@@ -108,13 +108,13 @@ export class FieldBinderSource {
   async place(task: UploadTask): Promise<void> {
     await task.place(async () => {
       const namespace = await this.#inbox.namespace.create(
-        FieldBinderMetadata.catalog.namespace.name,
-        FieldBinderMetadata.catalog.namespace.id
+        FieldBinderMetadata.placement.namespace.name,
+        FieldBinderMetadata.placement.namespace.id
       )
       const bucket = await this.#inbox.bucket.create(
         namespace.id,
-        FieldBinderMetadata.catalog.bucket.name,
-        FieldBinderMetadata.catalog.bucket.id
+        FieldBinderMetadata.placement.namespace.Collection.name,
+        FieldBinderMetadata.placement.namespace.Collection.id
       )
       return bucket.id
     })
@@ -192,24 +192,24 @@ export class FieldBinderSource {
   async #publish(value: FieldBinderInventory): Promise<FieldBinderPublication> {
     const inventory = FieldBinderMetadata.readInventory(value)
     const namespace = await this.#server.namespace.create(
-      FieldBinderMetadata.catalog.namespace.name,
-      FieldBinderMetadata.catalog.namespace.id
+      FieldBinderMetadata.placement.namespace.name,
+      FieldBinderMetadata.placement.namespace.id
     )
     const bucket = await this.#server.bucket.create(
       namespace.id,
-      FieldBinderMetadata.catalog.bucket.name,
-      FieldBinderMetadata.catalog.bucket.id
+      FieldBinderMetadata.placement.namespace.Collection.name,
+      FieldBinderMetadata.placement.namespace.Collection.id
     )
     const body = new Blob([JSON.stringify(inventory)], { type: 'application/json' })
     const document = await this.#server.document.create(
       bucket.id,
-      FieldBinderMetadata.catalog.inventoryName,
+      FieldBinderMetadata.placement.inventoryName,
       body
     )
     try {
       const candidates = await this.#server.document.find(
         bucket.id,
-        FieldBinderMetadata.catalog.inventoryName
+        FieldBinderMetadata.placement.inventoryName
       )
       for (const old of candidates) {
         if (FieldBinderMetadata.compare(old, document) < 0) await this.#server.document.delete(old.id)

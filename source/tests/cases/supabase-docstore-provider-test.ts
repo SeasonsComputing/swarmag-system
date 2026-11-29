@@ -181,13 +181,13 @@ Deno.test('Storage roots isolate lineage and preserve marker and document lifecy
       otherOwner.id,
       'independent',
       new Blob(['def']),
-      document.id.document
+      document.id.entry
     )
     assertEquals(document.id, otherDocument.id)
     assertEquals(await (await first.document.read(document.id)).text(), 'abc')
     assertEquals(await (await second.document.read(document.id)).text(), 'def')
     assertEquals(
-      await first.document.create(owner.id, 'changed', new Blob(['wrong']), document.id.document),
+      await first.document.create(owner.id, 'changed', new Blob(['wrong']), document.id.entry),
       document
     )
     const concurrentId = id()

@@ -8,12 +8,12 @@
 import { DocumentStore } from '@core/cli/docstore-client.ts'
 import { id, isId, toId, ValidatorError, when } from '@core/std'
 import type { Id } from '@core/std'
-import { ApiError, DocumentAddresses } from '@core/stdx'
+import { ApiError, Registry, toDocumentId } from '@core/stdx'
 import type {
   ApiDocumentStoreContract,
   DocumentProviderContract,
-  Lineage,
-  LineageMetadata
+  LineageMetadata,
+  RegistryLineage
 } from '@core/stdx'
 import { assert, assertEquals, assertRejects, assertThrows } from '@std/assert'
 
@@ -22,13 +22,13 @@ Deno.test('document addresses round-trip names and ids at every depth', () => {
   const bucket = id()
   const document = id()
   for (const address of ['manuals', `id:${namespace}/pumps`, `manuals/id:${bucket}/install.pdf`]) {
-    assertEquals(DocumentAddresses.format(DocumentAddresses.parse(address)), address)
-    assert(DocumentAddresses.validate(address))
+    assertEquals(Registry.format(Registry.parse(address)), address)
+    assert(Registry.validate(address))
   }
-  const built = DocumentAddresses.build({ id: namespace }, { id: bucket }, { id: document })
-  const reference = DocumentAddresses.format(built)
-  assertEquals({ ...DocumentAddresses.id(reference) }, { namespace, bucket, document })
-  assertEquals(DocumentAddresses.build('manuals', 'pumps', 'install.pdf'), [
+  const built = Registry.build({ id: namespace }, { id: bucket }, { id: document })
+  const reference = Registry.format(built)
+  assertEquals({ ...toDocumentId(reference) }, { namespace, bucket, entry: document })
+  assertEquals(Registry.build('manuals', 'pumps', 'install.pdf'), [
     'manuals',
     'pumps',
     'install.pdf'
@@ -43,11 +43,11 @@ Deno.test('document addresses canonicalize id segments while preserving names', 
   const reference = `id:${namespace}/id:${bucket}/id:${document}`
   const mixedReference = [namespace, bucket, document]
     .map(value => `id:${value.toUpperCase()}`).join('/')
-  assertEquals(DocumentAddresses.parse(mixedReference), canonical)
-  assertEquals(DocumentAddresses.format(DocumentAddresses.parse(mixedReference)), reference)
-  assertEquals(DocumentAddresses.build(canonical[0], canonical[1], canonical[2]), canonical)
-  assertEquals({ ...DocumentAddresses.id(mixedReference) }, { namespace, bucket, document })
-  assertEquals(DocumentAddresses.build('Manuals', canonical[1], 'Pump.PDF'), [
+  assertEquals(Registry.parse(mixedReference), canonical)
+  assertEquals(Registry.format(Registry.parse(mixedReference)), reference)
+  assertEquals(Registry.build(canonical[0], canonical[1], canonical[2]), canonical)
+  assertEquals({ ...toDocumentId(mixedReference) }, { namespace, bucket, entry: document })
+  assertEquals(Registry.build('Manuals', canonical[1], 'Pump.PDF'), [
     'Manuals',
     { id: bucket },
     'Pump.PDF'
@@ -56,13 +56,13 @@ Deno.test('document addresses canonicalize id segments while preserving names', 
 
 Deno.test('document grammar rejects malformed addresses and non-id references', () => {
   for (const address of ['', ' ', '/a', 'a/', 'a//b', 'a/b/c/d', 'id:bad', 'a/id:bad']) {
-    assertEquals(DocumentAddresses.validate(address), false, address)
-    assertThrows(() => DocumentAddresses.parse(address), ValidatorError)
+    assertEquals(Registry.validate(address), false, address)
+    assertThrows(() => Registry.parse(address), ValidatorError)
   }
-  assertThrows(() => DocumentAddresses.build('a', undefined, 'c'), ValidatorError)
-  assertThrows(() => DocumentAddresses.build('id:reserved'), ValidatorError)
-  assertThrows(() => DocumentAddresses.id('manuals/pumps/install.pdf'), ValidatorError)
-  assertThrows(() => DocumentAddresses.id(`id:${id()}/id:${id()}`), ValidatorError)
+  assertThrows(() => Registry.build('a', undefined, 'c'), ValidatorError)
+  assertThrows(() => Registry.build('id:reserved'), ValidatorError)
+  assertThrows(() => toDocumentId('manuals/pumps/install.pdf'), ValidatorError)
+  assertThrows(() => toDocumentId(`id:${id()}/id:${id()}`), ValidatorError)
 })
 
 Deno.test('kernel handles node lifecycle, counts, bytes, and rename', async () => {
@@ -85,7 +85,7 @@ Deno.test('kernel handles node lifecycle, counts, bytes, and rename', async () =
   assertEquals((await store.document.resolve('manuals/pumps/setup.pdf')).id, document.id)
   await assertRejects(() => store.namespace.delete(namespace.id), ApiError, 'empty')
   await assertRejects(() => store.bucket.delete(bucket.id), ApiError, 'empty')
-  assertEquals((await store.document.delete(document.id)).id, document.id.document)
+  assertEquals((await store.document.delete(document.id)).id, document.id.entry)
   assertEquals((await store.bucket.get(bucket.id)).count, 0)
   await assertRejects(() => store.document.read(document.id), ApiError, 'not found')
   await store.bucket.delete(bucket.id)
@@ -106,7 +106,7 @@ Deno.test('document ids are idempotent per lineage and independent across parent
   )
   assertEquals(await (await store.document.read(document.id)).text(), 'first')
   const another = await store.document.create(second.id, 'other', new Blob(['second']), supplied)
-  assertEquals(another.id.document, supplied)
+  assertEquals(another.id.entry, supplied)
   assertEquals(await (await store.document.read(another.id)).text(), 'second')
   assertEquals((await store.bucket.get(first.id)).count, 1)
 })
@@ -147,7 +147,7 @@ Deno.test('mixed-case raw references resolve canonical nodes at every level', as
     new Blob(['original']),
     documentId
   )
-  assertEquals(document.id.document, documentId)
+  assertEquals(document.id.entry, documentId)
   assertEquals(
     await store.document.create(bucket.id, 'Other', new Blob(['replacement']), documentId),
     document
@@ -157,7 +157,7 @@ Deno.test('mixed-case raw references resolve canonical nodes at every level', as
   assertEquals((await store.namespace.resolve(`id:${namespaceId.toUpperCase()}`)).id, namespace.id)
   assertEquals((await store.bucket.resolve(reference.split('/').slice(0, 2).join('/'))).id, bucket.id)
   assertEquals((await store.document.resolve(reference)).id, document.id)
-  assertEquals(await (await store.document.read(DocumentAddresses.id(reference))).text(), 'original')
+  assertEquals(await (await store.document.read(toDocumentId(reference))).text(), 'original')
   assertEquals((await store.namespace.list()).length, 1)
   assertEquals((await store.bucket.list(namespace.id)).length, 1)
   assertEquals((await store.document.list(bucket.id)).length, 1)
@@ -184,7 +184,7 @@ Deno.test('resolution enforces depth, ambiguity, and parent membership', async (
 Deno.test('reference parsing performs no lookup and missing documents fail on use', async () => {
   const { store, Calls } = memoryStore()
   const reference = `id:${id()}/id:${id()}/id:${id()}`
-  const identity = DocumentAddresses.id(reference)
+  const identity = toDocumentId(reference)
   assertEquals(Calls.get, 0)
   await assertRejects(() => store.document.read(identity), ApiError, 'not found')
   await assertRejects(() => store.document.link(identity), ApiError, 'not found')
@@ -215,8 +215,34 @@ Deno.test('link expiry is supplied by the kernel and is independent of authentic
   assertEquals(link.url, 'memory:document')
 })
 
+Deno.test('verbose resolution uses ids after renames and returns current catalog names', async () => {
+  const { store } = memoryStore()
+  const namespace = await store.namespace.create('Library')
+  const bucket = await store.bucket.create(namespace.id, 'Documents')
+  const document = await store.document.create(bucket.id, 'Original.pdf', new Blob(['original']))
+  const reference = Registry.verbose([
+    { id: namespace.id.namespace, name: namespace.name },
+    { id: bucket.id.bucket, name: bucket.name },
+    { id: document.id.entry, name: document.name }
+  ])
+  await store.namespace.update(namespace.id, 'Renamed Library')
+  await store.bucket.update(bucket.id, 'Renamed Documents')
+  await store.document.update(document.id, 'Current.pdf')
+  const resolved = await store.document.resolve(reference)
+  assertEquals(resolved.id, toDocumentId(reference))
+  assertEquals(resolved.name, 'Current.pdf')
+  assertEquals(await (await store.document.read(resolved.id)).text(), 'original')
+  await store.document.create(bucket.id, 'Current.pdf', new Blob(['duplicate']))
+  const ambiguous = await assertRejects(
+    () => store.document.resolve('Renamed Library/Renamed Documents/Current.pdf'),
+    ApiError
+  )
+  assertEquals(ambiguous.status, 409)
+  assertEquals((await store.document.resolve(reference)).id, document.id)
+})
+
 Deno.test('identity types reject wrong levels and hand-built lineage', () => {
-  const reference = DocumentAddresses.id(`id:${id()}/id:${id()}/id:${id()}`)
+  const reference = toDocumentId(`id:${id()}/id:${id()}/id:${id()}`)
   const { store } = memoryStore()
   const verifyTypes = () => {
     // @ts-expect-error Document identity is not a bucket identity.
@@ -224,7 +250,7 @@ Deno.test('identity types reject wrong levels and hand-built lineage', () => {
     // @ts-expect-error Document identity is not a namespace identity.
     store.namespace.get(reference)
     // @ts-expect-error Plain lineage is not a nominal document identity.
-    store.document.read({ namespace: id(), bucket: id(), document: id() })
+    store.document.read({ namespace: id(), bucket: id(), entry: id() })
   }
   assertEquals(typeof verifyTypes, 'function')
 })
@@ -237,21 +263,22 @@ const memoryStore = (linkLifetime = 60_000) => {
   const nodes = new Map<string, LineageMetadata>()
   const bodies = new Map<string, Blob>()
   const Calls = { get: 0, create: 0, expiry: '' }
-  const key = (node: Lineage): string => JSON.stringify([node.namespace, node.bucket, node.document])
-  const parentOf = (node: Lineage): Lineage | null => {
-    if (node.document !== undefined) return { namespace: node.namespace, bucket: node.bucket }
+  const key = (node: RegistryLineage): string =>
+    JSON.stringify([node.namespace, node.bucket, node.entry])
+  const parentOf = (node: RegistryLineage): RegistryLineage | null => {
+    if (node.entry !== undefined) return { namespace: node.namespace, bucket: node.bucket }
     if (node.bucket !== undefined) return { namespace: node.namespace }
     return null
   }
-  const children = (parent: Lineage | null) =>
+  const children = (parent: RegistryLineage | null) =>
     [...nodes.values()].filter(row => JSON.stringify(parentOf(row.lineage)) === JSON.stringify(parent))
-  const get = (node: Lineage): LineageMetadata => {
+  const get = (node: RegistryLineage): LineageMetadata => {
     Calls.get++
     const row = nodes.get(key(node))
     if (row === undefined) throw new ApiError('Node not found', 404)
     return {
       ...row,
-      count: node.document === undefined ? children(node).length : bodies.get(key(node))!.size
+      count: node.entry === undefined ? children(node).length : bodies.get(key(node))!.size
     }
   }
   const Provider: DocumentProviderContract = {
@@ -278,7 +305,7 @@ const memoryStore = (linkLifetime = 60_000) => {
       if (children(node).length > 0) throw new ApiError('Container must be empty', 409)
       nodes.delete(key(node))
       bodies.delete(key(node))
-      const ownId: Id = node.document ?? node.bucket ?? node.namespace
+      const ownId: Id = node.entry ?? node.bucket ?? node.namespace
       return Promise.resolve({ id: ownId, deletedAt: when() })
     },
     read(node) {

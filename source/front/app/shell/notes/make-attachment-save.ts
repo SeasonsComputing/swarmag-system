@@ -32,7 +32,7 @@ makeAttachmentSave           Build one editor lifetime.
 */
 
 import type { Id, Instance } from '@core/std'
-import { DocumentAddresses } from '@core/stdx'
+import { toDocumentId } from '@core/stdx'
 import type { Attachment } from '@domain/abstractions/common.ts'
 import { api } from '@front/api/api.ts'
 import type { Attachments } from '@front/api/attachments.ts'
@@ -68,7 +68,7 @@ export const makeAttachmentSave = <T extends Instance, D>(
   let written!: D
   const stage = (file: File): Promise<Attachment> => {
     const attachment = attachments.stage(file)
-    chosen.push(DocumentAddresses.id(attachment.documentAddress).document)
+    chosen.push(toDocumentId(attachment.documentAddress).entry)
     return Promise.resolve(attachment)
   }
   const write = async (draft: D, persist: (projected: D) => Promise<T>, owner?: Id): Promise<T> => {

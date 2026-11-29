@@ -39,7 +39,7 @@ FieldBinderPublication  Captured source/local publication.
 ├ inventory             Validated membership.
 └ body                  Original inventory bytes.
 FieldBinderMetadata     Inventory, status, and reference operations for the Binder.
-├ catalog               Fixed namespace, collection bucket, and reserved filenames.
+├ placement             Fixed namespace, collection bucket, and reserved filenames.
 ├ id                    Reference to identity, required to be in the collection.
 ├ address               Store-produced identity to its id-form reference.
 ├ placed                Minted document id to its placed reference.
@@ -63,27 +63,33 @@ import {
   toId
 } from '@core/std'
 import type { Id, Instance, When } from '@core/std'
-import { DocumentAddresses } from '@core/stdx'
-import type { DocumentId, NodeMetadata } from '@core/stdx'
+import { Registry, toDocumentId } from '@core/stdx'
+import type { DocumentId, NodeMetadata, RegistryDeclaration } from '@core/stdx'
 import { ATTACHMENT_KINDS } from '@domain/abstractions/common.ts'
 import type { AttachmentKind } from '@domain/abstractions/common.ts'
 import { LIBRARY_TOPICS } from './attachments.ts'
 import type { LibraryTopic } from './attachments.ts'
 
-/** Feature-owned logical organization, independent of native storage roots. */
-const catalog = {
-  namespace: { id: toId('019a6000-0000-7000-8000-000000000020'), name: 'Field Binder' },
-  bucket: { id: toId('019a6000-0000-7000-8000-000000000021'), name: 'Collection' },
+/** The Binder namespace owns its fixed collection bucket. */
+const FieldBinder: RegistryDeclaration<'Collection'> = {
+  id: toId('019a6000-0000-7000-8000-000000000020'),
+  name: 'Field Binder',
+  Collection: { id: toId('019a6000-0000-7000-8000-000000000021'), name: 'Collection' }
+}
+
+/** Feature-owned placement and reserved filenames, independent of native storage roots. */
+const Placement = {
+  namespace: FieldBinder,
   inventoryName: '.inventory.json',
   statusName: '.status.json'
 } as const
 
 /** Require the fixed Binder lineage without manufacturing store identities. */
 const id = (reference: string): DocumentId => {
-  const document = DocumentAddresses.id(reference)
+  const document = toDocumentId(reference)
   if (
-    document.namespace !== catalog.namespace.id
-    || document.bucket !== catalog.bucket.id
+    document.namespace !== Placement.namespace.id
+    || document.bucket !== Placement.namespace.Collection.id
   ) {
     return notValid('Field Binder reference must belong to its collection.')
   }
@@ -133,7 +139,7 @@ const readEntry = (value: unknown): FieldBinderEntry => {
   if (!isId(value.id)) return notValid('Field Binder entry id must be a UUID v7.')
   if (!isNonEmptyString(value.description)) return notValid('Field Binder description is required.')
   if (!isNonEmptyString(value.documentAddress)) return notValid('Field Binder document is required.')
-  DocumentAddresses.id(value.documentAddress)
+  toDocumentId(value.documentAddress)
   return {
     id: value.id,
     description: value.description,
@@ -220,10 +226,10 @@ const readJson = (text: string, name: string): unknown => {
 
 /** Persist an id-form reference, never a temporary link or name address. */
 const address = (document: DocumentId): string =>
-  DocumentAddresses.format([
+  Registry.format([
     { id: document.namespace },
     { id: document.bucket },
-    { id: document.document }
+    { id: document.entry }
   ])
 
 /** Ascending deterministic order; callers select the last candidate. */
@@ -233,24 +239,24 @@ const compare = (
 ): number => {
   const time = Date.parse(left.createdAt) - Date.parse(right.createdAt)
   if (time !== 0) return time
-  return left.id.document < right.id.document ? -1 : left.id.document > right.id.document ? 1 : 0
+  return left.id.entry < right.id.entry ? -1 : left.id.entry > right.id.entry ? 1 : 0
 }
 
 /** The placed reference a minted document id will have in the collection. */
 const placed = (document: Id): string =>
-  DocumentAddresses.format([
-    { id: catalog.namespace.id },
-    { id: catalog.bucket.id },
+  Registry.format([
+    { id: Placement.namespace.id },
+    { id: Placement.namespace.Collection.id },
     { id: document }
   ])
 
 /** The collection's own id-form address, for resolving its bucket. */
 const collection = (): string =>
-  DocumentAddresses.format([{ id: catalog.namespace.id }, { id: catalog.bucket.id }])
+  Registry.format([{ id: Placement.namespace.id }, { id: Placement.namespace.Collection.id }])
 
 /** Inventory, status, and reference operations for the Field Binder. */
 export const FieldBinderMetadata = {
-  catalog,
+  placement: Placement,
   id,
   address,
   placed,

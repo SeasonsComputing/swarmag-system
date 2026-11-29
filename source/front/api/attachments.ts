@@ -18,9 +18,9 @@ PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
 LIBRARY_TOPICS   The Library namespace's topics.
 LibraryTopic     One Library topic.
-Attachments      Attachment recognition, catalog placement, and references.
+Attachments      Attachment recognition, placement, and references.
 ├ constructor    Bind Uploads and the inbox catalog.
-├ namespaces     Read-only provisioned namespace catalog.
+├ namespaces     Read-only provisioned namespace placement.
 ├ stage          Recognize a file, start its upload task, return its staged row.
 ├ reset          Forget recorded destinations before a write attempt.
 ├ release        After a successful write: place the tasks' documents.
@@ -43,8 +43,8 @@ AttachmentTopic  Placement for one topic's notes.
 import type { Uploads } from '@core/cli/docstore-uploads.ts'
 import { immutable, notValid, toId, when } from '@core/std'
 import type { Id } from '@core/std'
-import { ApiError, DocumentAddresses } from '@core/stdx'
-import type { ApiDocumentStoreContract, BucketId, DocumentLink } from '@core/stdx'
+import { ApiError, Registry, toDocumentId } from '@core/stdx'
+import type { ApiDocumentStoreContract, BucketId, DocumentLink, RegistryDeclaration } from '@core/stdx'
 import type { Attachment, AttachmentKind, Note } from '@domain/abstractions/common.ts'
 import { AttachmentFormats } from './attachment-formats.ts'
 import { UploadTask } from './upload-task.ts'
@@ -54,22 +54,34 @@ export const LIBRARY_TOPICS = ['Chemicals', 'Assets', 'Services'] as const
 export type LibraryTopic = (typeof LIBRARY_TOPICS)[number]
 
 // ────────────────────────────────────────────────────────────────────────────
-// CATALOG
+// PLACEMENT
 // ────────────────────────────────────────────────────────────────────────────
 
 // Fixed ids that every store on every device shares, so a placed document has one address in the
-// inbox and on the server, computed from the catalog and its owner's id.
+// inbox and on the server, computed from the placement and its owner's id.
 
-/** Namespaces whose buckets are their owners' ids. */
-const CUSTOMERS = toId('019a6000-0000-7000-8000-000000000003')
-const USERS = toId('019a6000-0000-7000-8000-000000000004')
-const JOBS = toId('019a6000-0000-7000-8000-000000000005')
+/** Fixed namespaces whose buckets are their owners' ids. */
+const Customers: RegistryDeclaration = immutable({
+  id: toId('019a6000-0000-7000-8000-000000000003'),
+  name: 'Customers'
+})
+const Users: RegistryDeclaration = immutable({
+  id: toId('019a6000-0000-7000-8000-000000000004'),
+  name: 'Users'
+})
+const Jobs: RegistryDeclaration = immutable({
+  id: toId('019a6000-0000-7000-8000-000000000005'),
+  name: 'Jobs'
+})
 
-/** The Library namespace and its fixed company-wide buckets. */
-const LIBRARY = toId('019a6000-0000-7000-8000-000000000006')
-const CHEMICALS = toId('019a6000-0000-7000-8000-000000000007')
-const ASSETS = toId('019a6000-0000-7000-8000-000000000008')
-const SERVICES = toId('019a6000-0000-7000-8000-000000000009')
+/** The Library namespace owns its fixed company-wide buckets. */
+const Library: RegistryDeclaration<LibraryTopic> = immutable({
+  id: toId('019a6000-0000-7000-8000-000000000006'),
+  name: 'Library',
+  Chemicals: immutable({ id: toId('019a6000-0000-7000-8000-000000000007'), name: 'Chemicals' }),
+  Assets: immutable({ id: toId('019a6000-0000-7000-8000-000000000008'), name: 'Assets' }),
+  Services: immutable({ id: toId('019a6000-0000-7000-8000-000000000009'), name: 'Services' })
+})
 
 /** An upload task, and the bucket it places into once a Save has given it a placed address. */
 type ChosenUpload = { task: UploadTask; into?: () => Promise<BucketId> }
@@ -78,15 +90,10 @@ type ChosenUpload = { task: UploadTask; into?: () => Promise<BucketId> }
 // ATTACHMENTS
 // ────────────────────────────────────────────────────────────────────────────
 
-/** Attachment operations bound to Uploads and the inbox catalog, composed once in api.ts. */
+/** Attachment operations bound to Uploads and the inbox catalog. */
 export class Attachments {
   /** The four placed namespaces, shared read-only with storage provisioning. */
-  static readonly namespaces = immutable([
-    immutable({ id: CUSTOMERS, name: 'Customers' }),
-    immutable({ id: USERS, name: 'Users' }),
-    immutable({ id: JOBS, name: 'Jobs' }),
-    immutable({ id: LIBRARY, name: 'Library' })
-  ])
+  static readonly namespaces = immutable([Customers, Users, Jobs, Library])
 
   readonly Customers: AttachmentTopic
   readonly Users: AttachmentTopic
@@ -102,12 +109,12 @@ export class Attachments {
     this.#uploads = uploads
     const topic = (placement: TopicPlacement) =>
       new AttachmentTopic(uploads, inbox, this.#chosen, placement)
-    this.Customers = topic(owner(CUSTOMERS, 'Customers'))
-    this.Users = topic(owner(USERS, 'Users'))
-    this.Jobs = topic(owner(JOBS, 'Jobs'))
-    this.Chemicals = topic(library(CHEMICALS, 'Chemicals'))
-    this.Assets = topic(library(ASSETS, 'Assets'))
-    this.Services = topic(library(SERVICES, 'Services'))
+    this.Customers = topic({ namespace: Customers })
+    this.Users = topic({ namespace: Users })
+    this.Jobs = topic({ namespace: Jobs })
+    this.Chemicals = topic({ namespace: Library, bucket: Library.Chemicals })
+    this.Assets = topic({ namespace: Library, bucket: Library.Assets })
+    this.Services = topic({ namespace: Library, bucket: Library.Services })
   }
 
   /**
@@ -168,13 +175,13 @@ export class Attachments {
 
   /** Mint a link to an attachment from whichever store holds it. */
   async link(attachment: Attachment): Promise<DocumentLink> {
-    const node = DocumentAddresses.id(attachment.documentAddress)
+    const node = toDocumentId(attachment.documentAddress)
     return await this.#uploads.link(node)
   }
 
   /** An attachment's size in bytes, from its store's metadata. */
   async size(attachment: Attachment): Promise<number> {
-    const node = DocumentAddresses.id(attachment.documentAddress)
+    const node = toDocumentId(attachment.documentAddress)
     return (await this.#uploads.get(node)).count
   }
 
@@ -218,8 +225,8 @@ export class Attachments {
 
 /** Where one topic's documents are placed: its namespace, and a fixed bucket or the owner's. */
 type TopicPlacement = {
-  namespace: { id: Id; name: string }
-  bucket?: { id: Id; name: string }
+  namespace: RegistryDeclaration
+  bucket?: RegistryDeclaration
 }
 
 /** Placement for one topic's notes. */
@@ -229,7 +236,7 @@ export class AttachmentTopic {
   readonly #chosen: Map<Id, ChosenUpload>
   readonly #placement: TopicPlacement
 
-  /** Bind Uploads, the inbox, the upload tasks, and a catalog destination. */
+  /** Bind Uploads, the inbox, the upload tasks, and a placement destination. */
   constructor(
     uploads: Uploads,
     inbox: ApiDocumentStoreContract,
@@ -256,11 +263,11 @@ export class AttachmentTopic {
     return notes.map(note => ({
       ...note,
       attachments: note.attachments.flatMap(attachment => {
-        const node = DocumentAddresses.id(attachment.documentAddress)
+        const node = toDocumentId(attachment.documentAddress)
         if (!this.#uploads.isStaged(node)) return [{ ...attachment }]
         if (bucket === undefined) return []
-        this.#destine(node.document, bucket)
-        const documentAddress = addressOf(namespace.id, bucket.id, node.document)
+        this.#destine(node.entry, bucket)
+        const documentAddress = addressOf(namespace.id, bucket.id, node.entry)
         return [{ ...attachment, documentAddress }]
       })
     }))
@@ -285,15 +292,6 @@ export class AttachmentTopic {
 // IMPLEMENTATION
 // ────────────────────────────────────────────────────────────────────────────
 
-/** An owner-bucket topic's placement: its namespace, each owner's bucket its id. */
-const owner = (namespace: Id, name: string): TopicPlacement => ({ namespace: { id: namespace, name } })
-
-/** A company-wide topic's placement: a fixed bucket in the Library namespace. */
-const library = (bucket: Id, name: string): TopicPlacement => ({
-  namespace: { id: LIBRARY, name: 'Library' },
-  bucket: { id: bucket, name }
-})
-
 /** Format a document reference with ids so renaming a node cannot break it. */
 const addressOf = (namespace: Id, bucket: Id, document: Id): string =>
-  DocumentAddresses.format(DocumentAddresses.build({ id: namespace }, { id: bucket }, { id: document }))
+  Registry.format(Registry.build({ id: namespace }, { id: bucket }, { id: document }))

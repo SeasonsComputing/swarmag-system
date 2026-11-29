@@ -120,7 +120,7 @@ Deno.test('drain preserves documents through interruptions and concurrent reads'
     const node = failed
     const create = Server.document.create
     Server.document.create = (parent, name, body, suppliedId) => {
-      if (suppliedId === node.document) return Promise.reject(new ApiError('Injected copy failure', 503))
+      if (suppliedId === node.entry) return Promise.reject(new ApiError('Injected copy failure', 503))
       return create(parent, name, body, suppliedId)
     }
     try {
@@ -208,7 +208,7 @@ Deno.test('drain preserves documents through interruptions and concurrent reads'
       const node = attachment
       const read = Inbox.document.read
       Inbox.document.read = async target => {
-        if (target.document === node.document) {
+        if (target.entry === node.entry) {
           await new Uploads({ ...Inbox, document: { ...Inbox.document, read } }, Server).drain()
         }
         return read(target)
@@ -227,7 +227,7 @@ Deno.test('drain preserves documents through interruptions and concurrent reads'
     const node = attachment
     const read = Inbox.document.read
     Inbox.document.read = async target => {
-      if (target.document === node.document) await Inbox.document.delete(target)
+      if (target.entry === node.entry) await Inbox.document.delete(target)
       return read(target)
     }
     try {
@@ -338,11 +338,11 @@ Deno.test('independent upload pairs preserve files and isolate identical logical
 Deno.test('a supplied id stages under that id; staging it again returns the same document', async () => {
   const minted = id()
   const first = await Delivery.stage(new File(['supplied'], 'supplied.txt'), { id: minted })
-  assertEquals(first.id.document, minted)
+  assertEquals(first.id.entry, minted)
   assert(Delivery.isStaged(first.id))
   const again = await Delivery.stage(new File(['other bytes'], 'other.txt'), { id: minted })
   assertEquals(again, first)
   assertEquals(await (await Inbox.document.read(first.id)).text(), 'supplied')
-  const minted2 = (await Delivery.stage(new File(['plain'], 'plain.txt'))).id.document
+  const minted2 = (await Delivery.stage(new File(['plain'], 'plain.txt'))).id.entry
   assert(minted2 !== minted)
 })

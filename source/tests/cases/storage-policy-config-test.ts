@@ -29,7 +29,7 @@ Deno.test('policy roots agree with build inputs and preserve namespace grants', 
     namespaces,
     new Set([
       ...Attachments.namespaces.map(entry => entry.id),
-      FieldBinderMetadata.catalog.namespace.id
+      FieldBinderMetadata.placement.namespace.id
     ])
   )
   assert(sql.includes('ARRAY[\'administrator\', \'sales\', \'operations\']'))

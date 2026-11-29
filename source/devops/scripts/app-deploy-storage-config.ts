@@ -1,7 +1,7 @@
 /*
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║ Storage configuration deployment                                             ║
-║ Apply and read back catalog buckets and repository-owned storage settings.   ║
+║ Apply and read back placement roots and repository-owned storage settings.   ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
 */
 

@@ -27,7 +27,7 @@ Uploads          Document lifecycle over an injected inbox/server pair.
 
 import { notValid, toId } from '@core/std'
 import type { Id } from '@core/std'
-import { ApiError, DocumentAddresses } from '@core/stdx'
+import { ApiError, Registry } from '@core/stdx'
 import type {
   ApiDocumentStoreContract,
   BucketId,
@@ -74,8 +74,8 @@ export class Uploads {
    * the document exists (CONVENTIONS §10.8). `stage` with that id stores the document there.
    */
   stagedAddress(document: Id): string {
-    return DocumentAddresses.format(
-      DocumentAddresses.build(
+    return Registry.format(
+      Registry.build(
         { id: STAGING },
         { id: STAGING_BUCKET },
         { id: document }
@@ -101,7 +101,7 @@ export class Uploads {
     if (!this.isStaged(staged)) notValid('Only staged documents can be placed.')
     const document = await this.#inbox.document.get(staged)
     const body = await this.#inbox.document.read(staged)
-    return await this.#inbox.document.create(into, document.name, body, staged.document)
+    return await this.#inbox.document.create(into, document.name, body, staged.entry)
   }
 
   /** Mint a link from the inbox, or the server for a missing placed document. */
@@ -185,7 +185,7 @@ export class Uploads {
       bucket.name,
       bucket.id.bucket
     )
-    await this.#server.document.create(targetBucket.id, document.name, body, document.id.document)
+    await this.#server.document.create(targetBucket.id, document.name, body, document.id.entry)
     try {
       await this.#inbox.document.delete(document.id)
     } catch (error) {

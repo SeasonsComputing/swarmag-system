@@ -209,13 +209,13 @@ export class FieldBinder {
           return
         }
         const namespace = await this.#local.namespace.create(
-          FieldBinderMetadata.catalog.namespace.name,
-          FieldBinderMetadata.catalog.namespace.id
+          FieldBinderMetadata.placement.namespace.name,
+          FieldBinderMetadata.placement.namespace.id
         )
         const bucket = await this.#local.bucket.create(
           namespace.id,
-          FieldBinderMetadata.catalog.bucket.name,
-          FieldBinderMetadata.catalog.bucket.id
+          FieldBinderMetadata.placement.namespace.Collection.name,
+          FieldBinderMetadata.placement.namespace.Collection.id
         )
         const references = [
           ...new StringSet(publication.inventory.entries.map(entry => entry.documentAddress))
@@ -243,7 +243,7 @@ export class FieldBinder {
             bucket.id,
             metadata.name,
             body,
-            document.document
+            document.entry
           )
           // A copy already held keeps its old name; a renamed source renames it here.
           if (local.name !== metadata.name) await this.#local.document.update(document, metadata.name)
@@ -257,9 +257,9 @@ export class FieldBinder {
         }
         await this.#local.document.create(
           bucket.id,
-          FieldBinderMetadata.catalog.inventoryName,
+          FieldBinderMetadata.placement.inventoryName,
           publication.body,
-          publication.document.id.document
+          publication.document.id.entry
         )
         // The copied inventory and its files are verified before the commit point.
         await this.#readInventory(publication.document.id)
@@ -271,7 +271,7 @@ export class FieldBinder {
         }
         const statusDocument = await this.#local.document.create(
           bucket.id,
-          FieldBinderMetadata.catalog.statusName,
+          FieldBinderMetadata.placement.statusName,
           new Blob([JSON.stringify(status)], { type: 'application/json' })
         )
         // A confirmed status selects a complete snapshot. Cleanup cannot undo it.
@@ -305,7 +305,7 @@ export class FieldBinder {
       throw error
     }
     const candidates = [
-      ...await this.#local.document.find(bucket.id, FieldBinderMetadata.catalog.statusName)
+      ...await this.#local.document.find(bucket.id, FieldBinderMetadata.placement.statusName)
     ]
       .sort(FieldBinderMetadata.compare).reverse()
     let failure: unknown
@@ -331,7 +331,7 @@ export class FieldBinder {
     document: DocumentId
   ): Promise<{ publication: FieldBinderPublication; held: readonly FieldBinderEntry[] }> {
     const metadata = await this.#local.document.get(document)
-    if (metadata.name !== FieldBinderMetadata.catalog.inventoryName) {
+    if (metadata.name !== FieldBinderMetadata.placement.inventoryName) {
       throw new ApiError('The prepared Binder status does not select an inventory.', 409)
     }
     const body = await this.#local.document.read(document)
@@ -381,7 +381,7 @@ export class FieldBinder {
   }
 
   async #cleanup(bucket: BucketId, committed: NodeMetadata<DocumentId>): Promise<void> {
-    const statuses = await this.#local.document.find(bucket, FieldBinderMetadata.catalog.statusName)
+    const statuses = await this.#local.document.find(bucket, FieldBinderMetadata.placement.statusName)
     for (const document of statuses) {
       if (FieldBinderMetadata.compare(document, committed) < 0) {
         await this.#local.document.delete(document.id)
@@ -391,7 +391,7 @@ export class FieldBinder {
     for (
       const document of await this.#local.document.find(
         bucket,
-        FieldBinderMetadata.catalog.statusName
+        FieldBinderMetadata.placement.statusName
       )
     ) {
       const status = FieldBinderMetadata.readStatus(FieldBinderMetadata.readJson(
@@ -403,7 +403,7 @@ export class FieldBinder {
     for (
       const document of await this.#local.document.find(
         bucket,
-        FieldBinderMetadata.catalog.inventoryName
+        FieldBinderMetadata.placement.inventoryName
       )
     ) {
       if (!inventories.has(FieldBinderMetadata.address(document.id))) {
@@ -414,7 +414,7 @@ export class FieldBinder {
     for (
       const document of await this.#local.document.find(
         bucket,
-        FieldBinderMetadata.catalog.inventoryName
+        FieldBinderMetadata.placement.inventoryName
       )
     ) {
       const inventory = FieldBinderMetadata.readInventory(FieldBinderMetadata.readJson(

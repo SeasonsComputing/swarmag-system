@@ -56,7 +56,11 @@ export const FieldBinderManager = (props: FieldBinderManagerProps): UiComponent 
     queryFn: async () => await source.publication() ?? null
   }))
   const documents = createQuery(() => ({
-    queryKey: ['field-binder-source', 'documents', query.data?.document.id.document ?? null],
+    queryKey: [
+      'field-binder-source',
+      'documents',
+      query.data?.document.id.entry ?? null
+    ],
     queryFn: async () => {
       const entries = query.data?.inventory.entries ?? []
       return new Map(
