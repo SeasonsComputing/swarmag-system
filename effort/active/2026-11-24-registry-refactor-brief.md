@@ -1,6 +1,8 @@
 # Registry Refactor — Brief
 
-**Active, not dispatched.** Drafted 2026-11-24 from a CA + AI Architect session on facets.
+**Active, dispatched; produced and under CA review.** One amendment, "After production review"
+(2026-11-28), corrects the verbose operation, the lineage type, id-segment parsing, and the new files' headers; read it
+with the sections it marks. Drafted 2026-11-24 from a CA + AI Architect session on facets.
 Foundation, in `core/std`, `core/cli`, and `front/`. Extracts the Registry from the document store,
 makes the store's level contract the catalog contract, replaces the address facade with the
 Registry, and declares the fixed levels the application places documents under. The facets brief (`2026-10-06-facets-workflow-seeding-brief.md`)
@@ -66,6 +68,9 @@ type RegistryDeclaration<Buckets extends string = never> =
 const Registry = {/* build, parse, format, verbose, canonical, validate, lineage */}
 ```
 
+_[`RegistryLineage` superseded by the amendment "After production review", item 2: an exclusive
+union of the three depths.]_
+
 ```ts
 'services/Application/Aerial' // name form
 'id:0193…/id:0194…/id:0195…' // id form, canonical
@@ -73,7 +78,8 @@ const Registry = {/* build, parse, format, verbose, canonical, validate, lineage
 ```
 
 `Registry.format` writes a path as given; `Registry.verbose` writes every segment that has both;
-`Registry.canonical` writes ids only, for matching. `Registry.lineage` turns a path whose segments
+_[superseded by the amendment "After production review", item 1: `verbose` refuses a segment
+without both]_ `Registry.canonical` writes ids only, for matching. `Registry.lineage` turns a path whose segments
 all carry ids into lineage with no lookup. A declaration is a segment:
 `Registry.verbose([Library, Library.Chemicals, documentId])`.
 
@@ -212,5 +218,58 @@ behavior.
   its `id` is the nominal producer `toDocumentId`.
 - The contract is `RegistryCatalogContract`, not `CatalogContract`: catalog also names flat curated
   sets (asset types, the icon catalog), which this contract does not serve.
+
+## Amendments — 2026-11-28 — After production review
+
+The production follows the brief; these correct where the brief, or the code it produced, falls
+short of the model and of CONVENTIONS.
+
+1. **`verbose` writes the verbose form or fails.** A verbose path carries both id and name at every
+   level (7), so `Registry.verbose` refuses a segment that lacks either; it is not `format` by a
+   second name. The brief's "writes every segment that has both" read as a filter, and the
+   production made `verbose` return `format`.
+2. **The lineage type states its rule.** An entry requires a bucket, in the type, not a comment.
+   Each shallower depth declares the deeper fields as `?: undefined`, so `entry !== undefined`
+   narrows to the full lineage and no non-null assertion is needed:
+
+   ```ts
+   /** Full id lineage at namespace, bucket, or entry depth. */
+   type RegistryLineage =
+     | { readonly namespace: Id; readonly bucket?: undefined; readonly entry?: undefined }
+     | { readonly namespace: Id; readonly bucket: Id; readonly entry?: undefined }
+     | { readonly namespace: Id; readonly bucket: Id; readonly entry: Id }
+   ```
+
+   Call sites keep their `entry !== undefined` tests; `keyOf`'s `node.bucket!` goes.
+3. **`registry-grammar.ts` header and sections.** PURPOSE states the trust rules the facade's
+   header carried: parsing lowercases raw ids, typed ids are trusted, so `format` does not
+   re-validate them, and names keep their spelling. The body takes section headers (CONVENTIONS
+   §6.4), `IMPLEMENTATION` above the name and depth validators at minimum.
+4. **`docstore-contract.ts` header and comments.** The header stays within the 80-column comment
+   box (CONVENTIONS §5.1), the PURPOSE and the `toDocumentId` entry included. The level contracts'
+   doc comments name `RegistryCatalogContract`; "the common node contract" is gone.
+5. **CONVENTIONS §10.8 names `update`.** It listed the shared operations as "get, find, list,
+   resolve, rename, and delete"; the contract's operation is `update`. Corrected in CONVENTIONS
+   1.22.
+6. **`parse` reads an id segment as the grammar states it** (3): an id has no `:`, so the first
+   `:` after the prefix begins the name. The prefix is named once, for parsing, formatting, and
+   the name rule alike, and no offset encodes a UUID's width; `toId` still rejects what is not an
+   id.
+
+   ```ts
+   const ID_PREFIX = 'id:'
+
+   const body = segment.slice(ID_PREFIX.length)
+   const colon = body.indexOf(':')
+   if (colon === -1) return { id: toId(body) }
+   const name = body.slice(colon + 1)
+   readRegistryName(name)
+   return { id: toId(body.slice(0, colon)), name }
+   ```
+
+Production scope: items 1–4 and 6, in `registry-grammar.ts`, `docstore-contract.ts`, the kernel
+and providers for item 2, and the Registry tests for items 1 and 6. Item 5 is the CA's governance commit.
+Acceptance adds: `verbose` refuses an incomplete segment, and a verbose segment whose name
+contains `:` round-trips, both tested; no non-null assertion on a lineage remains.
 
 _End of Brief_
