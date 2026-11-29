@@ -1,12 +1,13 @@
 # Registry Refactor — Brief
 
-**Active, dispatched; produced and under CA review.** One amendment, "After production review"
-(2026-11-28), corrects the verbose operation, the lineage type, id-segment parsing, and the new files' headers; read it
-with the sections it marks. Drafted 2026-11-24 from a CA + AI Architect session on facets.
-Foundation, in `core/std`, `core/cli`, and `front/`. Extracts the Registry from the document store,
-makes the store's level contract the catalog contract, replaces the address facade with the
-Registry, and declares the fixed levels the application places documents under. The facets brief (`2026-10-06-facets-workflow-seeding-brief.md`)
-builds the facet catalog on the same Registry and contract.
+**Closed 2026-11-28, shipped in `1bb7b9d`.** One amendment, "After production review"
+(2026-11-28), corrects the verbose operation, the lineage type, id-segment parsing, and the new
+files' headers; read it with the sections it marks. Drafted 2026-11-24 from a CA + AI Architect
+session on facets. Foundation, in `core/std`, `core/cli`, and `front/`. Extracts the Registry from
+the document store, makes the store's level contract the catalog contract, replaces the address
+facade with the Registry, and declares the fixed levels the application places documents under.
+The facets brief (`effort/active/2026-10-06-facets-workflow-seeding-brief.md`) builds the facet
+catalog on the same Registry and contract.
 
 ## The question
 
@@ -271,5 +272,20 @@ Production scope: items 1–4 and 6, in `registry-grammar.ts`, `docstore-contrac
 and providers for item 2, and the Registry tests for items 1 and 6. Item 5 is the CA's governance commit.
 Acceptance adds: `verbose` refuses an incomplete segment, and a verbose segment whose name
 contains `:` round-trips, both tested; no non-null assertion on a lineage remains.
+
+## Closure (2026-11-28)
+
+Shipped in `1bb7b9d`: the production, its amendment pass, and the CA-approved header and comment
+corrections. The Registry and document store tests, check, fmt, and guards pass;
+`STYLE_AUDIT: PASS`. CONVENTIONS 1.21 (`81363a2`) and 1.22 (`e136a61`) and the governing
+documents (`428e069`) were amended ahead of the code.
+
+Deferred and not-taken items:
+
+- **The Workflow and Task buckets** of `architecture-core.md` §10.4 are not this brief's: the
+  architecture declares them, and they are declared in code with the work that first places a
+  Workflow's or Task's documents. Dropped here.
+- **The facet catalog** is the facets brief's
+  (`effort/active/2026-10-06-facets-workflow-seeding-brief.md`), which builds on this Registry.
 
 _End of Brief_

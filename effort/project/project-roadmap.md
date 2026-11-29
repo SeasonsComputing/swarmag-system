@@ -312,6 +312,12 @@ across templates and jobs is `effort/discovery/2026-11-20-workflows-jobs-brief.m
 **Rides along:** facets on Workflow, edited in the Builder
 (`effort/active/2026-10-06-facets-workflow-seeding-brief.md`); seeding itself is M-8's.
 
+- **Registry Refactor** — closed 2026-11-28, `1bb7b9d`,
+  `effort/completed/2026-11/2026-11-24-registry-refactor-brief.md`: the Registry grammar (name, id,
+  and verbose forms; declarations; exclusive lineage) and `RegistryCatalogContract` in `core/std`;
+  the document store rebuilt on them with `toDocumentId`, and `DocumentAddresses` removed. The
+  facet catalog builds on it.
+
 Seeding filters the Workflow library by the selected Services' facets, and the rep chooses from the
 result. Design input: `effort/active/2026-10-06-facets-workflow-seeding-brief.md`.
 

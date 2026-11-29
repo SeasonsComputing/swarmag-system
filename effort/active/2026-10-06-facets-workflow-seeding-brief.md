@@ -5,7 +5,7 @@ the Workflow Template Builder (`2026-11-15-workflow-builder-brief.md`); seeding 
 M-8. Recorded 2026-10-06 from a CA + AI Architect exploration session; the model settled in CA +
 AI Architect sessions on 2026-11-24 and 2026-11-25. Foundation: it changes the facet catalog's
 domain meaning and persistence. Depends on the Registry refactor brief
-(`2026-11-24-registry-refactor-brief.md`), including its verbose form.
+(`effort/completed/2026-11/2026-11-24-registry-refactor-brief.md`), including its verbose form.
 
 ## The vision (CA, 2026-10-06)
 
@@ -71,8 +71,8 @@ const Workflows: RegistryDeclaration = { id: toId('…'), name: 'Workflows' }
 - `Service`, `Workflow`, `AssetType`, and `Material` carry `facets`. Whether work is in-house or
   onsite is marked by a facet, not modeled.
 - **The facet catalog is `front/api/facets.ts`.** Each level implements `RegistryCatalogContract`
-  (`2026-11-24-registry-refactor-brief.md`): namespaces over the declarations, buckets and facets
-  over the catalog record.
+  (`effort/completed/2026-11/2026-11-24-registry-refactor-brief.md`): namespaces over the
+  declarations, buckets and facets over the catalog record.
 - Read access is `useFacets(): FacetsState`, a Query State module in `front/app/stores/`
   (`architecture-front.md` §8.4), which reads the catalog record through the facet catalog.
 
