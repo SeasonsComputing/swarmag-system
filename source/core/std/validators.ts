@@ -56,10 +56,8 @@ notValid(message)               Throw ValidatorError with message.
 expectValid(...results)         Return first validation error or null.
 */
 
-import { isWhen } from './datetime.ts'
-import type { When } from './datetime.ts'
-import { isId } from './identifier.ts'
-import type { Id } from './identifier.ts'
+import { type When, isWhen } from './datetime.ts'
+import { type Id, isId } from './identifier.ts'
 import type { Instantiable } from './instance.ts'
 import type { CreateFromInstantiable, UpdateFromInstantiable } from './protocols.ts'
 import {
@@ -135,7 +133,7 @@ export const isUrl = (value: unknown, schemes: readonly UrlScheme[]): value is s
 }
 
 // ────────────────────────────────────────────────────────────────────────────
-// VALIDATOR GAURDS (expect*)
+// VALIDATOR GUARDS (expect*)
 // ────────────────────────────────────────────────────────────────────────────
 
 /** Standard validator return value: error message or null. */
@@ -278,9 +276,11 @@ export const expectCompositionPositive = <T>(
 // VALIDATOR SHAPES
 // ────────────────────────────────────────────────────────────────────────────
 
-/** Domain validation for an abstraction's mutation boundary. Nothing implements
+/**
+ * Domain validation for an abstraction's mutation boundary. Nothing implements
  * this — it references functions that already exist, so it is a data shape,
- * not a contract. */
+ * not a contract.
+ */
 export type Validator<T extends Instantiable> = {
   validateCreate: (input: CreateFromInstantiable<T>) => ExpectResult
   validateUpdate: (input: UpdateFromInstantiable<T>) => ExpectResult

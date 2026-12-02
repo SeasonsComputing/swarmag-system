@@ -74,10 +74,10 @@ Only the store produces identities; a consumer never builds one.
 A provider receives plain lineage, already validated, and never an address.
 */
 
+import type { NominalType } from './adt.ts'
 import type { DeleteResult } from './api-contracts.ts'
 import type { When } from './datetime.ts'
 import type { Id } from './identifier.ts'
-import type { NominalType } from './nominal-type.ts'
 import type { RegistryCatalogContract } from './registry-catalog-contract.ts'
 import { Registry } from './registry-grammar.ts'
 import type { RegistryLineage, RegistryPath } from './registry-grammar.ts'

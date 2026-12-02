@@ -39,10 +39,9 @@ Order     Required strings or numbers. Build resolves the requested order, or
           the first field ascending; id breaks ties in the same direction.
 */
 
-import type { Dictionary } from './adt.ts'
+import type { Dictionary, NominalType } from './adt.ts'
 import type { Instantiable } from './instance.ts'
 import type { FieldAdapter } from './make-adapter.ts'
-import type { NominalType } from './nominal-type.ts'
 
 /** Sort direction; cursors must match the query's direction. */
 export type QueryDirection = 'asc' | 'desc'

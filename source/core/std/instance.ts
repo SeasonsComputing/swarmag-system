@@ -22,10 +22,8 @@ instantiableOnly(state)  Create an InstantiableOnly with Id and createdAt.
 instantiable(state)      Create an Instantiable with Id and lifecycle dates.
 */
 
-import type { When } from './datetime.ts'
-import { when } from './datetime.ts'
-import type { Id } from './identifier.ts'
-import { id } from './identifier.ts'
+import { type When, when } from './datetime.ts'
+import { type Id, id } from './identifier.ts'
 
 /** Type instance specifications. */
 export type Instance = { id: Id }

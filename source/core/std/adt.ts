@@ -15,6 +15,7 @@ Dictionary<V>        String-keyed dictionary with configurable value type.
 isDictionary(value)  Check whether value is a plain or null-prototype object.
 StringDictionary     String-keyed dictionary where all values are strings.
 StringSet            Set specialized for string membership collections.
+NominalType          Nominal type idiom for primitive and object types.
 djb2hash(str)        Compute a djb2 fingerprint of a string.
 immutable(o)         Shallow-freeze an object and return the same reference.
 */
@@ -34,6 +35,16 @@ export type StringDictionary = Dictionary<string>
 
 /** Set specialized for string membership collections. */
 export class StringSet extends Set<string> {}
+
+/**
+ * Names the nominal type idiom for primitive and object types. Each producer
+ * declares its own private unique symbol; the brand emits no runtime property.
+ *
+ * Example:
+ *   declare const thingBrand: unique symbol
+ *   export type ThingType = NominalType<Thing, typeof thingBrand>
+ */
+export type NominalType<T, B extends symbol> = T & { readonly [K in B]: true }
 
 /** Compute a djb2 fingerprint of a string. */
 export const djb2hash = (str: string): string => {
