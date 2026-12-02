@@ -25,7 +25,7 @@ RegistryNameSegment     An atomic human name.
 RegistryIdSegment       A segment carrying an id.
 RegistryVerboseSegment  A segment carrying an id and a label.
 RegistrySegment         Any of the three segment forms.
-RegistryPath            One to three segments.
+RegistryPath            One to three validated segments.
 RegistryLineage         Id lineage at one of the three depths.
 
 DECLARATIONS
@@ -59,6 +59,7 @@ form is canonical; matching compares canonical forms. In a verbose path the
 ids rule: its names are labels as of writing.
 */
 
+import type { NominalType } from './adt.ts'
 import type { Id } from './identifier.ts'
 import { notValid, toId, ValidatorError } from './validators.ts'
 
@@ -68,8 +69,9 @@ export type RegistryIdSegment = { readonly id: Id }
 export type RegistryVerboseSegment = { readonly id: Id; readonly name: string }
 export type RegistrySegment = RegistryNameSegment | RegistryIdSegment | RegistryVerboseSegment
 
-/** A catalog path at namespace, bucket, or entry depth. */
-export type RegistryPath = readonly RegistrySegment[]
+/** A validated catalog path produced by Registry.build or Registry.parse. */
+declare const registryPathBrand: unique symbol
+export type RegistryPath = NominalType<readonly RegistrySegment[], typeof registryPathBrand>
 
 /** Full id lineage at namespace, bucket, or entry depth. */
 export type RegistryLineage =
@@ -90,15 +92,26 @@ export const Registry = {
     const path = [namespace]
     if (bucket !== undefined) path.push(bucket)
     if (entry !== undefined) path.push(entry)
-    Registry.format(path)
-    return path
+    const validated: readonly RegistrySegment[] = path.map(segment => {
+      if (typeof segment === 'string') {
+        readRegistryName(segment)
+        return segment
+      }
+      if ('name' in segment) {
+        const { id, name } = segment
+        readRegistryName(name)
+        return { id, name }
+      }
+      return { id: segment.id }
+    })
+    return validated as RegistryPath
   },
 
   /** Parse text into one to three segments, normalizing raw UUIDs only. */
   parse(path: string): RegistryPath {
     const segments = path.split('/')
     readRegistryDepth(segments.length)
-    return segments.map(segment => {
+    const validated: readonly RegistrySegment[] = segments.map(segment => {
       if (!segment.startsWith(ID_PREFIX)) {
         readRegistryName(segment)
         return segment
@@ -110,18 +123,14 @@ export const Registry = {
       readRegistryName(name)
       return { id: toId(body.slice(0, colon)), name }
     })
+    return validated as RegistryPath
   },
 
   /** Render a validated path, trusting typed ids and preserving supplied labels. */
   format(path: RegistryPath): string {
-    readRegistryDepth(path.length)
     return path.map(segment => {
-      if (typeof segment === 'string') {
-        readRegistryName(segment)
-        return segment
-      }
+      if (typeof segment === 'string') return segment
       if ('name' in segment) {
-        readRegistryName(segment.name)
         return `${ID_PREFIX}${segment.id}:${segment.name}`
       }
       return `${ID_PREFIX}${segment.id}`
@@ -158,7 +167,6 @@ export const Registry = {
 
   /** Read lineage without a lookup; all segments must carry ids. */
   lineage(path: RegistryPath): RegistryLineage {
-    Registry.format(path)
     const ids = path.map(segment => {
       if (typeof segment === 'string') return notValid('Registry lineage requires id segments')
       return segment.id

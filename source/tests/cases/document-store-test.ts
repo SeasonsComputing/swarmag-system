@@ -13,7 +13,8 @@ import type {
   ApiDocumentStoreContract,
   DocumentProviderContract,
   LineageMetadata,
-  RegistryLineage
+  RegistryLineage,
+  RegistrySegment
 } from '@core/stdx'
 import { assert, assertEquals, assertRejects, assertThrows } from '@std/assert'
 
@@ -28,7 +29,7 @@ Deno.test('document addresses round-trip names and ids at every depth', () => {
   const built = Registry.build({ id: namespace }, { id: bucket }, { id: document })
   const reference = Registry.format(built)
   assertEquals({ ...toDocumentId(reference) }, { namespace, bucket, entry: document })
-  assertEquals(Registry.build('manuals', 'pumps', 'install.pdf'), [
+  assertEquals<readonly RegistrySegment[]>(Registry.build('manuals', 'pumps', 'install.pdf'), [
     'manuals',
     'pumps',
     'install.pdf'
@@ -43,11 +44,14 @@ Deno.test('document addresses canonicalize id segments while preserving names', 
   const reference = `id:${namespace}/id:${bucket}/id:${document}`
   const mixedReference = [namespace, bucket, document]
     .map(value => `id:${value.toUpperCase()}`).join('/')
-  assertEquals(Registry.parse(mixedReference), canonical)
+  assertEquals<readonly RegistrySegment[]>(Registry.parse(mixedReference), canonical)
   assertEquals(Registry.format(Registry.parse(mixedReference)), reference)
-  assertEquals(Registry.build(canonical[0], canonical[1], canonical[2]), canonical)
+  assertEquals<readonly RegistrySegment[]>(
+    Registry.build(canonical[0], canonical[1], canonical[2]),
+    canonical
+  )
   assertEquals({ ...toDocumentId(mixedReference) }, { namespace, bucket, entry: document })
-  assertEquals(Registry.build('Manuals', canonical[1], 'Pump.PDF'), [
+  assertEquals<readonly RegistrySegment[]>(Registry.build('Manuals', canonical[1], 'Pump.PDF'), [
     'Manuals',
     { id: bucket },
     'Pump.PDF'
@@ -220,11 +224,11 @@ Deno.test('verbose resolution uses ids after renames and returns current catalog
   const namespace = await store.namespace.create('Library')
   const bucket = await store.bucket.create(namespace.id, 'Documents')
   const document = await store.document.create(bucket.id, 'Original.pdf', new Blob(['original']))
-  const reference = Registry.verbose([
+  const reference = Registry.verbose(Registry.build(
     { id: namespace.id.namespace, name: namespace.name },
     { id: bucket.id.bucket, name: bucket.name },
     { id: document.id.entry, name: document.name }
-  ])
+  ))
   await store.namespace.update(namespace.id, 'Renamed Library')
   await store.bucket.update(bucket.id, 'Renamed Documents')
   await store.document.update(document.id, 'Current.pdf')

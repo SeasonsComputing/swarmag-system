@@ -226,11 +226,11 @@ const readJson = (text: string, name: string): unknown => {
 
 /** Persist an id-form reference, never a temporary link or name address. */
 const address = (document: DocumentId): string =>
-  Registry.format([
+  Registry.format(Registry.build(
     { id: document.namespace },
     { id: document.bucket },
     { id: document.entry }
-  ])
+  ))
 
 /** Ascending deterministic order; callers select the last candidate. */
 const compare = (
@@ -244,15 +244,17 @@ const compare = (
 
 /** The placed reference a minted document id will have in the collection. */
 const placed = (document: Id): string =>
-  Registry.format([
+  Registry.format(Registry.build(
     { id: Placement.namespace.id },
     { id: Placement.namespace.Collection.id },
     { id: document }
-  ])
+  ))
 
 /** The collection's own id-form address, for resolving its bucket. */
 const collection = (): string =>
-  Registry.format([{ id: Placement.namespace.id }, { id: Placement.namespace.Collection.id }])
+  Registry.format(
+    Registry.build({ id: Placement.namespace.id }, { id: Placement.namespace.Collection.id })
+  )
 
 /** Inventory, status, and reference operations for the Field Binder. */
 export const FieldBinderMetadata = {

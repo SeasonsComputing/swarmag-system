@@ -166,12 +166,11 @@ const childLineage = (parent: RegistryLineage | null, child: Id): RegistryLineag
   return { namespace: parent.namespace, bucket: parent.bucket, entry: child }
 }
 
-/** Parse raw text or check segmented address grammar, trusting typed ids; failures are 422. */
+/** Parse raw text, mapping validation failures to 422; trust an existing Registry path. */
 const readDocumentStoreAddress = (address: string | DocumentAddress): DocumentAddress => {
+  if (typeof address !== 'string') return address
   try {
-    if (typeof address === 'string') return Registry.parse(address)
-    Registry.format(address)
-    return address
+    return Registry.parse(address)
   } catch (error) {
     if (error instanceof ValidatorError) throw new ApiError(error.message, 422)
     throw error
