@@ -56,8 +56,10 @@ notValid(message)               Throw ValidatorError with message.
 expectValid(...results)         Return first validation error or null.
 */
 
-import { type When, isWhen } from './datetime.ts'
-import { type Id, isId } from './identifier.ts'
+import type { When } from './datetime.ts'
+import { isWhen } from './datetime.ts'
+import type { Id } from './identifier.ts'
+import { isId } from './identifier.ts'
 import type { Instantiable } from './instance.ts'
 import type { CreateFromInstantiable, UpdateFromInstantiable } from './protocols.ts'
 import {
