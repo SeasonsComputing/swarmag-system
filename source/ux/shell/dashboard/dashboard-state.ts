@@ -384,6 +384,7 @@ function readDashboardStoreRow(input: unknown, field: string): DashboardStoreRow
 // DASHBOARD STATE
 // ───────────────────────────────────────────────────────────────────────────────
 
+/** Dashboard state store singleton. */
 export const DashboardState: DashboardStateContract = {
   store: dashboardStore,
   init: dashboardInit,
