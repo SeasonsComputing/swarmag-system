@@ -1,6 +1,6 @@
 # Facets & Workflow Seeding — Brief
 
-**Dispatched 2026-12-03 for ACE review.** Selected 2026-11-15 with M-7, where facets on Workflow
+**Dispatched 2026-12-03 for ACE review; one amendment follows the review.** Selected 2026-11-15 with M-7, where facets on Workflow
 ride along with the Workflow Template Builder (`2026-11-15-workflow-builder-brief.md`); seeding
 itself is built in M-8. Recorded 2026-10-06 from a CA + AI Architect exploration session; the model
 settled in CA + AI Architect sessions on 2026-11-24 and 2026-11-25. Foundation: it changes the facet
@@ -97,7 +97,8 @@ export class Facets {
   implements `RegistryCatalogContract`
   (`effort/completed/2026-11/2026-11-24-registry-refactor-brief.md`): namespaces over the
   declarations, buckets and facets over the catalog record.
-- Read access is `useFacets(): FacetsState`, a Query State module in `front/app/stores/`
+- _[Superseded by the amendment "After AI Coding Engine review", Decision 5: shared catalogs are
+  session services; `FacetsState` is one.]_ Read access is `useFacets(): FacetsState`, a Query State module in `front/app/stores/`
   (`architecture-front.md` §8.4), which reads the catalog record through the facet catalog.
 
 ## The initial catalog
@@ -159,5 +160,60 @@ change with this brief.
   Service; facets are carried by the Service.
 - A `ServiceRequiredMaterialKind` junction was not needed: facets on Chemical filter the chemical
   picker.
+
+## Amendment — 2026-12-03 — After AI Coding Engine review
+
+1. **Persistence is greenfield genesis.** `schema.sql` holds the DDL, RLS, and seed; no migration.
+   The AI Architect patches `schema.sql`, DDL and seed, and ACE reviews it. Seed ids follow the
+   Seed ID Protocol.
+2. **The catalog's genesis seed is this brief's.** M-8 builds job seeding from Services; it does
+   not defer the catalog seed.
+3. **The Facet Manager is its own effort,** with the control that edits an abstraction's facets.
+   This brief builds the operations they use.
+4. **`Facets` composes over a `FacetCatalog` CRUD client** bound in `api.ts`. Its writes take a
+   baseline, the `updatedAt` of the catalog the caller holds, and refuse a stale one with 409, as
+   `FieldBinderSource` refuses a stale Binder edit. `core/` does not change; a race between the
+   check and the write is accepted, as it is for the Binder.
+5. **Shared catalogs are session services** (CONVENTIONS §16.3, §16.4): reactive store modules,
+   loaded once a session is prepared and cleared with it. `FacetsState`,
+   `front/app/stores/facets-state.ts`, is one. `AssetTypesState` converts from its query state
+   module to the same form, and its consumers follow. `FacetsState`'s store
+   holds the catalog record, which is the baseline for every write. It reads intent-named
+   (`buckets`, `facets`, `label`, `includes`), and its mutations (`createBucket`, `createFacet`,
+   `rename`, `retire`) go through `Facets`. `init(): Promise<void>` reads the record through
+   `Facets`; `clear(): void` empties the store.
+
+   ```ts
+   export interface FacetsStateContract {
+     store: FacetsStore
+     init(): Promise<void>
+     clear(): void
+     buckets(namespace: Id): readonly FacetEntry[]
+     facets(bucket: Id): readonly FacetEntry[]
+     label(path: string): string
+     includes(paths: readonly string[], path: string): boolean
+     createBucket(namespace: Id, name: string): Promise<void>
+     createFacet(bucket: Id, name: string): Promise<void>
+     rename(id: Id, name: string): Promise<void>
+     retire(facet: Id): Promise<void>
+   }
+   ```
+
+6. **Session services.** `SessionServiceContract` (`init(): Promise<void>`, `clear(): void`) is
+   added to `@ux/shell/runtime/session-contracts.ts`, beside `SessionCoordinatorContract`.
+   swarmAg's coordinator gains `serve(...services)`, and each application declares its services
+   where it composes the coordinator:
+
+   ```ts
+   Routes.application([...shells], SessionCoordinator.serve(FacetsState, AssetTypesState))
+   ```
+
+   The coordinator awaits every service's `init()` after the user is prepared and before
+   `setReady`, so the catalog is read under the signed-in session and no authenticated screen
+   renders before it loads. A rejection leaves the session unprepared and propagates; today's
+   `void` call to `#applySession` does not swallow it. `clear()` clears every service, so a
+   session's data never outlives it.
+
+`architecture-front.md` §9.3.1, §9.3.2, and §9.6 describe Decisions 5 and 6.
 
 _End of Brief_

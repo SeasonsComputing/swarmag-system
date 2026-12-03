@@ -183,9 +183,12 @@ All entries in `source/front/api/api.ts`:
 
 #### 7.2.1 Session Management
 
-| Singleton  | Purpose                                                           |
-| ---------- | ----------------------------------------------------------------- |
-| `api.Auth` | Passwordless OTP auth; session lifecycle and post-auth validation |
+| Singleton             | Purpose                                                           |
+| --------------------- | ----------------------------------------------------------------- |
+| `api.Auth`            | Passwordless OTP auth; session lifecycle and post-auth validation |
+| `api.SessionState`    | Reactive session state (§9.4)                                     |
+| `api.AppState`        | Persisted application preferences (§9.5.2)                        |
+| `api.BackgroundTasks` | Reports of background work and failures                           |
 
 #### 7.2.2 Domain Persistence Singletons
 
@@ -413,13 +416,6 @@ Each application root imports `@front/config/ux-config.ts` before application de
 
 Reactive state modules follow the reactive store module pattern (CONVENTIONS §16.3).
 
-### 8.4 Query State Pattern
-
-Shared, read-mostly server data follows the query state module pattern (CONVENTIONS §16.3).
-swarmAg's instances are in `front/app/stores/`: `asset-types-state.ts` reads the asset type
-catalog, and `facets-state.ts` reads the facet catalog's one record whole, for pickers to filter
-from.
-
 ## 9. Application Runtime Patterns
 
 ### 9.1 Application Shell Structure
@@ -486,8 +482,17 @@ The generic session contracts and their life cycle are in CONVENTIONS §16.4 and
 The application supplies `SessionCoordinator` from `source/front/app/shell/startup/session-coordinator.ts`.
 `init()` starts persisted-session resolution, subscribes to `api.Auth.onAuthStateChange`, and
 registers cleanup with the current Solid owner: unsubscribe, then `clear()`. `clear()` clears
-`UserProvider` before clearing `SessionState`. The coordinator owns user hydration and eligibility;
-the shell owns the lifecycle invocation and baseline session state.
+every session service and `UserProvider` before clearing `SessionState`. The coordinator owns user
+hydration and eligibility; the shell owns the lifecycle invocation and baseline session state.
+
+Initialization has two lifetimes. Application state (`AppState`, `ThemeState`, and each shell's
+`initializers`, such as `DashboardState`) loads at bootstrap, before render and before any
+session. Session services (CONVENTIONS §16.4) load once a session is prepared and clear with it; each
+application declares its own where it composes the coordinator:
+
+```ts
+Routes.application([...shells], SessionCoordinator.serve(...services))
+```
 
 The application supplies the concrete `UserProvider` from `front/app/shell/startup/user-provider.ts`, a
 reactive proxy over its domain User. Session preparation policy is defined in
@@ -509,7 +514,9 @@ through one path:
 7. An inactive or soft-deleted user is signed out through `api.Auth.logout()`, and the coordinator
    clears even if remote sign-out fails.
 8. An eligible User is held with `UserProvider.set(user)`.
-9. `SessionState.setReady(UserProvider)` holds the provider and marks application data ready.
+9. Every session service's `init()` runs under the signed-in session; a rejection leaves the
+   session unprepared and propagates.
+10. `SessionState.setReady(UserProvider)` holds the provider and marks application data ready.
 
 The prepared identity is read from `UserProvider.id()`. The User and its roles refresh at the next
 session preparation, not during the prepared session. `isDataReady` is the application-readiness
@@ -527,7 +534,7 @@ transition to `/login` belongs to the generic shell (`makeAnonymousShell`).
 `SessionState` (`source/ux/shell/runtime/session-state.ts`) is the baseline session module
 (CONVENTIONS §16.4); its fields and intents are in its header. The session coordinator (§9.3.1)
 publishes identity, the prepared user, and readiness; logout (§9.3.3) also clears it. The
-application-facing API re-exports `SessionState` and `AppState`.
+application reaches it through the API namespace (§7.2.1).
 
 ### 9.5 IndexedDb Usage
 
@@ -588,7 +595,7 @@ in app env files. A composed remote instance requires its root entry; there is n
 | app preferences                    | IndexedDB       | `ux/shell/runtime/app-state.ts`         |
 | dashboard config                   | IndexedDB       | `ux/shell/dashboard/dashboard-state.ts` |
 | server data                        | TanStack Query  | per-page query hooks                    |
-| shared catalogs                    | TanStack Query  | Query State modules (§8.4)              |
+| shared catalogs                    | SolidJS store   | session services (§9.3.1)               |
 | local ui state                     | SolidJS signals | component-local                         |
 | ops field data                     | IndexedDB       | `app-ops/stores/jobs-store.ts`          |
 
