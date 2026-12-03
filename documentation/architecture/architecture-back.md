@@ -161,10 +161,11 @@ WITH CHECK (auth.jwt() ->> 'role' = 'operations');
 
 Canonical seed data known at schema time is part of `schema.sql` — not a migration. The following seed data is defined in `schema.sql`:
 
-- **Asset types** — canonical `asset_types` records from `domain-seed-data.md §4`
-- **Services** — canonical `services` records from `domain-seed-data.md §2` and `§3`
-- **Internal questions** — canonical `questions` seed records with `QuestionType = 'internal'` from `domain-seed-data.md §5`
-  - **Bootstrap admin user** — `devops-admin@swarmag.com` with `administrator` role and stable UUID; authenticates via the same passwordless OTP flow as every other user. No password is ever set for this or any account: Supabase provides no config toggle to disable password-grant login, so the passwordless invariant is enforced entirely by the absence of any password-setting code path in this system. Never set a password for any user via the Supabase dashboard or Auth admin API — doing so creates a login path that bypasses `sendOtp`, `shouldCreateUser: false`, and every edge-function authorization check, and is indistinguishable from an OTP-issued session at the RLS layer.
+- **Services** — canonical `services` records from `domain-seed-data.md §1`
+- **Asset types** — canonical `asset_types` records from `domain-seed-data.md §2`
+- **Facet catalog** — the one `FacetCatalog` record, and the facets the seeded Services and asset types carry, from `domain-seed-data.md §3`
+- **Internal questions** — canonical `questions` seed records with `QuestionType = 'internal'` from `domain-seed-data.md §4`
+- **Bootstrap admin user** — `devops-admin@swarmag.com` with `administrator` role and stable UUID; authenticates via the same passwordless OTP flow as every other user. No password is ever set for this or any account: Supabase provides no config toggle to disable password-grant login, so the passwordless invariant is enforced entirely by the absence of any password-setting code path in this system. Never set a password for any user via the Supabase dashboard or Auth admin API — doing so creates a login path that bypasses `sendOtp`, `shouldCreateUser: false`, and every edge-function authorization check, and is indistinguishable from an OTP-issued session at the RLS layer.
 - **Stage test administrator** — `test-admin@swarmag.com`, display name `Test Administrator`,
   stable UUID v7 `01a1679c-be97-76f3-befc-8dd3e23161ab`, with role `administrator`, status `active`,
   and no deletion timestamp. Genesis seeds this identity beside the bootstrap administrator in

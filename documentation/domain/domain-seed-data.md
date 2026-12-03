@@ -7,7 +7,7 @@ Service SKUs and asset types should stay in sync with `source/domain` and any pe
 
 ## 1. Services
 
-## 2. Aerial Drone Services
+### 1.1 Aerial Drone Services
 
 | Description                    | Equipment | SKU        |
 | ------------------------------ | --------- | ---------- |
@@ -20,7 +20,7 @@ Service SKUs and asset types should stay in sync with `source/domain` and any pe
 | Mesquite Herbicide             | XAG P150  | A-CHEM-04  |
 | Commercial Greenhouse Painting | DJI T30   | A-PAINT-01 |
 
-## 3. Ground Machinery Services
+### 1.2 Ground Machinery Services
 
 | Description                        | Equipment            | SKU        |
 | ---------------------------------- | -------------------- | ---------- |
@@ -29,7 +29,7 @@ Service SKUs and asset types should stay in sync with `source/domain` and any pe
 | Rock Removal, Regrade              | Skidsteer, Toolcat   | G-MACH-01  |
 | Brush Hogging                      | Skidsteer, Toolcat   | G-BRUSH-01 |
 
-## 4. Asset Types
+## 2. Asset Types
 
 | Description             |
 | ----------------------- |
@@ -43,11 +43,9 @@ Service SKUs and asset types should stay in sync with `source/domain` and any pe
 | Drone Spray Tank        |
 | Drone Granular Hopper   |
 
-## 5. Facets
+## 3. Facets
 
-### 5.1 Facet Catalog
-
-A facet's name is unique within its aspect; §5.2 and §5.3 name facets by aspect and name.
+### 3.1 Facet Catalog
 
 | Aspect    | Bucket      | Facets                                                                                |
 | --------- | ----------- | ------------------------------------------------------------------------------------- |
@@ -77,7 +75,7 @@ A facet's name is unique within its aspect; §5.2 and §5.3 name facets by aspec
 | Material  | Form        | Liquid, Granular                                                                      |
 | Material  | Handling    | Restricted-Use, Aquatic-Label, Licensed-Applicator                                    |
 
-### 5.2 Service Facets
+### 3.2 Service Facets
 
 | SKU        | Work                                             | Target                                            | Site                                         | Material                                                         |
 | ---------- | ------------------------------------------------ | ------------------------------------------------- | -------------------------------------------- | ---------------------------------------------------------------- |
@@ -94,7 +92,7 @@ A facet's name is unique within its aspect; §5.2 and §5.3 name facets by aspec
 | G-MACH-01  | Ground, Rock-Removal, Regrading                  | Rocks, Grade                                      | Pasture, Rocky-Ground                        |                                                                  |
 | G-BRUSH-01 | Ground, Shredding                                | Grasses, Prickly-Pear                             | Pasture, Rangeland, Fence-Line, Right-of-Way |                                                                  |
 
-### 5.3 Asset Type Facets
+### 3.3 Asset Type Facets
 
 | Asset type              | Work                                                      | Equipment                                             |
 | ----------------------- | --------------------------------------------------------- | ----------------------------------------------------- |
@@ -108,9 +106,7 @@ A facet's name is unique within its aspect; §5.2 and §5.3 name facets by aspec
 | Drone Spray Tank        | Aerial, Liquid-Spray                                      | Spray-Tank                                            |
 | Drone Granular Hopper   | Aerial, Granular-Spread                                   | Granular-Hopper                                       |
 
-## 6. Internal Questions
-
-Canonical `Question` instances with `type = 'internal'` used for system-generated telemetry and operational log entries. These are seed data and are referenced by `JobWorkLogEntry.answer.questionId`. The Key is the `Question.prompt` value — for internal questions it serves as both the display value and machine-readable identifier.
+## 4. Internal Questions
 
 | Key (Question.prompt)                    | Answer Type |
 | ---------------------------------------- | ----------- |

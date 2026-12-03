@@ -105,7 +105,7 @@ export class Facets {
 The catalog is swarmAg's to grow; the seed gives them a head start. It covers the seeded Services
 and asset types, the material kinds, and the workflows the domain model names, well enough that the
 on-site tap-through works on day one. Buckets stay small enough to tap through. The seed is
-`domain-seed-data.md` §5: the catalog, and the facets the seeded Services and asset types carry.
+`domain-seed-data.md` §3: the catalog, and the facets the seeded Services and asset types carry.
 `Material/Kind` follows the material kinds of the materials discovery; `Chemical` observes the
 `Material` aspect today.
 
@@ -121,7 +121,7 @@ A-CHEM-04 finds the first two; G-MITI-01 finds the third.
 
 The domain documents describe this model and are the target: `domain-model.md` §2.1 and §3.6,
 `domain-data-dictionary.md` §3 (`facet-path`), §5.5, and the `facets` of AssetType, Chemical,
-Service, and Workflow, `domain-seed-data.md` §5, and `project-user-stories.md` §2.1.
+Service, and Workflow, `domain-seed-data.md` §3, and `project-user-stories.md` §2.1.
 
 ## What the repository holds
 
