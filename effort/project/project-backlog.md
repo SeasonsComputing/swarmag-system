@@ -109,6 +109,11 @@ prompt's declared source set cannot reconstruct that backend-owned seed meaning 
 
 Bring the backend seed authority into the prompt's source set in a separate authorized production.
 
+The facet catalog's namespace ids are the same kind of fixed identity: they are declared in code
+(`Facets.namespaces`, `front/api/facets.ts`) and seeded with the catalog, so a generation carries
+them over and never rotates them. The Seed ID Protocol's assignment order also gains the facet
+catalog: its record, buckets, and facets (`domain-seed-data.md` §3).
+
 ### B-35 · The Chemical validator accepts fractional re-entry intervals the schema cannot store
 
 **Observed:** 2026-10-27 · normal
