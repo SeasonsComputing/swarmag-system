@@ -1,10 +1,10 @@
 # Facets & Workflow Seeding — Brief
 
-**Active, not dispatched.** Selected 2026-11-15 with M-7, where facets on Workflow ride along with
-the Workflow Template Builder (`2026-11-15-workflow-builder-brief.md`); seeding itself is built in
-M-8. Recorded 2026-10-06 from a CA + AI Architect exploration session; the model settled in CA +
-AI Architect sessions on 2026-11-24 and 2026-11-25. Foundation: it changes the facet catalog's
-domain meaning and persistence. Depends on the Registry refactor brief
+**Dispatched 2026-12-03 for ACE review.** Selected 2026-11-15 with M-7, where facets on Workflow
+ride along with the Workflow Template Builder (`2026-11-15-workflow-builder-brief.md`); seeding
+itself is built in M-8. Recorded 2026-10-06 from a CA + AI Architect exploration session; the model
+settled in CA + AI Architect sessions on 2026-11-24 and 2026-11-25. Foundation: it changes the facet
+catalog's domain meaning and persistence. Depends on the Registry refactor brief
 (`effort/completed/2026-11/2026-11-24-registry-refactor-brief.md`), including its verbose form.
 
 ## The vision (CA, 2026-10-06)
@@ -25,10 +25,12 @@ Facets are a usability feature: they narrow a list while a person chooses, and t
 stored as an id.
 
 1. **A facet is a Registry path: `namespace/bucket/facet`.** The path explains the facet:
-   `services/Application/Aerial`. A facet has no description.
-2. **Namespaces are a closed set, declared in code; buckets and facets are curated.** Each
-   abstraction that carries facets has its namespace. A namespace is a `RegistryDeclaration`, as
-   the document store's are; a bucket exists while a facet is in it.
+   `Work/Method/Aerial`. A facet has no description.
+2. **Namespaces are the catalog's aspects: a closed set, declared in code; buckets and facets are
+   curated.** An abstraction observes the aspects it opts into; an aspect belongs to no
+   abstraction. Abstractions that observe the same aspect share its facets, so a job's Services
+   seed its Workflow picker by id. A namespace is a `RegistryDeclaration`, as the document store's
+   are; a bucket exists while a facet is in it.
 3. **The catalog is one record: the list of facet paths, in verbose form.** Every segment carries
    its id and its name. The catalog is read and written whole.
 4. **The abstraction being filtered stores its facets, as verbose paths.** A Workflow's facets
@@ -52,44 +54,74 @@ type FacetCatalog = Instantiable & {
 facets: CompositionMany<string> // verbose Registry paths
 
 // sketch, front/api/facets.ts: the closed set of namespaces, ids fixed in code
-const Services: RegistryDeclaration = { id: toId('…'), name: 'Services' }
-const Workflows: RegistryDeclaration = { id: toId('…'), name: 'Workflows' }
-// … one per abstraction that carries facets (Open 1)
+
+// Fixed ids shared by every device and the seed, so a facet's verbose path is the same
+// wherever it is written.
+
+/** Aspects whose buckets and facets are curated in the catalog. */
+const Work: RegistryDeclaration = immutable({ id: toId('…'), name: 'Work' })
+const Target: RegistryDeclaration = immutable({ id: toId('…'), name: 'Target' })
+// … one per aspect (The initial catalog)
+
+/** The facet catalog: three levels over the declarations and the catalog record. */
+export class Facets {
+  /** The declared namespaces; a catalog write naming any other is refused. */
+  static readonly namespaces = immutable([Work, Target /* … */])
+  …
+}
 ```
 
 - **One catalog, seeded once.** The catalog record is seeded through genesis `seed_data`, with ids
   from the seed-id list; the namespace ids are the declarations'. Seeded Services, and the other
   seeded abstractions that carry facets, hold the same verbose paths, resolved from the seed's
   names in the same pass. An ambiguous or missing path fails the seed.
+- **Curation goes through the catalog's contract operations**; a Facet Manager is its surface.
+  Restricting writes to curators is the access model's (`2026-10-10-access-model-brief.md`).
 - **A write against a stale catalog is refused.** Two curators editing at once: the second write
-  fails rather than overwrites (Open 4).
+  fails rather than overwrites. How a stale write is detected is the catalog provider's.
+- **A facet does not move.** Its id form is its lineage; a facet wanted in another bucket is a
+  new facet, and the old one is retired.
 - **Renaming** a bucket or facet rewrites its name in the catalog. Records keep their verbose
   paths; their ids still match, and the stale name is only the stored label.
 - **Retiring** a facet removes it from the catalog. Pickers stop offering it; a record that carries
   it still displays its stored name and still matches by id.
 - **A catalog write is validated:** every path is in verbose form and its namespace is declared.
-- `Service`, `Workflow`, `AssetType`, and `Material` carry `facets`. Whether work is in-house or
+- **A bucket or facet name is Title-Case words joined by hyphens,** letters and digits only:
+  `Liquid-Spray`, `Right-of-Way`. One thing per name, never two joined by a conjunction. A catalog
+  write refuses any other name; the Registry grammar stays permissive, since the document store
+  names files. A name displays as stored.
+- `Service`, `Workflow`, `AssetType`, and `Chemical` carry `facets`. Whether work is in-house or
   onsite is marked by a facet, not modeled.
-- **The facet catalog is `front/api/facets.ts`.** Each level implements `RegistryCatalogContract`
+- **The facet catalog is `Facets`, in `front/api/facets.ts`.** It replaces the `api.Facets` CRUD
+  client. Its namespaces are frozen declarations, as `Attachments.namespaces` are. Each level
+  implements `RegistryCatalogContract`
   (`effort/completed/2026-11/2026-11-24-registry-refactor-brief.md`): namespaces over the
   declarations, buckets and facets over the catalog record.
 - Read access is `useFacets(): FacetsState`, a Query State module in `front/app/stores/`
   (`architecture-front.md` §8.4), which reads the catalog record through the facet catalog.
 
-## Governing documents to amend
+## The initial catalog
 
-- **`domain-data-dictionary.md` §5.5:** `Facet` gives way to `FacetCatalog`; the `scheme:code`
-  rules (the reserved `:`, `(scheme, code)` uniqueness, immutable codes, retirement by `active`)
-  give way to the model above.
-- **`domain-data-dictionary.md`**, the `Service` and `Workflow` entries: `facets` holds verbose
-  Registry paths; `AssetType` and `Material` gain `facets`.
-- **`domain-model.md` §3.6:** `Facet` gives way to `FacetCatalog`, referenced by Registry path.
-- **`domain-model.md` §2.1:** "Each Service Category has Workflows suitable for performing
-  services within that category" becomes the filter-then-choose of the vision.
-- **`domain-seed-data.md`:** the initial catalog, in name form.
-- **`project-user-stories.md` §2.1, Workflow seeding:** "Preload an assessment workflow based on
-  the Service type" becomes: the selected Services' facets filter the Workflow library, and the
-  rep chooses.
+The catalog is swarmAg's to grow; the seed gives them a head start. It covers the seeded Services
+and asset types, the material kinds, and the workflows the domain model names, well enough that the
+on-site tap-through works on day one. Buckets stay small enough to tap through. The seed is
+`domain-seed-data.md` §5: the catalog, and the facets the seeded Services and asset types carry.
+`Material/Kind` follows the material kinds of the materials discovery; `Chemical` observes the
+`Material` aspect today.
+
+The named workflows, when authored, carry for example:
+
+- Drone Obstacle Preflight: Aerial, Preflight, Dispensing-Drone, Mapping-Drone, Overhead-Lines.
+- Mesquite Chemical Preparation: Aerial, Mesquite, Herbicide, Adjuvant, Preparation, Mixing.
+- Mesquite Mitigation Procedure: Ground, Brush-Removal, Mesquite, Rangeland, Procedure.
+
+A-CHEM-04 finds the first two; G-MITI-01 finds the third.
+
+## Governing documents
+
+The domain documents describe this model and are the target: `domain-model.md` §2.1 and §3.6,
+`domain-data-dictionary.md` §3 (`facet-path`), §5.5, and the `facets` of AssetType, Chemical,
+Service, and Workflow, `domain-seed-data.md` §5, and `project-user-stories.md` §2.1.
 
 ## What the repository holds
 
@@ -100,21 +132,13 @@ const Workflows: RegistryDeclaration = { id: toId('…'), name: 'Workflows' }
 | `JobPlanAsset`               | junction, `JobPlan` ↔ `Asset`                 | many-to-many: a plan assigns specific assets                |
 | `JobPlanChemical.chemicalId` | `AssociationOne<Chemical>` on an Instantiable | a plan's chemical usage, with amount, unit, and target area |
 
-`Service` and `Workflow` carry `facets` as `scheme:code` strings; the `facets` table is a row per
-facet, unique on `(scheme, code)`, read by `api.Facets` and `useFacets`. All change with this
-brief.
-
-## Open
-
-1. **Facet values.** The namespaces, and the initial buckets and facets each holds.
-2. **Curation.** Who curates the catalog, and through what surface (a Facet Manager)? Every catalog
-   table today allows authenticated writes; restricting writes to curators would be one change
-   across all of them.
-3. **Moving a facet.** A facet's id form is its lineage, so moving it to another bucket changes
-   its canonical form, and records that carry the old path no longer match it. Whether a facet
-   moves, and what becomes of references when it does.
-4. **Stale writes.** How the catalog record is versioned so a stale write is refused: its
-   `updatedAt`, or a version of its own.
+`Service` and `Workflow` carry `facets` as `scheme:code` strings, and `AssetType` and `Chemical`
+carry none; the `facets` table is a row per facet, unique on `(scheme, code)`. The `Facet`
+abstraction, adapter, protocols, and validators (`isFacetRef` included) live in the domain's common
+modules; `api.Facets` is its CRUD client and `useFacets` (`facets-state.ts`) reads it; the Service
+scope defaults `facets` to `[]`. Tests and fixtures use `scheme:code` values (`facet-samples.ts`,
+`facet-api-test.ts`, and facet cases in the service, workflow, list-client, and fixture tests). All
+change with this brief.
 
 ## Design history
 
@@ -125,13 +149,15 @@ brief.
   list.
 - Descriptions were dropped: the namespace and bucket explain a facet, and a facet's name should
   explain itself.
+- A namespace per abstraction was dropped: facets match by id, so a Service's facets could never
+  seed the Workflow picker. Namespaces are aspects that abstractions observe.
 - Namespaces as a domain const-enum were dropped: no domain field is typed by namespace, and the
   declarations are the closed set, as in the document store.
 - Relationship fields on the from side (`{relationship}{Scheme}Facets`) were dropped: the from side
   never stores facets.
 - Facets per Service Category were dropped: a category is a const-enum value that classifies a
   Service; facets are carried by the Service.
-- A `ServiceRequiredMaterialKind` junction was not needed: facets on Material filter the material
+- A `ServiceRequiredMaterialKind` junction was not needed: facets on Chemical filter the chemical
   picker.
 
 _End of Brief_

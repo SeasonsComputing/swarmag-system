@@ -60,14 +60,15 @@ The `domain-model.md` and `domain-data-dictionary.md` go hand-in-hand in mapping
 
 ## 3. Attribute Domains
 
-A string attribute may carry a **Domain**: the kind of string it holds, from a closed set. A table
-shows the Domain column only when one of its attributes has one.
+A string attribute, or a composition of strings, may carry a **Domain**: the kind of string it
+holds, from a closed set. A table shows the Domain column only when one of its attributes has one.
 
-| **Domain**         | **Format**                                |
-| ------------------ | ----------------------------------------- |
-| `email`            | An email address                          |
-| `url (schemes)`    | A URL, with one of the listed schemes     |
-| `document-address` | A document store address, a Registry path |
+| **Domain**         | **Format**                               |
+| ------------------ | ---------------------------------------- |
+| `email`            | An email address (WHATWG)                |
+| `url (schemes)`    | A URL, with one of the listed schemes    |
+| `document-address` | A document store address (Registry path) |
+| `facet-path`       | A facet is a verbose (Registry path)     |
 
 ## 4. Core Standard
 
@@ -183,21 +184,9 @@ Type: **Instantiable**
 
 Attributes: **State**
 
-| **Attribute** | **Type**                                          |
-| ------------- | ------------------------------------------------- |
-| `facets`      | CompositionMany\<string\> (verbose Registry path) |
-
-One record holds the whole catalog, read and written whole. A facet is a Registry path,
-`namespace/bucket/facet`, and the path explains it: `services/Application/Aerial`. Each segment
-of a stored path carries its id and its name. Namespaces are a closed set declared in code, one
-for each abstraction that carries facets; buckets and facets are curated, and a bucket exists while
-a facet is in it.
-
-An abstraction that carries facets stores their verbose paths. Matching compares ids; a display
-prefers the catalog's current name. Renaming a bucket or facet rewrites its name in the catalog,
-and a record's stored name is only its label. Retiring a facet removes it from the catalog: pickers
-no longer offer it, and a record that carries it still shows its stored name. A write against a
-stale catalog is refused.
+| **Attribute** | **Type**                  | **Domain**   |
+| ------------- | ------------------------- | ------------ |
+| `facets`      | CompositionMany\<string\> | `facet-path` |
 
 ## 6. Assets
 
@@ -211,11 +200,11 @@ Type: **Instantiable**
 
 Attributes: **State**
 
-| **Attribute** | **Type**                                          |
-| ------------- | ------------------------------------------------- |
-| `label`       | string                                            |
-| `active`      | boolean                                           |
-| `facets`      | CompositionMany\<string\> (verbose Registry path) |
+| **Attribute** | **Type**                  | **Domain**   |
+| ------------- | ------------------------- | ------------ |
+| `label`       | string                    |              |
+| `active`      | boolean                   |              |
+| `facets`      | CompositionMany\<string\> | `facet-path` |
 
 ### 6.2 AssetStatus
 
@@ -308,7 +297,7 @@ Attributes: **State**
 | `reEntryIntervalHours?` | number                                                                   |                     |
 | `storageLocation?`      | string                                                                   |                     |
 | `sdsUrl?`               | string                                                                   | `url (https, http)` |
-| `facets`                | CompositionMany\<string\> (verbose Registry path)                        |                     |
+| `facets`                | CompositionMany\<string\>                                                | `facet-path`        |
 
 ## 8. Customers
 
@@ -419,13 +408,13 @@ Attributes: **Relations**
 
 Attributes: **State**
 
-| **Attribute**  | **Type**                                          |
-| -------------- | ------------------------------------------------- |
-| `name`         | string                                            |
-| `sku`          | string                                            |
-| `description?` | string                                            |
-| `category`     | ServiceCategory                                   |
-| `facets`       | CompositionMany\<string\> (verbose Registry path) |
+| **Attribute**  | **Type**                  | **Domain**   |
+| -------------- | ------------------------- | ------------ |
+| `name`         | string                    |              |
+| `sku`          | string                    |              |
+| `description?` | string                    |              |
+| `category`     | ServiceCategory           |              |
+| `facets`       | CompositionMany\<string\> | `facet-path` |
 
 ### 9.3 ServiceRequiredAssetType
 
@@ -663,12 +652,12 @@ Attributes: **Relations**
 
 Attributes: **State**
 
-| **Attribute**  | **Type**                                          |
-| -------------- | ------------------------------------------------- |
-| `name`         | string                                            |
-| `description?` | string                                            |
-| `version`      | string                                            |
-| `facets`       | CompositionMany\<string\> (verbose Registry path) |
+| **Attribute**  | **Type**                  | **Domain**   |
+| -------------- | ------------------------- | ------------ |
+| `name`         | string                    |              |
+| `description?` | string                    |              |
+| `version`      | string                    |              |
+| `facets`       | CompositionMany\<string\> | `facet-path` |
 
 ### 11.12 WorkflowTask
 
