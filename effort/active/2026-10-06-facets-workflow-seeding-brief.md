@@ -1,6 +1,6 @@
 # Facets & Workflow Seeding — Brief
 
-**Dispatched 2026-12-03 for ACE review; two amendments follow the reviews.** Selected 2026-11-15 with M-7, where facets on Workflow
+**Dispatched 2026-12-03 for ACE review; amendments follow the reviews and the production review.** Selected 2026-11-15 with M-7, where facets on Workflow
 ride along with the Workflow Template Builder (`2026-11-15-workflow-builder-brief.md`); seeding
 itself is built in M-8. Recorded 2026-10-06 from a CA + AI Architect exploration session; the model
 settled in CA + AI Architect sessions on 2026-11-24 and 2026-11-25. Foundation: it changes the facet
@@ -248,5 +248,28 @@ Settled with the materials brief (`2026-12-04-materials-brief.md`).
 2. **The `Material/Handling` bucket is retired.** Restricted use, aquatic labeling, and licensed
    application are facts of a product's registration, not facets; the seed drops the bucket and its
    facets.
+
+## Amendment — 2026-12-04 — After review of the production
+
+The production works and stage verifies it; its code does not look like the code beside it. Each
+file is rewritten to look like its sibling, keeping its behavior and tests.
+
+1. **`FacetsState` and `AssetTypesState` look like `SessionState`** (`@ux/shell/runtime/session-state.ts`):
+   a `{Name}Store` type, a `{Name}StateContract` whose members are properties
+   (`init: () => Promise<void>`), `/** Reactive storage */` with `[facetsStore, setFacetsStore]`,
+   each operation a named module function with its own doc line, and the singleton a flat map of
+   those functions. State the module keeps lives in its store. Both contracts extend
+   `SessionServiceContract`; `AssetTypesState` gains its store and contract.
+2. **`Facets` looks like `Attachments`** (`front/api/attachments.ts`): `readonly #` fields
+   assigned in a documented constructor; each namespace a named module-private
+   `RegistryDeclaration`, and `namespaces` the list of them, which no caller indexes by position;
+   each level a class of its own with short, documented methods, as each topic is an
+   `AttachmentTopic`. The three levels share one snapshot read once and one guarded save. The
+   public `children(catalog, depth, parent)` goes; `FacetsState` reads through the levels.
+3. **An id is unique in the whole catalog.** Creating with a supplied id returns the node when it
+   is already the parent's child, and refuses with 409 when it exists anywhere else.
+4. **`SessionCoordinator` keeps `#syncSession()`** beside `#applySession()`; the persisted-session
+   read is not inlined into `init()`.
+5. **`api.Facets` is built inline** at its entry, as every domain client in `api.ts` is.
 
 _End of Brief_
