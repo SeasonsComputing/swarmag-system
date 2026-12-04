@@ -14,6 +14,7 @@ PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
 api                          Shared API namespace for UX applications.
 ├ Auth                       Passwordless authentication and session observation.
+├ genesis                    Return this client to a fresh install.
 ├ DocumentStoreAttachments   Attachment stores and clients, included as members.
 │ ├ AttachmentsInbox         Device attachment inbox.
 │ ├ AttachmentsServer        Shared Supabase attachment store.
@@ -105,12 +106,16 @@ import { SessionState } from '@ux/shell/runtime/session-state.ts'
 import { DocumentStoreAttachments } from './docstore-attachments.ts'
 import { DocumentStoreFieldBinder } from './docstore-field-binder.ts'
 import { Facets } from './facets.ts'
+import { genesis } from './genesis.ts'
 import { makeAuthUsers } from './make-auth-users.ts'
 
 /** Shared UX API namespace for authentication, state, and domain clients. */
 export const api = {
   /** Passwordless authentication and session observation. */
   Auth: AuthSupabaseClient,
+
+  /** Return this client to a fresh install. */
+  genesis,
 
   /** Document stores. */
   ...DocumentStoreAttachments,
@@ -228,3 +233,6 @@ export const api = {
     sequence: 'sequence'
   })
 }
+
+/** Install console access. */
+Object.assign(globalThis, { $swarmAg: api })

@@ -607,7 +607,7 @@ changeable. The assessor is often assigned when the assessment is scheduled
 (`project-user-stories.md` §2: "assign assessor/crew"). The picker is built by
 [Account Manager & User Picker — Brief](../completed/2026-10/2026-10-08-account-manager-brief.md).
 
-Picking this up: with roadmap §8 Job Definition.
+**Picking this up:** with roadmap §8 Job Definition.
 
 ### B-29 · Job work records stamp the session user
 
@@ -616,7 +616,7 @@ Picking this up: with roadmap §8 Job Definition.
 The work log entry's `userId` and `JobWork.startedById` record who acted, so they are stamped with
 the session user at write time, with no picker (CA, 2026-10-08).
 
-Picking this up: with roadmap §9 Ops Application.
+**Picking this up:** with roadmap §9 Ops Application.
 
 ## UX
 
@@ -688,6 +688,17 @@ the collapse threshold. The context line is `PanelHeader`'s `contextTitle`; the 
 from `wizard.tsx`.
 
 **Picking this up:** with the next Wizard change.
+
+### B-55 · Ops has no theme of its own
+
+**Observed:** 2026-12-04 · normal
+
+Ops assigns the shared `light` theme (`app-ops/index.html`, `data-theme='light'`). It gets its own
+theme, "Slate": a third `[data-theme='slate']` block in `themes.css` beside `dark` and `light`,
+which Ops assigns in its `index.html`. Creation is delegated to a subagent working from the two
+existing theme blocks; the CA reviews the result on screen.
+
+**Picking this up:** with the Ops app work.
 
 ## Document Storage
 

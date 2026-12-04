@@ -22,12 +22,13 @@ IndexedDbIndex         Index configuration.
 IndexedDb              IndexedDB connection manager.
 ├ registerStore(...)   Register a store, optional key path, and indexes.
 ├ connection(dbKey?)   Return the singleton connection for the configured database.
+├ delete(dbKey?)       Close the cached connection and delete the configured database.
 └ errorToStatus(error) Map standard DOMExceptions to HTTP-style status codes.
 */
 
 import { Config } from '@core/cfg/config.ts'
 import type { Dictionary } from '@core/std'
-import { type IDBPDatabase, openDB } from '@idb'
+import { deleteDB, type IDBPDatabase, openDB } from '@idb'
 
 /** Index declaration applied during database upgrade. */
 export type IndexedDbIndex = {
@@ -92,6 +93,15 @@ export class IndexedDb {
 
     this.#cache[name] = connectionPromise
     return connectionPromise
+  }
+
+  /** Close the cached connection and delete the configured database. */
+  static async delete(dbKey = 'LOCAL_DB_NAME'): Promise<void> {
+    const name = Config.get(dbKey)
+    const cached = this.#cache[name]
+    delete this.#cache[name]
+    await cached?.then(db => db.close(), () => undefined)
+    await deleteDB(name)
   }
 
   /** Add missing stores and indexes without replacing existing stores or records. */
