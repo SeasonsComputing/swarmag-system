@@ -206,5 +206,6 @@ const DrillTable = (
 const EmptyRow = (props: { message: string }): UiComponent => (
   <UiTableRow>
     <UiTableCell>{props.message}</UiTableCell>
+    <UiTableCell />
   </UiTableRow>
 )
