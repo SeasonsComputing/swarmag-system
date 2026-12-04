@@ -205,7 +205,8 @@ type Transport = {
   fail: string | undefined
 }
 
-const assetType = (label: string, active: boolean): AssetType => instantiable({ label, active })
+const assetType = (label: string, active: boolean): AssetType =>
+  instantiable({ label, active, facets: [] })
 
 // Isolate transport while exercising the production SDK, clients, scopes, and save delegate.
 const withTransport = async (run: (test: Transport) => Promise<void>): Promise<void> => {

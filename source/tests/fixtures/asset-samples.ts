@@ -49,48 +49,56 @@ const ASSET_TYPES: AssetType[] = [{
   id: TRANSPORT_TRUCK_TYPE_ID,
   label: 'Transport Truck',
   active: true,
+  facets: [],
   createdAt: toWhen('2024-11-01T00:00:00Z'),
   updatedAt: toWhen('2025-01-01T00:00:00Z')
 }, {
   id: SKIDSTEER_TYPE_ID,
   label: 'Skidsteer Vehicle',
   active: true,
+  facets: [],
   createdAt: toWhen('2024-11-01T00:00:00Z'),
   updatedAt: toWhen('2025-01-01T00:00:00Z')
 }, {
   id: TOOLCAT_TYPE_ID,
   label: 'Toolcat Vehicle',
   active: true,
+  facets: [],
   createdAt: toWhen('2024-11-01T00:00:00Z'),
   updatedAt: toWhen('2025-01-01T00:00:00Z')
 }, {
   id: VEHICLE_ATTACHMENT_TYPE_ID,
   label: 'Vehicle Tool Attachment',
   active: true,
+  facets: [],
   createdAt: toWhen('2024-11-01T00:00:00Z'),
   updatedAt: toWhen('2025-01-01T00:00:00Z')
 }, {
   id: MAPPING_DRONE_TYPE_ID,
   label: 'Mapping Drone',
   active: true,
+  facets: [],
   createdAt: toWhen('2024-11-01T00:00:00Z'),
   updatedAt: toWhen('2025-01-01T00:00:00Z')
 }, {
   id: DISPENSING_DRONE_TYPE_ID,
   label: 'Dispensing Drone',
   active: true,
+  facets: [],
   createdAt: toWhen('2024-11-01T00:00:00Z'),
   updatedAt: toWhen('2025-01-01T00:00:00Z')
 }, {
   id: SPRAY_TANK_TYPE_ID,
   label: 'Drone Spray Tank',
   active: true,
+  facets: [],
   createdAt: toWhen('2024-11-01T00:00:00Z'),
   updatedAt: toWhen('2025-01-01T00:00:00Z')
 }, {
   id: GRANULAR_HOPPER_TYPE_ID,
   label: 'Drone Granular Hopper',
   active: true,
+  facets: [],
   createdAt: toWhen('2024-11-01T00:00:00Z'),
   updatedAt: toWhen('2025-01-01T00:00:00Z')
 }]

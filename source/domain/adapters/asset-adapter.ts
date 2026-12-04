@@ -22,7 +22,8 @@ import { NoteAdapter } from '@domain/adapters/common-adapter.ts'
 export const AssetTypeAdapter = makeAdapter<AssetType>({
   ...InstantiableAdapt,
   label: ['label'],
-  active: ['active']
+  active: ['active'],
+  facets: ['facets']
 })
 
 /** Deserialize/Serialize Asset. */

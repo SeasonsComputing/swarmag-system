@@ -22,7 +22,8 @@ import {
   expectConstEnum,
   expectId,
   expectNonEmptyString,
-  expectValid
+  expectValid,
+  isNonEmptyString
 } from '@core/std'
 import type { ExpectResult } from '@core/std'
 import { ASSET_STATUSES } from '@domain/abstractions/asset.ts'
@@ -38,7 +39,8 @@ import { isNote } from '@domain/validators/common-validator.ts'
 export const validateAssetTypeCreate = (input: AssetTypeCreate): ExpectResult =>
   expectValid(
     expectNonEmptyString(input.label, 'label'),
-    expectBoolean(input.active, 'active')
+    expectBoolean(input.active, 'active'),
+    expectCompositionMany(input.facets, 'facets', isNonEmptyString)
   )
 
 /** Validate AssetTypeUpdate payloads. */
@@ -46,7 +48,8 @@ export const validateAssetTypeUpdate = (input: AssetTypeUpdate): ExpectResult =>
   expectValid(
     expectId(input.id, 'id'),
     expectNonEmptyString(input.label, 'label', true),
-    expectBoolean(input.active, 'active', true)
+    expectBoolean(input.active, 'active', true),
+    expectCompositionMany(input.facets, 'facets', isNonEmptyString, true)
   )
 
 /** Validate AssetCreate payloads. */

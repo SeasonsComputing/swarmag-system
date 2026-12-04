@@ -88,16 +88,9 @@ Deno.test('fixture integrity: shared questions include labels and values', () =>
   }
 })
 
-Deno.test('fixture integrity: facet fixtures carry reserved-free keys and unique pairs', () => {
-  const seen = new StringSet()
-  for (const facet of FacetSamples.all) {
-    assert(isId(facet.id))
-    assert(facet.scheme.length > 0 && !facet.scheme.includes(':'))
-    assert(facet.code.length > 0 && !facet.code.includes(':'))
-    assert(facet.label.length > 0)
-    assertEquals(typeof facet.active, 'boolean')
-    const ref = `${facet.scheme}:${facet.code}`
-    assert(!seen.has(ref))
-    seen.add(ref)
+Deno.test('fixture integrity: facet catalog paths are unique', () => {
+  for (const catalog of FacetSamples.all) {
+    assert(isId(catalog.id))
+    assertEquals(new StringSet(catalog.facets).size, catalog.facets.length)
   }
 })

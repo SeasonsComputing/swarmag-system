@@ -25,9 +25,9 @@ Uploads          Document lifecycle over an injected inbox/server pair.
 └ get            Read metadata with the same fallback rule.
 */
 
-import { notValid, toId } from '@core/std'
+import { notValid, Registry, toId } from '@core/std'
 import type { Id } from '@core/std'
-import { ApiError, Registry } from '@core/stdx'
+import { ApiError } from '@core/stdx'
 import type {
   ApiDocumentStoreContract,
   BucketId,

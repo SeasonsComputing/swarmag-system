@@ -79,6 +79,7 @@ const chemical = (): Chemical =>
   instantiable<Chemical>({
     name: 'Reference chemical',
     usage: 'herbicide',
+    facets: [],
     signalWord: 'caution',
     restrictedUse: true,
     reEntryIntervalHours: 24,

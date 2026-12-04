@@ -11,7 +11,7 @@ import { Uploads } from '@core/cli/docstore-uploads.ts'
 import { IndexedDbDocumentProvider } from '@core/cli/indexeddb-docstore-provider.ts'
 import { id, ValidatorError } from '@core/std'
 import type { Id } from '@core/std'
-import { ApiError, toDocumentId } from '@core/stdx'
+import { ApiError, DocumentIdentities } from '@core/stdx'
 import type { Attachment, Note } from '@domain/abstractions/common.ts'
 import { AttachmentFormats } from '@front/api/attachment-formats.ts'
 import { Attachments as AttachmentsClass } from '@front/api/attachments.ts'
@@ -127,7 +127,7 @@ Deno.test('attachment recognition goes by extension through the format table', (
 
 /** Wait until a chosen document's upload task has cleared or failed. */
 const settled = async (attachment: Attachment): Promise<void> => {
-  const key = `upload:${toDocumentId(attachment.documentAddress).entry}`
+  const key = `upload:${DocumentIdentities.from(attachment.documentAddress).entry}`
   for (let tries = 0; tries < 500; tries++) {
     const task = BackgroundTasks.store[key]
     if (task === undefined || task.phase === 'failed') return
@@ -138,7 +138,7 @@ const settled = async (attachment: Attachment): Promise<void> => {
 
 /** Whether a minted document id is still in this inbox's staging. */
 const isStaging = async (attachment: Attachment): Promise<boolean> => {
-  const minted = toDocumentId(attachment.documentAddress).entry
+  const minted = DocumentIdentities.from(attachment.documentAddress).entry
   for (const namespace of await Inbox.namespace.list()) {
     if (namespace.name !== 'Staging') continue
     for (const bucket of await Inbox.bucket.list(namespace.id)) {
@@ -158,20 +158,20 @@ const noteOf = (attachment: Attachment): Note => ({
 
 Deno.test('a chosen file is a staged row at once; Save gives it the placed address', async () => {
   const row = Attachments.stage(new File(['%PDF-body'], 'order.pdf', { type: 'text/html' }))
-  const pending = toDocumentId(row.documentAddress)
+  const pending = DocumentIdentities.from(row.documentAddress)
   assertEquals(row.contentType, 'application/pdf')
   assert(Delivery.isStaged(pending))
   assertEquals(row.documentAddress, Delivery.stagedAddress(pending.entry))
   const owner = id()
   const placed = Attachments.Customers.address(owner, [noteOf(row)])
   const reference = placed[0].attachments[0]
-  const target = toDocumentId(reference.documentAddress)
+  const target = DocumentIdentities.from(reference.documentAddress)
   assertEquals(target.bucket, owner)
   assertEquals(target.entry, pending.entry)
   assertEquals(Attachments.Customers.address(owner, placed), placed)
   assertEquals(Attachments.Customers.address(undefined, [noteOf(row)])[0].attachments, [])
   const library = Attachments.Chemicals.address(undefined, [noteOf(row)])[0].attachments[0]
-  assertEquals(toDocumentId(library.documentAddress).entry, pending.entry)
+  assertEquals(DocumentIdentities.from(library.documentAddress).entry, pending.entry)
   Attachments.reset([pending.entry])
   Attachments.Customers.address(owner, [noteOf(row)])
   await new Promise(resolve => setTimeout(resolve, 20))
@@ -190,9 +190,9 @@ Deno.test('a chosen file is a staged row at once; Save gives it the placed addre
 Deno.test('links use inbox first, server on not-found, and propagate other failures', async () => {
   const row = Attachments.stage(new File(['hello'], 'hello.txt'))
   const placed = Attachments.Users.address(id(), [noteOf(row)])[0].attachments[0]
-  Attachments.release([toDocumentId(row.documentAddress).entry])
+  Attachments.release([DocumentIdentities.from(row.documentAddress).entry])
   await settled(row)
-  const node = toDocumentId(placed.documentAddress)
+  const node = DocumentIdentities.from(placed.documentAddress)
   const first = await Attachments.link(placed)
   assertEquals(await (await fetch(first.url)).text(), 'hello')
   const ns = await Server.namespace.create('Users', node.namespace)
@@ -255,10 +255,10 @@ Deno.test('a create leaves out new owner attachments, then adds them; placing fo
   assertEquals(writes.length, 2)
   assertEquals(writes[0].notes[0].attachments, [])
   const placed = saved.notes[0].attachments[0]
-  assertEquals(toDocumentId(placed.documentAddress).bucket, saved.id)
+  assertEquals(DocumentIdentities.from(placed.documentAddress).bucket, saved.id)
   assertEquals(reconciled()!.notes, saved.notes)
   await settled(row)
-  assertEquals((await Inbox.document.get(toDocumentId(placed.documentAddress))).count, 5)
+  assertEquals((await Inbox.document.get(DocumentIdentities.from(placed.documentAddress))).count, 5)
 })
 
 Deno.test('an update writes placed addresses once', async () => {
@@ -268,7 +268,10 @@ Deno.test('an update writes placed addresses once', async () => {
   const row = await save.stage(new File(['%PDF-'], 'update.pdf'))
   const saved = await save.update(existing, { notes: [noteOf(row)] })
   assertEquals(writes.length, 1)
-  assertEquals(toDocumentId(saved.notes[0].attachments[0].documentAddress).bucket, existing.id)
+  assertEquals(
+    DocumentIdentities.from(saved.notes[0].attachments[0].documentAddress).bucket,
+    existing.id
+  )
   await settled(row)
 })
 
@@ -287,7 +290,7 @@ Deno.test('a failed completion retries the same record and places once', async (
   assertEquals(saved.id, persisted)
   assertEquals(writes.length, 2)
   await settled(row)
-  const target = toDocumentId(saved.notes[0].attachments[0].documentAddress)
+  const target = DocumentIdentities.from(saved.notes[0].attachments[0].documentAddress)
   assertEquals((await Inbox.document.get(target)).count, 5)
 })
 
@@ -303,7 +306,7 @@ Deno.test('cancel before a write discards staging; after an attempt staging rema
   const cancelled = await save.stage(new File(['cancel'], 'cancel.txt'))
   await save.discard()
   assert(!(await isStaging(cancelled)))
-  const key = `upload:${toDocumentId(cancelled.documentAddress).entry}`
+  const key = `upload:${DocumentIdentities.from(cancelled.documentAddress).entry}`
   assertEquals(BackgroundTasks.store[key], undefined)
   const attempted = makeAttachmentSave(spec, Attachments)
   const retained = await attempted.stage(new File(['retain'], 'retain.txt'))

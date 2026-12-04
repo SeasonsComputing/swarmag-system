@@ -23,7 +23,7 @@ Deno.test({
     await import('@tests/config/stage-config.ts')
     const { StageSession } = await import('@tests/fixtures/stage-session.ts')
     const store = new DocumentStore(
-      new SupabaseDocumentProvider(Supabase.client, 'ATTACHMENTS_SERVER_ROOT'),
+      new SupabaseDocumentProvider('ATTACHMENTS_SERVER_ROOT'),
       {
         linkLifetime: 5000
       }

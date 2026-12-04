@@ -23,6 +23,7 @@ import type { Note } from '@domain/abstractions/common.ts'
 export type AssetType = Instantiable & {
   label: string
   active: boolean
+  facets: CompositionMany<string>
 }
 
 /** Allowed asset status values. */

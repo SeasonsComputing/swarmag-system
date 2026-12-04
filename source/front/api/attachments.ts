@@ -41,10 +41,10 @@ AttachmentTopic  Placement for one topic's notes.
 */
 
 import type { Uploads } from '@core/cli/docstore-uploads.ts'
-import { immutable, notValid, toId, when } from '@core/std'
-import type { Id } from '@core/std'
-import { ApiError, Registry, toDocumentId } from '@core/stdx'
-import type { ApiDocumentStoreContract, BucketId, DocumentLink, RegistryDeclaration } from '@core/stdx'
+import { immutable, notValid, Registry, toId, when } from '@core/std'
+import type { Id, RegistryDeclaration } from '@core/std'
+import { ApiError, DocumentIdentities } from '@core/stdx'
+import type { ApiDocumentStoreContract, BucketId, DocumentLink } from '@core/stdx'
 import type { Attachment, AttachmentKind, Note } from '@domain/abstractions/common.ts'
 import { AttachmentFormats } from './attachment-formats.ts'
 import { UploadTask } from './upload-task.ts'
@@ -175,13 +175,13 @@ export class Attachments {
 
   /** Mint a link to an attachment from whichever store holds it. */
   async link(attachment: Attachment): Promise<DocumentLink> {
-    const node = toDocumentId(attachment.documentAddress)
+    const node = DocumentIdentities.from(attachment.documentAddress)
     return await this.#uploads.link(node)
   }
 
   /** An attachment's size in bytes, from its store's metadata. */
   async size(attachment: Attachment): Promise<number> {
-    const node = toDocumentId(attachment.documentAddress)
+    const node = DocumentIdentities.from(attachment.documentAddress)
     return (await this.#uploads.get(node)).count
   }
 
@@ -263,7 +263,7 @@ export class AttachmentTopic {
     return notes.map(note => ({
       ...note,
       attachments: note.attachments.flatMap(attachment => {
-        const node = toDocumentId(attachment.documentAddress)
+        const node = DocumentIdentities.from(attachment.documentAddress)
         if (!this.#uploads.isStaged(node)) return [{ ...attachment }]
         if (bucket === undefined) return []
         this.#destine(node.entry, bucket)

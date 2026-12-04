@@ -19,7 +19,7 @@ ServiceAssetTypes       Inline membership control and catalog feedback.
 */
 
 import type { Id } from '@core/std'
-import { ASSET_TYPES_QUERY_KEY, useAssetTypes } from '@front/app/stores/asset-types-state.ts'
+import { ASSET_TYPES_QUERY_KEY, AssetTypesState } from '@front/app/stores/asset-types-state.ts'
 import { Show } from '@solid-js'
 import { createQuery } from '@tanstack/solid-query'
 import { UiAlert, UiLayout, UiMultiSelect } from '@ux/ui'
@@ -35,7 +35,7 @@ export type ServiceAssetTypesProps = {
 
 /** Resolve original references and offer stable, label-sorted choices. */
 export const ServiceAssetTypes = (props: ServiceAssetTypesProps): UiComponent => {
-  const catalog = useAssetTypes()
+  const catalog = AssetTypesState
   const stored = createQuery(() => ({
     queryKey: [...ASSET_TYPES_QUERY_KEY, 'service-stored', props.stored],
     queryFn: () => resolveServiceAssetTypes(props.stored, catalog.records()),

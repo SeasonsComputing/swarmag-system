@@ -29,14 +29,9 @@ IndexedDbDocumentProvider               Browser persistence over validated linea
 
 import { IndexedDb } from '@core/db/indexeddb.ts'
 import { when } from '@core/std'
-import type { Id, When } from '@core/std'
+import type { Id, RegistryLineage, When } from '@core/std'
 import { ApiError } from '@core/stdx'
-import type {
-  DeleteResult,
-  DocumentProviderContract,
-  LineageMetadata,
-  RegistryLineage
-} from '@core/stdx'
+import type { DeleteResult, DocumentProviderContract, LineageMetadata } from '@core/stdx'
 import type { DBSchema, IDBPDatabase, IDBPTransaction } from '@idb'
 
 /** Provider over the browser's IndexedDB; every operation is one transaction over both stores. */
@@ -44,7 +39,11 @@ export class IndexedDbDocumentProvider implements DocumentProviderContract {
   /** Requested once without awaiting; refusal or rejection leaves best-effort storage. */
   #persistence: Promise<boolean> | undefined
 
-  constructor(private readonly dbKey: string) {
+  readonly #dbKey: string
+
+  /** Register the Nodes and Content stores in the database its key names. */
+  constructor(dbKey: string) {
+    this.#dbKey = dbKey
     IndexedDb.registerStore('Nodes', {
       keyPath: 'lineage',
       indexes: { parent: { keyPath: 'parent' }, parentName: { keyPath: ['parent', 'name'] } }
@@ -60,7 +59,7 @@ export class IndexedDbDocumentProvider implements DocumentProviderContract {
     let tx: DocumentTransaction<Mode> | undefined
     try {
       this.#persistence ??= navigator.storage.persist().catch(() => false)
-      const db = await IndexedDb.connection(this.dbKey) as IDBPDatabase<DocumentDatabase>
+      const db = await IndexedDb.connection(this.#dbKey) as IDBPDatabase<DocumentDatabase>
       tx = db.transaction(['Nodes', 'Content'], mode)
       const result = await operation(tx)
       await tx.done

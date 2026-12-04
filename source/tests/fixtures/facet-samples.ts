@@ -13,33 +13,27 @@ Shared classification catalog for adapter and validation tests.
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
 FacetSamples  Shared fixture samples.
-├ aerialSpray             Service facet with a path-like code.
-│ ├ Instantiable           Inherited Instantiable fields.
-│ ├ scheme                 Classification scheme.
-│ ├ code                   Classification code.
-│ ├ label                  Display label.
-│ ├ description            Optional descriptive text.
-│ └ active                 Catalog availability.
+├ aerialSpray             Catalog containing a sample facet.
 └ all                     All facet records.
 */
 
 import { id, toWhen } from '@core/std'
-import type { Facet } from '@domain/abstractions/common.ts'
+import type { FacetCatalog } from '@domain/abstractions/common.ts'
 
-/** A path-like code whose slash carries no matching semantics. */
-const AerialSpray: Facet = {
+/** Catalog containing a sample facet. */
+const AerialSpray: FacetCatalog = {
   id: id(),
-  scheme: 'service',
-  code: 'aerial/spray',
-  label: 'Aerial spray',
-  description: 'Classification for aerial spraying workflows.',
-  active: true,
+  facets: [
+    'id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/'
+    + 'id:01a23e4e-c4d7-7720-b89c-26e7203387bc:Method/'
+    + 'id:01a23e4e-c4d7-7a33-a042-9a551a322a0b:Aerial'
+  ],
   createdAt: toWhen('2026-10-06T00:00:00Z'),
   updatedAt: toWhen('2026-10-06T00:00:00Z')
 }
 
 /** Every facet fixture, for integrity checks. */
-const ALL: readonly Facet[] = [AerialSpray]
+const ALL: readonly FacetCatalog[] = [AerialSpray]
 
 /** Shared fixture samples. */
 export const FacetSamples = {

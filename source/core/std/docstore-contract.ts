@@ -14,10 +14,11 @@ IDENTITIES
 ───────────────────────────────────────────────────────────────────────────────
 NamespaceId, BucketId, DocumentId  Exact-level nominal identities.
 NodeId                             Any level's identity.
-namespaceIdentity(lineage)         Construct a namespace identity.
-bucketIdentity(lineage)            Construct a bucket identity.
-documentIdentity(lineage)          Construct a document identity.
-toDocumentId(reference)            Read a reference without a lookup.
+DocumentIdentities                 Produce exact-level document store identities.
+├ namespace                        Construct a namespace identity.
+├ bucket                           Construct a bucket identity.
+├ document                         Construct a document identity.
+└ from                             Read a stored reference without a lookup.
 
 METADATA
 ───────────────────────────────────────────────────────────────────────────────
@@ -108,25 +109,29 @@ export type DocumentId = NominalType<
 /** Identities of the three node levels. */
 export type NodeId = NamespaceId | BucketId | DocumentId
 
-/** Construct a namespace identity from provider lineage; for the core/cli kernel. */
-export const namespaceIdentity = (node: RegistryLineage): NamespaceId =>
-  ({ namespace: node.namespace }) as NamespaceId
+/** Exact-level document identities, from lineage or a stored reference. */
+export const DocumentIdentities = {
+  /** Construct a namespace identity from provider lineage. */
+  namespace: (node: RegistryLineage): NamespaceId => ({ namespace: node.namespace }) as NamespaceId,
 
-/** Construct a bucket identity from provider lineage; for the core/cli kernel. */
-export const bucketIdentity = (node: RegistryLineage): BucketId =>
-  ({ namespace: node.namespace, bucket: node.bucket }) as BucketId
+  /** Construct a bucket identity from provider lineage. */
+  bucket: (node: RegistryLineage): BucketId =>
+    ({ namespace: node.namespace, bucket: node.bucket }) as BucketId,
 
-/** Construct a document identity from validated lineage; for the core/cli kernel. */
-export const documentIdentity = (node: RegistryLineage): DocumentId =>
-  ({ namespace: node.namespace, bucket: node.bucket, entry: node.entry }) as DocumentId
+  /** Construct a document identity from validated lineage. */
+  document: (node: RegistryLineage): DocumentId =>
+    ({ namespace: node.namespace, bucket: node.bucket, entry: node.entry }) as DocumentId,
 
-/** Convert a three-level id or verbose reference to a DocumentId without a lookup. */
-export const toDocumentId = (reference: string | RegistryPath): DocumentId => {
-  const lineage = Registry.lineage(typeof reference === 'string' ? Registry.parse(reference) : reference)
-  if (lineage.bucket === undefined || lineage.entry === undefined) {
-    return notValid('Document reference requires three id segments')
+  /** Convert a three-level id or verbose reference without a lookup. */
+  from: (reference: string | RegistryPath): DocumentId => {
+    const lineage = Registry.lineage(
+      typeof reference === 'string' ? Registry.parse(reference) : reference
+    )
+    if (lineage.bucket === undefined || lineage.entry === undefined) {
+      return notValid('Document reference requires three id segments')
+    }
+    return DocumentIdentities.document(lineage)
   }
-  return documentIdentity(lineage)
 }
 
 // ────────────────────────────────────────────────────────────────────────────

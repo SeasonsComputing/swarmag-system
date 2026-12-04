@@ -36,5 +36,6 @@ export const ChemicalAdapter = makeAdapter<Chemical>({
   restrictedUse: ['restricted_use'],
   reEntryIntervalHours: ['re_entry_interval_hours'],
   storageLocation: ['storage_location'],
-  sdsUrl: ['sds_url']
+  sdsUrl: ['sds_url'],
+  facets: ['facets']
 })

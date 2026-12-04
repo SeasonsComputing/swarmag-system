@@ -12,8 +12,8 @@ race between its empty check and marker removal. No SQL writes Storage metadata.
 
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
-SupabaseDocumentProvider      DocumentProviderContract over an injected client.
-├ constructor(client, rootKey) Bind a lazy client and the root its key names.
+SupabaseDocumentProvider      DocumentProviderContract over the Supabase client.
+├ constructor(rootKey)        Bind the root its key names.
 ├ get                         Read metadata and count children.
 ├ find                        Match names within a parent.
 ├ list                        Read direct children, excluding markers.
@@ -26,31 +26,23 @@ SupabaseDocumentProvider      DocumentProviderContract over an injected client.
 
 import { Supabase } from '@core/db/supabase.ts'
 import { isDictionary, isId, toId, toWhen, when } from '@core/std'
-import type { When } from '@core/std'
+import type { RegistryLineage, When } from '@core/std'
 import { ApiError } from '@core/stdx'
-import type {
-  DeleteResult,
-  DocumentProviderContract,
-  LineageMetadata,
-  RegistryLineage
-} from '@core/stdx'
-import type { SupabaseClient } from '@supabase/client'
+import type { DeleteResult, DocumentProviderContract, LineageMetadata } from '@core/stdx'
 
 /** Logical nodes stored beneath one provisioned native Storage root. */
 export class SupabaseDocumentProvider implements DocumentProviderContract {
-  readonly #client: () => SupabaseClient
-
   readonly #root: string
 
-  constructor(client: () => SupabaseClient, rootKey: string) {
-    this.#client = client
+  /** Bind the provisioned Storage root its configuration key names. */
+  constructor(rootKey: string) {
     this.#root = Supabase.storageRoot(rootKey)
   }
 
   /** Read exact metadata, deriving counts from paginated direct children. */
   async get(node: RegistryLineage): Promise<LineageMetadata> {
     const info = readStorageInfo(
-      unwrap(await this.#client().storage.from(this.#root).info(objectKey(node)))
+      unwrap(await Supabase.client().storage.from(this.#root).info(objectKey(node)))
     )
     return {
       lineage: node,
@@ -98,7 +90,7 @@ export class SupabaseDocumentProvider implements DocumentProviderContract {
       if (!(error instanceof ApiError) || error.status !== 404) throw error
     }
     const content = node.entry === undefined ? new Blob([], { type: 'text/plain' }) : body!
-    const result = await this.#client().storage.from(this.#root).upload(objectKey(node), content, {
+    const result = await Supabase.client().storage.from(this.#root).upload(objectKey(node), content, {
       contentType: content.type,
       metadata: { name },
       upsert: false
@@ -111,14 +103,14 @@ export class SupabaseDocumentProvider implements DocumentProviderContract {
   async update(node: RegistryLineage, name: string): Promise<LineageMetadata> {
     const before = await this.get(node)
     const info = readStorageInfo(
-      unwrap(await this.#client().storage.from(this.#root).info(objectKey(node)))
+      unwrap(await Supabase.client().storage.from(this.#root).info(objectKey(node)))
     )
     const metadata = { ...info.metadata, name }
     const encoded = btoa(
       Array.from(new TextEncoder().encode(JSON.stringify(metadata)), byte => String.fromCharCode(byte))
         .join('')
     )
-    const response = await Supabase.storageRequest(this.#client(), 'object/copy', {
+    const response = await Supabase.storageRequest(Supabase.client(), 'object/copy', {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-upsert': 'true', 'x-metadata': encoded },
       body: JSON.stringify({
@@ -148,13 +140,13 @@ export class SupabaseDocumentProvider implements DocumentProviderContract {
     ) {
       throw new ApiError('Only empty document containers can be deleted', 409)
     }
-    unwrap(await this.#client().storage.from(this.#root).remove([objectKey(node)]))
+    unwrap(await Supabase.client().storage.from(this.#root).remove([objectKey(node)]))
     return { id: node.entry ?? node.bucket ?? node.namespace, deletedAt: when() }
   }
 
   /** Download bytes with their stored content type. */
   async read(node: RegistryLineage): Promise<Blob> {
-    return unwrap(await this.#client().storage.from(this.#root).download(objectKey(node)))
+    return unwrap(await Supabase.client().storage.from(this.#root).download(objectKey(node)))
   }
 
   /** Floor the remaining lifetime so signing never extends the kernel's expiry. */
@@ -162,7 +154,7 @@ export class SupabaseDocumentProvider implements DocumentProviderContract {
     const seconds = Math.floor((Date.parse(expiresAt) - Date.now()) / 1000)
     if (seconds <= 0) throw new ApiError('Document link expired before issuance completed', 410)
     return unwrap(
-      await this.#client().storage.from(this.#root).createSignedUrl(
+      await Supabase.client().storage.from(this.#root).createSignedUrl(
         objectKey(node),
         seconds
       )
@@ -171,14 +163,14 @@ export class SupabaseDocumentProvider implements DocumentProviderContract {
 
   /** Read a marker to verify existence without recursively counting its children. */
   async #marker(node: RegistryLineage): Promise<void> {
-    unwrap(await this.#client().storage.from(this.#root).info(objectKey(node)))
+    unwrap(await Supabase.client().storage.from(this.#root).info(objectKey(node)))
   }
 
   async #entries(node: RegistryLineage | null): Promise<{ name: string }[]> {
     const entries: { name: string }[] = []
     for (let offset = 0;; offset += PAGE_SIZE) {
       const page = unwrap(
-        await this.#client().storage.from(this.#root).list(
+        await Supabase.client().storage.from(this.#root).list(
           node === null ? '' : node.bucket === undefined
             ? node.namespace
             : `${node.namespace}/${node.bucket}`,

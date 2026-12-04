@@ -6,19 +6,19 @@
 
 PURPOSE
 ───────────────────────────────────────────────────────────────────────────────
-Defines create and update protocol payload shapes for Facet.
+Defines create and update protocol payload shapes for FacetCatalog.
 
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
-FacetCreate  Create payload for Facet.
-FacetUpdate  Update payload for Facet.
+FacetCatalogCreate  Create payload for FacetCatalog.
+FacetCatalogUpdate  Update payload for FacetCatalog.
 */
 
 import type { CreateFromInstantiable, UpdateFromInstantiable } from '@core/std'
-import type { Facet } from '@domain/abstractions/common.ts'
+import type { FacetCatalog } from '@domain/abstractions/common.ts'
 
-/** Create payload for Facet. */
-export type FacetCreate = CreateFromInstantiable<Facet>
+/** Create payload for FacetCatalog. */
+export type FacetCatalogCreate = CreateFromInstantiable<FacetCatalog>
 
-/** Update payload for Facet. */
-export type FacetUpdate = UpdateFromInstantiable<Facet>
+/** Update payload for FacetCatalog. */
+export type FacetCatalogUpdate = UpdateFromInstantiable<FacetCatalog>

@@ -87,6 +87,7 @@ Deno.test('Chemical client enforces validators before dispatch', async () => {
       api.Chemicals.create({
         name: '',
         usage: 'herbicide',
+        facets: [],
         signalWord: 'none',
         restrictedUse: false,
         labels: [],

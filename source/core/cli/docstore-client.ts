@@ -19,9 +19,9 @@ DocumentStore                            Storage-neutral document kernel.
 └ document                               Document operations.
 */
 
-import { id, toWhen, ValidatorError } from '@core/std'
-import type { Id } from '@core/std'
-import { ApiError, bucketIdentity, documentIdentity, namespaceIdentity, Registry } from '@core/stdx'
+import { id, Registry, toWhen, ValidatorError } from '@core/std'
+import type { Id, RegistryLineage } from '@core/std'
+import { ApiError, DocumentIdentities } from '@core/stdx'
 import type {
   ApiDocumentStoreContract,
   BucketId,
@@ -34,8 +34,7 @@ import type {
   NamespaceId,
   NodeId,
   NodeMetadata,
-  RegistryCatalogContract,
-  RegistryLineage
+  RegistryCatalogContract
 } from '@core/stdx'
 
 /** Document hierarchy over a provider; link lifetime is in milliseconds. */
@@ -44,7 +43,10 @@ export class DocumentStore implements ApiDocumentStoreContract {
   readonly bucket: ApiDocumentStoreContract['bucket']
   readonly document: ApiDocumentStoreContract['document']
 
-  constructor(provider: DocumentProviderContract, settings: { linkLifetime: number }) {
+  constructor(
+    provider: DocumentProviderContract,
+    settings: { linkLifetime: number }
+  ) {
     const { linkLifetime } = settings
 
     /** A provider's metadata with its lineage produced as this level's nominal identity. */
@@ -107,27 +109,27 @@ export class DocumentStore implements ApiDocumentStoreContract {
     }
 
     this.namespace = {
-      ...common<NamespaceId, void>(1, namespaceIdentity),
+      ...common<NamespaceId, void>(1, DocumentIdentities.namespace),
       async create(name: string, suppliedId?: Id): Promise<NodeMetadata<NamespaceId>> {
         readDocumentStoreName(name)
         return metadata(
           await provider.create({ namespace: suppliedId ?? id() }, name),
-          namespaceIdentity
+          DocumentIdentities.namespace
         )
       }
     }
     this.bucket = {
-      ...common<BucketId, NamespaceId>(2, bucketIdentity),
+      ...common<BucketId, NamespaceId>(2, DocumentIdentities.bucket),
       async create(parent: NamespaceId, name: string, suppliedId?: Id): Promise<NodeMetadata<BucketId>> {
         readDocumentStoreName(name)
         return metadata(
           await provider.create(childLineage(parent, suppliedId ?? id()), name),
-          bucketIdentity
+          DocumentIdentities.bucket
         )
       }
     }
     this.document = {
-      ...common<DocumentId, BucketId>(3, documentIdentity),
+      ...common<DocumentId, BucketId>(3, DocumentIdentities.document),
       async create(
         parent: BucketId,
         name: string,
@@ -136,7 +138,7 @@ export class DocumentStore implements ApiDocumentStoreContract {
       ): Promise<NodeMetadata<DocumentId>> {
         readDocumentStoreName(name)
         const node = childLineage(parent, suppliedId ?? id())
-        return metadata(await provider.create(node, name, body), documentIdentity)
+        return metadata(await provider.create(node, name, body), DocumentIdentities.document)
       },
       async read(node: DocumentId): Promise<Blob> {
         return await provider.read(node)

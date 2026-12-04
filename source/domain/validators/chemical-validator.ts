@@ -23,7 +23,8 @@ import {
   expectNonEmptyString,
   expectPositiveNumber,
   expectValid,
-  isDictionary
+  isDictionary,
+  isNonEmptyString
 } from '@core/std'
 import type { ExpectResult } from '@core/std'
 import { CHEMICAL_SIGNAL_WORDS, CHEMICAL_USAGES } from '@domain/abstractions/chemical.ts'
@@ -43,7 +44,8 @@ export const validateChemicalCreate = (input: ChemicalCreate): ExpectResult =>
     expectBoolean(input.restrictedUse, 'restrictedUse'),
     expectPositiveNumber(input.reEntryIntervalHours, 'reEntryIntervalHours', true),
     expectNonEmptyString(input.storageLocation, 'storageLocation', true),
-    expectNonEmptyString(input.sdsUrl, 'sdsUrl', true)
+    expectNonEmptyString(input.sdsUrl, 'sdsUrl', true),
+    expectCompositionMany(input.facets, 'facets', isNonEmptyString)
   )
 
 /** Validate ChemicalUpdate payloads. */
@@ -59,7 +61,8 @@ export const validateChemicalUpdate = (input: ChemicalUpdate): ExpectResult =>
     expectBoolean(input.restrictedUse, 'restrictedUse', true),
     expectPositiveNumber(input.reEntryIntervalHours, 'reEntryIntervalHours', true),
     expectNonEmptyString(input.storageLocation, 'storageLocation', true),
-    expectNonEmptyString(input.sdsUrl, 'sdsUrl', true)
+    expectNonEmptyString(input.sdsUrl, 'sdsUrl', true),
+    expectCompositionMany(input.facets, 'facets', isNonEmptyString, true)
   )
 
 /** Guard for ChemicalLabel values. */

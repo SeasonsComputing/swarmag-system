@@ -48,6 +48,7 @@ Deno.test('Library levels order topics and records, flatten notes, and activate 
   const chemical = instantiable<Chemical>({
     name: 'Alpha',
     usage: 'herbicide',
+    facets: [],
     signalWord: 'caution',
     restrictedUse: false,
     labels: [],

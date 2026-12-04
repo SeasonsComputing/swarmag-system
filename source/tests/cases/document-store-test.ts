@@ -6,16 +6,10 @@
 */
 
 import { DocumentStore } from '@core/cli/docstore-client.ts'
-import { id, isId, toId, ValidatorError, when } from '@core/std'
-import type { Id } from '@core/std'
-import { ApiError, Registry, toDocumentId } from '@core/stdx'
-import type {
-  ApiDocumentStoreContract,
-  DocumentProviderContract,
-  LineageMetadata,
-  RegistryLineage,
-  RegistrySegment
-} from '@core/stdx'
+import { id, isId, Registry, toId, ValidatorError, when } from '@core/std'
+import type { Id, RegistryLineage, RegistrySegment } from '@core/std'
+import { ApiError, DocumentIdentities } from '@core/stdx'
+import type { ApiDocumentStoreContract, DocumentProviderContract, LineageMetadata } from '@core/stdx'
 import { assert, assertEquals, assertRejects, assertThrows } from '@std/assert'
 
 Deno.test('document addresses round-trip names and ids at every depth', () => {
@@ -28,7 +22,7 @@ Deno.test('document addresses round-trip names and ids at every depth', () => {
   }
   const built = Registry.build({ id: namespace }, { id: bucket }, { id: document })
   const reference = Registry.format(built)
-  assertEquals({ ...toDocumentId(reference) }, { namespace, bucket, entry: document })
+  assertEquals({ ...DocumentIdentities.from(reference) }, { namespace, bucket, entry: document })
   assertEquals<readonly RegistrySegment[]>(Registry.build('manuals', 'pumps', 'install.pdf'), [
     'manuals',
     'pumps',
@@ -50,7 +44,7 @@ Deno.test('document addresses canonicalize id segments while preserving names', 
     Registry.build(canonical[0], canonical[1], canonical[2]),
     canonical
   )
-  assertEquals({ ...toDocumentId(mixedReference) }, { namespace, bucket, entry: document })
+  assertEquals({ ...DocumentIdentities.from(mixedReference) }, { namespace, bucket, entry: document })
   assertEquals<readonly RegistrySegment[]>(Registry.build('Manuals', canonical[1], 'Pump.PDF'), [
     'Manuals',
     { id: bucket },
@@ -65,8 +59,8 @@ Deno.test('document grammar rejects malformed addresses and non-id references', 
   }
   assertThrows(() => Registry.build('a', undefined, 'c'), ValidatorError)
   assertThrows(() => Registry.build('id:reserved'), ValidatorError)
-  assertThrows(() => toDocumentId('manuals/pumps/install.pdf'), ValidatorError)
-  assertThrows(() => toDocumentId(`id:${id()}/id:${id()}`), ValidatorError)
+  assertThrows(() => DocumentIdentities.from('manuals/pumps/install.pdf'), ValidatorError)
+  assertThrows(() => DocumentIdentities.from(`id:${id()}/id:${id()}`), ValidatorError)
 })
 
 Deno.test('kernel handles node lifecycle, counts, bytes, and rename', async () => {
@@ -161,7 +155,7 @@ Deno.test('mixed-case raw references resolve canonical nodes at every level', as
   assertEquals((await store.namespace.resolve(`id:${namespaceId.toUpperCase()}`)).id, namespace.id)
   assertEquals((await store.bucket.resolve(reference.split('/').slice(0, 2).join('/'))).id, bucket.id)
   assertEquals((await store.document.resolve(reference)).id, document.id)
-  assertEquals(await (await store.document.read(toDocumentId(reference))).text(), 'original')
+  assertEquals(await (await store.document.read(DocumentIdentities.from(reference))).text(), 'original')
   assertEquals((await store.namespace.list()).length, 1)
   assertEquals((await store.bucket.list(namespace.id)).length, 1)
   assertEquals((await store.document.list(bucket.id)).length, 1)
@@ -188,7 +182,7 @@ Deno.test('resolution enforces depth, ambiguity, and parent membership', async (
 Deno.test('reference parsing performs no lookup and missing documents fail on use', async () => {
   const { store, Calls } = memoryStore()
   const reference = `id:${id()}/id:${id()}/id:${id()}`
-  const identity = toDocumentId(reference)
+  const identity = DocumentIdentities.from(reference)
   assertEquals(Calls.get, 0)
   await assertRejects(() => store.document.read(identity), ApiError, 'not found')
   await assertRejects(() => store.document.link(identity), ApiError, 'not found')
@@ -233,7 +227,7 @@ Deno.test('verbose resolution uses ids after renames and returns current catalog
   await store.bucket.update(bucket.id, 'Renamed Documents')
   await store.document.update(document.id, 'Current.pdf')
   const resolved = await store.document.resolve(reference)
-  assertEquals(resolved.id, toDocumentId(reference))
+  assertEquals(resolved.id, DocumentIdentities.from(reference))
   assertEquals(resolved.name, 'Current.pdf')
   assertEquals(await (await store.document.read(resolved.id)).text(), 'original')
   await store.document.create(bucket.id, 'Current.pdf', new Blob(['duplicate']))
@@ -246,7 +240,7 @@ Deno.test('verbose resolution uses ids after renames and returns current catalog
 })
 
 Deno.test('identity types reject wrong levels and hand-built lineage', () => {
-  const reference = toDocumentId(`id:${id()}/id:${id()}/id:${id()}`)
+  const reference = DocumentIdentities.from(`id:${id()}/id:${id()}/id:${id()}`)
   const { store } = memoryStore()
   const verifyTypes = () => {
     // @ts-expect-error Document identity is not a bucket identity.

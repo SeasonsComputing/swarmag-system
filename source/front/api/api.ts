@@ -33,7 +33,7 @@ api                          Shared API namespace for UX applications.
 ├ Assets                     Asset CRUD client.
 ├ Chemicals                  Chemical CRUD client.
 ├ Customers                  Customer CRUD client.
-├ Facets                     Curated classification catalog CRUD client.
+├ Facets                     Curated Registry catalog operations.
 ├ Questions                  Question CRUD client.
 ├ Services                   Service CRUD client.
 ├ ServiceRequiredAssetTypes  Required asset type membership by Service.
@@ -48,7 +48,7 @@ import { AuthSupabaseClient } from '@core/cli/auth-supabase-client.ts'
 import { makeCrudSupabaseClient, makeJunctionSupabaseClient } from '@core/cli/make-supabase-client.ts'
 import type { Asset, AssetType } from '@domain/abstractions/asset.ts'
 import type { Chemical } from '@domain/abstractions/chemical.ts'
-import type { Facet } from '@domain/abstractions/common.ts'
+import type { FacetCatalog } from '@domain/abstractions/common.ts'
 import type { Customer } from '@domain/abstractions/customer.ts'
 import type { Service, ServiceRequiredAssetType } from '@domain/abstractions/service.ts'
 import type {
@@ -60,7 +60,7 @@ import type {
 } from '@domain/abstractions/workflow.ts'
 import { AssetAdapter, AssetTypeAdapter } from '@domain/adapters/asset-adapter.ts'
 import { ChemicalAdapter } from '@domain/adapters/chemical-adapter.ts'
-import { FacetAdapter } from '@domain/adapters/common-adapter.ts'
+import { FacetCatalogAdapter } from '@domain/adapters/common-adapter.ts'
 import { CustomerAdapter } from '@domain/adapters/customer-adapter.ts'
 import { ServiceAdapter, ServiceRequiredAssetTypeAdapter } from '@domain/adapters/service-adapter.ts'
 import {
@@ -77,7 +77,10 @@ import {
   validateAssetUpdate
 } from '@domain/validators/asset-validator.ts'
 import { validateChemicalCreate, validateChemicalUpdate } from '@domain/validators/chemical-validator.ts'
-import { validateFacetCreate, validateFacetUpdate } from '@domain/validators/common-validator.ts'
+import {
+  validateFacetCatalogCreate,
+  validateFacetCatalogUpdate
+} from '@domain/validators/common-validator.ts'
 import { validateCustomerCreate, validateCustomerUpdate } from '@domain/validators/customer-validator.ts'
 import {
   validateServiceCreate,
@@ -101,6 +104,7 @@ import { BackgroundTasks } from '@ux/shell/runtime/background-tasks.ts'
 import { SessionState } from '@ux/shell/runtime/session-state.ts'
 import { DocumentStoreAttachments } from './docstore-attachments.ts'
 import { DocumentStoreFieldBinder } from './docstore-field-binder.ts'
+import { Facets } from './facets.ts'
 import { makeAuthUsers } from './make-auth-users.ts'
 
 /** Shared UX API namespace for authentication, state, and domain clients. */
@@ -150,14 +154,14 @@ export const api = {
       validateUpdate: validateCustomerUpdate
     }
   }),
-  Facets: makeCrudSupabaseClient<Facet>({
-    table: 'facets',
-    adapter: FacetAdapter,
+  Facets: new Facets(makeCrudSupabaseClient<FacetCatalog>({
+    table: 'facet_catalogs',
+    adapter: FacetCatalogAdapter,
     validator: {
-      validateCreate: validateFacetCreate,
-      validateUpdate: validateFacetUpdate
+      validateCreate: validateFacetCatalogCreate,
+      validateUpdate: validateFacetCatalogUpdate
     }
-  }),
+  })),
   // Jobs: makeCrudSupabaseClient<Job>({ table: 'jobs', adapter: JobAdapter }),
   Questions: makeCrudSupabaseClient<Question>({
     table: 'questions',

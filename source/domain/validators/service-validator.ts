@@ -20,7 +20,8 @@ import {
   expectConstEnum,
   expectId,
   expectNonEmptyString,
-  expectValid
+  expectValid,
+  isNonEmptyString
 } from '@core/std'
 import type { ExpectResult } from '@core/std'
 import { SERVICE_CATEGORIES } from '@domain/abstractions/service.ts'
@@ -29,7 +30,7 @@ import type {
   ServiceRequiredAssetTypeCreate,
   ServiceUpdate
 } from '@domain/protocols/service-protocol.ts'
-import { isFacetRef, isNote } from '@domain/validators/common-validator.ts'
+import { isNote } from '@domain/validators/common-validator.ts'
 
 /** Validate ServiceCreate payloads. */
 export const validateServiceCreate = (input: ServiceCreate): ExpectResult =>
@@ -39,7 +40,7 @@ export const validateServiceCreate = (input: ServiceCreate): ExpectResult =>
     expectNonEmptyString(input.sku, 'sku'),
     expectNonEmptyString(input.description, 'description', true),
     expectConstEnum(input.category, 'category', SERVICE_CATEGORIES),
-    expectCompositionMany(input.facets, 'facets', isFacetRef)
+    expectCompositionMany(input.facets, 'facets', isNonEmptyString)
   )
 
 /** Validate ServiceUpdate payloads. */
@@ -54,7 +55,7 @@ export const validateServiceUpdate = (input: ServiceUpdate): ExpectResult =>
     expectCompositionMany(
       input.facets,
       'facets',
-      isFacetRef,
+      isNonEmptyString,
       true
     )
   )

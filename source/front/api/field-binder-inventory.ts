@@ -59,12 +59,13 @@ import {
   isUrl,
   isWhen,
   notValid,
+  Registry,
   StringSet,
   toId
 } from '@core/std'
-import type { Id, Instance, When } from '@core/std'
-import { Registry, toDocumentId } from '@core/stdx'
-import type { DocumentId, NodeMetadata, RegistryDeclaration } from '@core/stdx'
+import type { Id, Instance, RegistryDeclaration, When } from '@core/std'
+import { DocumentIdentities } from '@core/stdx'
+import type { DocumentId, NodeMetadata } from '@core/stdx'
 import { ATTACHMENT_KINDS } from '@domain/abstractions/common.ts'
 import type { AttachmentKind } from '@domain/abstractions/common.ts'
 import { LIBRARY_TOPICS } from './attachments.ts'
@@ -86,7 +87,7 @@ const Placement = {
 
 /** Require the fixed Binder lineage without manufacturing store identities. */
 const id = (reference: string): DocumentId => {
-  const document = toDocumentId(reference)
+  const document = DocumentIdentities.from(reference)
   if (
     document.namespace !== Placement.namespace.id
     || document.bucket !== Placement.namespace.Collection.id
@@ -139,7 +140,7 @@ const readEntry = (value: unknown): FieldBinderEntry => {
   if (!isId(value.id)) return notValid('Field Binder entry id must be a UUID v7.')
   if (!isNonEmptyString(value.description)) return notValid('Field Binder description is required.')
   if (!isNonEmptyString(value.documentAddress)) return notValid('Field Binder document is required.')
-  toDocumentId(value.documentAddress)
+  DocumentIdentities.from(value.documentAddress)
   return {
     id: value.id,
     description: value.description,

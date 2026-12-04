@@ -22,7 +22,7 @@ AssetTypePicker       Required type selection and catalog feedback.
 import type { Id } from '@core/std'
 import type { AssetType } from '@domain/abstractions/asset.ts'
 import { api } from '@front/api/api.ts'
-import { ASSET_TYPES_QUERY_KEY, useAssetTypes } from '@front/app/stores/asset-types-state.ts'
+import { ASSET_TYPES_QUERY_KEY, AssetTypesState } from '@front/app/stores/asset-types-state.ts'
 import { Show } from '@solid-js'
 import { createQuery } from '@tanstack/solid-query'
 import { UiAlert, UiLayout, UiSingleSelect } from '@ux/ui'
@@ -38,7 +38,7 @@ export type AssetTypePickerProps = {
 
 /** Offer active types and preserve an inactive or deleted original assignment. */
 export const AssetTypePicker = (props: AssetTypePickerProps): UiComponent => {
-  const catalog = useAssetTypes()
+  const catalog = AssetTypesState
   const needsStored = (): boolean =>
     props.storedId !== undefined && catalog.ready()
     && !catalog.records().some(type => type.id === props.storedId)

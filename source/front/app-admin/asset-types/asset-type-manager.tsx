@@ -19,7 +19,8 @@ import type { AssetType } from '@domain/abstractions/asset.ts'
 import { api } from '@front/api/api.ts'
 import { scopes } from '@front/api/scopes.ts'
 import { StatusBadge } from '@front/app/shell/display/status-badge.tsx'
-import { useAssetTypes } from '@front/app/stores/asset-types-state.ts'
+import { ASSET_TYPES_QUERY_KEY, AssetTypesState } from '@front/app/stores/asset-types-state.ts'
+import { useQueryClient } from '@tanstack/solid-query'
 import { PanelRowIdentity } from '@ux/shell/panel/panel-row-identity.tsx'
 import type { AbstractionManagerContract } from '@ux/shell/workbench/abstraction-manager-contract.ts'
 import { AbstractionManager } from '@ux/shell/workbench/abstraction-manager.tsx'
@@ -38,7 +39,8 @@ export type AssetTypeManagerProps = {
 /** Compose the Asset Type collection, detail draft, and confirmed soft deletion. */
 export const AssetTypeManager = (props: AssetTypeManagerProps): UiComponent => {
   const scope = scopes.AssetTypes.detail
-  const catalog = useAssetTypes()
+  const catalog = AssetTypesState
+  const queryClient = useQueryClient()
   const provider: AbstractionManagerContract<AssetType, AssetTypeDraft> = {
     formTitle: 'Asset Type Manager',
     entityLabel: 'Asset Type',
@@ -61,7 +63,10 @@ export const AssetTypeManager = (props: AssetTypeManagerProps): UiComponent => {
     list: () => [...catalog.records()],
     isListLoading: () => !catalog.ready() && !catalog.failed(),
     listError: catalog.error,
-    refresh: catalog.refresh,
+    refresh: async () => {
+      await catalog.refresh()
+      await queryClient.invalidateQueries({ queryKey: ASSET_TYPES_QUERY_KEY })
+    },
     itemLabel: item => item.label,
     create: draft => api.AssetTypes.create(scope.toCreate(draft)),
     update: (item, draft) => api.AssetTypes.update(scope.adapter, scope.toUpdate(item.id, draft)),

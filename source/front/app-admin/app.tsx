@@ -27,6 +27,8 @@ import { FieldBinderHelm } from '@front/app/shell/field-binder/field-binder-helm
 import { rootServices } from '@front/app/shell/startup/root-services.ts'
 import { SessionCoordinator } from '@front/app/shell/startup/session-coordinator.ts'
 import { makeAnonymousShell, makeDashboardShell } from '@front/app/shell/startup/shell-makers.tsx'
+import { AssetTypesState } from '@front/app/stores/asset-types-state.ts'
+import { FacetsState } from '@front/app/stores/facets-state.ts'
 import { AppWidgetRegistry } from '@front/app/widgets/widget-registry.ts'
 import { BackgroundTaskWarnings } from '@ux/shell/runtime/background-task-warnings.ts'
 import { Routes } from '@ux/shell/runtime/shell.ts'
@@ -54,7 +56,10 @@ void bootstrap(
             label: 'Customer Onboarding',
             surface: 'frameless'
           }),
-          Routes.workbench('/users', UserManager, { label: 'User Manager', surface: 'frameless' }),
+          Routes.workbench('/users', UserManager, {
+            label: 'User Manager',
+            surface: 'frameless'
+          }),
           Routes.workbench('/customers', CustomerManager, {
             label: 'Customer Manager',
             surface: 'frameless'
@@ -63,7 +68,10 @@ void bootstrap(
             label: 'Asset Type Manager',
             surface: 'frameless'
           }),
-          Routes.workbench('/assets', AssetManager, { label: 'Asset Manager', surface: 'frameless' }),
+          Routes.workbench('/assets', AssetManager, {
+            label: 'Asset Manager',
+            surface: 'frameless'
+          }),
           Routes.workbench('/chemicals', ChemicalManager, {
             label: 'Chemical Manager',
             surface: 'frameless'
@@ -80,11 +88,14 @@ void bootstrap(
             label: 'Field Binder',
             surface: 'frameless'
           }),
-          Routes.sheet('/library', LibraryDialog, { label: 'Library', surface: 'frameless' })
+          Routes.sheet('/library', LibraryDialog, {
+            label: 'Library',
+            surface: 'frameless'
+          })
         ]
       )
     ],
-    SessionCoordinator
+    SessionCoordinator.serve(FacetsState, AssetTypesState)
   ),
   rootServices(
     api.FieldBinder.start,

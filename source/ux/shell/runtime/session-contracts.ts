@@ -13,6 +13,7 @@ PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
 SessionCoordinatorContract  Application-owned session initialization.
 SessionUserContract         Application-supplied prepared user.
+SessionServiceContract      Application service scoped to a prepared session.
 
 SEMANTICS
 ───────────────────────────────────────────────────────────────────────────────
@@ -35,4 +36,10 @@ export interface SessionCoordinatorContract {
 export interface SessionUserContract {
   id(): Id | null
   roles(): readonly string[]
+}
+
+/** Load data for the prepared user and clear it with the session. */
+export interface SessionServiceContract {
+  init(): Promise<void>
+  clear(): void
 }

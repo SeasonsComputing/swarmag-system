@@ -8,6 +8,7 @@
 import { Config } from '@core/cfg/config.ts'
 import { DocumentStore } from '@core/cli/docstore-client.ts'
 import { SupabaseDocumentProvider } from '@core/cli/supabase-docstore-provider.ts'
+import { Supabase } from '@core/db/supabase.ts'
 import { id } from '@core/std'
 import { ApiError } from '@core/stdx'
 import { assert, assertEquals, assertRejects, assertThrows } from '@std/assert'
@@ -32,12 +33,17 @@ Config.init({
 type StoredObject = { name: string; body: Blob; createdAt: string }
 
 Deno.test('provider resolves configured roots before storage operations', () => {
-  const client = () => {
+  const originalClient = Supabase.client
+  Supabase.client = () => {
     throw new Error('Client must remain lazy')
   }
-  assertThrows(() => new SupabaseDocumentProvider(client, 'INVALID_ROOT'), Error, 'Invalid Storage root')
-  assertThrows(() => new SupabaseDocumentProvider(client, 'MISSING_ROOT'))
-  new SupabaseDocumentProvider(client, 'FIRST_ROOT')
+  try {
+    assertThrows(() => new SupabaseDocumentProvider('INVALID_ROOT'), Error, 'Invalid Storage root')
+    assertThrows(() => new SupabaseDocumentProvider('MISSING_ROOT'))
+    new SupabaseDocumentProvider('FIRST_ROOT')
+  } finally {
+    Supabase.client = originalClient
+  }
 })
 
 Deno.test('Storage roots isolate lineage and preserve marker and document lifecycle', async () => {
@@ -151,14 +157,15 @@ Deno.test('Storage roots isolate lineage and preserve marker and document lifecy
       error: null
     })
   let clientCalls = 0
-  const accessor = () => {
+  const originalClient = Supabase.client
+  Supabase.client = () => {
     clientCalls++
     return client
   }
-  const first = new DocumentStore(new SupabaseDocumentProvider(accessor, 'FIRST_ROOT'), {
+  const first = new DocumentStore(new SupabaseDocumentProvider('FIRST_ROOT'), {
     linkLifetime: 5000
   })
-  const second = new DocumentStore(new SupabaseDocumentProvider(accessor, 'SECOND_ROOT'), {
+  const second = new DocumentStore(new SupabaseDocumentProvider('SECOND_ROOT'), {
     linkLifetime: 5000
   })
   assertEquals(clientCalls, 0)
@@ -206,7 +213,7 @@ Deno.test('Storage roots isolate lineage and preserve marker and document lifecy
     assert(signedSeconds > 0 && signedSeconds <= 5)
     const missingNamespace = { namespace: id() }
     await assertRejects(() =>
-      new SupabaseDocumentProvider(accessor, 'FIRST_ROOT').create(
+      new SupabaseDocumentProvider('FIRST_ROOT').create(
         { ...missingNamespace, bucket: id() },
         'Orphan'
       ), ApiError)
@@ -262,5 +269,6 @@ Deno.test('Storage roots isolate lineage and preserve marker and document lifecy
     assertEquals(await (await second.document.read(otherDocument.id)).text(), 'def')
   } finally {
     globalThis.fetch = originalFetch
+    Supabase.client = originalClient
   }
 })

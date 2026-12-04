@@ -25,7 +25,6 @@ import { DocumentStore } from '@core/cli/docstore-client.ts'
 import { Uploads } from '@core/cli/docstore-uploads.ts'
 import { IndexedDbDocumentProvider } from '@core/cli/indexeddb-docstore-provider.ts'
 import { SupabaseDocumentProvider } from '@core/cli/supabase-docstore-provider.ts'
-import { Supabase } from '@core/db/supabase.ts'
 import { FieldBinderSource } from './field-binder-source.ts'
 import { FieldBinder } from './field-binder.ts'
 
@@ -40,7 +39,7 @@ const FieldBinderInbox = new DocumentStore(
 
 /** The remote Binder source, authorized by Storage policies. */
 const FieldBinderServer = new DocumentStore(
-  new SupabaseDocumentProvider(Supabase.client, 'FIELD_BINDER_SERVER_ROOT'),
+  new SupabaseDocumentProvider('FIELD_BINDER_SERVER_ROOT'),
   StoreSettings
 )
 

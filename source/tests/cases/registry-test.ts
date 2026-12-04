@@ -5,9 +5,9 @@
 ╚══════════════════════════════════════════════════════════════════════════════╝
 */
 
-import { id, ValidatorError } from '@core/std'
-import { Registry, toDocumentId } from '@core/stdx'
-import type { RegistryDeclaration, RegistrySegment } from '@core/stdx'
+import { id, Registry, ValidatorError } from '@core/std'
+import type { RegistryDeclaration, RegistrySegment } from '@core/std'
+import { DocumentIdentities } from '@core/stdx'
 import { assert, assertEquals, assertThrows } from '@std/assert'
 
 Deno.test('Registry round-trips every mixed segment form at each depth', () => {
@@ -50,8 +50,8 @@ Deno.test('Registry declarations give offline lineage; stale labels retain canon
   })
   assertEquals(Registry.lineage(path), lineage)
   assertEquals(Registry.canonical(path), canonical)
-  assertEquals(toDocumentId(Registry.verbose(path)), toDocumentId(canonical))
-  assertEquals({ ...toDocumentId(path) }, lineage)
+  assertEquals(DocumentIdentities.from(Registry.verbose(path)), DocumentIdentities.from(canonical))
+  assertEquals({ ...DocumentIdentities.from(path) }, lineage)
   const renamed = Registry.build({ ...Library, name: 'Renamed' }, Library.Chemicals, {
     ...entry,
     name: 'Current'
@@ -64,7 +64,7 @@ Deno.test('Registry declarations give offline lineage; stale labels retain canon
   ])
   assertThrows(() => Registry.canonical(Registry.build('Library')), ValidatorError)
   assertThrows(() => Registry.lineage(Registry.build('Library')), ValidatorError)
-  assertThrows(() => toDocumentId(Registry.build(Library, Library.Chemicals)), ValidatorError)
+  assertThrows(() => DocumentIdentities.from(Registry.build(Library, Library.Chemicals)), ValidatorError)
 })
 
 Deno.test('Registry normalizes raw ids while retaining the full spelling of labels', () => {

@@ -1,64 +1,143 @@
 /*
 ╔══════════════════════════════════════════════════════════════════════════════╗
-║ Facet catalog query state                                                    ║
-║ Shared classification reads over the server-owned catalog.                   ║
+║ Facet catalog state                                                          ║
+║ Shared classification catalog for the prepared session.                      ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
 
 PURPOSE
 ───────────────────────────────────────────────────────────────────────────────
-Hides the cached query and resolves facet references, including inactive entries.
-Loads every visible catalog page before exposing the cached result.
+Holds the catalog snapshot used for display and as the baseline for edits.
+In-flight reads and writes cannot restore data after the session clears.
 
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
-FACETS_QUERY_KEY  TanStack Query cache key for the facet catalog.
-FacetsState       Intent-based catalog reads and refresh.
-useFacets()       Access the shared cached catalog inside the component tree.
+FacetsStore          Reactive catalog snapshot.
+└ levels             Indexed levels for the current session.
+FacetsStateContract  Extends SessionServiceContract.
+├ store              Current snapshot.
+├ buckets            List buckets in a namespace.
+├ facets             List facets in a bucket.
+├ label              Prefer the current label and retain retired labels.
+├ includes           Compare canonical facet identities.
+├ createBucket       Create an empty bucket.
+├ createFacet        Create a facet within a bucket.
+├ rename             Rename a bucket or facet.
+└ retire             Remove a facet from the catalog.
+FacetsState          Shared facet catalog service.
 */
 
-import { StringSet } from '@core/std'
-import { listAll } from '@core/stdx'
-import type { Facet } from '@domain/abstractions/common.ts'
+import type { Id } from '@core/std'
+import type { FacetCatalog } from '@domain/abstractions/common.ts'
 import { api } from '@front/api/api.ts'
-import { createQuery, useQueryClient } from '@tanstack/solid-query'
+import type { FacetEntry, FacetLevels } from '@front/api/facets.ts'
+import { createStore } from '@solid-js/store'
+import type { SessionServiceContract } from '@ux/shell/runtime/session-contracts.ts'
 
-/** TanStack Query cache key for the facet catalog. */
-export const FACETS_QUERY_KEY = ['facets'] as const
-
-/** Shared catalog access; unresolved labels preserve their scheme:code reference. */
-export type FacetsState = {
-  ready: () => boolean
-  failed: () => boolean
-  schemes: () => readonly string[]
-  codes: (scheme: string) => readonly string[]
-  label: (scheme: string, code: string) => string
-  labelRef: (ref: string) => string
-  labelRefs: (refs: readonly string[]) => readonly string[]
-  refresh: () => Promise<void>
+/** Indexed catalog levels held for the current session. */
+export type FacetsStore = {
+  readonly levels: FacetLevels | undefined
 }
 
-/** Access the cached facet catalog within the QueryClient component tree. */
-export const useFacets = (): FacetsState => {
-  const client = useQueryClient()
-  const loadFacets = (): Promise<readonly Facet[]> => Array.fromAsync(listAll(api.Facets))
-  const query = createQuery(() => ({
-    queryKey: FACETS_QUERY_KEY,
-    queryFn: loadFacets,
-    staleTime: Infinity
-  }))
-  const facets = (): readonly Facet[] => query.data ?? []
-  const labelRef = (ref: string): string =>
-    facets().find(facet => `${facet.scheme}:${facet.code}` === ref)?.label ?? ref
-  const label = (scheme: string, code: string): string => labelRef(`${scheme}:${code}`)
-  return {
-    ready: () => query.isSuccess,
-    failed: () => query.isError,
-    schemes: () => [...new StringSet(facets().map(facet => facet.scheme))].sort(),
-    codes: scheme =>
-      facets().filter(facet => facet.scheme === scheme && facet.active).map(facet => facet.code).sort(),
-    label,
-    labelRef,
-    labelRefs: refs => refs.map(labelRef),
-    refresh: () => client.invalidateQueries({ queryKey: FACETS_QUERY_KEY })
-  }
+/** Session catalog operations and intent-based reads. */
+export interface FacetsStateContract extends SessionServiceContract {
+  store: FacetsStore
+  buckets: (namespace: Id) => readonly FacetEntry[]
+  facets: (bucket: Id) => readonly FacetEntry[]
+  label: (path: string) => string
+  includes: (paths: readonly string[], path: string) => boolean
+  createBucket: (namespace: Id, name: string, id?: Id) => Promise<void>
+  createFacet: (bucket: Id, name: string, id?: Id) => Promise<void>
+  rename: (id: Id, name: string) => Promise<void>
+  retire: (facet: Id) => Promise<void>
+}
+
+/** Reactive storage */
+const [facetsStore, setFacetsStore] = createStore<FacetsStore>({ levels: undefined })
+
+/** Advances on clear; a load or save started earlier discards its result. */
+let generation = 0
+
+/** Load the catalog for this session. */
+const initFacets = async (): Promise<void> => {
+  const owner = generation
+  const catalog = await api.Facets.read()
+  if (owner === generation) setCatalog(catalog)
+}
+
+/** Clear the catalog and invalidate work from the previous session. */
+const clearFacets = (): void => {
+  generation++
+  setCatalog()
+}
+
+/** List buckets in a namespace from the loaded catalog. */
+const bucketsIn = (namespace: Id): readonly FacetEntry[] =>
+  facetsStore.levels?.bucket.childrenOf(namespace) ?? []
+
+/** List facets in a bucket from the loaded catalog. */
+const facetsIn = (bucket: Id): readonly FacetEntry[] =>
+  facetsStore.levels?.facet.childrenOf(bucket) ?? []
+
+/** Prefer the current label and retain retired labels. */
+const labelOf = (path: string): string => facetsStore.levels?.label(path) ?? path
+
+/** Compare facet identities independently of their display names. */
+const includesFacet = (paths: readonly string[], path: string): boolean =>
+  facetsStore.levels?.includes(paths, path) ?? false
+
+/** Create an empty bucket. */
+const createBucket = async (namespace: Id, name: string, id?: Id): Promise<void> => {
+  await editLevels().bucket.create(namespace, name, id)
+}
+
+/** Create a facet in its bucket. */
+const createFacet = async (bucket: Id, name: string, id?: Id): Promise<void> => {
+  await editLevels().facet.create(bucket, name, id)
+}
+
+/** Rename a bucket or facet while keeping its id. */
+const renameNode = async (id: Id, name: string): Promise<void> => {
+  const { bucket, facet } = editLevels()
+  if (facet.has(id)) await facet.update(id, name)
+  else await bucket.update(id, name)
+}
+
+/** Retire a facet from selection. */
+const retireFacet = async (id: Id): Promise<void> => {
+  await editLevels().facet.delete(id)
+}
+
+/** Shared catalog state for a prepared session. */
+export const FacetsState: FacetsStateContract = {
+  store: facetsStore,
+  init: initFacets,
+  clear: clearFacets,
+  buckets: bucketsIn,
+  facets: facetsIn,
+  label: labelOf,
+  includes: includesFacet,
+  createBucket,
+  createFacet,
+  rename: renameNode,
+  retire: retireFacet
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// SNAPSHOT ACCESS
+// ────────────────────────────────────────────────────────────────────────────
+
+/** Hold the levels built from a catalog; a save accepted after a clear is discarded. */
+const setCatalog = (catalog?: FacetCatalog): void => {
+  const owner = generation
+  setFacetsStore({
+    levels: catalog && api.Facets.levels(catalog, saved => {
+      if (owner === generation) setCatalog(saved)
+    })
+  })
+}
+
+const editLevels = (): FacetLevels => {
+  const levels = facetsStore.levels
+  if (!levels) throw new Error('The facet catalog is unavailable before session preparation.')
+  return levels
 }

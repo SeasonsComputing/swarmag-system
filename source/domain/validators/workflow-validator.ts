@@ -35,6 +35,7 @@ import {
   expectValid,
   expectWhen,
   isDictionary,
+  isNonEmptyString,
   isNullish
 } from '@core/std'
 import type { ExpectResult } from '@core/std'
@@ -52,7 +53,7 @@ import type {
   WorkflowTaskUpdate,
   WorkflowUpdate
 } from '@domain/protocols/workflow-protocol.ts'
-import { isFacetRef, isNote } from '@domain/validators/common-validator.ts'
+import { isNote } from '@domain/validators/common-validator.ts'
 
 /** Validate QuestionCreate payloads. */
 export const validateQuestionCreate = (input: QuestionCreate): ExpectResult => {
@@ -140,7 +141,7 @@ export const validateWorkflowCreate = (input: WorkflowCreate): ExpectResult =>
     expectNonEmptyString(input.name, 'name'),
     expectNonEmptyString(input.description, 'description', true),
     expectNonEmptyString(input.version, 'version'),
-    expectCompositionMany(input.facets, 'facets', isFacetRef)
+    expectCompositionMany(input.facets, 'facets', isNonEmptyString)
   )
 
 /** Validate WorkflowUpdate payloads. */
@@ -151,7 +152,7 @@ export const validateWorkflowUpdate = (input: WorkflowUpdate): ExpectResult =>
     expectNonEmptyString(input.name, 'name', true),
     expectNonEmptyString(input.description, 'description', true),
     expectNonEmptyString(input.version, 'version', true),
-    expectCompositionMany(input.facets, 'facets', isFacetRef, true)
+    expectCompositionMany(input.facets, 'facets', isNonEmptyString, true)
   )
 
 /** Validate WorkflowTaskCreate payloads. */

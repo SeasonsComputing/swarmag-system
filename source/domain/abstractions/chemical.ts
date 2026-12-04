@@ -53,4 +53,5 @@ export type Chemical = Instantiable & {
   reEntryIntervalHours?: number
   storageLocation?: string
   sdsUrl?: string
+  facets: CompositionMany<string>
 }

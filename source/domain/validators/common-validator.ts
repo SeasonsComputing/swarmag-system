@@ -6,20 +6,18 @@
 
 PURPOSE
 ───────────────────────────────────────────────────────────────────────────────
-Validates shared value objects and Facet protocol payloads.
+Validates shared value objects and FacetCatalog protocol payloads.
 
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
-isLocation(v)                  Guard for Location object values.
-isAttachment(v)                Guard for Attachment object values.
-isNote(v)                      Guard for Note object values.
-isFacetRef(v)                  Guard for scheme:code references.
-validateFacetCreate(input)     Validate FacetCreate payloads.
-validateFacetUpdate(input)     Validate FacetUpdate payloads.
+isLocation(v)                      Guard for Location object values.
+isAttachment(v)                    Guard for Attachment object values.
+isNote(v)                          Guard for Note object values.
+validateFacetCatalogCreate(input)  Validate FacetCatalogCreate payloads.
+validateFacetCatalogUpdate(input)  Validate FacetCatalogUpdate payloads.
 */
 
 import {
-  expectBoolean,
   expectCompositionMany,
   expectConstEnum,
   expectId,
@@ -33,7 +31,7 @@ import {
 import type { ExpectResult } from '@core/std'
 import type { Attachment, Location, Note } from '@domain/abstractions/common.ts'
 import { ATTACHMENT_KINDS } from '@domain/abstractions/common.ts'
-import type { FacetCreate, FacetUpdate } from '@domain/protocols/common-protocol.ts'
+import type { FacetCatalogCreate, FacetCatalogUpdate } from '@domain/protocols/common-protocol.ts'
 
 /** Guard for Location with paired coordinates or address substance (line1+city). */
 export const isLocation = (v: unknown): v is Location => {
@@ -79,30 +77,13 @@ export const isNote = (v: unknown): v is Note => {
       ) === null && (isNullish(note.content) || typeof note.content === 'string')
 }
 
-/** Guard for scheme:code references with exactly one separator. */
-export const isFacetRef = (v: unknown): v is string => {
-  if (typeof v !== 'string') return false
-  const parts = v.split(':')
-  return parts.length === 2 && parts.every(isNonEmptyString)
-}
+/** Validate FacetCatalogCreate payloads. */
+export const validateFacetCatalogCreate = (input: FacetCatalogCreate): ExpectResult =>
+  expectValid(expectCompositionMany(input.facets, 'facets', isNonEmptyString))
 
-/** Validate FacetCreate payloads. */
-export const validateFacetCreate = (input: FacetCreate): ExpectResult =>
-  expectValid(
-    expectNonEmptyString(input.scheme, 'scheme'),
-    expectNonEmptyString(input.code, 'code'),
-    expectNonEmptyString(input.label, 'label'),
-    expectNonEmptyString(input.description, 'description', true),
-    expectBoolean(input.active, 'active')
-  )
-
-/** Validate FacetUpdate payloads. */
-export const validateFacetUpdate = (input: FacetUpdate): ExpectResult =>
+/** Validate FacetCatalogUpdate payloads. */
+export const validateFacetCatalogUpdate = (input: FacetCatalogUpdate): ExpectResult =>
   expectValid(
     expectId(input.id, 'id'),
-    expectNonEmptyString(input.scheme, 'scheme', true),
-    expectNonEmptyString(input.code, 'code', true),
-    expectNonEmptyString(input.label, 'label', true),
-    expectNonEmptyString(input.description, 'description', true),
-    expectBoolean(input.active, 'active', true)
+    expectCompositionMany(input.facets, 'facets', isNonEmptyString, true)
   )

@@ -13,11 +13,11 @@ PUBLIC
 LocationAdapter      Deserialize/Serialize Location.
 AttachmentAdapter    Deserialize/Serialize Attachment.
 NoteAdapter          Deserialize/Serialize Note.
-FacetAdapter         Deserialize/Serialize Facet.
+FacetCatalogAdapter  Deserialize/Serialize FacetCatalog.
 */
 
 import { InstantiableAdapt, makeAdapter } from '@core/stdx'
-import type { Attachment, Facet, Location, Note } from '@domain/abstractions/common.ts'
+import type { Attachment, FacetCatalog, Location, Note } from '@domain/abstractions/common.ts'
 
 /** Deserialize/Serialize Location. */
 export const LocationAdapter = makeAdapter<Location>({
@@ -51,12 +51,8 @@ export const NoteAdapter = makeAdapter<Note>({
   content: ['content']
 })
 
-/** Deserialize/Serialize Facet. */
-export const FacetAdapter = makeAdapter<Facet>({
+/** Deserialize/Serialize FacetCatalog. */
+export const FacetCatalogAdapter = makeAdapter<FacetCatalog>({
   ...InstantiableAdapt,
-  scheme: ['scheme'],
-  code: ['code'],
-  label: ['label'],
-  description: ['description'],
-  active: ['active']
+  facets: ['facets']
 })

@@ -6,7 +6,7 @@
 */
 
 import { id, toWhen, ValidatorError } from '@core/std'
-import { toDocumentId } from '@core/stdx'
+import { DocumentIdentities } from '@core/stdx'
 import { FieldBinderMetadata } from '@front/api/field-binder-inventory.ts'
 import { assertEquals, assertThrows } from '@std/assert'
 
@@ -67,7 +67,7 @@ Deno.test('Binder inventory validates membership, references, and schema version
   assertEquals(FieldBinderMetadata.readEntry({ ...Entry, upload: library }).upload, library)
   const minted = id()
   assertEquals(
-    toDocumentId(FieldBinderMetadata.placed(minted)).entry,
+    DocumentIdentities.from(FieldBinderMetadata.placed(minted)).entry,
     minted
   )
   assertEquals(FieldBinderMetadata.id(FieldBinderMetadata.placed(minted)).entry, minted)
@@ -90,7 +90,7 @@ Deno.test('Binder status preserves source identity and candidates sort by actual
     ValidatorError
   )
   assertThrows(() => FieldBinderMetadata.readStatus({ ...status, schemaVersion: 2 }), ValidatorError)
-  const document = toDocumentId(REFERENCE)
+  const document = DocumentIdentities.from(REFERENCE)
   assertEquals(FieldBinderMetadata.address(document), REFERENCE)
   const earlier = { id: document, name: 'inventory.json', createdAt: Created, count: 1 }
   const later = { ...earlier, createdAt: Later }

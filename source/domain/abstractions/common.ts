@@ -17,7 +17,7 @@ ATTACHMENT_KINDS            Allowed attachment kind values.
 AttachmentKind              Attachment kind derived from ATTACHMENT_KINDS.
 Attachment                  Uploaded artifact metadata.
 Note                        Free form note.
-Facet                       Curated classification catalog entry.
+FacetCatalog                Curated catalog of verbose Registry paths.
 */
 
 import type { CompositionMany, Instantiable, When } from '@core/std'
@@ -62,11 +62,7 @@ export type Note = {
   content?: string
 }
 
-/** Curated classification catalog entry: one code within a scheme. */
-export type Facet = Instantiable & {
-  scheme: string
-  code: string
-  label: string
-  description?: string
-  active: boolean
+/** Curated catalog of verbose Registry paths. */
+export type FacetCatalog = Instantiable & {
+  facets: CompositionMany<string>
 }

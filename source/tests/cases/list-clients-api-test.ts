@@ -19,16 +19,15 @@ import { id, toWhen } from '@core/std'
 import type { Dictionary, Instantiable, Validator } from '@core/std'
 import { ApiError, listQuery, makeQuery, readListCursor, writeListCursor } from '@core/stdx'
 import type { Adapter, CrudListContract, ListOptions, Query } from '@core/stdx'
-import type { Facet } from '@domain/abstractions/common.ts'
+import type { AssetType } from '@domain/abstractions/asset.ts'
 import type { JobPlan } from '@domain/abstractions/job.ts'
 import type { User } from '@domain/abstractions/user.ts'
-import { FacetAdapter } from '@domain/adapters/common-adapter.ts'
+import { AssetTypeAdapter } from '@domain/adapters/asset-adapter.ts'
 import { JobPlanAdapter } from '@domain/adapters/job-adapter.ts'
 import { UserAdapter } from '@domain/adapters/user-adapter.ts'
 import { queries } from '@front/api/queries.ts'
 import { assert, assertEquals, assertRejects, assertThrows } from '@std/assert'
 import { createClient } from '@supabase/client'
-import { FacetSamples } from '@tests/fixtures/facet-samples.ts'
 import { UserSamples } from '@tests/fixtures/user-samples.ts'
 
 /** Users table spec shared by the Supabase translation tests. */
@@ -258,14 +257,13 @@ Deno.test('IndexedDB ANDs criteria, set predicates, and accent-sensitive search'
       search: ' JOSÉ '
     })
     assertEquals((await client.list({ query })).data.map(user => user.id), [users[0].id])
-    const optional = makeQuery({ filter: [FacetAdapter.description], order: [FacetAdapter.code] })
-    const undescribed = [{ ...FacetSamples.aerialSpray, description: undefined }]
-    await withRecords(FacetAdapter, undescribed, async local => {
-      assertEquals(
-        (await local.list({ query: optional.build({ where: { description: { eq: 'x' } } }) })).data,
-        []
-      )
-    })
+    const optional = makeQuery({ filter: [UserAdapter.deletedAt], order: [UserAdapter.displayName] })
+    assertEquals(
+      (await client.list({
+        query: optional.build({ where: { deletedAt: { eq: users[0].createdAt } } })
+      })).data,
+      []
+    )
     const range = makeQuery({ filter: [UserAdapter.displayName], order: [UserAdapter.displayName] })
     assertEquals(
       (await client.list({
@@ -348,19 +346,18 @@ Deno.test('IndexedDB numeric ranges and numeric cursors page ties in both direct
 })
 
 Deno.test('IndexedDB boolean equality and in retain false as a scalar value', async () => {
-  const facets: Facet[] = [true, false].map(active => ({
+  const assetTypes = [true, false].map(active => ({
+    facets: [],
     id: id(),
-    scheme: 'service',
-    code: active ? 'active' : 'retired',
     label: 'Example',
     active,
     createdAt: UserSamples.sales.createdAt,
     updatedAt: UserSamples.sales.updatedAt
   }))
-  const declaration = makeQuery({ filter: [FacetAdapter.active], order: [FacetAdapter.code] })
-  await withRecords(FacetAdapter, facets, async client => {
+  const declaration = makeQuery({ filter: [AssetTypeAdapter.active], order: [AssetTypeAdapter.label] })
+  await withRecords<AssetType>(AssetTypeAdapter, assetTypes, async client => {
     const query = declaration.build({ where: { active: { eq: false, in: [false] } } })
-    assertEquals((await client.list({ query })).data.map(facet => facet.active), [false])
+    assertEquals((await client.list({ query })).data.map(assetType => assetType.active), [false])
   })
 })
 

@@ -20,7 +20,7 @@ ServiceManager       Collection and detail host.
 import { StringSet } from '@core/std'
 import { api } from '@front/api/api.ts'
 import type { AttachmentSave } from '@front/app/shell/notes/make-attachment-save.ts'
-import { ASSET_TYPES_QUERY_KEY, useAssetTypes } from '@front/app/stores/asset-types-state.ts'
+import { ASSET_TYPES_QUERY_KEY, AssetTypesState } from '@front/app/stores/asset-types-state.ts'
 import { Show } from '@solid-js'
 import { onCleanup } from '@solid-js'
 import { createQuery } from '@tanstack/solid-query'
@@ -52,7 +52,7 @@ export type ServiceManagerProps = {
 /** Compose the Service collection, aggregate drafts, and confirmed soft deletion. */
 export const ServiceManager = (props: ServiceManagerProps): UiComponent => {
   const query = createQuery(() => ({ queryKey: SERVICES_QUERY_KEY, queryFn: loadServices }))
-  const catalog = useAssetTypes()
+  const catalog = AssetTypesState
   const partners = () =>
     [...new StringSet((query.data ?? []).flatMap(service => service.requiredAssetTypes))].sort()
   const references = createQuery(() => ({

@@ -79,7 +79,7 @@ Deno.test('Asset clients exercise CRUD and soft deletion', async () => {
 
 Deno.test('Stored type lookup resolves inactive and deleted references', async () => {
   await withTransport(async () => {
-    const created = await api.AssetTypes.create({ label: 'Stored type', active: false })
+    const created = await api.AssetTypes.create({ facets: [], label: 'Stored type', active: false })
     assertEquals((await api.AssetTypes.get(created.id)).active, false)
     await api.AssetTypes.delete(created.id)
     assertEquals((await api.AssetTypes.list()).data, [])
@@ -92,7 +92,7 @@ Deno.test('Stored type lookup resolves inactive and deleted references', async (
 
 Deno.test('Asset clients enforce validators before dispatch', async () => {
   await withTransport(async tables => {
-    await assertRejects(() => api.AssetTypes.create({ label: '', active: true }))
+    await assertRejects(() => api.AssetTypes.create({ facets: [], label: '', active: true }))
     await assertRejects(() =>
       api.Assets.create({ type: '', label: 'Asset', status: 'active', notes: [] })
     )

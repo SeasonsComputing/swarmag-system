@@ -22,7 +22,6 @@ import { DocumentStore } from '@core/cli/docstore-client.ts'
 import { Uploads } from '@core/cli/docstore-uploads.ts'
 import { IndexedDbDocumentProvider } from '@core/cli/indexeddb-docstore-provider.ts'
 import { SupabaseDocumentProvider } from '@core/cli/supabase-docstore-provider.ts'
-import { Supabase } from '@core/db/supabase.ts'
 import { Attachments } from './attachments.ts'
 
 /** How long a minted document link stays valid: five minutes, in milliseconds. */
@@ -36,7 +35,7 @@ const AttachmentsInbox = new DocumentStore(
 
 /** The shared document store, authorized by Storage policies. */
 const AttachmentsServer = new DocumentStore(
-  new SupabaseDocumentProvider(Supabase.client, 'ATTACHMENTS_SERVER_ROOT'),
+  new SupabaseDocumentProvider('ATTACHMENTS_SERVER_ROOT'),
   StoreSettings
 )
 

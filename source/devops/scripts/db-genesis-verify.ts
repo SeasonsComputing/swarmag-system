@@ -153,6 +153,36 @@ const verify = async (_target: Target): Promise<void> => {
   if (countRows[0].services !== 12) fail('services count mismatch')
   if (countRows[0].questions !== 14) fail('questions count mismatch')
 
+  const catalogRows = await queryRows(`
+    WITH catalog_paths AS (
+      SELECT path
+      FROM facet_catalogs
+      CROSS JOIN LATERAL jsonb_array_elements(facets) AS entries(path)
+    ),
+    references_to_check AS (
+      SELECT path FROM services
+      CROSS JOIN LATERAL jsonb_array_elements(facets) AS entries(path)
+      UNION ALL
+      SELECT path FROM asset_types
+      CROSS JOIN LATERAL jsonb_array_elements(facets) AS entries(path)
+    )
+    SELECT
+      (SELECT COUNT(*)::int FROM facet_catalogs) AS catalog_count,
+      (SELECT COUNT(*)::int FROM catalog_paths) AS path_count,
+      (SELECT COUNT(DISTINCT path)::int FROM catalog_paths) AS distinct_paths,
+      (SELECT COUNT(*)::int FROM references_to_check) AS reference_count,
+      (SELECT COUNT(*)::int FROM references_to_check AS ref
+        WHERE NOT EXISTS (SELECT 1 FROM catalog_paths WHERE path = ref.path)) AS missing_refs;
+  `)
+  const catalog = catalogRows[0]
+  if (catalog?.catalog_count !== 1) fail('facet catalog record count mismatch')
+  if (catalog?.path_count !== 86 || catalog.distinct_paths !== 86) {
+    fail('facet catalog path count mismatch')
+  }
+  if (catalog?.reference_count !== 134 || catalog.missing_refs !== 0) {
+    fail('seeded facet references mismatch')
+  }
+
   const rpcRows = await queryRows(
     'SELECT user_has_access(\'devops-admin@swarmag.com\') AS registered, '
       + 'user_has_access(\'unregistered@example.com\') AS not_registered;'

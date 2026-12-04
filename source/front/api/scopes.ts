@@ -31,7 +31,7 @@ export const scopes = {
   AssetTypes: {
     detail: makeAdaptedScope({
       fields: [AssetTypeAdapter.label, AssetTypeAdapter.active],
-      defaults: {}
+      defaults: { facets: [] }
     })
   },
   Assets: {
@@ -61,7 +61,7 @@ export const scopes = {
         ChemicalAdapter.labels,
         ChemicalAdapter.notes
       ],
-      defaults: {}
+      defaults: { facets: [] }
     })
   },
   Customers: {

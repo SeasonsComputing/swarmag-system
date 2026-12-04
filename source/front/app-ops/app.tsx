@@ -15,6 +15,8 @@ import { bootstrap } from '@ux/shell/runtime/bootstrap.tsx'
 import { rootServices } from '@front/app/shell/startup/root-services.ts'
 import { SessionCoordinator } from '@front/app/shell/startup/session-coordinator.ts'
 import { makeAnonymousShell, makeDashboardShell } from '@front/app/shell/startup/shell-makers.tsx'
+import { AssetTypesState } from '@front/app/stores/asset-types-state.ts'
+import { FacetsState } from '@front/app/stores/facets-state.ts'
 import { AppWidgetRegistry } from '@front/app/widgets/widget-registry.ts'
 import { Routes } from '@ux/shell/runtime/shell.ts'
 import { UxWidgetRegistry } from '@ux/widgets/widget-registry.ts'
@@ -36,7 +38,7 @@ void bootstrap(
         []
       )
     ],
-    SessionCoordinator
+    SessionCoordinator.serve(FacetsState, AssetTypesState)
   ),
   rootServices()
 )
