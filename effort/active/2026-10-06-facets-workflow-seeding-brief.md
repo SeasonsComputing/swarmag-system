@@ -110,7 +110,7 @@ and asset types, the material kinds, and the workflows the domain model names, w
 on-site tap-through works on day one. Buckets stay small enough to tap through. The seed is
 `domain-seed-data.md` §3: the catalog, and the facets the seeded Services and asset types carry.
 `Material/Kind` follows the material kinds of the materials discovery; `Chemical` observes the
-`Material` aspect today.
+`Material` aspect today. _(Superseded: Amendment 2026-12-04.)_
 
 The named workflows, when authored, carry for example:
 
@@ -238,5 +238,15 @@ change with this brief.
    Registry path, in verbose form, to a node in the facet catalog, so the catalog's bucket and
    facet paths and a record's facet paths share it. Which depth a field holds is its abstraction's:
    the catalog saves bucket and facet paths, and a record carries facets.
+
+## Amendment — 2026-12-04 — Material kinds and handling
+
+Settled with the materials brief (`2026-12-04-materials-brief.md`).
+
+1. **The `Material/Kind` facets are the material kinds.** No separate list of kinds exists; a
+   material's kind is a `Material/Kind` facet.
+2. **The `Material/Handling` bucket is retired.** Restricted use, aquatic labeling, and licensed
+   application are facts of a product's registration, not facets; the seed drops the bucket and its
+   facets.
 
 _End of Brief_

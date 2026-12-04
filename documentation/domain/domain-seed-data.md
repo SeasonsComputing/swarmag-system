@@ -73,24 +73,23 @@ Service SKUs and asset types should stay in sync with `source/domain` and any pe
 | Equipment | Support     | Power, Mixing, Water-Supply, RTK-Base                                                 |
 | Material  | Kind        | Herbicide, Insecticide, Fungicide, Algaecide, Adjuvant, Fertilizer, Seed, Feed, Paint |
 | Material  | Form        | Liquid, Granular                                                                      |
-| Material  | Handling    | Restricted-Use, Aquatic-Label, Licensed-Applicator                                    |
 
 ### 3.2 Service Facets
 
-| SKU        | Work                                             | Target                                            | Site                                         | Material                                                         |
-| ---------- | ------------------------------------------------ | ------------------------------------------------- | -------------------------------------------- | ---------------------------------------------------------------- |
-| A-CHEM-01  | Aerial, Liquid-Spray, Broadcast                  | Broadleaf-Weeds, Grasses, Insects, Fungal-Disease | Row-Crop, Pasture, Hay-Meadow                | Herbicide, Insecticide, Fungicide, Liquid, Licensed-Applicator   |
-| A-CHEM-02  | Aerial, Liquid-Spray, Granular-Spread, Broadcast | Fertility                                         | Row-Crop, Pasture, Hay-Meadow                | Fertilizer, Liquid, Granular                                     |
-| A-SEED-01  | Aerial, Granular-Spread, Broadcast               | Establishment                                     | Pasture, Food-Plot, Row-Crop                 | Seed, Granular                                                   |
-| A-CHEM-03  | Aerial, Liquid-Spray, Spot-Treatment             | Pond-Weeds, Algae                                 | Stock-Pond, Lake, Irrigation-Canal           | Herbicide, Algaecide, Liquid, Aquatic-Label, Licensed-Applicator |
-| A-FEED-01  | Aerial, Granular-Spread                          | Fish-Feeding                                      | Stock-Pond, Lake                             | Feed, Granular                                                   |
-| A-MAP-01   | Aerial, Multispectral-Mapping                    |                                                   |                                              |                                                                  |
-| A-CHEM-04  | Aerial, Liquid-Spray, Broadcast                  | Mesquite, Huisache                                | Rangeland, Pasture                           | Herbicide, Adjuvant, Liquid, Licensed-Applicator                 |
-| A-PAINT-01 | Aerial, Liquid-Spray                             | Greenhouse-Shading                                | Greenhouse                                   | Paint, Liquid                                                    |
-| G-MITI-01  | Ground, Brush-Removal                            | Mesquite, Hackberry, Huisache, Cedar              | Rangeland, Pasture                           |                                                                  |
-| G-FENCE-01 | Ground, Tree-Trimming                            | Mesquite, Hackberry, Cedar                        | Fence-Line, Right-of-Way                     |                                                                  |
-| G-MACH-01  | Ground, Rock-Removal, Regrading                  | Rocks, Grade                                      | Pasture, Rocky-Ground                        |                                                                  |
-| G-BRUSH-01 | Ground, Shredding                                | Grasses, Prickly-Pear                             | Pasture, Rangeland, Fence-Line, Right-of-Way |                                                                  |
+| SKU        | Work                                             | Target                                            | Site                                         | Material                                  |
+| ---------- | ------------------------------------------------ | ------------------------------------------------- | -------------------------------------------- | ----------------------------------------- |
+| A-CHEM-01  | Aerial, Liquid-Spray, Broadcast                  | Broadleaf-Weeds, Grasses, Insects, Fungal-Disease | Row-Crop, Pasture, Hay-Meadow                | Herbicide, Insecticide, Fungicide, Liquid |
+| A-CHEM-02  | Aerial, Liquid-Spray, Granular-Spread, Broadcast | Fertility                                         | Row-Crop, Pasture, Hay-Meadow                | Fertilizer, Liquid, Granular              |
+| A-SEED-01  | Aerial, Granular-Spread, Broadcast               | Establishment                                     | Pasture, Food-Plot, Row-Crop                 | Seed, Granular                            |
+| A-CHEM-03  | Aerial, Liquid-Spray, Spot-Treatment             | Pond-Weeds, Algae                                 | Stock-Pond, Lake, Irrigation-Canal           | Herbicide, Algaecide, Liquid              |
+| A-FEED-01  | Aerial, Granular-Spread                          | Fish-Feeding                                      | Stock-Pond, Lake                             | Feed, Granular                            |
+| A-MAP-01   | Aerial, Multispectral-Mapping                    |                                                   |                                              |                                           |
+| A-CHEM-04  | Aerial, Liquid-Spray, Broadcast                  | Mesquite, Huisache                                | Rangeland, Pasture                           | Herbicide, Adjuvant, Liquid               |
+| A-PAINT-01 | Aerial, Liquid-Spray                             | Greenhouse-Shading                                | Greenhouse                                   | Paint, Liquid                             |
+| G-MITI-01  | Ground, Brush-Removal                            | Mesquite, Hackberry, Huisache, Cedar              | Rangeland, Pasture                           |                                           |
+| G-FENCE-01 | Ground, Tree-Trimming                            | Mesquite, Hackberry, Cedar                        | Fence-Line, Right-of-Way                     |                                           |
+| G-MACH-01  | Ground, Rock-Removal, Regrading                  | Rocks, Grade                                      | Pasture, Rocky-Ground                        |                                           |
+| G-BRUSH-01 | Ground, Shredding                                | Grasses, Prickly-Pear                             | Pasture, Rangeland, Fence-Line, Right-of-Way |                                           |
 
 ### 3.3 Asset Type Facets
 

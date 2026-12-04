@@ -1051,10 +1051,7 @@ INSERT INTO facet_catalogs (id, facets, created_at, updated_at, deleted_at) VALU
     "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-78f5-8de6-29f8736c7bb2:Kind/id:01a23e4e-c4d8-75f2-9eac-a81f6330e04d:Feed",
     "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-78f5-8de6-29f8736c7bb2:Kind/id:01a23e4e-c4d8-7670-96aa-d6230132433f:Paint",
     "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-765a-b80e-a84ae21effbc:Form/id:01a23e4e-c4d8-7cd2-9ad3-3e7c883d6a03:Liquid",
-    "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-765a-b80e-a84ae21effbc:Form/id:01a23e4e-c4d8-7656-8dbe-58106b99fbd2:Granular",
-    "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-7d01-9cf4-a390aa3287c2:Handling/id:01a23e4e-c4d8-7120-99a8-43d3aef9bae8:Restricted-Use",
-    "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-7d01-9cf4-a390aa3287c2:Handling/id:01a23e4e-c4d8-7eb3-8953-94fae77b4a1b:Aquatic-Label",
-    "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-7d01-9cf4-a390aa3287c2:Handling/id:01a23e4e-c4d8-7f5a-9699-e844b8df26bf:Licensed-Applicator"
+    "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-765a-b80e-a84ae21effbc:Form/id:01a23e4e-c4d8-7656-8dbe-58106b99fbd2:Granular"
   ]'::jsonb,
   now(),
   now(),
@@ -1220,8 +1217,7 @@ INSERT INTO services (
       "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-78f5-8de6-29f8736c7bb2:Kind/id:01a23e4e-c4d8-737c-8b22-7102ea780507:Herbicide",
       "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-78f5-8de6-29f8736c7bb2:Kind/id:01a23e4e-c4d8-7c75-b0e7-86a1234cd58b:Insecticide",
       "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-78f5-8de6-29f8736c7bb2:Kind/id:01a23e4e-c4d8-7de9-8d97-3d0c3f673c21:Fungicide",
-      "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-765a-b80e-a84ae21effbc:Form/id:01a23e4e-c4d8-7cd2-9ad3-3e7c883d6a03:Liquid",
-      "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-7d01-9cf4-a390aa3287c2:Handling/id:01a23e4e-c4d8-7f5a-9699-e844b8df26bf:Licensed-Applicator"
+      "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-765a-b80e-a84ae21effbc:Form/id:01a23e4e-c4d8-7cd2-9ad3-3e7c883d6a03:Liquid"
     ]'::jsonb,
     now(),
     now(),
@@ -1291,9 +1287,7 @@ INSERT INTO services (
       "id:01a23e4e-c4d7-7322-831a-de51cd820d24:Site/id:01a23e4e-c4d7-7c97-9327-556b54491930:Water/id:01a23e4e-c4d8-7317-b9de-09b14e9f3ee7:Irrigation-Canal",
       "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-78f5-8de6-29f8736c7bb2:Kind/id:01a23e4e-c4d8-737c-8b22-7102ea780507:Herbicide",
       "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-78f5-8de6-29f8736c7bb2:Kind/id:01a23e4e-c4d8-7359-9640-66e57931e909:Algaecide",
-      "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-765a-b80e-a84ae21effbc:Form/id:01a23e4e-c4d8-7cd2-9ad3-3e7c883d6a03:Liquid",
-      "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-7d01-9cf4-a390aa3287c2:Handling/id:01a23e4e-c4d8-7eb3-8953-94fae77b4a1b:Aquatic-Label",
-      "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-7d01-9cf4-a390aa3287c2:Handling/id:01a23e4e-c4d8-7f5a-9699-e844b8df26bf:Licensed-Applicator"
+      "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-765a-b80e-a84ae21effbc:Form/id:01a23e4e-c4d8-7cd2-9ad3-3e7c883d6a03:Liquid"
     ]'::jsonb,
     now(),
     now(),
@@ -1351,8 +1345,7 @@ INSERT INTO services (
       "id:01a23e4e-c4d7-7322-831a-de51cd820d24:Site/id:01a23e4e-c4d7-765b-85ad-6b39a5f56ae6:Land/id:01a23e4e-c4d7-78b6-a100-0c15b47522ee:Pasture",
       "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-78f5-8de6-29f8736c7bb2:Kind/id:01a23e4e-c4d8-737c-8b22-7102ea780507:Herbicide",
       "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-78f5-8de6-29f8736c7bb2:Kind/id:01a23e4e-c4d8-7f85-97c2-42622b4434e4:Adjuvant",
-      "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-765a-b80e-a84ae21effbc:Form/id:01a23e4e-c4d8-7cd2-9ad3-3e7c883d6a03:Liquid",
-      "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-7d01-9cf4-a390aa3287c2:Handling/id:01a23e4e-c4d8-7f5a-9699-e844b8df26bf:Licensed-Applicator"
+      "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-765a-b80e-a84ae21effbc:Form/id:01a23e4e-c4d8-7cd2-9ad3-3e7c883d6a03:Liquid"
     ]'::jsonb,
     now(),
     now(),
