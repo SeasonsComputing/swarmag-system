@@ -306,6 +306,10 @@ across templates and jobs is `effort/discovery/2026-11-20-workflows-jobs-brief.m
 
 **Features:**
 
+- **UiListBox** — active, `effort/active/2026-12-03-ui-list-box-brief.md`. An enabler, built first:
+  the Facet Manager's single-selection lists.
+- **Facets Editor & Facet Manager** — active, `effort/active/2026-12-03-facets-editor-manager-brief.md`.
+  Depends on the facets brief; built first, since the Workflow Manager edits facets with it.
 - **Workflow Template Builder** — active, `effort/active/2026-11-15-workflow-builder-brief.md`.
   Depends on both enablers.
 

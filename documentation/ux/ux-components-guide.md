@@ -358,16 +358,21 @@ const statusOptions = [
 </UiField>
 ```
 
-### 3.5 UiMultiSelect
+### 3.5 UiListBox & UiMultiSelect
 
-Inline multi-value listbox.
+Inline listbox; `UiMultiSelect` is `UiListBox` selecting many.
 
 **Use When**
 
-Use when several values may be selected at the same time and the option set
-should remain visible.
+Use when the option set should remain visible. `UiListBox` with `selectionMode='single'` selects
+one value; `UiMultiSelect` selects several at the same time. The value is an array in both modes;
+in single mode it holds zero or one.
 
-**Props**
+**UiListBox Props**
+
+The props below, plus `selectionMode: 'single' | 'multiple'` (required).
+
+**UiMultiSelect Props**
 
 | Prop           | Type                        | Required | Default | Description                  |
 | -------------- | --------------------------- | -------- | ------- | ---------------------------- |
@@ -389,6 +394,15 @@ should remain visible.
     options={cropOptions}
     value={selectedCrops()}
     onChange={setSelectedCrops}
+  />
+</UiField>
+
+<UiField label='Field' variant='caption'>
+  <UiListBox
+    selectionMode='single'
+    options={fieldOptions}
+    value={selectedField()}
+    onChange={setSelectedField}
   />
 </UiField>
 ```

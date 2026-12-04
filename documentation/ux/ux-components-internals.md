@@ -22,26 +22,26 @@ only specifies the component implementation boundary:
 Component-specified tokens live in `themes.css` and are consumed by `ui.css`, shell CSS, or
 component-local CSS.
 
-| Component      | Tokens                                                        | Consumer                                    |
-| -------------- | ------------------------------------------------------------- | ------------------------------------------- |
-| Button         | `--sa-button-*`                                               | `UiButton`                                  |
-| Shared control | `--sa-control-shadow-error`                                   | Input-like error treatments                 |
-| Input/select   | `--sa-input-*`, `--sa-single-select-*`, `--sa-multi-select-*` | Text inputs and select parts                |
-| Toggle         | `--sa-toggle-*`, `--sa-toggle-group-*`                        | Toggle controls                             |
-| Tabs           | `--sa-tab-*`                                                  | Tab triggers and panels                     |
-| Accordion      | `--sa-accordion-*`                                            | Accordion triggers/content                  |
-| Skeleton       | `--sa-skeleton-*`                                             | Loading placeholders                        |
-| Card           | `--sa-card-*`                                                 | Card decoration, elevation, and tonal tones |
-| Dialog         | `--sa-dialog-*`                                               | Dialog surface and pad                      |
-| Table          | `--sa-table-*`                                                | Table parts                                 |
-| Fieldset       | `--sa-fieldset-*`                                             | Fieldset group boundaries                   |
-| Progress       | `--sa-progress-*`                                             | Progress track and fill                     |
-| List           | `--sa-list-*`                                                 | List and list item parts                    |
-| Avatar         | `--sa-avatar-*`                                               | Avatar marker                               |
-| Alert          | `--sa-alert-*`                                                | Alert treatment                             |
-| Separator      | `--sa-separator-*`                                            | Separator primitive                         |
-| Shell          | `--sa-shell-*`                                                | Header and footer chrome                    |
-| Footer         | `--sa-footer-*`                                               | Footer logo treatment                       |
+| Component      | Tokens                                                    | Consumer                                    |
+| -------------- | --------------------------------------------------------- | ------------------------------------------- |
+| Button         | `--sa-button-*`                                           | `UiButton`                                  |
+| Shared control | `--sa-control-shadow-error`                               | Input-like error treatments                 |
+| Input/select   | `--sa-input-*`, `--sa-single-select-*`, `--sa-list-box-*` | Text inputs and select parts                |
+| Toggle         | `--sa-toggle-*`, `--sa-toggle-group-*`                    | Toggle controls                             |
+| Tabs           | `--sa-tab-*`                                              | Tab triggers and panels                     |
+| Accordion      | `--sa-accordion-*`                                        | Accordion triggers/content                  |
+| Skeleton       | `--sa-skeleton-*`                                         | Loading placeholders                        |
+| Card           | `--sa-card-*`                                             | Card decoration, elevation, and tonal tones |
+| Dialog         | `--sa-dialog-*`                                           | Dialog surface and pad                      |
+| Table          | `--sa-table-*`                                            | Table parts                                 |
+| Fieldset       | `--sa-fieldset-*`                                         | Fieldset group boundaries                   |
+| Progress       | `--sa-progress-*`                                         | Progress track and fill                     |
+| List           | `--sa-list-*`                                             | List and list item parts                    |
+| Avatar         | `--sa-avatar-*`                                           | Avatar marker                               |
+| Alert          | `--sa-alert-*`                                            | Alert treatment                             |
+| Separator      | `--sa-separator-*`                                        | Separator primitive                         |
+| Shell          | `--sa-shell-*`                                            | Header and footer chrome                    |
+| Footer         | `--sa-footer-*`                                           | Footer logo treatment                       |
 
 The card's `--sa-card-tonal-light-bg` and `--sa-card-tonal-dark-bg` tokens own the lighter and
 darker tonal region fills in each theme. `UiCard` emits its `variant='tonal-light'` or
@@ -148,8 +148,8 @@ input
 layout
 list
 list-item
-multi-select
-multi-select-item
+list-box
+list-box-item
 popover
 progress
 progress-fill
@@ -443,7 +443,7 @@ This selector shape is invalid because one element cannot hold two different `da
 | `input`          | Single-line text entry                                                 |
 | `textarea`       | Multi-line text entry                                                  |
 | `single-select`  | Dropdown single-value picker                                           |
-| `multi-select`   | Inline multi-value listbox                                             |
+| `list-box`       | Inline listbox, single or multiple selection                           |
 | `checkbox`       | Checkbox with inline label                                             |
 | `radio-group`    | Radio selection group                                                  |
 | `toggle`         | Standalone pressed/unpressed toggle                                    |

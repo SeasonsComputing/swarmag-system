@@ -47,7 +47,7 @@ Service SKUs and asset types should stay in sync with `source/domain` and any pe
 
 ### 3.1 Facet Catalog
 
-| Aspect    | Bucket      | Facets                                                                                |
+| Namespace | Bucket      | Facets                                                                                |
 | --------- | ----------- | ------------------------------------------------------------------------------------- |
 | Work      | Method      | Aerial, Ground                                                                        |
 | Work      | Application | Liquid-Spray, Granular-Spread, Broadcast, Spot-Treatment                              |

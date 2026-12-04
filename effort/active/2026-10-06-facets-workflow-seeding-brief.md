@@ -168,8 +168,9 @@ change with this brief.
    Seed ID Protocol.
 2. **The catalog's genesis seed is this brief's.** M-8 builds job seeding from Services; it does
    not defer the catalog seed.
-3. **The Facet Manager is its own effort,** with the control that edits an abstraction's facets.
-   This brief builds the operations they use.
+3. **The facets editor and the Facet Manager are their own brief,**
+   `2026-12-03-facets-editor-manager-brief.md`; this brief builds the operations they use. Until
+   the Facet Manager ships, the genesis seed is the catalog.
 4. **`Facets` composes over a `FacetCatalog` CRUD client** bound in `api.ts`. Its writes take a
    baseline, the `updatedAt` of the catalog the caller holds, and refuse a stale one with 409, as
    `FieldBinderSource` refuses a stale Binder edit. `core/` does not change; a race between the
@@ -213,6 +214,9 @@ change with this brief.
    renders before it loads. A rejection leaves the session unprepared and propagates; today's
    `void` call to `#applySession` does not swallow it. `clear()` clears every service, so a
    session's data never outlives it.
+
+7. **The catalog's words are namespace, bucket, and facet.** "Aspect" is dropped; where this
+   brief says aspect, read namespace.
 
 `architecture-front.md` §9.3.1, §9.3.2, and §9.6 describe Decisions 5 and 6.
 
