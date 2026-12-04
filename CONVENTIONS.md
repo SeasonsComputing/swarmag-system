@@ -893,7 +893,7 @@ const Media = new DocumentStore(new IndexedDbDocumentProvider('MEDIA_DB_NAME'), 
   in code is a `RegistryDeclaration`.
 - The id form is canonical, and matching compares canonical forms. Store a reference in id or
   verbose form, which survive a rename; a name path does not.
-- `toDocumentId` turns a stored reference into a `DocumentId` with no lookup. `resolve` is for
+- `DocumentIdentities.from` turns a stored reference into a `DocumentId` with no lookup. `resolve` is for
   names, and each level resolves at its own: a document's address goes to `document.resolve`. An
   ambiguous name does not resolve.
 - Each level's contract extends `RegistryCatalogContract`
@@ -912,7 +912,7 @@ const Media = new DocumentStore(new IndexedDbDocumentProvider('MEDIA_DB_NAME'), 
 
 ```typescript
 const manual = await store.document.resolve('manuals/pumps/install.pdf')
-const link = await store.document.link(toDocumentId(reference))
+const link = await store.document.link(DocumentIdentities.from(reference))
 ```
 
 ## 11. Runtime Configuration
