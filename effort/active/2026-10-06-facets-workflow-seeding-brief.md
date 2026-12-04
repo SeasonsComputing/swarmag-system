@@ -110,7 +110,8 @@ and asset types, the material kinds, and the workflows the domain model names, w
 on-site tap-through works on day one. Buckets stay small enough to tap through. The seed is
 `domain-seed-data.md` §3: the catalog, and the facets the seeded Services and asset types carry.
 `Material/Kind` follows the material kinds of the materials discovery; `Chemical` observes the
-`Material` aspect today. _(Superseded: Amendment 2026-12-04.)_
+`Material` aspect today. _[Superseded by the amendment "Material kinds and handling", Decision 1:
+the `Material/Kind` facets are the material kinds.]_
 
 The named workflows, when authored, carry for example:
 
@@ -258,18 +259,82 @@ file is rewritten to look like its sibling, keeping its behavior and tests.
    a `{Name}Store` type, a `{Name}StateContract` whose members are properties
    (`init: () => Promise<void>`), `/** Reactive storage */` with `[facetsStore, setFacetsStore]`,
    each operation a named module function with its own doc line, and the singleton a flat map of
-   those functions. State the module keeps lives in its store. Both contracts extend
+   those functions. _[Superseded by the amendment "Second review of the production", Decision 8: a catalog store
+   holds catalog data only; its generation is module-private.]_ State the module keeps lives in its
+   store. Both contracts extend
    `SessionServiceContract`; `AssetTypesState` gains its store and contract.
 2. **`Facets` looks like `Attachments`** (`front/api/attachments.ts`): `readonly #` fields
    assigned in a documented constructor; each namespace a named module-private
    `RegistryDeclaration`, and `namespaces` the list of them, which no caller indexes by position;
    each level a class of its own with short, documented methods, as each topic is an
-   `AttachmentTopic`. The three levels share one snapshot read once and one guarded save. The
+   `AttachmentTopic`. _[Superseded in part by the amendment "Second review of the production",
+   Decision 2: `Facets` builds its levels as the document store kernel does.]_ The three levels
+   share one snapshot read once and one guarded save. The
    public `children(catalog, depth, parent)` goes; `FacetsState` reads through the levels.
 3. **An id is unique in the whole catalog.** Creating with a supplied id returns the node when it
    is already the parent's child, and refuses with 409 when it exists anywhere else.
 4. **`SessionCoordinator` keeps `#syncSession()`** beside `#applySession()`; the persisted-session
    read is not inlined into `init()`.
 5. **`api.Facets` is built inline** at its entry, as every domain client in `api.ts` is.
+
+## Amendment — 2026-12-04 — Document identities
+
+The document identity makers move into one container, as `Registry` holds the path grammar beside
+them. In `core/std/docstore-contract.ts`, `namespaceIdentity`, `bucketIdentity`,
+`documentIdentity`, and `toDocumentId` become the members of `DocumentIdentities`:
+
+```ts
+/** Exact-level document identities, from lineage or a stored reference. */
+export const DocumentIdentities = {
+  namespace: (node: RegistryLineage): NamespaceId => …,
+  bucket: (node: RegistryLineage): BucketId => …,
+  document: (node: RegistryLineage): DocumentId => …,
+  from: (reference: string | RegistryPath): DocumentId => …
+}
+```
+
+The kernel (`core/cli/docstore-client.ts`) and the application callers read
+`DocumentIdentities.namespace` and `DocumentIdentities.from(…)`. The behavior is unchanged.
+`CONVENTIONS.md` §10.8, which names `toDocumentId`, names `DocumentIdentities.from`.
+
+## Amendment — 2026-12-04 — Second review of the production
+
+The repair matches `SessionState`, the namespace declarations, `api.ts`, and catalog-wide ids.
+These remain.
+
+1. **`Facets.levels()` returns a declared `FacetLevels`,** exported for `FacetsState` and the
+   Facet Manager, and the guarded save is a private `#save` method of `Facets`: it writes the next
+   paths when the catalog still matches the baseline and refuses with 409 when it changed.
+2. **`Facets` builds its levels as the document store kernel does** (`core/cli/docstore-client.ts`),
+   the other `RegistryCatalogContract` implementation, not as `Attachments` does: one `common(depth)`
+   holds the operations every level shares and is spread into each level, and the bucket and facet
+   levels add their `create`. Depth is a number, as in the kernel. The base class and its
+   subclasses go.
+3. **Level methods are `async`,** as in the kernel; `Promise.resolve().then(…)` goes.
+   `childrenOf` stays synchronous for the store's reads.
+4. **The module reads top to bottom:** a CATALOG section with `CATALOG_ID`, `CatalogScope`, and the
+   namespace declarations; the `Facets` class; the snapshot; then the helpers.
+5. **The snapshot is indexed for every read and built once per catalog.** It keeps the baseline
+   paths for `#save`, every node by id (ids unique in the whole catalog), and each parent's
+   children by name (names unique within a parent). `get`, `list`, and `find` are lookups;
+   `resolve` walks the path through them; create, rename, and retire check names and ids against
+   them, compute the next paths, and save.
+6. **`FacetsState`'s store holds the levels,** not the catalog record: `{ levels }`. One private
+   setter builds them from a catalog on init and after each accepted save, and clears them;
+   `buckets`, `facets`, `label`, `includes`, and the edits read through them. Nothing is rebuilt
+   on a read.
+7. **`SessionCoordinator.init()` is as it was:** `#syncSession()`, the auth subscription, and the
+   cleanup. `#syncSession()` notes the generation before reading the persisted session and applies
+   it only if no clear has superseded it. The `observedAuth` and `mounted` flags and the
+   `isCurrent` callback go.
+8. **A catalog store holds catalog data only.** `AssetTypesState`'s store is `{ records, error }`;
+   `refresh` reloads only while the store holds records, so the started flag goes. Each catalog
+   module keeps its generation module-private, as the coordinator keeps its own: `clear` advances
+   it, and a load notes it and discards its result when it has changed. A load does not advance
+   it.
+9. **Headers match the code and their siblings:** each PUBLIC block is rewritten to the final
+   exports in one aligned column, as in `ThemeState`; a contract's inheritance sits on its own
+   line, as in `docstore-contract.ts` (`FacetsStateContract  Extends SessionServiceContract.`); and
+   box lines are of equal length.
 
 _End of Brief_
