@@ -4,7 +4,7 @@
 M-7 feature. Feature mode, in `front/app-admin/workflows/`. Depends on the Workflow Domain brief
 (`effort/completed/2026-11/2026-11-15-workflow-domain-brief.md`) and the Dashboard Feature brief
 (`effort/completed/2026-11/2026-11-15-dashboard-feature-brief.md`). Facets ride along
-(`2026-10-06-facets-workflow-seeding-brief.md`). The spec is the mockup canvas
+(`effort/completed/2026-10/2026-10-06-facets-workflow-seeding-brief.md`). The spec is the mockup canvas
 [Workflow Builder Mockup](https://claude.ai/artifact/UWyqKXwh5xZ35esEA4ao6G): the MainAttached
 board for the Builder, the TaskLibraryCurrent and QuestionLibraryCurrent boards for the libraries.
 

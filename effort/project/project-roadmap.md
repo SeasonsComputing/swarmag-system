@@ -313,9 +313,14 @@ across templates and jobs is `effort/discovery/2026-11-20-workflows-jobs-brief.m
 - **Workflow Template Builder** — active, `effort/active/2026-11-15-workflow-builder-brief.md`.
   Depends on both enablers.
 
-**Rides along:** facets on Workflow, edited in the Builder
-(`effort/active/2026-10-06-facets-workflow-seeding-brief.md`); seeding itself is M-8's.
+**Rides along:**
 
+- **Facets** — closed 2026-12-04, `215153b`,
+  `effort/completed/2026-10/2026-10-06-facets-workflow-seeding-brief.md`: the facet catalog as one
+  record of verbose Registry paths, seeded at genesis; `Facets` and its levels over an indexed
+  snapshot, with a baseline check on every save; `FacetsState` and `AssetTypesState` as session
+  services; `facets` on AssetType and Chemical; `DocumentIdentities`. Editing facets on Workflow
+  is the Facets Editor & Facet Manager's; seeding is M-8's.
 - **Registry Refactor** — closed 2026-11-28, `1bb7b9d`,
   `effort/completed/2026-11/2026-11-24-registry-refactor-brief.md`: the Registry grammar (name, id,
   and verbose forms; declarations; exclusive lineage) and `RegistryCatalogContract` in `core/std`;
@@ -323,7 +328,7 @@ across templates and jobs is `effort/discovery/2026-11-20-workflows-jobs-brief.m
   facet catalog builds on it.
 
 Seeding filters the Workflow library by the selected Services' facets, and the rep chooses from the
-result. Design input: `effort/active/2026-10-06-facets-workflow-seeding-brief.md`.
+result. Design input: `effort/completed/2026-10/2026-10-06-facets-workflow-seeding-brief.md`.
 
 Assessment and planning specialize a job's Workflow clones in the Job Builder (M-8), not in the
 Template Builder.

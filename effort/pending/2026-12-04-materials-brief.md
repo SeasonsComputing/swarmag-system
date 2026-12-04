@@ -3,7 +3,7 @@
 **Pending.** Drafted 2026-12-04 from a CA + AI Architect session, from the materials discovery
 (`effort/discovery/2026-11-21-materials-brief.md`), whose findings and levels it adopts. Foundation:
 it changes domain meaning and persistence. Depends on the facets brief
-(`effort/active/2026-10-06-facets-workflow-seeding-brief.md`).
+(`effort/completed/2026-10/2026-10-06-facets-workflow-seeding-brief.md`).
 
 ## The user story
 

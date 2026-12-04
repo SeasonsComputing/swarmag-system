@@ -1,11 +1,17 @@
 # Facets & Workflow Seeding — Brief
 
-**Dispatched 2026-12-03 for ACE review; amendments follow the reviews and the production review.** Selected 2026-11-15 with M-7, where facets on Workflow
-ride along with the Workflow Template Builder (`2026-11-15-workflow-builder-brief.md`); seeding
-itself is built in M-8. Recorded 2026-10-06 from a CA + AI Architect exploration session; the model
-settled in CA + AI Architect sessions on 2026-11-24 and 2026-11-25. Foundation: it changes the facet
-catalog's domain meaning and persistence. Depends on the Registry refactor brief
+**Closed 2026-12-04, shipped in `215153b`,** with the schema and seed in `111dae1` and `66b1821`
+and CONVENTIONS §10.8 in `2bbfd8c`. Six amendments follow the reviews of the brief and of its
+production; read them with the sections they mark. Recorded 2026-10-06 from a CA + AI Architect
+exploration session; the model settled in CA + AI Architect sessions on 2026-11-24 and 2026-11-25;
+selected 2026-11-15 with M-7. Foundation: it changes the facet catalog's domain meaning and
+persistence. Depends on the Registry refactor brief
 (`effort/completed/2026-11/2026-11-24-registry-refactor-brief.md`), including its verbose form.
+
+Not built here: editing facets on Workflow is the Facets Editor & Facet Manager brief's
+(`effort/active/2026-12-03-facets-editor-manager-brief.md`), used by the Workflow Template Builder
+(`effort/active/2026-11-15-workflow-builder-brief.md`); seeding is M-8's, with this brief as its
+design input.
 
 ## The vision (CA, 2026-10-06)
 

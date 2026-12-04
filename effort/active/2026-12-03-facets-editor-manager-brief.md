@@ -4,7 +4,7 @@
 (`2026-12-03-multi-select-max-brief.md`), which it depends on.** Drafted 2026-12-03 from a CA + AI Architect session. An M-7 feature, built
 before the Workflow Template Builder (`2026-11-15-workflow-builder-brief.md`), whose Workflow
 Manager edits facets with it. Feature mode, in `front/app/shell/retrieval/` and
-`front/app-admin/`. Depends on the facets brief (`2026-10-06-facets-workflow-seeding-brief.md`):
+`front/app-admin/`. Depends on the facets brief (`effort/completed/2026-10/2026-10-06-facets-workflow-seeding-brief.md`):
 `Facets`, `FacetsState`, and the seeded catalog.
 
 ## The model
