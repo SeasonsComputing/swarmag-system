@@ -25,7 +25,8 @@ type SeedTopic = {
 const SEED_TOPICS: SeedTopic[] = [
   { name: 'asset_types', count: 9 },
   { name: 'services', count: 12 },
-  { name: 'internal_questions', count: 14 }
+  { name: 'internal_questions', count: 14 },
+  { name: 'facet_catalog', count: 115 }
 ]
 
 const TOTAL_SEED_IDS = SEED_TOPICS.reduce((total, topic) => total + topic.count, 0)

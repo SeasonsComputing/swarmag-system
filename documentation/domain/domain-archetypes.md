@@ -653,7 +653,7 @@ DDL is derived from domain abstractions per `CONVENTIONS.md` sections 10–11. T
 ### 7.2 Table inventory
 
 **Instantiable** (`id`, `created_at`, `updated_at`, `deleted_at`):
-`users`, `asset_types`, `assets`, `chemicals`, `customers`, `services`, `workflows`, `tasks`, `questions`, `jobs`, `job_assessments`, `job_workflows`, `job_plans`, `job_plan_assignments`, `job_plan_chemicals`, `job_work`
+`facet_catalogs`, `users`, `asset_types`, `assets`, `chemicals`, `customers`, `services`, `workflows`, `tasks`, `questions`, `jobs`, `job_assessments`, `job_workflows`, `job_plans`, `job_plan_assignments`, `job_plan_chemicals`, `job_work`
 
 **InstantiableOnly** (`id`, `created_at` only):
 `job_work_log_entries`

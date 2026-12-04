@@ -41,40 +41,36 @@ DROP TABLE IF EXISTS chemicals CASCADE;
 DROP TABLE IF EXISTS assets CASCADE;
 DROP TABLE IF EXISTS asset_types CASCADE;
 DROP TABLE IF EXISTS users CASCADE;
-DROP TABLE IF EXISTS facets CASCADE;
+DROP TABLE IF EXISTS facet_catalogs CASCADE;
 
 -- ──────────────────────────────────────────────────────────────────────────────────────
--- facets
+-- facet_catalogs
 -- ──────────────────────────────────────────────────────────────────────────────────────
 
-CREATE TABLE facets (
+CREATE TABLE facet_catalogs (
   id UUID PRIMARY KEY,
-  scheme TEXT NOT NULL,
-  code TEXT NOT NULL,
-  label TEXT NOT NULL,
-  description TEXT,
-  active BOOLEAN NOT NULL,
+  facets JSONB NOT NULL DEFAULT '[]'::jsonb,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   deleted_at TIMESTAMPTZ,
-  CONSTRAINT facets_scheme_code_unique UNIQUE (scheme, code)
+  CONSTRAINT facet_catalogs_facets_array_check CHECK (jsonb_typeof(facets) = 'array')
 );
 
-ALTER TABLE facets ENABLE ROW LEVEL SECURITY;
+ALTER TABLE facet_catalogs ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "facets_select_all" ON facets
+CREATE POLICY "facet_catalogs_select_all" ON facet_catalogs
   FOR SELECT USING (true);
 
-CREATE POLICY "facets_insert_all" ON facets
+CREATE POLICY "facet_catalogs_insert_all" ON facet_catalogs
   FOR INSERT WITH CHECK (true);
 
-CREATE POLICY "facets_update_all" ON facets
+CREATE POLICY "facet_catalogs_update_all" ON facet_catalogs
   FOR UPDATE USING (deleted_at IS NULL) WITH CHECK (true);
 
-CREATE POLICY "facets_delete_all" ON facets
+CREATE POLICY "facet_catalogs_delete_all" ON facet_catalogs
   FOR DELETE USING (deleted_at IS NULL);
 
-CREATE INDEX facets_deleted_at_idx ON facets (deleted_at);
+CREATE INDEX facet_catalogs_deleted_at_idx ON facet_catalogs (deleted_at);
 
 -- ──────────────────────────────────────────────────────────────────────────────────────
 -- users
@@ -118,9 +114,11 @@ CREATE TABLE asset_types (
   id UUID PRIMARY KEY,
   label TEXT NOT NULL,
   active BOOLEAN NOT NULL,
+  facets JSONB NOT NULL DEFAULT '[]'::jsonb,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-  deleted_at TIMESTAMPTZ
+  deleted_at TIMESTAMPTZ,
+  CONSTRAINT asset_types_facets_array_check CHECK (jsonb_typeof(facets) = 'array')
 );
 
 ALTER TABLE asset_types ENABLE ROW LEVEL SECURITY;
@@ -188,6 +186,7 @@ CREATE TABLE chemicals (
   re_entry_interval_hours INTEGER,
   storage_location TEXT,
   sds_url TEXT,
+  facets JSONB NOT NULL DEFAULT '[]'::jsonb,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   deleted_at TIMESTAMPTZ,
@@ -200,7 +199,8 @@ CREATE TABLE chemicals (
   )),
   CONSTRAINT chemicals_signal_word_check CHECK (signal_word IN ('none', 'danger', 'warning', 'caution')),
   CONSTRAINT chemicals_labels_array_check CHECK (jsonb_typeof(labels) = 'array'),
-  CONSTRAINT chemicals_notes_array_check CHECK (jsonb_typeof(notes) = 'array')
+  CONSTRAINT chemicals_notes_array_check CHECK (jsonb_typeof(notes) = 'array'),
+  CONSTRAINT chemicals_facets_array_check CHECK (jsonb_typeof(facets) = 'array')
 );
 
 ALTER TABLE chemicals ENABLE ROW LEVEL SECURITY;
@@ -963,16 +963,229 @@ INSERT INTO users (
   NULL
 );
 
-INSERT INTO asset_types (id, label, active, created_at, updated_at, deleted_at) VALUES
-  ('0195b5b0-3c10-7a21-8a8f-1d2c3b4a5e61', 'Transport Truck', true, now(), now(), NULL),
-  ('0195b5b0-3c11-7b32-9c4d-2e3f4a5b6c72', 'Transport Trailer', true, now(), now(), NULL),
-  ('0195b5b0-3c12-7c43-a15e-3f4a5b6c7d83', 'Skidsteer Vehicle', true, now(), now(), NULL),
-  ('0195b5b0-3c13-7d54-b26f-4a5b6c7d8e94', 'Toolcat Vehicle', true, now(), now(), NULL),
-  ('0195b5b0-3c14-7e65-8b70-5b6c7d8e9fa5', 'Vehicle Tool Attachment', true, now(), now(), NULL),
-  ('0195b5b0-3c15-7f76-9c81-6c7d8e9fa0b6', 'Mapping Drone', true, now(), now(), NULL),
-  ('0195b5b0-3c16-7a87-ad92-7d8e9fa0b1c7', 'Dispensing Drone', true, now(), now(), NULL),
-  ('0195b5b0-3c17-7b98-bea3-8e9fa0b1c2d8', 'Drone Spray Tank', true, now(), now(), NULL),
-  ('0195b5b0-3c18-7ca9-8fb4-9fa0b1c2d3e9', 'Drone Granular Hopper', true, now(), now(), NULL);
+INSERT INTO facet_catalogs (id, facets, created_at, updated_at, deleted_at) VALUES (
+  '01a23e4e-c4d7-7673-aeff-9a2371d84579',
+  '[
+    "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-7720-b89c-26e7203387bc:Method/id:01a23e4e-c4d7-7a33-a042-9a551a322a0b:Aerial",
+    "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-7720-b89c-26e7203387bc:Method/id:01a23e4e-c4d7-7ffb-adea-2ab3d58a67bc:Ground",
+    "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-72d5-90f8-2ffc7ba821ed:Application/id:01a23e4e-c4d7-748d-a753-6a248fa04182:Liquid-Spray",
+    "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-72d5-90f8-2ffc7ba821ed:Application/id:01a23e4e-c4d7-778b-9a65-74cd92cc717e:Granular-Spread",
+    "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-72d5-90f8-2ffc7ba821ed:Application/id:01a23e4e-c4d7-7c6a-8af3-8aebdf8fe07a:Broadcast",
+    "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-72d5-90f8-2ffc7ba821ed:Application/id:01a23e4e-c4d7-7d63-8779-b997b36b43be:Spot-Treatment",
+    "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-7b0e-b734-ffae9b07c815:Mechanical/id:01a23e4e-c4d7-757f-80b3-fd495aa7748f:Brush-Removal",
+    "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-7b0e-b734-ffae9b07c815:Mechanical/id:01a23e4e-c4d7-72ec-9b78-8c52bae0687f:Shredding",
+    "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-7b0e-b734-ffae9b07c815:Mechanical/id:01a23e4e-c4d7-7441-8372-d440f1f6cdc3:Tree-Trimming",
+    "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-7b0e-b734-ffae9b07c815:Mechanical/id:01a23e4e-c4d7-7473-b137-3307dc3597da:Rock-Removal",
+    "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-7b0e-b734-ffae9b07c815:Mechanical/id:01a23e4e-c4d7-7cc2-b00c-fa2f1ee44fa5:Regrading",
+    "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-7da7-b3e7-de7717f62a1e:Survey/id:01a23e4e-c4d7-70d0-ad44-da080d4d1afb:Multispectral-Mapping",
+    "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-7da7-b3e7-de7717f62a1e:Survey/id:01a23e4e-c4d7-78f8-abe8-96163259f257:Site-Scouting",
+    "id:01a23e4e-c4d7-770d-9d40-85d894814cf3:Target/id:01a23e4e-c4d7-7cc3-8d41-d7d9c36ba67f:Brush/id:01a23e4e-c4d7-7d39-8d4d-f05af43b6b36:Mesquite",
+    "id:01a23e4e-c4d7-770d-9d40-85d894814cf3:Target/id:01a23e4e-c4d7-7cc3-8d41-d7d9c36ba67f:Brush/id:01a23e4e-c4d7-7d20-ad59-50b89f3df69d:Hackberry",
+    "id:01a23e4e-c4d7-770d-9d40-85d894814cf3:Target/id:01a23e4e-c4d7-7cc3-8d41-d7d9c36ba67f:Brush/id:01a23e4e-c4d7-7967-9f14-311b7e1462b5:Huisache",
+    "id:01a23e4e-c4d7-770d-9d40-85d894814cf3:Target/id:01a23e4e-c4d7-7cc3-8d41-d7d9c36ba67f:Brush/id:01a23e4e-c4d7-71db-96af-5e6780abac9f:Cedar",
+    "id:01a23e4e-c4d7-770d-9d40-85d894814cf3:Target/id:01a23e4e-c4d7-7cc3-8d41-d7d9c36ba67f:Brush/id:01a23e4e-c4d7-7174-b7ad-8687746be057:Prickly-Pear",
+    "id:01a23e4e-c4d7-770d-9d40-85d894814cf3:Target/id:01a23e4e-c4d7-72ae-b543-7f64c19916dd:Weeds/id:01a23e4e-c4d7-7604-ba55-37b0f798712e:Broadleaf-Weeds",
+    "id:01a23e4e-c4d7-770d-9d40-85d894814cf3:Target/id:01a23e4e-c4d7-72ae-b543-7f64c19916dd:Weeds/id:01a23e4e-c4d7-7703-b970-b64f322ab621:Grasses",
+    "id:01a23e4e-c4d7-770d-9d40-85d894814cf3:Target/id:01a23e4e-c4d7-7c1a-9c11-6e0b2cea1bb1:Aquatic/id:01a23e4e-c4d7-7e0b-baac-80d3d629e974:Pond-Weeds",
+    "id:01a23e4e-c4d7-770d-9d40-85d894814cf3:Target/id:01a23e4e-c4d7-7c1a-9c11-6e0b2cea1bb1:Aquatic/id:01a23e4e-c4d7-72e0-8010-5947f652c49e:Algae",
+    "id:01a23e4e-c4d7-770d-9d40-85d894814cf3:Target/id:01a23e4e-c4d7-75b1-9df2-5a34a24c861f:Pests/id:01a23e4e-c4d7-768b-b8a4-028af194269b:Insects",
+    "id:01a23e4e-c4d7-770d-9d40-85d894814cf3:Target/id:01a23e4e-c4d7-75b1-9df2-5a34a24c861f:Pests/id:01a23e4e-c4d7-7222-9d97-57ded2f1e9e5:Fungal-Disease",
+    "id:01a23e4e-c4d7-770d-9d40-85d894814cf3:Target/id:01a23e4e-c4d7-7254-815e-2c2433c4fcba:Growth/id:01a23e4e-c4d7-78c0-8c5a-e3f7956a1f7a:Fertility",
+    "id:01a23e4e-c4d7-770d-9d40-85d894814cf3:Target/id:01a23e4e-c4d7-7254-815e-2c2433c4fcba:Growth/id:01a23e4e-c4d7-7a71-be62-7669d7b6d07b:Establishment",
+    "id:01a23e4e-c4d7-770d-9d40-85d894814cf3:Target/id:01a23e4e-c4d7-7254-815e-2c2433c4fcba:Growth/id:01a23e4e-c4d7-742f-9633-99d5278b649c:Fish-Feeding",
+    "id:01a23e4e-c4d7-770d-9d40-85d894814cf3:Target/id:01a23e4e-c4d7-7431-af5c-f42a114e4de3:Ground/id:01a23e4e-c4d7-71b3-bc90-6422e226e845:Rocks",
+    "id:01a23e4e-c4d7-770d-9d40-85d894814cf3:Target/id:01a23e4e-c4d7-7431-af5c-f42a114e4de3:Ground/id:01a23e4e-c4d7-76fb-b7b9-74e00786df1d:Grade",
+    "id:01a23e4e-c4d7-770d-9d40-85d894814cf3:Target/id:01a23e4e-c4d7-7235-9165-eb3a2f49befb:Structures/id:01a23e4e-c4d7-7e58-898b-344bbd7c7190:Greenhouse-Shading",
+    "id:01a23e4e-c4d7-7322-831a-de51cd820d24:Site/id:01a23e4e-c4d7-765b-85ad-6b39a5f56ae6:Land/id:01a23e4e-c4d7-7e7d-903d-b8600d15d939:Rangeland",
+    "id:01a23e4e-c4d7-7322-831a-de51cd820d24:Site/id:01a23e4e-c4d7-765b-85ad-6b39a5f56ae6:Land/id:01a23e4e-c4d7-78b6-a100-0c15b47522ee:Pasture",
+    "id:01a23e4e-c4d7-7322-831a-de51cd820d24:Site/id:01a23e4e-c4d7-765b-85ad-6b39a5f56ae6:Land/id:01a23e4e-c4d7-7380-b4df-9ba486cb84be:Hay-Meadow",
+    "id:01a23e4e-c4d7-7322-831a-de51cd820d24:Site/id:01a23e4e-c4d7-765b-85ad-6b39a5f56ae6:Land/id:01a23e4e-c4d7-7e3d-bbcd-e3c79c114dab:Row-Crop",
+    "id:01a23e4e-c4d7-7322-831a-de51cd820d24:Site/id:01a23e4e-c4d7-765b-85ad-6b39a5f56ae6:Land/id:01a23e4e-c4d7-7faa-be27-4abc75dbec60:Orchard",
+    "id:01a23e4e-c4d7-7322-831a-de51cd820d24:Site/id:01a23e4e-c4d7-765b-85ad-6b39a5f56ae6:Land/id:01a23e4e-c4d7-70d3-8b43-b89313656dea:Food-Plot",
+    "id:01a23e4e-c4d7-7322-831a-de51cd820d24:Site/id:01a23e4e-c4d7-7c97-9327-556b54491930:Water/id:01a23e4e-c4d8-73a0-bcfd-4a7af088bcd3:Stock-Pond",
+    "id:01a23e4e-c4d7-7322-831a-de51cd820d24:Site/id:01a23e4e-c4d7-7c97-9327-556b54491930:Water/id:01a23e4e-c4d8-7354-b6a4-17f68a218a87:Lake",
+    "id:01a23e4e-c4d7-7322-831a-de51cd820d24:Site/id:01a23e4e-c4d7-7c97-9327-556b54491930:Water/id:01a23e4e-c4d8-7317-b9de-09b14e9f3ee7:Irrigation-Canal",
+    "id:01a23e4e-c4d7-7322-831a-de51cd820d24:Site/id:01a23e4e-c4d7-7494-a276-b75d461908e2:Edges/id:01a23e4e-c4d8-77d1-91d0-03cfa9515c89:Fence-Line",
+    "id:01a23e4e-c4d7-7322-831a-de51cd820d24:Site/id:01a23e4e-c4d7-7494-a276-b75d461908e2:Edges/id:01a23e4e-c4d8-703e-8663-8f1922dd7a1d:Right-of-Way",
+    "id:01a23e4e-c4d7-7322-831a-de51cd820d24:Site/id:01a23e4e-c4d7-7309-8542-24057e8fd959:Built/id:01a23e4e-c4d8-7857-8dcc-0872c711cea0:Greenhouse",
+    "id:01a23e4e-c4d7-7322-831a-de51cd820d24:Site/id:01a23e4e-c4d7-7d9e-a725-9aec1cb5154a:Conditions/id:01a23e4e-c4d8-7d57-ad5c-6f906ddc76e0:Rocky-Ground",
+    "id:01a23e4e-c4d7-7322-831a-de51cd820d24:Site/id:01a23e4e-c4d7-7d9e-a725-9aec1cb5154a:Conditions/id:01a23e4e-c4d8-77d2-87f0-b1a32d15ce58:Steep-Terrain",
+    "id:01a23e4e-c4d7-7322-831a-de51cd820d24:Site/id:01a23e4e-c4d7-7d9e-a725-9aec1cb5154a:Conditions/id:01a23e4e-c4d8-7eef-b4d2-b5d300ca683f:Overhead-Lines",
+    "id:01a23e4e-c4d7-7322-831a-de51cd820d24:Site/id:01a23e4e-c4d7-7d9e-a725-9aec1cb5154a:Conditions/id:01a23e4e-c4d8-7504-b475-3b950c92760a:Sensitive-Neighbors",
+    "id:01a23e4e-c4d7-730f-93ef-a73d160ccdcb:Activity/id:01a23e4e-c4d7-77a1-adb5-19a403f530d2:Stage/id:01a23e4e-c4d8-7ce8-a399-172f3053c5f3:Assessment",
+    "id:01a23e4e-c4d7-730f-93ef-a73d160ccdcb:Activity/id:01a23e4e-c4d7-77a1-adb5-19a403f530d2:Stage/id:01a23e4e-c4d8-7dd0-ade3-51968255a854:Mobilization",
+    "id:01a23e4e-c4d7-730f-93ef-a73d160ccdcb:Activity/id:01a23e4e-c4d7-77a1-adb5-19a403f530d2:Stage/id:01a23e4e-c4d8-7809-a4cf-549bea8cb4a3:Preparation",
+    "id:01a23e4e-c4d7-730f-93ef-a73d160ccdcb:Activity/id:01a23e4e-c4d7-77a1-adb5-19a403f530d2:Stage/id:01a23e4e-c4d8-7b6a-ad35-3087e620c33a:Preflight",
+    "id:01a23e4e-c4d7-730f-93ef-a73d160ccdcb:Activity/id:01a23e4e-c4d7-77a1-adb5-19a403f530d2:Stage/id:01a23e4e-c4d8-7a4b-bd97-1061818aff2e:Procedure",
+    "id:01a23e4e-c4d7-730f-93ef-a73d160ccdcb:Activity/id:01a23e4e-c4d7-77a1-adb5-19a403f530d2:Stage/id:01a23e4e-c4d8-759e-9486-0bd1522dccfa:Cleanup",
+    "id:01a23e4e-c4d7-730f-93ef-a73d160ccdcb:Activity/id:01a23e4e-c4d7-77a1-adb5-19a403f530d2:Stage/id:01a23e4e-c4d8-7c50-9539-407b64bca04a:Records",
+    "id:01a23e4e-c4d7-730f-93ef-a73d160ccdcb:Activity/id:01a23e4e-c4d7-7598-a25d-55dd9acbd8bd:Upkeep/id:01a23e4e-c4d8-7077-828f-e87a7a29a537:Maintenance",
+    "id:01a23e4e-c4d7-730f-93ef-a73d160ccdcb:Activity/id:01a23e4e-c4d7-7598-a25d-55dd9acbd8bd:Upkeep/id:01a23e4e-c4d8-7621-b429-1813a2912ad8:Calibration",
+    "id:01a23e4e-c4d7-730f-93ef-a73d160ccdcb:Activity/id:01a23e4e-c4d7-7598-a25d-55dd9acbd8bd:Upkeep/id:01a23e4e-c4d8-79f9-b416-9705bb58c9ef:Battery-Care",
+    "id:01a23e4e-c4d7-730f-93ef-a73d160ccdcb:Activity/id:01a23e4e-c4d7-7598-a25d-55dd9acbd8bd:Upkeep/id:01a23e4e-c4d8-7981-af36-8dad40b0f4f5:Inventory-Count",
+    "id:01a23e4e-c4d7-72a1-9ff2-0298108575a8:Equipment/id:01a23e4e-c4d7-74c1-90bc-dc2408aee814:Platform/id:01a23e4e-c4d8-7b45-8474-785349808650:Dispensing-Drone",
+    "id:01a23e4e-c4d7-72a1-9ff2-0298108575a8:Equipment/id:01a23e4e-c4d7-74c1-90bc-dc2408aee814:Platform/id:01a23e4e-c4d8-7286-b0a4-cbdf5f48e7b3:Mapping-Drone",
+    "id:01a23e4e-c4d7-72a1-9ff2-0298108575a8:Equipment/id:01a23e4e-c4d7-74c1-90bc-dc2408aee814:Platform/id:01a23e4e-c4d8-794a-b562-f530f060a7a7:Skidsteer",
+    "id:01a23e4e-c4d7-72a1-9ff2-0298108575a8:Equipment/id:01a23e4e-c4d7-74c1-90bc-dc2408aee814:Platform/id:01a23e4e-c4d8-7b06-aa3e-864c2ed9bff0:Toolcat",
+    "id:01a23e4e-c4d7-72a1-9ff2-0298108575a8:Equipment/id:01a23e4e-c4d7-74c1-90bc-dc2408aee814:Platform/id:01a23e4e-c4d8-771f-bad7-9b20439e2f86:Truck",
+    "id:01a23e4e-c4d7-72a1-9ff2-0298108575a8:Equipment/id:01a23e4e-c4d7-74c1-90bc-dc2408aee814:Platform/id:01a23e4e-c4d8-72cd-9b38-b3f7cf1393a0:Trailer",
+    "id:01a23e4e-c4d7-72a1-9ff2-0298108575a8:Equipment/id:01a23e4e-c4d7-7d0f-b6fe-530c03ed8869:Payload/id:01a23e4e-c4d8-7682-9cbe-13a980324a34:Spray-Tank",
+    "id:01a23e4e-c4d7-72a1-9ff2-0298108575a8:Equipment/id:01a23e4e-c4d7-7d0f-b6fe-530c03ed8869:Payload/id:01a23e4e-c4d8-76e8-8a5c-a752b5874444:Granular-Hopper",
+    "id:01a23e4e-c4d7-72a1-9ff2-0298108575a8:Equipment/id:01a23e4e-c4d7-7d0f-b6fe-530c03ed8869:Payload/id:01a23e4e-c4d8-729e-ab29-c1cd19ffead4:Multispectral-Camera",
+    "id:01a23e4e-c4d7-72a1-9ff2-0298108575a8:Equipment/id:01a23e4e-c4d7-71d5-b20c-6e368f900435:Attachment/id:01a23e4e-c4d8-7364-9154-32a64cfd06a8:Mulcher",
+    "id:01a23e4e-c4d7-72a1-9ff2-0298108575a8:Equipment/id:01a23e4e-c4d7-71d5-b20c-6e368f900435:Attachment/id:01a23e4e-c4d8-798e-9eb8-8432ec84220d:Grapple",
+    "id:01a23e4e-c4d7-72a1-9ff2-0298108575a8:Equipment/id:01a23e4e-c4d7-71d5-b20c-6e368f900435:Attachment/id:01a23e4e-c4d8-7b8e-9f06-aaa1f34c4bca:Brush-Cutter",
+    "id:01a23e4e-c4d7-72a1-9ff2-0298108575a8:Equipment/id:01a23e4e-c4d7-71d5-b20c-6e368f900435:Attachment/id:01a23e4e-c4d8-7736-b7e8-5aec8d471cf9:Tree-Shear",
+    "id:01a23e4e-c4d7-72a1-9ff2-0298108575a8:Equipment/id:01a23e4e-c4d7-71d5-b20c-6e368f900435:Attachment/id:01a23e4e-c4d8-7a2e-a8b0-481987a5d3b9:Root-Rake",
+    "id:01a23e4e-c4d7-72a1-9ff2-0298108575a8:Equipment/id:01a23e4e-c4d7-7080-98ad-62a00ad17d51:Support/id:01a23e4e-c4d8-74cc-9d0b-1e0416e629d8:Power",
+    "id:01a23e4e-c4d7-72a1-9ff2-0298108575a8:Equipment/id:01a23e4e-c4d7-7080-98ad-62a00ad17d51:Support/id:01a23e4e-c4d8-741c-9a3f-152b31172e1d:Mixing",
+    "id:01a23e4e-c4d7-72a1-9ff2-0298108575a8:Equipment/id:01a23e4e-c4d7-7080-98ad-62a00ad17d51:Support/id:01a23e4e-c4d8-7e93-8b50-9665de20eb7b:Water-Supply",
+    "id:01a23e4e-c4d7-72a1-9ff2-0298108575a8:Equipment/id:01a23e4e-c4d7-7080-98ad-62a00ad17d51:Support/id:01a23e4e-c4d8-72a6-a79d-459a5968e165:RTK-Base",
+    "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-78f5-8de6-29f8736c7bb2:Kind/id:01a23e4e-c4d8-737c-8b22-7102ea780507:Herbicide",
+    "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-78f5-8de6-29f8736c7bb2:Kind/id:01a23e4e-c4d8-7c75-b0e7-86a1234cd58b:Insecticide",
+    "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-78f5-8de6-29f8736c7bb2:Kind/id:01a23e4e-c4d8-7de9-8d97-3d0c3f673c21:Fungicide",
+    "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-78f5-8de6-29f8736c7bb2:Kind/id:01a23e4e-c4d8-7359-9640-66e57931e909:Algaecide",
+    "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-78f5-8de6-29f8736c7bb2:Kind/id:01a23e4e-c4d8-7f85-97c2-42622b4434e4:Adjuvant",
+    "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-78f5-8de6-29f8736c7bb2:Kind/id:01a23e4e-c4d8-7008-b31a-89419c32c42e:Fertilizer",
+    "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-78f5-8de6-29f8736c7bb2:Kind/id:01a23e4e-c4d8-7a30-88e9-5fb82b6032a8:Seed",
+    "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-78f5-8de6-29f8736c7bb2:Kind/id:01a23e4e-c4d8-75f2-9eac-a81f6330e04d:Feed",
+    "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-78f5-8de6-29f8736c7bb2:Kind/id:01a23e4e-c4d8-7670-96aa-d6230132433f:Paint",
+    "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-765a-b80e-a84ae21effbc:Form/id:01a23e4e-c4d8-7cd2-9ad3-3e7c883d6a03:Liquid",
+    "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-765a-b80e-a84ae21effbc:Form/id:01a23e4e-c4d8-7656-8dbe-58106b99fbd2:Granular",
+    "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-7d01-9cf4-a390aa3287c2:Handling/id:01a23e4e-c4d8-7120-99a8-43d3aef9bae8:Restricted-Use",
+    "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-7d01-9cf4-a390aa3287c2:Handling/id:01a23e4e-c4d8-7eb3-8953-94fae77b4a1b:Aquatic-Label",
+    "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-7d01-9cf4-a390aa3287c2:Handling/id:01a23e4e-c4d8-7f5a-9699-e844b8df26bf:Licensed-Applicator"
+  ]'::jsonb,
+  now(),
+  now(),
+  NULL
+);
+
+INSERT INTO asset_types (id, label, active, facets, created_at, updated_at, deleted_at) VALUES
+  (
+    '0195b5b0-3c10-7a21-8a8f-1d2c3b4a5e61',
+    'Transport Truck',
+    true,
+    '[
+      "id:01a23e4e-c4d7-72a1-9ff2-0298108575a8:Equipment/id:01a23e4e-c4d7-74c1-90bc-dc2408aee814:Platform/id:01a23e4e-c4d8-771f-bad7-9b20439e2f86:Truck"
+    ]'::jsonb,
+    now(),
+    now(),
+    NULL
+  ),
+  (
+    '0195b5b0-3c11-7b32-9c4d-2e3f4a5b6c72',
+    'Transport Trailer',
+    true,
+    '[
+      "id:01a23e4e-c4d7-72a1-9ff2-0298108575a8:Equipment/id:01a23e4e-c4d7-74c1-90bc-dc2408aee814:Platform/id:01a23e4e-c4d8-72cd-9b38-b3f7cf1393a0:Trailer"
+    ]'::jsonb,
+    now(),
+    now(),
+    NULL
+  ),
+  (
+    '0195b5b0-3c12-7c43-a15e-3f4a5b6c7d83',
+    'Skidsteer Vehicle',
+    true,
+    '[
+      "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-7720-b89c-26e7203387bc:Method/id:01a23e4e-c4d7-7ffb-adea-2ab3d58a67bc:Ground",
+      "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-7b0e-b734-ffae9b07c815:Mechanical/id:01a23e4e-c4d7-757f-80b3-fd495aa7748f:Brush-Removal",
+      "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-7b0e-b734-ffae9b07c815:Mechanical/id:01a23e4e-c4d7-72ec-9b78-8c52bae0687f:Shredding",
+      "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-7b0e-b734-ffae9b07c815:Mechanical/id:01a23e4e-c4d7-7473-b137-3307dc3597da:Rock-Removal",
+      "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-7b0e-b734-ffae9b07c815:Mechanical/id:01a23e4e-c4d7-7cc2-b00c-fa2f1ee44fa5:Regrading",
+      "id:01a23e4e-c4d7-72a1-9ff2-0298108575a8:Equipment/id:01a23e4e-c4d7-74c1-90bc-dc2408aee814:Platform/id:01a23e4e-c4d8-794a-b562-f530f060a7a7:Skidsteer"
+    ]'::jsonb,
+    now(),
+    now(),
+    NULL
+  ),
+  (
+    '0195b5b0-3c13-7d54-b26f-4a5b6c7d8e94',
+    'Toolcat Vehicle',
+    true,
+    '[
+      "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-7720-b89c-26e7203387bc:Method/id:01a23e4e-c4d7-7ffb-adea-2ab3d58a67bc:Ground",
+      "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-7b0e-b734-ffae9b07c815:Mechanical/id:01a23e4e-c4d7-7441-8372-d440f1f6cdc3:Tree-Trimming",
+      "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-7b0e-b734-ffae9b07c815:Mechanical/id:01a23e4e-c4d7-72ec-9b78-8c52bae0687f:Shredding",
+      "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-7b0e-b734-ffae9b07c815:Mechanical/id:01a23e4e-c4d7-7473-b137-3307dc3597da:Rock-Removal",
+      "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-7b0e-b734-ffae9b07c815:Mechanical/id:01a23e4e-c4d7-7cc2-b00c-fa2f1ee44fa5:Regrading",
+      "id:01a23e4e-c4d7-72a1-9ff2-0298108575a8:Equipment/id:01a23e4e-c4d7-74c1-90bc-dc2408aee814:Platform/id:01a23e4e-c4d8-7b06-aa3e-864c2ed9bff0:Toolcat"
+    ]'::jsonb,
+    now(),
+    now(),
+    NULL
+  ),
+  (
+    '0195b5b0-3c14-7e65-8b70-5b6c7d8e9fa5',
+    'Vehicle Tool Attachment',
+    true,
+    '[
+      "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-7720-b89c-26e7203387bc:Method/id:01a23e4e-c4d7-7ffb-adea-2ab3d58a67bc:Ground",
+      "id:01a23e4e-c4d7-72a1-9ff2-0298108575a8:Equipment/id:01a23e4e-c4d7-71d5-b20c-6e368f900435:Attachment/id:01a23e4e-c4d8-7364-9154-32a64cfd06a8:Mulcher",
+      "id:01a23e4e-c4d7-72a1-9ff2-0298108575a8:Equipment/id:01a23e4e-c4d7-71d5-b20c-6e368f900435:Attachment/id:01a23e4e-c4d8-798e-9eb8-8432ec84220d:Grapple",
+      "id:01a23e4e-c4d7-72a1-9ff2-0298108575a8:Equipment/id:01a23e4e-c4d7-71d5-b20c-6e368f900435:Attachment/id:01a23e4e-c4d8-7b8e-9f06-aaa1f34c4bca:Brush-Cutter",
+      "id:01a23e4e-c4d7-72a1-9ff2-0298108575a8:Equipment/id:01a23e4e-c4d7-71d5-b20c-6e368f900435:Attachment/id:01a23e4e-c4d8-7736-b7e8-5aec8d471cf9:Tree-Shear",
+      "id:01a23e4e-c4d7-72a1-9ff2-0298108575a8:Equipment/id:01a23e4e-c4d7-71d5-b20c-6e368f900435:Attachment/id:01a23e4e-c4d8-7a2e-a8b0-481987a5d3b9:Root-Rake"
+    ]'::jsonb,
+    now(),
+    now(),
+    NULL
+  ),
+  (
+    '0195b5b0-3c15-7f76-9c81-6c7d8e9fa0b6',
+    'Mapping Drone',
+    true,
+    '[
+      "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-7720-b89c-26e7203387bc:Method/id:01a23e4e-c4d7-7a33-a042-9a551a322a0b:Aerial",
+      "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-7da7-b3e7-de7717f62a1e:Survey/id:01a23e4e-c4d7-70d0-ad44-da080d4d1afb:Multispectral-Mapping",
+      "id:01a23e4e-c4d7-72a1-9ff2-0298108575a8:Equipment/id:01a23e4e-c4d7-74c1-90bc-dc2408aee814:Platform/id:01a23e4e-c4d8-7286-b0a4-cbdf5f48e7b3:Mapping-Drone",
+      "id:01a23e4e-c4d7-72a1-9ff2-0298108575a8:Equipment/id:01a23e4e-c4d7-7d0f-b6fe-530c03ed8869:Payload/id:01a23e4e-c4d8-729e-ab29-c1cd19ffead4:Multispectral-Camera"
+    ]'::jsonb,
+    now(),
+    now(),
+    NULL
+  ),
+  (
+    '0195b5b0-3c16-7a87-ad92-7d8e9fa0b1c7',
+    'Dispensing Drone',
+    true,
+    '[
+      "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-7720-b89c-26e7203387bc:Method/id:01a23e4e-c4d7-7a33-a042-9a551a322a0b:Aerial",
+      "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-72d5-90f8-2ffc7ba821ed:Application/id:01a23e4e-c4d7-748d-a753-6a248fa04182:Liquid-Spray",
+      "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-72d5-90f8-2ffc7ba821ed:Application/id:01a23e4e-c4d7-778b-9a65-74cd92cc717e:Granular-Spread",
+      "id:01a23e4e-c4d7-72a1-9ff2-0298108575a8:Equipment/id:01a23e4e-c4d7-74c1-90bc-dc2408aee814:Platform/id:01a23e4e-c4d8-7b45-8474-785349808650:Dispensing-Drone"
+    ]'::jsonb,
+    now(),
+    now(),
+    NULL
+  ),
+  (
+    '0195b5b0-3c17-7b98-bea3-8e9fa0b1c2d8',
+    'Drone Spray Tank',
+    true,
+    '[
+      "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-7720-b89c-26e7203387bc:Method/id:01a23e4e-c4d7-7a33-a042-9a551a322a0b:Aerial",
+      "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-72d5-90f8-2ffc7ba821ed:Application/id:01a23e4e-c4d7-748d-a753-6a248fa04182:Liquid-Spray",
+      "id:01a23e4e-c4d7-72a1-9ff2-0298108575a8:Equipment/id:01a23e4e-c4d7-7d0f-b6fe-530c03ed8869:Payload/id:01a23e4e-c4d8-7682-9cbe-13a980324a34:Spray-Tank"
+    ]'::jsonb,
+    now(),
+    now(),
+    NULL
+  ),
+  (
+    '0195b5b0-3c18-7ca9-8fb4-9fa0b1c2d3e9',
+    'Drone Granular Hopper',
+    true,
+    '[
+      "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-7720-b89c-26e7203387bc:Method/id:01a23e4e-c4d7-7a33-a042-9a551a322a0b:Aerial",
+      "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-72d5-90f8-2ffc7ba821ed:Application/id:01a23e4e-c4d7-778b-9a65-74cd92cc717e:Granular-Spread",
+      "id:01a23e4e-c4d7-72a1-9ff2-0298108575a8:Equipment/id:01a23e4e-c4d7-7d0f-b6fe-530c03ed8869:Payload/id:01a23e4e-c4d8-76e8-8a5c-a752b5874444:Granular-Hopper"
+    ]'::jsonb,
+    now(),
+    now(),
+    NULL
+  );
 
 INSERT INTO services (
   id,
@@ -993,7 +1206,23 @@ INSERT INTO services (
     'A-CHEM-01',
     'Pesticide, Herbicide',
     'aerial-drone-services',
-    '[]'::jsonb,
+    '[
+      "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-7720-b89c-26e7203387bc:Method/id:01a23e4e-c4d7-7a33-a042-9a551a322a0b:Aerial",
+      "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-72d5-90f8-2ffc7ba821ed:Application/id:01a23e4e-c4d7-748d-a753-6a248fa04182:Liquid-Spray",
+      "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-72d5-90f8-2ffc7ba821ed:Application/id:01a23e4e-c4d7-7c6a-8af3-8aebdf8fe07a:Broadcast",
+      "id:01a23e4e-c4d7-770d-9d40-85d894814cf3:Target/id:01a23e4e-c4d7-72ae-b543-7f64c19916dd:Weeds/id:01a23e4e-c4d7-7604-ba55-37b0f798712e:Broadleaf-Weeds",
+      "id:01a23e4e-c4d7-770d-9d40-85d894814cf3:Target/id:01a23e4e-c4d7-72ae-b543-7f64c19916dd:Weeds/id:01a23e4e-c4d7-7703-b970-b64f322ab621:Grasses",
+      "id:01a23e4e-c4d7-770d-9d40-85d894814cf3:Target/id:01a23e4e-c4d7-75b1-9df2-5a34a24c861f:Pests/id:01a23e4e-c4d7-768b-b8a4-028af194269b:Insects",
+      "id:01a23e4e-c4d7-770d-9d40-85d894814cf3:Target/id:01a23e4e-c4d7-75b1-9df2-5a34a24c861f:Pests/id:01a23e4e-c4d7-7222-9d97-57ded2f1e9e5:Fungal-Disease",
+      "id:01a23e4e-c4d7-7322-831a-de51cd820d24:Site/id:01a23e4e-c4d7-765b-85ad-6b39a5f56ae6:Land/id:01a23e4e-c4d7-7e3d-bbcd-e3c79c114dab:Row-Crop",
+      "id:01a23e4e-c4d7-7322-831a-de51cd820d24:Site/id:01a23e4e-c4d7-765b-85ad-6b39a5f56ae6:Land/id:01a23e4e-c4d7-78b6-a100-0c15b47522ee:Pasture",
+      "id:01a23e4e-c4d7-7322-831a-de51cd820d24:Site/id:01a23e4e-c4d7-765b-85ad-6b39a5f56ae6:Land/id:01a23e4e-c4d7-7380-b4df-9ba486cb84be:Hay-Meadow",
+      "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-78f5-8de6-29f8736c7bb2:Kind/id:01a23e4e-c4d8-737c-8b22-7102ea780507:Herbicide",
+      "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-78f5-8de6-29f8736c7bb2:Kind/id:01a23e4e-c4d8-7c75-b0e7-86a1234cd58b:Insecticide",
+      "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-78f5-8de6-29f8736c7bb2:Kind/id:01a23e4e-c4d8-7de9-8d97-3d0c3f673c21:Fungicide",
+      "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-765a-b80e-a84ae21effbc:Form/id:01a23e4e-c4d8-7cd2-9ad3-3e7c883d6a03:Liquid",
+      "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-7d01-9cf4-a390aa3287c2:Handling/id:01a23e4e-c4d8-7f5a-9699-e844b8df26bf:Licensed-Applicator"
+    ]'::jsonb,
     now(),
     now(),
     NULL
@@ -1005,7 +1234,19 @@ INSERT INTO services (
     'A-CHEM-02',
     'Fertilizer',
     'aerial-drone-services',
-    '[]'::jsonb,
+    '[
+      "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-7720-b89c-26e7203387bc:Method/id:01a23e4e-c4d7-7a33-a042-9a551a322a0b:Aerial",
+      "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-72d5-90f8-2ffc7ba821ed:Application/id:01a23e4e-c4d7-748d-a753-6a248fa04182:Liquid-Spray",
+      "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-72d5-90f8-2ffc7ba821ed:Application/id:01a23e4e-c4d7-778b-9a65-74cd92cc717e:Granular-Spread",
+      "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-72d5-90f8-2ffc7ba821ed:Application/id:01a23e4e-c4d7-7c6a-8af3-8aebdf8fe07a:Broadcast",
+      "id:01a23e4e-c4d7-770d-9d40-85d894814cf3:Target/id:01a23e4e-c4d7-7254-815e-2c2433c4fcba:Growth/id:01a23e4e-c4d7-78c0-8c5a-e3f7956a1f7a:Fertility",
+      "id:01a23e4e-c4d7-7322-831a-de51cd820d24:Site/id:01a23e4e-c4d7-765b-85ad-6b39a5f56ae6:Land/id:01a23e4e-c4d7-7e3d-bbcd-e3c79c114dab:Row-Crop",
+      "id:01a23e4e-c4d7-7322-831a-de51cd820d24:Site/id:01a23e4e-c4d7-765b-85ad-6b39a5f56ae6:Land/id:01a23e4e-c4d7-78b6-a100-0c15b47522ee:Pasture",
+      "id:01a23e4e-c4d7-7322-831a-de51cd820d24:Site/id:01a23e4e-c4d7-765b-85ad-6b39a5f56ae6:Land/id:01a23e4e-c4d7-7380-b4df-9ba486cb84be:Hay-Meadow",
+      "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-78f5-8de6-29f8736c7bb2:Kind/id:01a23e4e-c4d8-7008-b31a-89419c32c42e:Fertilizer",
+      "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-765a-b80e-a84ae21effbc:Form/id:01a23e4e-c4d8-7cd2-9ad3-3e7c883d6a03:Liquid",
+      "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-765a-b80e-a84ae21effbc:Form/id:01a23e4e-c4d8-7656-8dbe-58106b99fbd2:Granular"
+    ]'::jsonb,
     now(),
     now(),
     NULL
@@ -1017,7 +1258,17 @@ INSERT INTO services (
     'A-SEED-01',
     'Seed',
     'aerial-drone-services',
-    '[]'::jsonb,
+    '[
+      "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-7720-b89c-26e7203387bc:Method/id:01a23e4e-c4d7-7a33-a042-9a551a322a0b:Aerial",
+      "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-72d5-90f8-2ffc7ba821ed:Application/id:01a23e4e-c4d7-778b-9a65-74cd92cc717e:Granular-Spread",
+      "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-72d5-90f8-2ffc7ba821ed:Application/id:01a23e4e-c4d7-7c6a-8af3-8aebdf8fe07a:Broadcast",
+      "id:01a23e4e-c4d7-770d-9d40-85d894814cf3:Target/id:01a23e4e-c4d7-7254-815e-2c2433c4fcba:Growth/id:01a23e4e-c4d7-7a71-be62-7669d7b6d07b:Establishment",
+      "id:01a23e4e-c4d7-7322-831a-de51cd820d24:Site/id:01a23e4e-c4d7-765b-85ad-6b39a5f56ae6:Land/id:01a23e4e-c4d7-78b6-a100-0c15b47522ee:Pasture",
+      "id:01a23e4e-c4d7-7322-831a-de51cd820d24:Site/id:01a23e4e-c4d7-765b-85ad-6b39a5f56ae6:Land/id:01a23e4e-c4d7-70d3-8b43-b89313656dea:Food-Plot",
+      "id:01a23e4e-c4d7-7322-831a-de51cd820d24:Site/id:01a23e4e-c4d7-765b-85ad-6b39a5f56ae6:Land/id:01a23e4e-c4d7-7e3d-bbcd-e3c79c114dab:Row-Crop",
+      "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-78f5-8de6-29f8736c7bb2:Kind/id:01a23e4e-c4d8-7a30-88e9-5fb82b6032a8:Seed",
+      "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-765a-b80e-a84ae21effbc:Form/id:01a23e4e-c4d8-7656-8dbe-58106b99fbd2:Granular"
+    ]'::jsonb,
     now(),
     now(),
     NULL
@@ -1029,7 +1280,21 @@ INSERT INTO services (
     'A-CHEM-03',
     'Pond Weeds & Algae',
     'aerial-drone-services',
-    '[]'::jsonb,
+    '[
+      "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-7720-b89c-26e7203387bc:Method/id:01a23e4e-c4d7-7a33-a042-9a551a322a0b:Aerial",
+      "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-72d5-90f8-2ffc7ba821ed:Application/id:01a23e4e-c4d7-748d-a753-6a248fa04182:Liquid-Spray",
+      "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-72d5-90f8-2ffc7ba821ed:Application/id:01a23e4e-c4d7-7d63-8779-b997b36b43be:Spot-Treatment",
+      "id:01a23e4e-c4d7-770d-9d40-85d894814cf3:Target/id:01a23e4e-c4d7-7c1a-9c11-6e0b2cea1bb1:Aquatic/id:01a23e4e-c4d7-7e0b-baac-80d3d629e974:Pond-Weeds",
+      "id:01a23e4e-c4d7-770d-9d40-85d894814cf3:Target/id:01a23e4e-c4d7-7c1a-9c11-6e0b2cea1bb1:Aquatic/id:01a23e4e-c4d7-72e0-8010-5947f652c49e:Algae",
+      "id:01a23e4e-c4d7-7322-831a-de51cd820d24:Site/id:01a23e4e-c4d7-7c97-9327-556b54491930:Water/id:01a23e4e-c4d8-73a0-bcfd-4a7af088bcd3:Stock-Pond",
+      "id:01a23e4e-c4d7-7322-831a-de51cd820d24:Site/id:01a23e4e-c4d7-7c97-9327-556b54491930:Water/id:01a23e4e-c4d8-7354-b6a4-17f68a218a87:Lake",
+      "id:01a23e4e-c4d7-7322-831a-de51cd820d24:Site/id:01a23e4e-c4d7-7c97-9327-556b54491930:Water/id:01a23e4e-c4d8-7317-b9de-09b14e9f3ee7:Irrigation-Canal",
+      "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-78f5-8de6-29f8736c7bb2:Kind/id:01a23e4e-c4d8-737c-8b22-7102ea780507:Herbicide",
+      "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-78f5-8de6-29f8736c7bb2:Kind/id:01a23e4e-c4d8-7359-9640-66e57931e909:Algaecide",
+      "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-765a-b80e-a84ae21effbc:Form/id:01a23e4e-c4d8-7cd2-9ad3-3e7c883d6a03:Liquid",
+      "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-7d01-9cf4-a390aa3287c2:Handling/id:01a23e4e-c4d8-7eb3-8953-94fae77b4a1b:Aquatic-Label",
+      "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-7d01-9cf4-a390aa3287c2:Handling/id:01a23e4e-c4d8-7f5a-9699-e844b8df26bf:Licensed-Applicator"
+    ]'::jsonb,
     now(),
     now(),
     NULL
@@ -1041,7 +1306,15 @@ INSERT INTO services (
     'A-FEED-01',
     'Pond Feeding',
     'aerial-drone-services',
-    '[]'::jsonb,
+    '[
+      "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-7720-b89c-26e7203387bc:Method/id:01a23e4e-c4d7-7a33-a042-9a551a322a0b:Aerial",
+      "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-72d5-90f8-2ffc7ba821ed:Application/id:01a23e4e-c4d7-778b-9a65-74cd92cc717e:Granular-Spread",
+      "id:01a23e4e-c4d7-770d-9d40-85d894814cf3:Target/id:01a23e4e-c4d7-7254-815e-2c2433c4fcba:Growth/id:01a23e4e-c4d7-742f-9633-99d5278b649c:Fish-Feeding",
+      "id:01a23e4e-c4d7-7322-831a-de51cd820d24:Site/id:01a23e4e-c4d7-7c97-9327-556b54491930:Water/id:01a23e4e-c4d8-73a0-bcfd-4a7af088bcd3:Stock-Pond",
+      "id:01a23e4e-c4d7-7322-831a-de51cd820d24:Site/id:01a23e4e-c4d7-7c97-9327-556b54491930:Water/id:01a23e4e-c4d8-7354-b6a4-17f68a218a87:Lake",
+      "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-78f5-8de6-29f8736c7bb2:Kind/id:01a23e4e-c4d8-75f2-9eac-a81f6330e04d:Feed",
+      "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-765a-b80e-a84ae21effbc:Form/id:01a23e4e-c4d8-7656-8dbe-58106b99fbd2:Granular"
+    ]'::jsonb,
     now(),
     now(),
     NULL
@@ -1053,7 +1326,10 @@ INSERT INTO services (
     'A-MAP-01',
     'Precision Mapping',
     'aerial-drone-services',
-    '[]'::jsonb,
+    '[
+      "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-7720-b89c-26e7203387bc:Method/id:01a23e4e-c4d7-7a33-a042-9a551a322a0b:Aerial",
+      "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-7da7-b3e7-de7717f62a1e:Survey/id:01a23e4e-c4d7-70d0-ad44-da080d4d1afb:Multispectral-Mapping"
+    ]'::jsonb,
     now(),
     now(),
     NULL
@@ -1065,7 +1341,19 @@ INSERT INTO services (
     'A-CHEM-04',
     'Mesquite Herbicide',
     'aerial-drone-services',
-    '[]'::jsonb,
+    '[
+      "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-7720-b89c-26e7203387bc:Method/id:01a23e4e-c4d7-7a33-a042-9a551a322a0b:Aerial",
+      "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-72d5-90f8-2ffc7ba821ed:Application/id:01a23e4e-c4d7-748d-a753-6a248fa04182:Liquid-Spray",
+      "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-72d5-90f8-2ffc7ba821ed:Application/id:01a23e4e-c4d7-7c6a-8af3-8aebdf8fe07a:Broadcast",
+      "id:01a23e4e-c4d7-770d-9d40-85d894814cf3:Target/id:01a23e4e-c4d7-7cc3-8d41-d7d9c36ba67f:Brush/id:01a23e4e-c4d7-7d39-8d4d-f05af43b6b36:Mesquite",
+      "id:01a23e4e-c4d7-770d-9d40-85d894814cf3:Target/id:01a23e4e-c4d7-7cc3-8d41-d7d9c36ba67f:Brush/id:01a23e4e-c4d7-7967-9f14-311b7e1462b5:Huisache",
+      "id:01a23e4e-c4d7-7322-831a-de51cd820d24:Site/id:01a23e4e-c4d7-765b-85ad-6b39a5f56ae6:Land/id:01a23e4e-c4d7-7e7d-903d-b8600d15d939:Rangeland",
+      "id:01a23e4e-c4d7-7322-831a-de51cd820d24:Site/id:01a23e4e-c4d7-765b-85ad-6b39a5f56ae6:Land/id:01a23e4e-c4d7-78b6-a100-0c15b47522ee:Pasture",
+      "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-78f5-8de6-29f8736c7bb2:Kind/id:01a23e4e-c4d8-737c-8b22-7102ea780507:Herbicide",
+      "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-78f5-8de6-29f8736c7bb2:Kind/id:01a23e4e-c4d8-7f85-97c2-42622b4434e4:Adjuvant",
+      "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-765a-b80e-a84ae21effbc:Form/id:01a23e4e-c4d8-7cd2-9ad3-3e7c883d6a03:Liquid",
+      "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-7d01-9cf4-a390aa3287c2:Handling/id:01a23e4e-c4d8-7f5a-9699-e844b8df26bf:Licensed-Applicator"
+    ]'::jsonb,
     now(),
     now(),
     NULL
@@ -1077,7 +1365,14 @@ INSERT INTO services (
     'A-PAINT-01',
     'Commercial Greenhouse Painting',
     'aerial-drone-services',
-    '[]'::jsonb,
+    '[
+      "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-7720-b89c-26e7203387bc:Method/id:01a23e4e-c4d7-7a33-a042-9a551a322a0b:Aerial",
+      "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-72d5-90f8-2ffc7ba821ed:Application/id:01a23e4e-c4d7-748d-a753-6a248fa04182:Liquid-Spray",
+      "id:01a23e4e-c4d7-770d-9d40-85d894814cf3:Target/id:01a23e4e-c4d7-7235-9165-eb3a2f49befb:Structures/id:01a23e4e-c4d7-7e58-898b-344bbd7c7190:Greenhouse-Shading",
+      "id:01a23e4e-c4d7-7322-831a-de51cd820d24:Site/id:01a23e4e-c4d7-7309-8542-24057e8fd959:Built/id:01a23e4e-c4d8-7857-8dcc-0872c711cea0:Greenhouse",
+      "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-78f5-8de6-29f8736c7bb2:Kind/id:01a23e4e-c4d8-7670-96aa-d6230132433f:Paint",
+      "id:01a23e4e-c4d7-7bea-93c9-5aa37e86619e:Material/id:01a23e4e-c4d7-765a-b80e-a84ae21effbc:Form/id:01a23e4e-c4d8-7cd2-9ad3-3e7c883d6a03:Liquid"
+    ]'::jsonb,
     now(),
     now(),
     NULL
@@ -1089,7 +1384,16 @@ INSERT INTO services (
     'G-MITI-01',
     'Mesquite, Hackberry, et al Removal',
     'ground-machinery-services',
-    '[]'::jsonb,
+    '[
+      "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-7720-b89c-26e7203387bc:Method/id:01a23e4e-c4d7-7ffb-adea-2ab3d58a67bc:Ground",
+      "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-7b0e-b734-ffae9b07c815:Mechanical/id:01a23e4e-c4d7-757f-80b3-fd495aa7748f:Brush-Removal",
+      "id:01a23e4e-c4d7-770d-9d40-85d894814cf3:Target/id:01a23e4e-c4d7-7cc3-8d41-d7d9c36ba67f:Brush/id:01a23e4e-c4d7-7d39-8d4d-f05af43b6b36:Mesquite",
+      "id:01a23e4e-c4d7-770d-9d40-85d894814cf3:Target/id:01a23e4e-c4d7-7cc3-8d41-d7d9c36ba67f:Brush/id:01a23e4e-c4d7-7d20-ad59-50b89f3df69d:Hackberry",
+      "id:01a23e4e-c4d7-770d-9d40-85d894814cf3:Target/id:01a23e4e-c4d7-7cc3-8d41-d7d9c36ba67f:Brush/id:01a23e4e-c4d7-7967-9f14-311b7e1462b5:Huisache",
+      "id:01a23e4e-c4d7-770d-9d40-85d894814cf3:Target/id:01a23e4e-c4d7-7cc3-8d41-d7d9c36ba67f:Brush/id:01a23e4e-c4d7-71db-96af-5e6780abac9f:Cedar",
+      "id:01a23e4e-c4d7-7322-831a-de51cd820d24:Site/id:01a23e4e-c4d7-765b-85ad-6b39a5f56ae6:Land/id:01a23e4e-c4d7-7e7d-903d-b8600d15d939:Rangeland",
+      "id:01a23e4e-c4d7-7322-831a-de51cd820d24:Site/id:01a23e4e-c4d7-765b-85ad-6b39a5f56ae6:Land/id:01a23e4e-c4d7-78b6-a100-0c15b47522ee:Pasture"
+    ]'::jsonb,
     now(),
     now(),
     NULL
@@ -1101,7 +1405,15 @@ INSERT INTO services (
     'G-FENCE-01',
     'Fence-line Tree Trimming',
     'ground-machinery-services',
-    '[]'::jsonb,
+    '[
+      "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-7720-b89c-26e7203387bc:Method/id:01a23e4e-c4d7-7ffb-adea-2ab3d58a67bc:Ground",
+      "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-7b0e-b734-ffae9b07c815:Mechanical/id:01a23e4e-c4d7-7441-8372-d440f1f6cdc3:Tree-Trimming",
+      "id:01a23e4e-c4d7-770d-9d40-85d894814cf3:Target/id:01a23e4e-c4d7-7cc3-8d41-d7d9c36ba67f:Brush/id:01a23e4e-c4d7-7d39-8d4d-f05af43b6b36:Mesquite",
+      "id:01a23e4e-c4d7-770d-9d40-85d894814cf3:Target/id:01a23e4e-c4d7-7cc3-8d41-d7d9c36ba67f:Brush/id:01a23e4e-c4d7-7d20-ad59-50b89f3df69d:Hackberry",
+      "id:01a23e4e-c4d7-770d-9d40-85d894814cf3:Target/id:01a23e4e-c4d7-7cc3-8d41-d7d9c36ba67f:Brush/id:01a23e4e-c4d7-71db-96af-5e6780abac9f:Cedar",
+      "id:01a23e4e-c4d7-7322-831a-de51cd820d24:Site/id:01a23e4e-c4d7-7494-a276-b75d461908e2:Edges/id:01a23e4e-c4d8-77d1-91d0-03cfa9515c89:Fence-Line",
+      "id:01a23e4e-c4d7-7322-831a-de51cd820d24:Site/id:01a23e4e-c4d7-7494-a276-b75d461908e2:Edges/id:01a23e4e-c4d8-703e-8663-8f1922dd7a1d:Right-of-Way"
+    ]'::jsonb,
     now(),
     now(),
     NULL
@@ -1113,7 +1425,15 @@ INSERT INTO services (
     'G-MACH-01',
     'Rock Removal, Regrade',
     'ground-machinery-services',
-    '[]'::jsonb,
+    '[
+      "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-7720-b89c-26e7203387bc:Method/id:01a23e4e-c4d7-7ffb-adea-2ab3d58a67bc:Ground",
+      "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-7b0e-b734-ffae9b07c815:Mechanical/id:01a23e4e-c4d7-7473-b137-3307dc3597da:Rock-Removal",
+      "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-7b0e-b734-ffae9b07c815:Mechanical/id:01a23e4e-c4d7-7cc2-b00c-fa2f1ee44fa5:Regrading",
+      "id:01a23e4e-c4d7-770d-9d40-85d894814cf3:Target/id:01a23e4e-c4d7-7431-af5c-f42a114e4de3:Ground/id:01a23e4e-c4d7-71b3-bc90-6422e226e845:Rocks",
+      "id:01a23e4e-c4d7-770d-9d40-85d894814cf3:Target/id:01a23e4e-c4d7-7431-af5c-f42a114e4de3:Ground/id:01a23e4e-c4d7-76fb-b7b9-74e00786df1d:Grade",
+      "id:01a23e4e-c4d7-7322-831a-de51cd820d24:Site/id:01a23e4e-c4d7-765b-85ad-6b39a5f56ae6:Land/id:01a23e4e-c4d7-78b6-a100-0c15b47522ee:Pasture",
+      "id:01a23e4e-c4d7-7322-831a-de51cd820d24:Site/id:01a23e4e-c4d7-7d9e-a725-9aec1cb5154a:Conditions/id:01a23e4e-c4d8-7d57-ad5c-6f906ddc76e0:Rocky-Ground"
+    ]'::jsonb,
     now(),
     now(),
     NULL
@@ -1125,7 +1445,16 @@ INSERT INTO services (
     'G-BRUSH-01',
     'Brush Hogging',
     'ground-machinery-services',
-    '[]'::jsonb,
+    '[
+      "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-7720-b89c-26e7203387bc:Method/id:01a23e4e-c4d7-7ffb-adea-2ab3d58a67bc:Ground",
+      "id:01a23e4e-c4d7-7ec6-954b-5d17077b5ec9:Work/id:01a23e4e-c4d7-7b0e-b734-ffae9b07c815:Mechanical/id:01a23e4e-c4d7-72ec-9b78-8c52bae0687f:Shredding",
+      "id:01a23e4e-c4d7-770d-9d40-85d894814cf3:Target/id:01a23e4e-c4d7-72ae-b543-7f64c19916dd:Weeds/id:01a23e4e-c4d7-7703-b970-b64f322ab621:Grasses",
+      "id:01a23e4e-c4d7-770d-9d40-85d894814cf3:Target/id:01a23e4e-c4d7-7cc3-8d41-d7d9c36ba67f:Brush/id:01a23e4e-c4d7-7174-b7ad-8687746be057:Prickly-Pear",
+      "id:01a23e4e-c4d7-7322-831a-de51cd820d24:Site/id:01a23e4e-c4d7-765b-85ad-6b39a5f56ae6:Land/id:01a23e4e-c4d7-78b6-a100-0c15b47522ee:Pasture",
+      "id:01a23e4e-c4d7-7322-831a-de51cd820d24:Site/id:01a23e4e-c4d7-765b-85ad-6b39a5f56ae6:Land/id:01a23e4e-c4d7-7e7d-903d-b8600d15d939:Rangeland",
+      "id:01a23e4e-c4d7-7322-831a-de51cd820d24:Site/id:01a23e4e-c4d7-7494-a276-b75d461908e2:Edges/id:01a23e4e-c4d8-77d1-91d0-03cfa9515c89:Fence-Line",
+      "id:01a23e4e-c4d7-7322-831a-de51cd820d24:Site/id:01a23e4e-c4d7-7494-a276-b75d461908e2:Edges/id:01a23e4e-c4d8-703e-8663-8f1922dd7a1d:Right-of-Way"
+    ]'::jsonb,
     now(),
     now(),
     NULL
