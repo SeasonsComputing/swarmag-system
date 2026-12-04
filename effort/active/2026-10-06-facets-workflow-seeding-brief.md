@@ -1,6 +1,6 @@
 # Facets & Workflow Seeding — Brief
 
-**Dispatched 2026-12-03 for ACE review; one amendment follows the review.** Selected 2026-11-15 with M-7, where facets on Workflow
+**Dispatched 2026-12-03 for ACE review; two amendments follow the reviews.** Selected 2026-11-15 with M-7, where facets on Workflow
 ride along with the Workflow Template Builder (`2026-11-15-workflow-builder-brief.md`); seeding
 itself is built in M-8. Recorded 2026-10-06 from a CA + AI Architect exploration session; the model
 settled in CA + AI Architect sessions on 2026-11-24 and 2026-11-25. Foundation: it changes the facet
@@ -26,7 +26,9 @@ stored as an id.
 
 1. **A facet is a Registry path: `namespace/bucket/facet`.** The path explains the facet:
    `Work/Method/Aerial`. A facet has no description.
-2. **Namespaces are the catalog's aspects: a closed set, declared in code; buckets and facets are
+2. _[Superseded in part by the amendment "After ACE review of the amendment", Decision 1: a bucket
+   is in the catalog when a saved path runs through it; an empty bucket is saved as its own path.]_
+   **Namespaces are the catalog's aspects: a closed set, declared in code; buckets and facets are
    curated.** An abstraction observes the aspects it opts into; an aspect belongs to no
    abstraction. Abstractions that observe the same aspect share its facets, so a job's Services
    seed its Workflow picker by id. A namespace is a `RegistryDeclaration`, as the document store's
@@ -219,5 +221,18 @@ change with this brief.
    brief says aspect, read namespace.
 
 `architecture-front.md` §9.3.1, §9.3.2, and §9.6 describe Decisions 5 and 6.
+
+## Amendment — 2026-12-03 — After ACE review of the amendment
+
+1. **Creation is create-if-absent at each level.** `createBucket` and `createFacet` take an
+   optional id; creating at an existing lineage returns that node. `Facets` refuses a name already
+   used within the same parent, on create and on rename. The Registry already has every node and
+   level the catalog needs; the catalog saves their verbose renderings. A bucket is in the catalog
+   when a saved path runs through it, and an empty bucket is saved as its own path.
+
+2. **Genesis drops only the model's tables.** `schema.sql` builds the target from scratch; its drop
+   list holds the tables the model defines and never a retired one. A target seeded under an
+   earlier schema loses a retired table by a one-time manual drop, outside genesis; stage's
+   `facets` table is dropped that way.
 
 _End of Brief_

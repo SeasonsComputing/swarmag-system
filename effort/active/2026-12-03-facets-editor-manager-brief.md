@@ -89,8 +89,8 @@ FACETS
 - **Every action goes through `FacetsState`'s mutations.** A name that breaks the naming rule is
   refused with its reason, inline. A stale write (409) tells the curator the catalog changed and
   reloads it.
-- **A bucket with no facets does not exist,** so New Bucket asks for the bucket's first facet with
-  it.
+- **A name is unique within its parent:** adding or renaming to a name already used there is
+  refused with its reason, inline. A bucket may be empty.
 - **A facet does not move.** A facet wanted elsewhere is created there and the old one retired.
 - Restricting curation to curators is the access model's (`2026-10-10-access-model-brief.md`).
 
