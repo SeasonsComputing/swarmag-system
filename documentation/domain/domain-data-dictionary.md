@@ -63,12 +63,12 @@ The `domain-model.md` and `domain-data-dictionary.md` go hand-in-hand in mapping
 A string attribute, or a composition of strings, may carry a **Domain**: the kind of string it
 holds, from a closed set. A table shows the Domain column only when one of its attributes has one.
 
-| **Domain**         | **Format**                               |
-| ------------------ | ---------------------------------------- |
-| `email`            | An email address (WHATWG)                |
-| `url (schemes)`    | A URL, with one of the listed schemes    |
-| `document-address` | A document store address (Registry path) |
-| `facet-path`       | A facet is a verbose (Registry path)     |
+| **Domain**         | **Format**                                                              |
+| ------------------ | ----------------------------------------------------------------------- |
+| `email`            | An email address (WHATWG)                                               |
+| `url (schemes)`    | A URL, with one of the listed schemes                                   |
+| `document-address` | A Registry path, in id or verbose form, to a node in the document store |
+| `facet-path`       | A Registry path, in verbose form, to a node in the facet catalog        |
 
 ## 4. Core Standard
 

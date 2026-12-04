@@ -234,5 +234,9 @@ change with this brief.
    list holds the tables the model defines and never a retired one. A target seeded under an
    earlier schema loses a retired table by a one-time manual drop, outside genesis; stage's
    `facets` table is dropped that way.
+3. **`facet-path` is the format, not the depth.** `domain-data-dictionary.md` §3 defines it as a
+   Registry path, in verbose form, to a node in the facet catalog, so the catalog's bucket and
+   facet paths and a record's facet paths share it. Which depth a field holds is its abstraction's:
+   the catalog saves bucket and facet paths, and a record carries facets.
 
 _End of Brief_
