@@ -1,7 +1,7 @@
 # Facets Editor & Facet Manager — Brief
 
-**Active, not dispatched; suspended for the UiListBox brief (`2026-12-03-ui-list-box-brief.md`),
-which it depends on.** Drafted 2026-12-03 from a CA + AI Architect session. An M-7 feature, built
+**Active, not dispatched; suspended for the UiMultiSelect max brief
+(`2026-12-03-multi-select-max-brief.md`), which it depends on.** Drafted 2026-12-03 from a CA + AI Architect session. An M-7 feature, built
 before the Workflow Template Builder (`2026-11-15-workflow-builder-brief.md`), whose Workflow
 Manager edits facets with it. Feature mode, in `front/app/shell/retrieval/` and
 `front/app-admin/`. Depends on the facets brief (`2026-10-06-facets-workflow-seeding-brief.md`):
@@ -64,7 +64,7 @@ FACETS
 - **At the namespace level,** the declared namespaces are listed and fixed: they are declared in
   code, so none is added, renamed, or retired here.
 - **Add Facet** is a form in one section, its fields stacked, each caption above its control:
-  Namespace and Bucket are single-selection `UiListBox` lists, and choosing a namespace fills
+  Namespace and Bucket are `UiMultiSelect` lists at `max={1}`, and choosing a namespace fills
   Bucket; Name is a text input that shows the naming rule as its hint. The bucket list is bounded
   and scrolls as it grows.
 

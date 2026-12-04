@@ -358,33 +358,31 @@ const statusOptions = [
 </UiField>
 ```
 
-### 3.5 UiListBox & UiMultiSelect
+### 3.5 UiMultiSelect
 
-Inline listbox; `UiMultiSelect` is `UiListBox` selecting many.
+Inline listbox selecting up to `max` values.
 
 **Use When**
 
-Use when the option set should remain visible. `UiListBox` with `selectionMode='single'` selects
-one value; `UiMultiSelect` selects several at the same time. The value is an array in both modes;
-in single mode it holds zero or one.
+Use when the option set should remain visible. `max` bounds the selection: unset, any number of
+values may be chosen; `max={1}` chooses one, and choosing another replaces it; at a larger `max`,
+the unchosen options are disabled once the limit is reached. The value is an array at every
+`max`.
 
-**UiListBox Props**
+**Props**
 
-The props below, plus `selectionMode: 'single' | 'multiple'` (required).
-
-**UiMultiSelect Props**
-
-| Prop           | Type                        | Required | Default | Description                  |
-| -------------- | --------------------------- | -------- | ------- | ---------------------------- |
-| `options`      | `ReadonlyArray<UiOption>`   | yes      | —       | Available choices.           |
-| `value`        | `string[]`                  | no       | unset   | Controlled selected values.  |
-| `defaultValue` | `string[]`                  | no       | unset   | Initial uncontrolled values. |
-| `onChange`     | `(value: string[]) => void` | no       | unset   | Receives selected values.    |
-| `name`         | `string`                    | no       | unset   | Reference identity.          |
-| `id`           | `string`                    | no       | `name`  | Escape-hatch DOM target.     |
-| `disabled`     | `boolean`                   | no       | `false` | Disables the control.        |
-| `error`        | `boolean`                   | no       | `false` | Marks the control invalid.   |
-| `loading`      | `boolean`                   | no       | `false` | Emits loading state.         |
+| Prop           | Type                        | Required | Default          | Description                  |
+| -------------- | --------------------------- | -------- | ---------------- | ---------------------------- |
+| `options`      | `ReadonlyArray<UiOption>`   | yes      | —                | Available choices.           |
+| `max`          | `number`                    | no       | `options.length` | Most values selectable.      |
+| `value`        | `string[]`                  | no       | unset            | Controlled selected values.  |
+| `defaultValue` | `string[]`                  | no       | unset            | Initial uncontrolled values. |
+| `onChange`     | `(value: string[]) => void` | no       | unset            | Receives selected values.    |
+| `name`         | `string`                    | no       | unset            | Reference identity.          |
+| `id`           | `string`                    | no       | `name`           | Escape-hatch DOM target.     |
+| `disabled`     | `boolean`                   | no       | `false`          | Disables the control.        |
+| `error`        | `boolean`                   | no       | `false`          | Marks the control invalid.   |
+| `loading`      | `boolean`                   | no       | `false`          | Emits loading state.         |
 
 **Example**
 
@@ -398,8 +396,8 @@ The props below, plus `selectionMode: 'single' | 'multiple'` (required).
 </UiField>
 
 <UiField label='Field' variant='caption'>
-  <UiListBox
-    selectionMode='single'
+  <UiMultiSelect
+    max={1}
     options={fieldOptions}
     value={selectedField()}
     onChange={setSelectedField}
