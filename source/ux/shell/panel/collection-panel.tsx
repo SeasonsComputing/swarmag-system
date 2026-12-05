@@ -28,6 +28,7 @@ import {
   UiTableRow
 } from '@ux/ui'
 import type { DrillContract, DrillPanelContext } from './drill-contract.ts'
+import { PanelEmpty } from './panel-empty.tsx'
 
 import './collection-panel.css'
 
@@ -92,14 +93,10 @@ export const CollectionPanel = <T extends unknown>(props: CollectionPanelProps<T
             onClick={addItem}
           />
         </div>
-        <div data-shell='collection-panel-body'>
+        <div data-shell='collection-frame' data-shell-collection-body>
           <Show
             when={props.items().length > 0}
-            fallback={
-              <p data-shell='collection-panel-empty'>
-                <span>{props.emptyMessage}</span>
-              </p>
-            }
+            fallback={<PanelEmpty>{props.emptyMessage}</PanelEmpty>}
           >
             <UiTable>
               <UiTableHeader>

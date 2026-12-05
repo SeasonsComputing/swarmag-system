@@ -24,7 +24,7 @@ UiMultiSelectProps  Multi-select control props.
 ├ options           Available options.
 ├ value             Controlled value.
 ├ defaultValue      Initial uncontrolled value.
-└ onChange          Receives value changes.
+└ onChange          Receives user selection changes only.
 */
 
 import type { StringSet } from '@core/std'
@@ -69,10 +69,13 @@ export const UiMultiSelect = (props: UiMultiSelectProps): UiComponent => {
   const max = (): number => local.max ?? local.options.length
   const [selectedValue, setSelectedValue] = createSignal(local.defaultValue ?? [])
   const value = (): string[] => local.value ?? selectedValue()
+  // Kobalte's Listbox has no root disabled, so a disabled or loading control disables every option.
   const optionDisabled = (option: UiOption): boolean =>
-    max() > 1 && value().length >= max() && !value().includes(option.value)
+    !!local.disabled || !!local.loading
+    || (max() > 1 && value().length >= max() && !value().includes(option.value))
   const handleChange = (selected: StringSet): void => {
     const nextValue = [...selected]
+    if (nextValue.length === value().length && nextValue.every(item => value().includes(item))) return
     if (local.value === undefined) setSelectedValue(nextValue)
     local.onChange?.(nextValue)
   }

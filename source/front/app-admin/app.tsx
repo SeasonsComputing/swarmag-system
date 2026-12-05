@@ -17,6 +17,7 @@ import { AssetTypeManager } from '@front/app-admin/asset-types/asset-type-manage
 import { AssetManager } from '@front/app-admin/assets/asset-manager.tsx'
 import { ChemicalManager } from '@front/app-admin/chemicals/chemical-manager.tsx'
 import { CustomerManager } from '@front/app-admin/customers/customer-manager.tsx'
+import { FacetManager } from '@front/app-admin/facets/facet-manager.tsx'
 import { FieldBinderManager } from '@front/app-admin/field-binder/field-binder-manager.tsx'
 import { LibraryDialog } from '@front/app-admin/library/library-dialog.tsx'
 import { OnboardingWizard } from '@front/app-admin/onboarding/onboarding-wizard.tsx'
@@ -78,6 +79,10 @@ void bootstrap(
           }),
           Routes.workbench('/services', ServiceManager, {
             label: 'Service Manager',
+            surface: 'frameless'
+          }),
+          Routes.workbench('/facets', FacetManager, {
+            label: 'Facet Manager',
             surface: 'frameless'
           }),
           Routes.workbench('/field-binder-manager', FieldBinderManager, {

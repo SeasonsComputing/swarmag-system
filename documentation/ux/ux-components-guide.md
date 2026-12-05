@@ -405,6 +405,9 @@ the unchosen options are disabled once the limit is reached. The value is an arr
 </UiField>
 ```
 
+`UiMultiSelect.onChange` reports user selection changes only. Controlled value updates and
+unmounting do not notify consumers.
+
 ### 3.6 UiCheckbox
 
 Checkbox with inline label text.
@@ -1149,6 +1152,7 @@ Extends native `div` attributes, excluding styling and semantic hook props.
 | ---------- | ------------------------------------------------------------------------------------------------- | ------- | ----------------- |
 | `variant`  | `'block-fill' \| 'block-fit' \| 'cluster-wrap' \| 'inline-fit' \| 'inline-fill' \| 'inline-wrap'` | unset   | Layout direction. |
 | `gap`      | `'loose' \| 'tight' \| 'none'`                                                                    | unset   | Gap density.      |
+| `wrap`     | `'compact'`                                                                                       | unset   | Wrap point.       |
 | `children` | `UiComponent`                                                                                     | unset   | Layout children.  |
 
 **Variants**
@@ -1171,6 +1175,11 @@ Extends native `div` attributes, excluding styling and semantic hook props.
 | `loose`             | Expanded spacing for visually separated groups.          |
 | `tight`             | Compact spacing for dense related controls.              |
 | `none`              | Removes spacing between direct layout children.          |
+
+| Wrap               | Use                                                          |
+| ------------------ | ------------------------------------------------------------ |
+| unset: "size-wrap" | `inline-wrap` columns stack below the standard wrap point.   |
+| `compact`          | Narrower columns, for side-by-side groups in a narrow panel. |
 
 **Example**
 

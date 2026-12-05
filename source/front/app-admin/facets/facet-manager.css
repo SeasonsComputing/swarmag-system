@@ -1,0 +1,30 @@
+/*
+╔══════════════════════════════════════════════════════════════════════════════╗
+║ Facet Manager styles                                                         ║
+║ Responsive catalog and Detail disclosure.                                    ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+*/
+
+/* Five rows show without scrolling: each row is its label line plus its block padding. */
+[data-app='facet-location'] [data-ui='multi-select'] {
+  --facet-list-row: calc(
+    var(--sa-label-font-size) * var(--sa-body-line-height) + 2 * var(--sa-space-sm)
+  );
+  box-sizing: content-box;
+  block-size: calc(5 * var(--facet-list-row) + 4 * var(--sa-space-sm));
+  align-content: start;
+  overflow: auto;
+}
+
+[data-app='facet-name'] {
+  position: relative;
+}
+
+[data-app='facet-name-hint'] {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  color: var(--sa-text-secondary);
+  font-family: var(--sa-ui-font-family);
+  font-size: var(--sa-ui-font-size-compact);
+}

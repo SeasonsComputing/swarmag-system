@@ -17,7 +17,9 @@ AssetTypeStepDetail  Render the single detail Step.
 */
 
 import { expectNonEmptyString } from '@core/std'
+import { FacetsEditor } from '@front/app/shell/retrieval/facets-editor.tsx'
 import { onCleanup } from '@solid-js'
+import { DrillDown } from '@ux/shell/panel/drill-down.tsx'
 import { PanelSections } from '@ux/shell/panel/panel-sections.tsx'
 import type { PanelStepContext } from '@ux/shell/panel/panel-sequence-contract.ts'
 import { useFormKeyboard } from '@ux/shell/workbench/use-form-keyboard.ts'
@@ -42,35 +44,42 @@ export const AssetTypeStepDetail = (props: AssetTypeStepDetailProps): UiComponen
   onCleanup(props.context.registerValidation(validation.validateForm))
   useFormKeyboard(() => formRef, field => validation.blurField(field))
   return (
-    <form ref={formRef} onSubmit={event => event.preventDefault()}>
-      <PanelSections>
-        <UiFieldset legend='Asset type information'>
-          <UiLayout>
-            <UiField for='label' label='Label' required>
-              <UiInput
-                name='label'
-                value={state.label()}
-                onInput={event => {
-                  state.setLabel(event.currentTarget.value)
-                  validation.inputField('label')
-                }}
-                onBlur={() => validation.blurField('label')}
-                error={validation.isInvalid('label')}
-                required
-              />
-            </UiField>
-            <UiField variant='caption' label='Status'>
-              <UiToggleGroup
-                value={state.active() ? 'active' : 'inactive'}
-                onChange={value => state.setActive(value === 'active')}
-              >
-                <UiToggleItem value='active'>Active</UiToggleItem>
-                <UiToggleItem value='inactive'>Inactive</UiToggleItem>
-              </UiToggleGroup>
-            </UiField>
-          </UiLayout>
-        </UiFieldset>
-      </PanelSections>
-    </form>
+    <DrillDown
+      rootTitle='Asset type details'
+      context={props.context}
+      root={drill => (
+        <form ref={formRef} onSubmit={event => event.preventDefault()}>
+          <PanelSections>
+            <UiFieldset legend='Asset type information'>
+              <UiLayout>
+                <UiField for='label' label='Label' required>
+                  <UiInput
+                    name='label'
+                    value={state.label()}
+                    onInput={event => {
+                      state.setLabel(event.currentTarget.value)
+                      validation.inputField('label')
+                    }}
+                    onBlur={() => validation.blurField('label')}
+                    error={validation.isInvalid('label')}
+                    required
+                  />
+                </UiField>
+                <UiField variant='caption' label='Status'>
+                  <UiToggleGroup
+                    value={state.active() ? 'active' : 'inactive'}
+                    onChange={value => state.setActive(value === 'active')}
+                  >
+                    <UiToggleItem value='active'>Active</UiToggleItem>
+                    <UiToggleItem value='inactive'>Inactive</UiToggleItem>
+                  </UiToggleGroup>
+                </UiField>
+              </UiLayout>
+            </UiFieldset>
+            <FacetsEditor facets={state.facets} onChange={state.setFacets} drill={drill} />
+          </PanelSections>
+        </form>
+      )}
+    />
   )
 }

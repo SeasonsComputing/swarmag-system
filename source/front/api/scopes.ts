@@ -30,8 +30,8 @@ import { UserAdapter } from '@domain/adapters/user-adapter.ts'
 export const scopes = {
   AssetTypes: {
     detail: makeAdaptedScope({
-      fields: [AssetTypeAdapter.label, AssetTypeAdapter.active],
-      defaults: { facets: [] }
+      fields: [AssetTypeAdapter.label, AssetTypeAdapter.active, AssetTypeAdapter.facets],
+      defaults: {}
     })
   },
   Assets: {
@@ -59,9 +59,10 @@ export const scopes = {
         ChemicalAdapter.storageLocation,
         ChemicalAdapter.sdsUrl,
         ChemicalAdapter.labels,
-        ChemicalAdapter.notes
+        ChemicalAdapter.notes,
+        ChemicalAdapter.facets
       ],
-      defaults: { facets: [] }
+      defaults: {}
     })
   },
   Customers: {
@@ -90,9 +91,10 @@ export const scopes = {
         ServiceAdapter.sku,
         ServiceAdapter.description,
         ServiceAdapter.category,
-        ServiceAdapter.notes
+        ServiceAdapter.notes,
+        ServiceAdapter.facets
       ],
-      defaults: { facets: [] }
+      defaults: {}
     })
   },
   Users: {

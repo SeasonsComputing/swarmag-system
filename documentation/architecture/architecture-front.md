@@ -667,6 +667,17 @@ widening later costs a move, and generalizing early costs an abstraction nobody 
 
 #### 10.1.5 Workbench steps and the shared panel sequence
 
+`PanelEmpty` owns the shared empty cue. `PanelEmptyFrame` owns the list frame and its smaller
+empty height for attachments and facet sections; consumers supply the cue, the list content, and
+whether the list has content.
+`CollectionPanel` retains its own frame. `ManagerHeader` owns Manager header composition and
+collapsed-width controls for both ordinary Managers and the Facet Manager.
+
+A drilled panel may register an active header override through `DrillPanelContext`: its own path
+and return command replace the host's default while registered. The facet picker uses this for
+horizontal navigation within one draft panel; its top level restores the host's ordinary Up.
+Existing panels retain the default header and return behavior.
+
 Workbench steps, the shared panel sequence, the Wizard, the Manager, the Lister, and drill-down
 are built as CONVENTIONS §17 describes; their behavior is in their module headers.
 

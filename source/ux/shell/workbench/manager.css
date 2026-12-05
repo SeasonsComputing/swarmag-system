@@ -179,6 +179,8 @@
 /* Workbench actions are repeated on the Collection only while collapsed. */
 [data-shell='manager-collapsed-action'] {
   display: none;
+  align-items: center;
+  gap: var(--sa-rhythm-gap);
 }
 
 @container (max-width: 660px) {

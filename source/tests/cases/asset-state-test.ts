@@ -17,9 +17,14 @@ Deno.test('Asset Type scope keeps inactive distinct from deletion and trims labe
   const state = createAssetTypeState({ ...AssetSamples.types[0], active: false })
   state.setLabel('  Retired catalog entry  ')
   const draft = assetTypeDraft(state)
-  assertEquals(draft, { label: 'Retired catalog entry', active: false })
+  assertEquals(draft, {
+    facets: AssetSamples.types[0].facets,
+    label: 'Retired catalog entry',
+    active: false
+  })
   assertEquals(scopes.AssetTypes.detail.toUpdate(AssetSamples.types[0].id, draft), {
     id: AssetSamples.types[0].id,
+    facets: AssetSamples.types[0].facets,
     label: 'Retired catalog entry',
     active: false
   })

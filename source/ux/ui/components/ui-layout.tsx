@@ -12,13 +12,15 @@ PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
 UiLayoutVariant    Layout variant. Omit for a full-width vertical stack.
 UiLayoutGap        Layout gap density. Omit for standard spacing.
+UiLayoutWrap       Inline-wrap column floor. Omit for the standard wrap point.
 UiLayout           Layout container with declared variant and gap density.
 
 COMPONENT PROPERTIES
 ───────────────────────────────────────────────────────────────────────────────
 UiLayoutProps      Layout control props; extends UiComponentProps and filtered div attributes.
 ├ gap              Layout spacing density.
-└ variant          Declared visual variant.
+├ variant          Declared visual variant.
+└ wrap             Inline-wrap column floor.
 */
 
 import { type JSX, splitProps } from '@solid-js'
@@ -36,6 +38,9 @@ export type UiLayoutVariant =
 /** Layout gap density. Omit for standard spacing. */
 export type UiLayoutGap = 'loose' | 'tight' | 'none'
 
+/** Inline-wrap column floor. Omit for the standard wrap point. */
+export type UiLayoutWrap = 'compact'
+
 /** Layout control props. */
 export type UiLayoutProps =
   & UiComponentProps
@@ -48,16 +53,19 @@ export type UiLayoutProps =
     | 'data-ui'
     | 'data-ui-variant'
     | 'data-ui-gap'
+    | 'data-ui-wrap'
   >
   & {
     gap?: UiLayoutGap
     variant?: UiLayoutVariant
+    wrap?: UiLayoutWrap
     class?: never
     classList?: never
     style?: never
     'data-ui'?: never
     'data-ui-variant'?: never
     'data-ui-gap'?: never
+    'data-ui-wrap'?: never
   }
 
 /** Layout container with declared variant and gap density. */
@@ -65,12 +73,14 @@ export const UiLayout = (props: UiLayoutProps): UiComponent => {
   const [local, others] = splitProps(props, [
     'gap',
     'variant',
+    'wrap',
     'class',
     'classList',
     'style',
     'data-ui',
     'data-ui-variant',
-    'data-ui-gap'
+    'data-ui-gap',
+    'data-ui-wrap'
   ])
   return (
     <div
@@ -78,6 +88,7 @@ export const UiLayout = (props: UiLayoutProps): UiComponent => {
       data-ui='layout'
       data-ui-gap={local.gap}
       data-ui-variant={local.variant}
+      data-ui-wrap={local.wrap}
     />
   )
 }

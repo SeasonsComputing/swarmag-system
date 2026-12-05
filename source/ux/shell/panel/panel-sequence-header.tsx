@@ -52,7 +52,7 @@ export const PanelSequenceHeader = (props: {
   const command = (): UiActionButtonProps | undefined => {
     if (props.drillReturn) {
       return {
-        icon: 'arrow-up',
+        icon: props.drillReturn.icon ?? 'arrow-up',
         label: props.drillReturn.returnTitle(),
         disabled: props.busy,
         onClick: () => props.drillReturn?.returnToIndex()
@@ -78,7 +78,8 @@ export const PanelSequenceHeader = (props: {
           <PanelHeaderTitle
             title={title()}
             path={props.drillReturn
-              ? [props.sequence.current().title, ...props.drillReturn.path()]
+              ? (props.drillReturn.headerPath?.()
+                ?? [props.sequence.current().title, ...props.drillReturn.path()])
               : undefined}
             command={command()}
           />

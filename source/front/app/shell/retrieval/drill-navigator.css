@@ -7,4 +7,9 @@
 
 [data-app='drill-mark'] {
   color: var(--sa-text-secondary);
+  vertical-align: middle;
+}
+
+[data-app='drill-row'][data-app-selected='true'] {
+  background: var(--sa-bg-selected);
 }

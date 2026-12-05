@@ -6,8 +6,8 @@
 
 PURPOSE
 ───────────────────────────────────────────────────────────────────────────────
-Projects a catalog snapshot into Registry levels. Writes compare the snapshot
-baseline before replacing the stored path collection.
+Projects a catalog snapshot into Registry levels. Writes validate the
+snapshot before replacing the stored path collection; the last save wins.
 
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
@@ -20,6 +20,7 @@ FacetLevels    Registry levels bound to one snapshot.
 ├ label        Current label of a stored reference, or its saved label when retired.
 └ includes     Match facet references by identity.
 Facets         Facet catalog provider.
+├ nameError    Validate a bucket or facet name.
 ├ namespaces   Fixed namespace declarations.
 ├ constructor  Bind the catalog record client.
 ├ read         Read the seeded catalog.
@@ -93,6 +94,18 @@ const Material: RegistryDeclaration = immutable({
 
 /** Registry levels projected over the stored facet catalog. */
 export class Facets {
+  /** Naming rule shared by catalog writes and curation forms. */
+  static nameError(name: string): string | null {
+    const words = name.split('-')
+    const valid = words.every((word, index) =>
+      !/^(and|or)$/i.test(word) && (
+        NAME_WORD.test(word)
+        || (index > 0 && index < words.length - 1 && NAME_CONNECTORS.has(word))
+      )
+    )
+    return valid ? null : 'Use Title-Case letters or digits joined by hyphens.'
+  }
+
   /** Namespace identities shared with genesis. */
   static readonly namespaces = immutable([Work, Target, Site, Activity, Equipment, Material])
 
@@ -110,9 +123,9 @@ export class Facets {
     return catalog
   }
 
-  /** Bind all three levels to one snapshot and one guarded save. */
+  /** Bind all three levels to one snapshot and one validated save. */
   levels(baseline: FacetCatalog, accept?: (catalog: FacetCatalog) => void): FacetLevels {
-    const snapshot = new CatalogSnapshot(baseline, paths => this.#save(baseline, paths, accept))
+    const snapshot = new CatalogSnapshot(baseline, paths => this.#save(paths, accept))
 
     /** The Registry contract over this snapshot; reads are answered from the index. */
     const common = <Parent extends Id | void>(depth: number): FacetLevel<Parent> => ({
@@ -155,16 +168,11 @@ export class Facets {
     }
   }
 
-  /** Save the next paths only while the caller's baseline still matches. */
+  /** Validate and replace the paths; the last save wins. */
   async #save(
-    baseline: FacetCatalog,
     paths: readonly RegistryPath[],
     accept?: (catalog: FacetCatalog) => void
   ): Promise<When> {
-    const current = await this.read()
-    if (current.updatedAt !== baseline.updatedAt) {
-      throw new ApiError('The facet catalog changed. Reload before saving this edit.', 409)
-    }
     const facets = paths.map(path => {
       const verbose = Registry.verbose(path)
       readCatalogPath(verbose)
@@ -351,14 +359,8 @@ const NAME_WORD = /^(?:[A-Z][a-z0-9]*|[A-Z0-9]+)$/
 const NAME_CONNECTORS = new Set(['of', 'the', 'in', 'on', 'for', 'to', 'by', 'at'])
 
 const readName = (name: string): void => {
-  const words = name.split('-')
-  const valid = words.every((word, index) =>
-    !/^(and|or)$/i.test(word) && (
-      NAME_WORD.test(word)
-      || (index > 0 && index < words.length - 1 && NAME_CONNECTORS.has(word))
-    )
-  )
-  if (!valid) notValid('Use Title-Case letters or digits joined by hyphens for bucket and facet names.')
+  const error = Facets.nameError(name)
+  if (error) notValid(error)
 }
 
 const build = (segments: readonly RegistryPath[number][]): RegistryPath =>

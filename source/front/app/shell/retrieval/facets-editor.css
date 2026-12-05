@@ -1,0 +1,35 @@
+/*
+╔══════════════════════════════════════════════════════════════════════════════╗
+║ Facets editor styles                                                         ║
+║ Bounded facet badges and picker level motion.                                ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+*/
+
+[data-app='facet-badges'] {
+  min-block-size: calc(var(--sa-touch-target-sm) * 2.5);
+  max-block-size: calc(var(--sa-touch-target-sm) * 5);
+  align-content: start;
+  overflow: auto;
+}
+
+[data-app='facet-badges'] [data-ui='badge'][role='button'] {
+  cursor: pointer;
+}
+
+[data-app='facet-badges'] [data-ui='badge'][role='button']:focus-visible {
+  box-shadow: var(--sa-focus-ring);
+}
+
+[data-app='facet-picker'][data-app-direction='descend'] > * {
+  animation: sa-slide-in-end var(--sa-motion-page-fade) ease;
+}
+
+[data-app='facet-picker'][data-app-direction='ascend'] > * {
+  animation: sa-slide-in-start var(--sa-motion-page-fade) ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-app='facet-picker'] > * {
+    animation: none;
+  }
+}

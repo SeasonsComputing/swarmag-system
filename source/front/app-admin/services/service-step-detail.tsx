@@ -22,6 +22,7 @@ import type { Attachment } from '@domain/abstractions/common.ts'
 import { SERVICE_CATEGORIES } from '@domain/abstractions/service.ts'
 import type { ServiceCategory } from '@domain/abstractions/service.ts'
 import { NotesEditor } from '@front/app/shell/notes/notes-editor.tsx'
+import { FacetsEditor } from '@front/app/shell/retrieval/facets-editor.tsx'
 import { onCleanup } from '@solid-js'
 import { DrillDown } from '@ux/shell/panel/drill-down.tsx'
 import { PanelSections } from '@ux/shell/panel/panel-sections.tsx'
@@ -130,6 +131,7 @@ export const ServiceStepDetail = (props: ServiceStepDetailProps): UiComponent =>
                 </UiField>
               </UiLayout>
             </UiFieldset>
+            <FacetsEditor facets={state.facets} onChange={state.setFacets} drill={drill} />
             <NotesEditor
               attach={props.attach}
               notes={state.notes}

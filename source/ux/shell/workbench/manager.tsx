@@ -50,7 +50,6 @@ import { PanelClose } from '@ux/shell/panel/panel-close.tsx'
 import { PanelContainer } from '@ux/shell/panel/panel-container.tsx'
 import type { PanelFeedback } from '@ux/shell/panel/panel-contract.ts'
 import { PanelForm } from '@ux/shell/panel/panel-form.tsx'
-import { PanelSequenceHeader } from '@ux/shell/panel/panel-sequence-header.tsx'
 import { PanelSequenceStep } from '@ux/shell/panel/panel-sequence-step.tsx'
 import { createPanelSequence } from '@ux/shell/panel/panel-sequence.tsx'
 import { UiActionButton, UiConfirmDialog } from '@ux/ui'
@@ -62,6 +61,7 @@ import type {
   ManagerContract,
   ManagerPick
 } from './manager-contract.ts'
+import { ManagerHeader } from './manager-header.tsx'
 import { FORM_FEEDBACK_MESSAGE } from './use-form-feedback.ts'
 import { focusFirstField } from './use-form-keyboard.ts'
 import { createWorkbenchContext } from './workbench-context.ts'
@@ -296,12 +296,11 @@ export const Manager = <T extends Instance, Draft>(
   }
 
   /** Workbench-wide actions follow the host's dirty-exit and busy contracts. */
-  const managerActions = (collapsedOnly = false): UiComponent => (
+  const allManagerActions = (): UiComponent => (
     <>
       <Show when={props.pick}>
         {pick => (
           <UiActionButton
-            data-shell={collapsedOnly ? 'manager-collapsed-action' : undefined}
             disabled={!selected() || savePending() || actionPending()}
             icon='check'
             label={pick().label}
@@ -311,12 +310,16 @@ export const Manager = <T extends Instance, Draft>(
         )}
       </Show>
       <PanelClose
-        data-shell={collapsedOnly ? 'manager-collapsed-action' : undefined}
         disabled={savePending() || actionPending()}
         onClick={cancelDialog}
       />
     </>
   )
+
+  const managerActions = (collapsedOnly = false): UiComponent =>
+    collapsedOnly
+      ? <ManagerHeader kind='collection' active={mode() === 'list'} actions={allManagerActions()} />
+      : allManagerActions()
 
   /** Editor title copy for new and existing items. */
   const editorTitle = (): string =>
@@ -351,47 +354,42 @@ export const Manager = <T extends Instance, Draft>(
       if (savePending() || actionPending() || active.isDrilled()) return
       setEditorFeedback(sequence.next() ? null : { message: FORM_FEEDBACK_MESSAGE, variant: 'danger' })
     }
-    const header = (collapsed: boolean): UiComponent => (
-      <PanelSequenceHeader
-        sequence={sequence}
-        hostActions={managerActions()}
-        title={detail.steps.length === 1 ? editorTitle() : undefined}
-        busy={savePending() || actionPending()}
-        drillReturn={workbench.drillReturn()}
-        trailingAction={workbench.trailingAction()}
-        onBack={back}
-        onNext={next}
-        firstReturn={collapsed
-          ? {
-            label: `${props.provider.entityLabel}s`,
-            onClick: () =>
-              requestExit(() => {
-                setMode('list')
-                setSelected(null)
-                bumpEditorEpoch(false)
-              })
-          }
-          : undefined}
-        commit={{
-          icon: 'check',
-          label: 'Save',
-          labelMode: 'visible',
-          density: 'dense',
-          disabled: savePending() || actionPending(),
-          loading: savePending(),
-          onClick: () => void saveEditor()
-        }}
-      />
-    )
     return (
       <PanelForm
         variant='tonal-light'
         feedback={editorFeedback()}
         header={
-          <>
-            <div data-shell='manager-collapse-action'>{header(true)}</div>
-            <div data-shell='manager-expanded-title'>{header(false)}</div>
-          </>
+          <ManagerHeader
+            kind='detail'
+            title={detail.steps.length === 1 ? editorTitle() : sequence.current().title}
+            busy={savePending() || actionPending()}
+            actions={() => managerActions()}
+            returnToCollection={{
+              label: `${props.provider.entityLabel}s`,
+              onClick: () =>
+                requestExit(() => {
+                  setMode('list')
+                  setSelected(null)
+                  bumpEditorEpoch(false)
+                })
+            }}
+            sequence={{
+              control: sequence,
+              drillReturn: workbench.drillReturn(),
+              trailingAction: workbench.trailingAction(),
+              onBack: back,
+              onNext: next,
+              commit: {
+                icon: 'check',
+                label: 'Save',
+                labelMode: 'visible',
+                density: 'dense',
+                disabled: savePending() || actionPending(),
+                loading: savePending(),
+                onClick: () => void saveEditor()
+              }
+            }}
+          />
         }
       >
         <PanelSequenceStep sequence={sequence} context={workbench.context} />

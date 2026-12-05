@@ -34,19 +34,6 @@
   overflow: auto;
 }
 
-[data-app='attachment-list']:has(> [data-app='attachment-list-empty']:only-child) {
-  block-size: calc(var(--sa-touch-target-sm) * 2.5);
-}
-
-[data-app='attachment-list-empty'] {
-  block-size: 100%;
-  color: var(--sa-text-placeholder);
-  display: grid;
-  justify-items: center;
-  padding: var(--sa-space-lg) 0 0 0;
-  text-align: center;
-}
-
 [data-app='attachment-size'] {
   white-space: nowrap;
 }

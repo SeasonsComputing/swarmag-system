@@ -38,7 +38,7 @@ Deno.test('Facet catalog preserves an empty bucket and its identity', async () =
   assertEquals((await catalog.read()).facets.includes(bucket.path), true)
 })
 
-Deno.test('Facet catalog keeps identity and rejects stale writes and sibling collisions', async () => {
+Deno.test('Facet catalog keeps identity, rejects sibling collisions, and accepts the last save', async () => {
   const catalog = makeCatalog()
   const baseline = await catalog.read()
   const levels = catalog.levels(baseline)
@@ -56,8 +56,13 @@ Deno.test('Facet catalog keeps identity and rejects stale writes and sibling col
     Registry.canonical(Registry.parse(current.path))
   )
   assertEquals((await after.bucket.get(bucket.id)).name, 'Application-Method')
-  const error = await assertRejects(() => stale.facet.update(old.id, 'Ground'), ApiError)
-  assertEquals(error.status, 409)
+  await stale.facet.update(old.id, 'Ground')
+  const latest = catalog.levels(await catalog.read())
+  assertEquals((await latest.facet.get(old.id)).name, 'Ground')
+  assertEquals((await latest.bucket.get(bucket.id)).name, 'Method')
+  assertEquals(latest.label(old.path), 'Ground')
+  await latest.facet.delete(old.id)
+  assertEquals(catalog.levels(await catalog.read()).label(old.path), old.name)
 })
 
 Deno.test('Facet ids cannot be reused at another depth or under another parent', async () => {

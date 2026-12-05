@@ -15,11 +15,18 @@ DrillLevel           One level's columns, rows, and empty text.
 ├ column             Main column heading.
 ├ detail             Optional detail heading.
 ├ empty              Empty-level message.
-└ load               Read the rows.
+├ load               Read the rows.
+├ rows               Optional live rows instead of asynchronous loading.
+├ enter              Notify the consumer when this level becomes active.
+└ path               Optional reactive breadcrumb labels.
 DrillRow             Branch or leaf.
+DrillRowAction       Independent row action callback.
 DrillRowBase         Shared row presentation.
 ├ label              Row text.
-└ detail             Optional detail text.
+├ detail             Optional detail text.
+├ checked            Optional reactive checked state.
+├ selected           Optional reactive selected state.
+└ action             Optional independent row action.
 DrillBranch          Opens a level; extends DrillRowBase.
 └ open               Produce the child level.
 DrillLeaf            Activates an item; extends DrillRowBase.
@@ -31,33 +38,23 @@ DrillNavigatorProps  Navigation inputs.
 ├ toolbar            Optional panel-local controls above the document body.
 ├ feedback           Host operation feedback.
 ├ root               First level.
-└ onChoose           Run before a leaf's action.
+├ onChoose           Run before a leaf's action.
+├ navigate           Optional host guard for selection and navigation.
+└ variant            Panel surface treatment.
 DrillNavigator       Navigate levels within the host's surface.
 */
 
-import { createResource, createSignal, For, Show } from '@solid-js'
-import type {
-  DrillContract,
-  DrillHostContext,
-  DrillReturnControl
-} from '@ux/shell/panel/drill-contract.ts'
+import { createSignal, Show } from '@solid-js'
+import type { DrillHostContext, DrillReturnControl } from '@ux/shell/panel/drill-contract.ts'
 import { DrillDown } from '@ux/shell/panel/drill-down.tsx'
 import type { PanelFeedback } from '@ux/shell/panel/panel-contract.ts'
 import { PanelHeaderTitle } from '@ux/shell/panel/panel-header-title.tsx'
 import { PanelList } from '@ux/shell/panel/panel-list.tsx'
-import {
-  UiAlert,
-  UiIcon,
-  UiLayout,
-  UiSpinner,
-  UiTable,
-  UiTableBody,
-  UiTableCell,
-  UiTableHeader,
-  UiTableRow
-} from '@ux/ui'
+import { UiAlert, UiLayout } from '@ux/ui'
 import type { UiActionButtonProps, UiComponent } from '@ux/ui'
 import type { UiCardProps } from '@ux/ui/components/ui-card.tsx'
+
+import { DrillLevelTable } from './drill-level-table.tsx'
 
 import './drill-navigator.css'
 
@@ -67,13 +64,25 @@ export type DrillLevel = {
   detail?: string
   empty: string
   load: () => Promise<readonly DrillRow[]>
+  rows?: () => readonly DrillRow[]
+  enter?: () => void
+  path?: () => readonly string[]
 }
 
 /** One row: a row that opens drills deeper and shows the arrow; a row that chooses ends it. */
 export type DrillRow = DrillBranch | DrillLeaf
 
 /** What every row shows. */
-export type DrillRowBase = { label: string; detail?: string }
+export type DrillRowBase = {
+  label: string
+  detail?: string
+  checked?: () => boolean
+  selected?: () => boolean
+  action?: DrillRowAction
+}
+
+/** Independent row action with a consumer callback; the table owns event propagation. */
+export type DrillRowAction = Omit<UiActionButtonProps, 'onClick'> & { onClick: () => void }
 
 /** A row that drills into another level; it shows the arrow. */
 export type DrillBranch = DrillRowBase & { open: () => DrillLevel }
@@ -90,6 +99,7 @@ export type DrillNavigatorProps = {
   feedback?: PanelFeedback | null
   root: DrillLevel
   onChoose?: () => void
+  navigate?: (action: () => void) => void
   variant?: UiCardProps['variant']
 }
 
@@ -100,14 +110,16 @@ export const DrillNavigator = (props: DrillNavigatorProps): UiComponent => {
   const context: DrillHostContext = {
     registerDrillReturn: control => setDrillReturn(() => control)
   }
+  const [activeLevel, setActiveLevel] = createSignal(props.root)
+  const navigate = (action: () => void): void => props.navigate ? props.navigate(action) : action()
   const path = (): readonly string[] | undefined => {
     const control = drillReturn()
-    return control ? [props.title, ...control.path()] : undefined
+    return control ? (activeLevel().path?.() ?? control.path()) : undefined
   }
   const command = (): UiActionButtonProps | undefined => {
     const control = drillReturn()
     if (!control) return undefined
-    return { icon: 'arrow-left', label: 'Back', onClick: control.returnToIndex }
+    return { icon: 'arrow-left', label: 'Back', onClick: () => navigate(control.returnToIndex) }
   }
   return (
     <PanelList
@@ -126,86 +138,17 @@ export const DrillNavigator = (props: DrillNavigatorProps): UiComponent => {
         axis='inline'
         rootTitle={props.title}
         context={context}
-        root={drill => <DrillTable level={props.root} drill={drill} onChoose={props.onChoose} />}
+        root={drill => (
+          <DrillLevelTable
+            level={props.root}
+            drill={drill}
+            onChoose={props.onChoose}
+            navigate={navigate}
+            active={() => drillReturn() === null}
+            onActive={level => setActiveLevel(level)}
+          />
+        )}
       />
     </PanelList>
   )
 }
-
-// ────────────────────────────────────────────────────────────────────────────
-// LEVELS
-// ────────────────────────────────────────────────────────────────────────────
-
-/** One level's table: loading, then its rows or its empty text. */
-const DrillTable = (
-  props: {
-    level: DrillLevel
-    drill: DrillContract
-    onChoose?: () => void
-    preloaded?: readonly DrillRow[]
-  }
-): UiComponent => {
-  // A level opened from a row arrives loaded, so the drill's entry motion plays on its rows,
-  // not on a spinner. The root, or a level whose load failed, loads here.
-  const [loaded] = createResource(
-    () => (props.preloaded === undefined ? props.level : false),
-    level => level.load()
-  )
-  const rows = (): readonly DrillRow[] | undefined => props.preloaded ?? loaded()
-  const loading = (): boolean => props.preloaded === undefined && loaded.loading
-  const descend = async (row: DrillBranch): Promise<void> => {
-    const level = row.open()
-    const preloaded = await level.load().catch(() => undefined)
-    props.drill.open(
-      () => (
-        <DrillTable
-          level={level}
-          drill={props.drill}
-          onChoose={props.onChoose}
-          preloaded={preloaded}
-        />
-      ),
-      row.label
-    )
-  }
-  const activate = (row: DrillRow): void => {
-    if ('open' in row) {
-      void descend(row)
-      return
-    }
-    props.onChoose?.()
-    row.choose()
-  }
-  return (
-    <Show when={!loading()} fallback={<UiSpinner aria-label={`Loading ${props.level.column}`} />}>
-      <UiTable>
-        <UiTableHeader>
-          <UiTableCell>{props.level.column}</UiTableCell>
-          <UiTableCell align='end'>{props.level.detail}</UiTableCell>
-        </UiTableHeader>
-        <UiTableBody>
-          <For each={rows()} fallback={<EmptyRow message={props.level.empty} />}>
-            {row => (
-              <UiTableRow onActivate={() => activate(row)}>
-                <UiTableCell>{row.label}</UiTableCell>
-                <UiTableCell align='end'>
-                  <Show when={'open' in row} fallback={row.detail}>
-                    <UiIcon name='chevron-right' data-app='drill-mark' />
-                  </Show>
-                </UiTableCell>
-              </UiTableRow>
-            )}
-          </For>
-        </UiTableBody>
-      </UiTable>
-    </Show>
-  )
-}
-
-/** A read-only row that says a level is empty. */
-const EmptyRow = (props: { message: string }): UiComponent => (
-  <UiTableRow>
-    <UiTableCell>{props.message}</UiTableCell>
-    <UiTableCell />
-  </UiTableRow>
-)

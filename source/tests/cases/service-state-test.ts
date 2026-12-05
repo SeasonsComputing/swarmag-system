@@ -14,7 +14,7 @@ import type { ServiceRecord } from '@front/app-admin/services/service-state.ts'
 import { assertEquals } from '@std/assert'
 import { copyDraft, isDraftChanged } from '@ux/shell/workbench/workbench-draft.ts'
 
-Deno.test('Service scope defaults facets and never writes facets or membership on update', () => {
+Deno.test('Service scope owns facets and excludes junction membership', () => {
   const source = service()
   const state = createServiceState(source)
   state.setName('  Renamed  ')
@@ -23,17 +23,17 @@ Deno.test('Service scope defaults facets and never writes facets or membership o
   const draft = { ...serviceDraft(state), category: source.category }
   const scope = scopes.Services.detail
   const create = scope.toCreate(draft)
-  assertEquals(create.facets, [])
+  assertEquals(create.facets, source.facets)
   assertEquals('requiredAssetTypes' in create, false)
   const richerDraft = { ...draft, facets: [] }
   const patch = scope.toUpdate(source.id, richerDraft)
   assertEquals(patch.name, 'Renamed')
   assertEquals(patch.sku, 'SKU-2')
   assertEquals(patch.description, null)
-  assertEquals('facets' in patch, false)
+  assertEquals(patch.facets, [])
   assertEquals('requiredAssetTypes' in patch, false)
   const storage = scope.adapter.fromDomain(patch)
-  assertEquals('facets' in storage, false)
+  assertEquals(storage.facets, [])
   assertEquals('required_asset_types' in storage, false)
   assertEquals(source.facets, ['work:aerial'])
 })

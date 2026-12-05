@@ -296,6 +296,12 @@ Themes preserve semantic meaning while changing visual value.
 - Named colors identify categories and carry no status; status uses the `--sa-state-*` roles.
   Both read in light and dark themes.
 
+Table rows own their tone independently of their card. `--sa-table-bg-row` supplies the row
+background and `--sa-table-color-body` supplies table body text. Dark rows use
+`oklch(36.5% 0.024 236)` with `oklch(72% 0.016 262)` body text; light rows use
+`oklch(99.5% 0.004 100)` and retain the normal body text color. Each theme sets
+`--sa-table-bg-row-hover` beside its row tone, so an interactive row's hover stays visible on it.
+
 ### 4.5 Component-Specified Tokens
 
 Component-specified tokens live in `themes.css` and are cataloged in

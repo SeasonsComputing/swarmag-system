@@ -148,6 +148,7 @@ export const StyleGuide = (): UiComponent => {
   const [inputError, setInputError] = createSignal(false)
   const [selectError, setSelectError] = createSignal(false)
   const [selectedServices, setSelectedServices] = createSignal<string[]>([...DEFAULT_SERVICES])
+  const [selectedRow, setSelectedRow] = createSignal<string>()
   const [checkboxChecked, setCheckboxChecked] = createSignal(true)
   const [checkboxDrift, setCheckboxDrift] = createSignal(false)
   const [checkboxError, setCheckboxError] = createSignal(false)
@@ -305,7 +306,11 @@ export const StyleGuide = (): UiComponent => {
                             </UiTableRow>
                             <For each={e.items}>
                               {i => (
-                                <UiTableRow>
+                                <UiTableRow
+                                  data-app='style-guide-row'
+                                  data-app-selected={selectedRow() === i.name ? 'true' : undefined}
+                                  onActivate={() => setSelectedRow(i.name)}
+                                >
                                   <UiTableCell>{i.name}</UiTableCell>
                                   <UiTableCell>{i.application}</UiTableCell>
                                   <UiTableCell align='end'>
@@ -584,21 +589,28 @@ export const StyleGuide = (): UiComponent => {
                 </UiLayout>
               </UiFieldset>
             </form>
-            <UiLayout variant='inline-wrap'>
-              <UiFieldset legend='Multi-select'>
-                <UiMultiSelect options={SERVICES} defaultValue={[...DEFAULT_SERVICES]} />
-              </UiFieldset>
-              <UiFieldset legend='Choose 1'>
-                <UiMultiSelect max={1} options={SERVICES} defaultValue={['Aerial']} />
-              </UiFieldset>
-              <UiFieldset legend='Choose 3'>
-                <UiMultiSelect
-                  max={3}
-                  options={SERVICES}
-                  value={selectedServices()}
-                  onChange={setSelectedServices}
-                />
-              </UiFieldset>
+            <UiLayout>
+              <UiLayout variant='inline-fill'>
+                <UiFieldset legend='Multi-select'>
+                  <UiMultiSelect options={SERVICES} defaultValue={[...DEFAULT_SERVICES]} />
+                </UiFieldset>
+                <UiFieldset legend='Choose 1'>
+                  <UiMultiSelect max={1} options={SERVICES} defaultValue={['Aerial']} />
+                </UiFieldset>
+              </UiLayout>
+              <UiLayout variant='inline-fill'>
+                <UiFieldset legend='Choose 3'>
+                  <UiMultiSelect
+                    max={3}
+                    options={SERVICES}
+                    value={selectedServices()}
+                    onChange={setSelectedServices}
+                  />
+                </UiFieldset>
+                <UiFieldset legend='Disabled'>
+                  <UiMultiSelect disabled options={SERVICES} defaultValue={['Aerial']} />
+                </UiFieldset>
+              </UiLayout>
             </UiLayout>
           </SgSection>
 

@@ -22,6 +22,7 @@ import { CHEMICAL_SIGNAL_WORDS, CHEMICAL_USAGES } from '@domain/abstractions/che
 import type { ChemicalSignalWord, ChemicalUsage } from '@domain/abstractions/chemical.ts'
 import type { Attachment } from '@domain/abstractions/common.ts'
 import { NotesEditor } from '@front/app/shell/notes/notes-editor.tsx'
+import { FacetsEditor } from '@front/app/shell/retrieval/facets-editor.tsx'
 import { UrlField } from '@front/app/shell/retrieval/url-field.tsx'
 import { onCleanup } from '@solid-js'
 import { DrillDown } from '@ux/shell/panel/drill-down.tsx'
@@ -175,6 +176,7 @@ export const ChemicalStepDetail = (props: ChemicalStepDetailProps): UiComponent 
               </UiLayout>
             </UiFieldset>
             <ChemicalLabels labels={state.labels} onChange={state.setLabels} drill={drill} />
+            <FacetsEditor facets={state.facets} onChange={state.setFacets} drill={drill} />
             <NotesEditor
               attach={props.attach}
               notes={state.notes}

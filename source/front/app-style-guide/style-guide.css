@@ -78,10 +78,6 @@
   margin: 0;
 }
 
-[data-app='style-guide-color-swatches'][data-ui='layout'][data-ui-variant='inline-wrap'] {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--sa-size-wrap)), 1fr));
-}
-
 [data-app='style-guide-color-swatches'] > [data-app='style-guide-swatch'] {
   min-inline-size: 0;
 }
@@ -99,11 +95,6 @@
 
 [data-app='style-guide-gradient'] {
   margin: 0;
-}
-
-[data-app='style-guide-color-gradients'][data-ui='layout'][data-ui-variant='inline-wrap'],
-[data-app='style-guide-color-text'][data-ui='layout'][data-ui-variant='inline-wrap'] {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--sa-size-wrap)), 1fr));
 }
 
 [data-app='style-guide-color-text-token'] {
@@ -160,4 +151,8 @@
   font-family: var(--sa-data-font-family);
   font-size: var(--sa-data-font-size);
   font-weight: var(--sa-data-font-weight);
+}
+
+[data-app='style-guide-row'][data-app-selected='true'] {
+  background: var(--sa-bg-selected);
 }

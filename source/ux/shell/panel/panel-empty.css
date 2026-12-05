@@ -1,0 +1,21 @@
+/*
+╔══════════════════════════════════════════════════════════════════════════════╗
+║ Panel empty cue styles                                                       ║
+║ Compact empty frames and centred placeholder messages.                       ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+*/
+
+[data-shell='collection-frame']:has(> [data-shell='panel-empty']:only-child) {
+  block-size: calc(var(--sa-touch-target-sm) * 2.5);
+}
+
+[data-shell='panel-empty'] {
+  min-block-size: calc(var(--sa-touch-target-sm) * 2.5);
+  block-size: 100%;
+  inline-size: 100%;
+  color: var(--sa-text-placeholder);
+  display: grid;
+  justify-items: center;
+  padding: var(--sa-space-lg) 0 0 0;
+  text-align: center;
+}

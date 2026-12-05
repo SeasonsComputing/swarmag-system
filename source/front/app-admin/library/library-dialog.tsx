@@ -84,6 +84,14 @@ export const LibraryDialog = (props: LibraryDialogProps): UiComponent => {
             <UiActionButton
               align='start'
               density='dense'
+              icon='bookmark'
+              label='Facets'
+              labelMode='visible'
+              onClick={() => void redirect('/facets')}
+            />
+            <UiActionButton
+              align='start'
+              density='dense'
               icon='target'
               label='Services'
               labelMode='visible'

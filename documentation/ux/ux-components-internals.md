@@ -89,8 +89,9 @@ before activation. Outside interaction and Escape retain the existing dismissal 
 
 `Routes.workbench` and `Routes.sheet` take the overlay's label, its accessible name, and an
 optional surface override, both forwarded to `UiDialog`.
-Table body rows at rest consume `--sa-table-bg-row`, aliased to `--sa-card-tonal-light-bg`;
-section and interactive-hover treatments remain independent.
+Table body rows at rest consume the independent `--sa-table-bg-row` tone and
+`--sa-table-color-body` text token; an interactive row under the pointer layers
+`--sa-table-bg-row-hover` over that tone, and a section row keeps its resting fill.
 
 Labelled action buttons have wider inline focus-ring spacing. Icon-only actions use equal 3px
 expansion on both axes for a compact circular ring.
@@ -200,20 +201,21 @@ Rules:
 
 Variants are only valid where explicitly declared.
 
-| Control / Part  | Attribute            | Declared Values                                                              |
-| --------------- | -------------------- | ---------------------------------------------------------------------------- |
-| `action-button` | `data-ui-variant`    | `default`, `danger`                                                          |
-| `alert`         | `data-ui-variant`    | `success`, `warning`, `danger`, `info`                                       |
-| `badge`         | `data-ui-variant`    | `success`, `warning`, `danger`, `info`, `color`                              |
-| `button`        | `data-ui-variant`    | `primary`, `secondary`, `ghost`, `danger`                                    |
-| `card`          | `data-ui-decoration` | `gradient`                                                                   |
-| `card`          | `data-ui-variant`    | `tonal-light`, `tonal-dark`                                                  |
-| `card`          | `data-ui-elevation`  | `raised`, `floating`                                                         |
-| `field`         | `data-ui-variant`    | `caption`, `inline`                                                          |
-| `fieldset`      | `data-ui-variant`    | `framed`                                                                     |
-| `layout`        | `data-ui-variant`    | `block-fill`, `block-fit`, `cluster`, `inline`, `inline-fill`, `inline-wrap` |
-| `list`          | `data-ui-variant`    | `bullet`, `numbered`                                                         |
-| `table-row`     | `data-ui-variant`    | `section`                                                                    |
+| Control / Part  | Attribute            | Declared Values                                                                       |
+| --------------- | -------------------- | ------------------------------------------------------------------------------------- |
+| `action-button` | `data-ui-variant`    | `default`, `danger`                                                                   |
+| `alert`         | `data-ui-variant`    | `success`, `warning`, `danger`, `info`                                                |
+| `badge`         | `data-ui-variant`    | `success`, `warning`, `danger`, `info`, `color`                                       |
+| `button`        | `data-ui-variant`    | `primary`, `secondary`, `ghost`, `danger`                                             |
+| `card`          | `data-ui-decoration` | `gradient`                                                                            |
+| `card`          | `data-ui-variant`    | `tonal-light`, `tonal-dark`                                                           |
+| `card`          | `data-ui-elevation`  | `raised`, `floating`                                                                  |
+| `field`         | `data-ui-variant`    | `caption`, `inline`                                                                   |
+| `fieldset`      | `data-ui-variant`    | `framed`                                                                              |
+| `layout`        | `data-ui-variant`    | `block-fill`, `block-fit`, `cluster-wrap`, `inline-fit`, `inline-fill`, `inline-wrap` |
+| `layout`        | `data-ui-wrap`       | `compact`                                                                             |
+| `list`          | `data-ui-variant`    | `bullet`, `numbered`                                                                  |
+| `table-row`     | `data-ui-variant`    | `section`                                                                             |
 
 Controls and parts may additionally declare these extension attributes:
 

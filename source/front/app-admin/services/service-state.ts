@@ -17,6 +17,7 @@ ServiceDraft                                 Scoped fields plus editable members
 ├ category                                   Unchosen until selected for a new Service.
 └ requiredAssetTypes                         Draft membership.
 ServiceState                                 Reactive fields and setters.
+├ facets, setFacets                           Read and edit copied facet paths.
 ├ storedAssetTypes                           Original membership retained throughout the edit.
 ├ name, setName                              Read and edit name.
 ├ sku, setSku                                Read and edit SKU.
@@ -50,6 +51,8 @@ export type ServiceDraft = Omit<DraftOf<typeof scopes.Services.detail>, 'categor
 
 /** Reactive state for one editor session. */
 export type ServiceState = {
+  facets: Accessor<readonly string[]>
+  setFacets: (value: readonly string[]) => void
   readonly storedAssetTypes: readonly Id[]
   name: Accessor<string>
   setName: Setter<string>
@@ -68,6 +71,7 @@ export type ServiceState = {
 /** Project trimmed fields, copied notes, and canonical set membership. */
 export const serviceDraft = (state: ServiceState): ServiceDraft =>
   copyDraft({
+    facets: [...state.facets()],
     name: toTrimmed(state.name()),
     sku: toTrimmed(state.sku()),
     description: UiText.optional(toTrimmed(state.description())),
@@ -78,6 +82,7 @@ export const serviceDraft = (state: ServiceState): ServiceDraft =>
 
 /** Open an isolated draft with original membership available synchronously. */
 export const createServiceState = (record: ServiceRecord | null = null): ServiceState => {
+  const [facets, setFacets] = createSignal<readonly string[]>([...(record?.facets ?? [])])
   const [name, setName] = createSignal(record?.name ?? '')
   const [sku, setSku] = createSignal(record?.sku ?? '')
   const [description, setDescription] = createSignal(record?.description ?? '')
@@ -86,6 +91,8 @@ export const createServiceState = (record: ServiceRecord | null = null): Service
   const storedAssetTypes = copyDraft(record?.requiredAssetTypes ?? [])
   const [requiredAssetTypes, setRequiredAssetTypes] = createSignal<Id[]>(copyDraft(storedAssetTypes))
   return {
+    facets,
+    setFacets: value => setFacets([...value]),
     storedAssetTypes,
     name,
     setName,

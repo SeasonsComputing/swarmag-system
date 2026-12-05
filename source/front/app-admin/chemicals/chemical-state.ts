@@ -13,6 +13,7 @@ PUBLIC
 ChemicalDraft  Fields owned by the Chemical form.
 chemicalDraft  Project normalized form state.
 ChemicalState  Reactive draft fields and setters.
+├ facets, setFacets  Read and edit copied facet paths.
 ├ name, setName  Read and edit name.
 ├ epaNumber, setEpaNumber  Read and edit epaNumber.
 ├ usage, setUsage  Read and edit usage.
@@ -48,6 +49,8 @@ export type ChemicalDraft = DraftOf<typeof scopes.Chemicals.detail>
 
 /** Reactive state for one Chemical draft. */
 export type ChemicalState = {
+  facets: Accessor<readonly string[]>
+  setFacets: (value: readonly string[]) => void
   name: Accessor<string>
   setName: Setter<string>
   epaNumber: Accessor<string>
@@ -73,6 +76,7 @@ export type ChemicalState = {
 /** Project trimmed fields and isolated notes. */
 export const chemicalDraft = (state: ChemicalState): ChemicalDraft => {
   return copyDraft({
+    facets: [...state.facets()],
     name: toTrimmed(state.name()),
     epaNumber: UiText.optional(toTrimmed(state.epaNumber())),
     usage: state.usage(),
@@ -88,6 +92,7 @@ export const chemicalDraft = (state: ChemicalState): ChemicalDraft => {
 
 /** Open a draft without sharing structured values with its source. */
 export const createChemicalState = (record: Chemical | null = null): ChemicalState => {
+  const [facets, setFacets] = createSignal<readonly string[]>([...(record?.facets ?? [])])
   const [name, setName] = createSignal<string>(record?.name ?? '')
   const [epaNumber, setEpaNumber] = createSignal<string>(record?.epaNumber ?? '')
   const [usage, setUsage] = createSignal<ChemicalUsage>(record?.usage ?? 'herbicide')
@@ -101,6 +106,8 @@ export const createChemicalState = (record: Chemical | null = null): ChemicalSta
   const [labels, setLabels] = createSignal<readonly ChemicalLabel[]>(copyDraft(record?.labels ?? []))
   const [notes, setNotes] = createSignal<readonly Note[]>(copyDraft(record?.notes ?? []))
   return {
+    facets,
+    setFacets: value => setFacets([...value]),
     name,
     setName,
     epaNumber,

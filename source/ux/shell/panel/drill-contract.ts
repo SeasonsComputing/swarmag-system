@@ -21,13 +21,16 @@ DrillHostContext          What a hosting surface gives DrillDown.
 └ registerDirty           Optional: joins open panels' dirty checks.
 DrillReturnControl        The hosting surface's return command.
 ├ path                    The path from the root to the active panel.
+├ headerPath              Optional complete path replacing the host prefix.
+├ icon                    Optional return glyph (default Up).
 ├ returnTitle             The title of the panel it returns to.
 └ returnToIndex           Returns one level, asking before discarding changes.
 DrillPanelContext         Services owned by one opened panel.
 ├ isActive                The panel is the one on screen.
 ├ registerDirty           Joins the panel's dirty check.
 ├ registerSave            Supplies the panel's Save while it is active.
-└ returnToParent          Returns to the panel it was opened from.
+├ returnToParent          Returns to the panel it was opened from.
+└ registerHeader          Override the active path and return command.
 */
 
 import type { UiActionButtonProps, UiComponent } from '@ux/ui'
@@ -47,6 +50,8 @@ export type DrillHostContext = {
 /** Host-owned command surface for returning from the active drill panel. */
 export type DrillReturnControl = {
   path: () => readonly string[]
+  headerPath?: () => readonly string[]
+  icon?: string
   returnTitle: () => string
   returnToIndex: () => void
 }
@@ -57,4 +62,5 @@ export type DrillPanelContext = {
   registerDirty: (check: () => boolean) => () => void
   registerSave: (action: () => UiActionButtonProps | undefined) => () => void
   returnToParent: () => void
+  registerHeader: (control: () => DrillReturnControl | null) => () => void
 }

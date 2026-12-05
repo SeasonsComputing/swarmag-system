@@ -76,6 +76,7 @@ type DrillFrame = {
   dispose: () => void
   dirty: Set<() => boolean>
   save: () => (() => UiActionButtonProps | undefined) | null
+  header: () => (() => DrillReturnControl | null) | null
 }
 
 /** Renders retained nested drafts with active Save and contextual discard protection. */
@@ -91,7 +92,8 @@ export const DrillDown = (props: DrillDownProps): UiComponent => {
     panel: null,
     dispose: (): void => undefined,
     dirty: new Set(),
-    save: (): (() => UiActionButtonProps | undefined) | null => null
+    save: (): (() => UiActionButtonProps | undefined) | null => null,
+    header: () => null
   }
   const [frame, setFrame] = createSignal(rootFrame)
   const returnToParent = (current: DrillFrame): void => {
@@ -118,6 +120,7 @@ export const DrillDown = (props: DrillDownProps): UiComponent => {
         const [isOpen, setOpen] = createSignal(true)
         onCleanup(() => setOpen(false))
         const [save, setSave] = createSignal<(() => UiActionButtonProps | undefined) | null>(null)
+        const [header, setHeader] = createSignal<(() => DrillReturnControl | null) | null>(null)
         const current: DrillFrame = {
           title,
           path: [...parent.path, pathSegment],
@@ -125,7 +128,8 @@ export const DrillDown = (props: DrillDownProps): UiComponent => {
           parent,
           dispose,
           dirty: new Set(),
-          save
+          save,
+          header
         }
         const context: DrillPanelContext = {
           isActive: (): boolean => isOpen() && frame() === current,
@@ -147,6 +151,14 @@ export const DrillDown = (props: DrillDownProps): UiComponent => {
             onCleanup(cleanup)
             return cleanup
           },
+          registerHeader: control => {
+            setHeader(() => control)
+            const cleanup = (): void => {
+              setHeader(active => active === control ? null : active)
+            }
+            onCleanup(cleanup)
+            return cleanup
+          },
           returnToParent: (): void => {
             if (isOpen()) returnToParent(current)
           }
@@ -161,13 +173,13 @@ export const DrillDown = (props: DrillDownProps): UiComponent => {
 
   createEffect(() => {
     const current = frame()
-    const control: DrillReturnControl | null = current.parent
+    const control: DrillReturnControl | null = current.header()?.() ?? (current.parent
       ? {
         path: (): readonly string[] => frame().path,
         returnTitle: (): string => frame().parent?.title ?? props.rootTitle,
         returnToIndex: requestReturn
       }
-      : null
+      : null)
     props.context?.registerDrillReturn(control)
     props.context?.registerTrailingAction?.(current.save())
   })
@@ -193,10 +205,14 @@ export const DrillDown = (props: DrillDownProps): UiComponent => {
           <UiActionButton
             align='start'
             density='dense'
-            icon='corner-top-left'
-            label={frame().parent?.title ?? props.rootTitle}
+            icon={frame().header()?.()?.icon ?? 'corner-top-left'}
+            label={frame().header()?.()?.returnTitle() ?? frame().parent?.title ?? props.rootTitle}
             labelMode='visible'
-            onClick={requestReturn}
+            onClick={() => {
+              const override = frame().header()?.()
+              if (override) override.returnToIndex()
+              else requestReturn()
+            }}
           />
         </div>
       </Show>
