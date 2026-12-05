@@ -303,6 +303,7 @@ The production works; these departures from its siblings are repaired.
     hooks. Foundation mode, for this item.
 20. **The naming rule exists once.** `Facets` (`front/api/facets.ts`) exports its name check, and
     the form calls it; `facet-draft.ts` holds no copy of the rule or its connector words.
+    _[Where the check lives superseded by item 34.]_
 21. **The draft's types prove what Save needs.** A new facet carries its namespace and bucket, a
     new bucket its namespace, so Save and the navigator levels need no non-null assertions.
 22. **The list height is a token, not a count.** The two lists share one height without
@@ -328,10 +329,41 @@ The production works; these departures from its siblings are repaired.
     activating the row adds the facet to the draft. A selected row shows the dense, ringed `check`
     button, labelled "Deselect …", and tapping it or the row removes the facet. No icon name stands
     in for an empty glyph. The row's height comes from the row, not from what its cell holds, so a
-    row does not change height when its button appears or goes. _[Ring superseded by item 31.]_
+    row does not change height when its button appears or goes. _[The selected row's button superseded by item 31.]_
 30. **Opening the picker moves only as the drill does.** The picker's first level mounts without a
     sideways motion; `descend` and `ascend` apply only when the user moves between its levels.
-31. **A selected picker row's `check` button has no ring.** It stays a dense action button labelled
-    "Deselect …"; only its ring goes.
+31. **A selected picker row shows `check` as a mark, as a drillable row shows `>`.** It is the same
+    `drill-mark` icon the chevron is, not a button; the row is the control, and tapping or
+    activating it toggles the facet. The row states its selection to assistive technology. A picker
+    row is the height of every navigator row; no rule sizes it. A row's mark sits within the line
+    and adds nothing to the row's height.
+
+32. **`UiMultiSelect` tells a user's change by its value, not by timing.** A change Kobalte reports
+    that equals the controlled value is ignored; the event listeners, the flag, and the timer go.
+    The `formDraft` echo item 18 removed stays gone. Foundation mode (`ux/ui`), for this item.
+33. **The table tokens live in each theme's Table section.** The base block carries no theme's
+    literal; the dark and light themes set `--sa-table-bg-row` and `--sa-table-color-body` among
+    their other `--sa-table-*` tokens, not above Brand. The colours are item 28's. Foundation mode
+    (`ux/`), for this item.
+34. **The name check is a member of `Facets`,** `Facets.nameError(name)`, not a free function beside
+    the class.
+35. **`facet-draft.ts` has one validation entry, `readFacetDraft`.** Its `facetNameError` goes, with
+    the aliased import; the tests check `readFacetDraft`.
+36. **The FacetsEditor writes no unread attribute;** `data-app-empty` goes.
+37. **No front code writes `data-shell='collection-frame'`.** `panel-empty.tsx` supplies the frame
+    as well as the cue, and the FacetsEditor and `AttachmentList` wrap their lists in it:
+
+    ```tsx
+    <PanelEmptyFrame data-app='facet-badges' empty={<PanelEmpty>No facets yet. …</PanelEmpty>}>
+      …
+    </PanelEmptyFrame>
+    ```
+
+    `CollectionPanel` keeps its own frame. Foundation mode (`ux/shell`), for this item.
+38. **Every header box closes.** `panel-empty.css` and `manager-header.tsx` have box lines of the
+    others' width; `ManagerHeader`'s description is shortened to fit.
+39. **`facet-draft.ts` exports what its callers use:** `FacetForm`, `FacetDraft`, and
+    `readFacetDraft`. `CatalogDraft`, `BucketDraft`, and `LeafFacetDraft` are private, and the
+    header lists only the exports.
 
 _End of Brief_
