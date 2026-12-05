@@ -1,6 +1,6 @@
 # Facets Editor & Facet Manager — Brief
 
-**Dispatched 2026-12-04 for ACE review; three amendments follow it.** Drafted 2026-12-03 and rewritten 2026-12-04 from CA + AI Architect
+**Dispatched 2026-12-04 for ACE review; four amendments follow it.** Drafted 2026-12-03 and rewritten 2026-12-04 from CA + AI Architect
 sessions, after an ACE review of the earlier draft. An M-7 feature, built before the Workflow
 Template Builder (`2026-11-15-workflow-builder-brief.md`), whose Workflow Manager edits facets with
 it. Feature mode, in `front/app/shell/retrieval/` and `front/app-admin/`. Depends on the facets
@@ -228,5 +228,47 @@ to Index-Detail, and form actions at the top), and the facets brief
    - **Names are checked in the form before saving,** against the naming rule and against the
      parent's other children in the held snapshot, and refused inline with their reason. The Facet
      Manager has no stale-catalog path.
+
+## Amendment — 2026-12-05 — After review of the production
+
+The production works; these departures from its siblings are repaired.
+
+1. **The Facet Manager uses `Manager`'s chrome as it is.** `PanelContainer` takes `feature='manager'`,
+   so `manager.css` supplies the collapse, its transitions, and the panel and card treatment;
+   `facet-manager.css` keeps only what is the Facet Manager's own (the lists' shared height).
+2. **Its discard prompt is `Manager`'s:** "Discard unsaved changes?" and "Unsaved changes in this
+   workbench will be discarded."
+3. **A failure is reported once,** in the Detail's feedback; the navigator does not repeat it.
+4. **The Detail's header is built for one form,** not a one-step sequence: no placeholder step and
+   no empty Back or Next handlers.
+5. **Choosing a namespace fills the Bucket list and selects nothing in it.** A new facet goes only
+   into a bucket the curator chose.
+6. **The FacetsEditor's frame is `CollectionPanel`'s:** minimum and maximum heights of 2.5 and 5
+   touch targets, its height following its badges between them; Add Facet in the action slot
+   `CollectionPanel` gives New; the empty state in `CollectionPanel`'s empty treatment, reading "No
+   facets yet. Use <kbd>Add Facet</kbd> to add one."
+7. **The Library toolbar's launchers are in alphabetical order:** Asset Types, Assets, Chemicals,
+   Facets, Services. Facets has the `bookmark` icon.
+8. **The `/facets` route is declared among the workbench routes, in their form.**
+9. **The new CSS files' headers match their siblings':** the box alone, and a blank line between
+   rules.
+10. **A drilled surface has one header.** The FacetsEditor's picker shows the navigator's level
+    table, not a `DrillNavigator`: no card, title, or navigation of its own inside the panel;
+    drilling opens the next level through the drill host it was given, under the panel's one header
+    and its one return control, which `DrillDown` draws as it does for every Step. The navigator's
+    level table is shared with `DrillNavigator`, additively, in `front/app/shell/retrieval/`; the
+    picker's checks stay one draft, and every level shows its Save. The navigator's own header
+    drops its root once it drills in: the Facet Manager's aside reads `Facets` at the top,
+    `Equipment` inside a namespace, and `Equipment / Platform` inside a bucket. `DrillDown` does not
+    change.
+11. **The Facet Manager's main title names the draft as every Manager's does:** New Facet or New
+    Bucket for a new one, Edit Facet or Edit Bucket for an existing one.
+12. **The two lists sit in a `UiLayout` `inline-wrap`,** side by side wherever the main is wide
+    enough and stacked below that, sharing one height. Each list's rows keep their own height; a
+    list never stretches its rows to fill it.
+13. **The naming rule shows on Name's caption line,** right-justified, in the UI font at its compact
+    size, not as a line below the input.
+14. **Row actions are dense,** as `CollectionPanel`'s are: the facet rows' retire action, and every
+    action a navigator row carries.
 
 _End of Brief_
