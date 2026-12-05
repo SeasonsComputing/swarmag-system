@@ -51,7 +51,7 @@ FACETS
   still carries shows its stored name.
 - **Removing:** hovering a badge shows a circled × over its top-right corner; it asks through the
   panel's removal confirmation, then removes the facet from the draft. The × is the action button's
-  own ring around the `close` icon.
+  own ring around the `close` icon. _[Superseded by item 41: badges only display; the picker removes.]_
 - **Adding:** Add Facet drills down, in place, to the picker: `DrillNavigator` over
   `FacetNavigatorLevels`. A facet row is checked when the draft carries it; tapping it checks or
   unchecks it. The picker stays until the user returns. Its checks are the picker's own draft: its
@@ -216,6 +216,7 @@ to Index-Detail, and form actions at the top), and the facets brief
    It holds `CollectionPanel`'s standards: a `UiFieldset` with its legend, Add Facet as a
    `UiActionButton` in New's place, the same minimum and maximum heights, the same empty state
    ("No facets yet. Use Add Facet to add one."), removal confirmed through `UiConfirmDialog`, and
+   _[removal and Add Facet superseded by item 41]_
    the picker opened through the drill host as a row's panel is. The badges are `UiBadge`. The
    brief stays in Feature mode.
 
@@ -245,6 +246,7 @@ The production works; these departures from its siblings are repaired.
    into a bucket the curator chose.
 6. **The FacetsEditor's frame is `CollectionPanel`'s:** minimum and maximum heights of 2.5 and 5
    touch targets, its height following its badges between them; Add Facet in the action slot
+   _[Add Facet superseded by item 41: Edit Facets]_
    `CollectionPanel` gives New; _[superseded in part by item 16: the empty state is `PanelEmpty`.]_
    the empty state in `CollectionPanel`'s empty treatment, reading "No facets yet. Use <kbd>Add
    Facet</kbd> to add one."
@@ -368,5 +370,11 @@ The production works; these departures from its siblings are repaired.
 
 40. **The FacetsEditor's badges sit in a `UiLayout` `cluster-wrap`,** as the style guide's `UiBadge`
     section does: each badge at its natural width, wrapping to the next line when the row is full.
+
+41. **The badges only display; the picker is where a record's facets change.** A badge is a plain
+    `UiBadge` with no remove control, and the FacetsEditor has no removal confirmation. The action
+    is **Edit Facets** with the `pencil-1` icon, as `AttachmentList`'s edit is; it opens the picker,
+    where selecting adds a facet and deselecting removes it. The empty state reads "No facets yet.
+    Use <kbd>Edit Facets</kbd> to add one." The `facet-badge` rules and the positioned button go.
 
 _End of Brief_
