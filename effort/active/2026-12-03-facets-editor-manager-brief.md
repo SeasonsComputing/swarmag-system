@@ -328,8 +328,10 @@ The production works; these departures from its siblings are repaired.
     activating the row adds the facet to the draft. A selected row shows the dense, ringed `check`
     button, labelled "Deselect …", and tapping it or the row removes the facet. No icon name stands
     in for an empty glyph. The row's height comes from the row, not from what its cell holds, so a
-    row does not change height when its button appears or goes.
+    row does not change height when its button appears or goes. _[Ring superseded by item 31.]_
 30. **Opening the picker moves only as the drill does.** The picker's first level mounts without a
     sideways motion; `descend` and `ascend` apply only when the user moves between its levels.
+31. **A selected picker row's `check` button has no ring.** It stays a dense action button labelled
+    "Deselect …"; only its ring goes.
 
 _End of Brief_
