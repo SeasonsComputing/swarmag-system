@@ -303,15 +303,17 @@ across templates and jobs is `effort/discovery/2026-11-20-workflows-jobs-brief.m
   `effort/completed/2026-11/2026-11-15-dashboard-feature-brief.md`: `ShellFrame` composed by the
   dashboard and the Builder; `makeAuthenticatedShell`; a Manager given `pick` returns the persisted
   Item. `ShellFrame` is accepted through the Workflow Builder.
+- **UiMultiSelect max** — closed 2026-12-04, `ddbb761`,
+  `effort/completed/2026-12/2026-12-03-multi-select-max-brief.md`: `max` bounds the selection,
+  `max={1}` is Kobalte single selection, and a larger `max` disables the unchosen options at the
+  limit; the Facet Manager's single-selection lists.
 
 **Features:**
 
-- **UiMultiSelect max** — active, `effort/active/2026-12-03-multi-select-max-brief.md`. An enabler,
-  built first: the Facet Manager's single-selection lists.
 - **Facets Editor & Facet Manager** — active, `effort/active/2026-12-03-facets-editor-manager-brief.md`.
   Depends on the facets brief; built first, since the Workflow Manager edits facets with it.
 - **Workflow Template Builder** — active, `effort/active/2026-11-15-workflow-builder-brief.md`.
-  Depends on both enablers.
+  Depends on the enablers and on the Facets Editor & Facet Manager.
 
 **Rides along:**
 

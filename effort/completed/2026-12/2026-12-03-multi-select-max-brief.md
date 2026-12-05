@@ -1,7 +1,8 @@
 # UiMultiSelect max — Brief
 
-**Active, not dispatched.** Drafted 2026-12-03 and settled 2026-12-04 in CA + AI Architect
-sessions. An M-7 enabler, built first: the Facets Editor & Facet Manager brief
+**Closed 2026-12-04, shipped in `ddbb761`.** It replaced the UiListBox brief, which extracted a new
+control; `max` on `UiMultiSelect` does the same job additively. Drafted 2026-12-03 and settled
+2026-12-04 in CA + AI Architect sessions. An M-7 enabler, built first: the Facets Editor & Facet Manager brief
 (`2026-12-03-facets-editor-manager-brief.md`) chooses one namespace and one bucket from inline
 lists. Foundation mode: it extends a `ux/ui` control, under strict scrutiny.
 
