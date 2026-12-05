@@ -107,7 +107,7 @@ Chemicals: the catalogs sit together.
 **Two forms, one per kind; the draft picks the form.** Each caption sits above its control.
 Namespace and Bucket are `UiMultiSelect` lists at `max={1}`, side by side in a `UiLayout`
 `inline-wrap` with Name below. Both lists share one height, the six namespaces', and the bucket list
-scrolls past it. Name shows the naming rule as its hint.
+scrolls past it. _[Wrap point superseded by item 49; height by item 50.]_ Name shows the naming rule as its hint.
 
 ```
 Facet                                   Bucket
@@ -269,7 +269,7 @@ The production works; these departures from its siblings are repaired.
     Bucket for a new one, Edit Facet or Edit Bucket for an existing one.
 12. **The two lists sit in a `UiLayout` `inline-wrap`,** side by side wherever the main is wide
     enough and stacked below that, sharing one height. Each list's rows keep their own height; a
-    list never stretches its rows to fill it.
+    list never stretches its rows to fill it. _[Wrap point superseded by item 49.]_
 13. **The naming rule shows on Name's caption line,** right-justified, in the UI font at its compact
     size, not as a line below the input.
 14. **Row actions are dense,** as `CollectionPanel`'s are: the facet rows' retire action, and every
@@ -362,6 +362,7 @@ The production works; these departures from its siblings are repaired.
     ```
 
     `CollectionPanel` keeps its own frame. Foundation mode (`ux/shell`), for this item.
+    _[The frame's props superseded by items 45 and 46.]_
 38. **Every header box closes.** `panel-empty.css` and `manager-header.tsx` have box lines of the
     others' width; `ManagerHeader`'s description is shortened to fit.
 39. **`facet-draft.ts` exports what its callers use:** `FacetForm`, `FacetDraft`, and
@@ -382,5 +383,51 @@ The production works; these departures from its siblings are repaired.
     state reads "No facets yet. Use <kbd>Add Facet</kbd> to add one." Add Facet opens the picker.
 
 43. **Clicking a badge removes its facet,** through the FacetsEditor's removal confirmation.
+
+## Amendment — 2026-12-05 — After the CA's review on screen
+
+The AA made these changes directly; ACE does not produce them.
+
+44. **The picker's `check` mark reads as a mark.** `drill-mark` is in the secondary text colour and
+    sits in the middle of the line.
+45. **The caller says whether a list has content.** `PanelEmptyFrame` takes `when`, as `Show` does;
+    the FacetsEditor and `AttachmentList` pass it, and `AttachmentList` loses its inner `Show`.
+    Foundation mode (`ux/shell`), for this item.
+
+    ```tsx
+    <PanelEmptyFrame
+      when={props.facets().length > 0}
+      variant='cluster-wrap'
+      data-app='facet-badges'
+      empty={<PanelEmpty>No facets yet. …</PanelEmpty>}
+    >
+      …
+    </PanelEmptyFrame>
+    ```
+
+46. **`PanelEmptyFrame` takes its `UiLayout` variant,** so the FacetsEditor's badges wrap in the
+    frame itself (item 40) with no element between. Foundation mode (`ux/shell`), for this item.
+47. **The FacetsEditor composes with `UiLayout`, not its own rhythm.** Its outer element is a
+    `UiLayout`, and Add Facet sits in a `UiLayout` `inline-fit`, as `AttachmentList`'s action does;
+    the `facet-action` rule goes.
+48. **`PanelEmpty` fills its frame's width,** so the cue centres in a frame of any variant.
+    Foundation mode (`ux/shell`), for this item.
+49. **The wrap point is a `UiLayout` property.** `wrap='compact'` sets a narrower column floor for
+    side-by-side groups in a narrow panel; unset keeps the standard wrap point. The Facet Manager's
+    lists use it, and the style guide's two `inline-wrap` overrides go. The components guide and
+    the components internals document it. Foundation mode (`ux/ui`), for this item.
+50. **The Namespace and Bucket lists show five rows without scrolling.** Their height is computed
+    from a row's parts, its label line and block padding, not a literal.
+51. **A disabled `UiMultiSelect` is disabled.** Kobalte's `Listbox` has no root `disabled`, so a
+    disabled or loading control disables every option. The Facet Manager's lists, rendered disabled
+    on an existing item, no longer respond. Foundation mode (`ux/ui`), for this item.
+52. **A disabled option shows no hover.** Foundation mode (`ux/ui`), for this item.
+53. **An interactive row's hover shows on the row's own tone.** Each theme sets
+    `--sa-table-bg-row-hover` in its Table section, beside item 28's row tone; the hover layers over
+    the row. Only rows that act (`onActivate`) take it; section rows keep their resting fill. The
+    design language and the components internals say so. Foundation mode (`ux/`), for this item.
+54. **The style guide shows these states.** Its multi-selects are a two-by-two with a fourth,
+    disabled specimen, and its scrolling table's item rows are interactive: hover shows item 53's
+    tint and activating a row selects it.
 
 _End of Brief_
