@@ -1,6 +1,6 @@
 # Facets Editor & Facet Manager — Brief
 
-**Dispatched 2026-12-04 for ACE review; two amendments follow it.** Drafted 2026-12-03 and rewritten 2026-12-04 from CA + AI Architect
+**Dispatched 2026-12-04 for ACE review; three amendments follow it.** Drafted 2026-12-03 and rewritten 2026-12-04 from CA + AI Architect
 sessions, after an ACE review of the earlier draft. An M-7 feature, built before the Workflow
 Template Builder (`2026-11-15-workflow-builder-brief.md`), whose Workflow Manager edits facets with
 it. Feature mode, in `front/app/shell/retrieval/` and `front/app-admin/`. Depends on the facets
@@ -134,7 +134,8 @@ Title-Case words joined by hyphens      Title-Case words joined by hyphens
 - **An item is a catalog entry with its kind:** its id, name, path, and whether it is a bucket or a
   facet.
 - **Every write goes through `FacetsState`.** A name that breaks the naming rule, or is already used
-  within its parent, is refused with its reason, inline. A stale write (409) tells the curator the
+  within its parent, is refused with its reason, inline. _[Superseded by the amendment "Before
+  production", Decision 1: the last save wins.]_ A stale write (409) tells the curator the
   catalog changed and reloads it.
 - Restricting curation to curators is the access model's (`2026-10-10-access-model-brief.md`).
 
@@ -186,7 +187,8 @@ to Index-Detail, and form actions at the top), and the facets brief
 
 ## Amendment — 2026-12-04 — After ACE review
 
-1. **A stale save is refused; the race is accepted.** A curator saving against a catalog that
+1. _[Superseded by the amendment "Before production", Decision 1: the last save wins.]_ **A stale
+   save is refused; the race is accepted.** A curator saving against a catalog that
    changed since it loaded is refused (409), and the catalog reloads. A race between the check and
    the write is accepted, as the facets brief decided
    (`effort/completed/2026-10/2026-10-06-facets-workflow-seeding-brief.md`, amendment "After AI
@@ -216,5 +218,15 @@ to Index-Detail, and form actions at the top), and the facets brief
    ("No facets yet. Use Add Facet to add one."), removal confirmed through `UiConfirmDialog`, and
    the picker opened through the drill host as a row's panel is. The badges are `UiBadge`. The
    brief stays in Feature mode.
+
+## Amendment — 2026-12-04 — Before production
+
+1. **The last save wins, as it does for every record a Manager edits.**
+   - `Facets` (`front/api/facets.ts`) drops its baseline check and the stale 409: a save writes the
+     next paths. Its catalog test drops the stale-write case. A sibling-name collision is still
+     refused by `Facets`, the API's own guard.
+   - **Names are checked in the form before saving,** against the naming rule and against the
+     parent's other children in the held snapshot, and refused inline with their reason. The Facet
+     Manager has no stale-catalog path.
 
 _End of Brief_
