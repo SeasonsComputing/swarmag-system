@@ -1,6 +1,6 @@
 # Facets Editor & Facet Manager — Brief
 
-**Active, not dispatched.** Drafted 2026-12-03 and rewritten 2026-12-04 from CA + AI Architect
+**Dispatched 2026-12-04 for ACE review; two amendments follow it.** Drafted 2026-12-03 and rewritten 2026-12-04 from CA + AI Architect
 sessions, after an ACE review of the earlier draft. An M-7 feature, built before the Workflow
 Template Builder (`2026-11-15-workflow-builder-brief.md`), whose Workflow Manager edits facets with
 it. Feature mode, in `front/app/shell/retrieval/` and `front/app-admin/`. Depends on the facets
@@ -34,9 +34,11 @@ levels, so choosing a facet and curating one are the same walk; only what a face
 
 ### The facets editor
 
-A section of a Manager's form, an Index of the record's facets. It is the notes editor's shape:
-`CollectionPanel` with its Add action, empty state, and minimum and maximum heights, showing the
-facets as badges wrapped to the space available instead of as a table.
+_[Superseded in part by the amendment "After ACE review of the amendment", Decision 1: the
+facets editor is its own composition, not a `CollectionPanel`.]_ A section of a Manager's form, an
+Index of the record's facets. It is the notes editor's shape: `CollectionPanel` with its Add action,
+empty state, and minimum and maximum heights, showing the facets as badges wrapped to the space
+available instead of as a table.
 
 ```
 FACETS
@@ -159,7 +161,9 @@ to Index-Detail, and form actions at the top), and the facets brief
   is left, and Save shows only while a draft is open.
 - A renamed facet shows its new name on every record that carries it; a retired facet shows its
   stored name and can be removed from a record.
-- Two curators editing at once: the second write is refused and the catalog reloads.
+- _[Superseded by the amendment "After ACE review", Decision 1: a stale save is refused; the
+  check-and-write race is accepted.]_ Two curators editing at once: the second write is refused and
+  the catalog reloads.
 - The Library and every Manager behave as before.
 
 ## Design history
@@ -179,5 +183,38 @@ to Index-Detail, and form actions at the top), and the facets brief
   considered; the navigator was kept for the walk.
 - The navigator's level declaration was first named `FacetLevels`; the catalog API took that name
   for its Registry levels, so the declaration is `FacetNavigatorLevels`.
+
+## Amendment — 2026-12-04 — After ACE review
+
+1. **A stale save is refused; the race is accepted.** A curator saving against a catalog that
+   changed since it loaded is refused (409), and the catalog reloads. A race between the check and
+   the write is accepted, as the facets brief decided
+   (`effort/completed/2026-10/2026-10-06-facets-workflow-seeding-brief.md`, amendment "After AI
+   Coding Engine review", Decision 4). The catalog write does not change, and this brief stays in
+   Feature mode.
+
+## Amendment — 2026-12-04 — After ACE review of the amendment
+
+1. **The facets editor is its own reusable section, as `NotesEditor` is.** `CollectionPanel` draws a
+   table and opens a new pending item; the facets editor shows badges and opens the catalog picker,
+   so it is composed of the same parts instead, and `CollectionPanel` does not change. It is a
+   component in `front/app/shell/retrieval/` that any panel places, a Manager's or a Wizard's Step
+   or a panel such as the Workflow Builder's info panel, taking the record's facets, a change
+   callback, and the panel's drill host, as `NotesEditor` takes notes. A panel that is not a Step
+   hosts a `DrillDown` through a lighter `DrillHostContext`, as the contract allows:
+
+   ```ts
+   export type FacetsEditorProps = {
+     facets: () => readonly string[]
+     onChange: (facets: readonly string[]) => void
+     drill: DrillContract
+   }
+   ```
+
+   It holds `CollectionPanel`'s standards: a `UiFieldset` with its legend, Add Facet as a
+   `UiActionButton` in New's place, the same minimum and maximum heights, the same empty state
+   ("No facets yet. Use Add Facet to add one."), removal confirmed through `UiConfirmDialog`, and
+   the picker opened through the drill host as a row's panel is. The badges are `UiBadge`. The
+   brief stays in Feature mode.
 
 _End of Brief_
