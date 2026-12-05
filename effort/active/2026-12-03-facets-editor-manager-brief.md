@@ -276,7 +276,7 @@ The production works; these departures from its siblings are repaired.
     where the Facet Manager's retire action sits, not with a checkbox. It is an empty ring while the
     facet is not in the draft and shows `check` once it is; tapping the button or the row toggles it, and
     its label says what a tap does ("Select Liquid-Spray", "Deselect Liquid-Spray"). The CA reviews
-    it on screen.
+    it on screen. _[Superseded in part by item 29: an unselected row shows no button.]_
 16. **The empty cue is one shared piece, `PanelEmpty`,** in `ux/shell/panel/` beside
     `CollectionPanel`. It takes the message as text or a component, as `CollectionPanel`'s
     `emptyMessage` does, and carries the cue's treatment: centred placeholder text, the `<kbd>`
@@ -324,5 +324,10 @@ The production works; these departures from its siblings are repaired.
     `oklch(72% 0.016 262)`, through a `--sa-table-*` text token; in the light theme rows are
     `oklch(99.5% 0.004 100)` and body text is unchanged. The CA checks the light theme on both
     displays. Foundation mode (`ux/`), for this item.
+29. **An unselected picker row shows no button.** Its trailing cell is empty; tapping or
+    activating the row adds the facet to the draft. A selected row shows the dense, ringed `check`
+    button, labelled "Deselect …", and tapping it or the row removes the facet. No icon name stands
+    in for an empty glyph. The row's height comes from the row, not from what its cell holds, so a
+    row does not change height when its button appears or goes.
 
 _End of Brief_
