@@ -376,5 +376,11 @@ The production works; these departures from its siblings are repaired.
     is **Edit Facets** with the `pencil-1` icon, as `AttachmentList`'s edit is; it opens the picker,
     where selecting adds a facet and deselecting removes it. The empty state reads "No facets yet.
     Use <kbd>Edit Facets</kbd> to add one." The `facet-badge` rules and the positioned button go.
+    _[Edit Facets, its icon, and its empty text superseded by item 42; removal by item 43.]_
+
+42. **The action stays Add Facet,** with the `plus` icon, as every add in the system is; the empty
+    state reads "No facets yet. Use <kbd>Add Facet</kbd> to add one." Add Facet opens the picker.
+
+43. **Clicking a badge removes its facet,** through the FacetsEditor's removal confirmation.
 
 _End of Brief_
