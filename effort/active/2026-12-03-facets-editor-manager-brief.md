@@ -329,5 +329,7 @@ The production works; these departures from its siblings are repaired.
     button, labelled "Deselect …", and tapping it or the row removes the facet. No icon name stands
     in for an empty glyph. The row's height comes from the row, not from what its cell holds, so a
     row does not change height when its button appears or goes.
+30. **Opening the picker moves only as the drill does.** The picker's first level mounts without a
+    sideways motion; `descend` and `ascend` apply only when the user moves between its levels.
 
 _End of Brief_
