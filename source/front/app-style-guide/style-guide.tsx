@@ -147,6 +147,7 @@ export const StyleGuide = (): UiComponent => {
   const [loading, setLoading] = createSignal(false)
   const [inputError, setInputError] = createSignal(false)
   const [selectError, setSelectError] = createSignal(false)
+  const [selectedServices, setSelectedServices] = createSignal<string[]>([...DEFAULT_SERVICES])
   const [checkboxChecked, setCheckboxChecked] = createSignal(true)
   const [checkboxDrift, setCheckboxDrift] = createSignal(false)
   const [checkboxError, setCheckboxError] = createSignal(false)
@@ -583,9 +584,22 @@ export const StyleGuide = (): UiComponent => {
                 </UiLayout>
               </UiFieldset>
             </form>
-            <UiFieldset legend='Multi-select'>
-              <UiMultiSelect options={SERVICES} defaultValue={[...DEFAULT_SERVICES]} />
-            </UiFieldset>
+            <UiLayout variant='inline-wrap'>
+              <UiFieldset legend='Multi-select'>
+                <UiMultiSelect options={SERVICES} defaultValue={[...DEFAULT_SERVICES]} />
+              </UiFieldset>
+              <UiFieldset legend='Choose 1'>
+                <UiMultiSelect max={1} options={SERVICES} defaultValue={['Aerial']} />
+              </UiFieldset>
+              <UiFieldset legend='Choose 3'>
+                <UiMultiSelect
+                  max={3}
+                  options={SERVICES}
+                  value={selectedServices()}
+                  onChange={setSelectedServices}
+                />
+              </UiFieldset>
+            </UiLayout>
           </SgSection>
 
           <SgSection title='UiField / UiFieldset / UiFormActions'>

@@ -35,8 +35,9 @@ export type UiMultiSelectProps = {
 />
 ```
 
-- **The styling does not change.** No hook, token, or rule in `ui.css` or `themes.css` is added,
-  renamed, or removed.
+- **The styling does not change,** with one fix: the item under the keyboard shows the hover cue.
+  `[data-highlighted]` joins the item's `:hover` selectors in `ui.css`, as `single-select-item` has
+  it. No hook or token is added, renamed, or removed.
 - The style guide shows `max={1}` and a "Choose 3" specimen beside the existing one.
 
 ## Governing documents

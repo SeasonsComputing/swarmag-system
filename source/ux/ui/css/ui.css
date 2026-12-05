@@ -567,7 +567,8 @@
   transition: var(--sa-transition-fast);
 }
 
-[data-ui='multi-select-item']:hover {
+[data-ui='multi-select-item']:hover,
+[data-ui='multi-select-item'][data-highlighted] {
   background: var(--sa-multi-select-item-bg-hover);
   color: var(--sa-text-primary);
 }
@@ -584,7 +585,8 @@
   font-weight: var(--sa-ui-checkmark-weight);
 }
 
-[data-ui='multi-select-item'][data-selected]:hover {
+[data-ui='multi-select-item'][data-selected]:hover,
+[data-ui='multi-select-item'][data-selected][data-highlighted] {
   background: color-mix(in oklch, var(--sa-bg-selected) 76%, var(--sa-color-primary) 24%);
 }
 

@@ -19,6 +19,7 @@ UiMultiSelectProps  Multi-select control props.
 ├ error             Marks the error state.
 ├ id                Control element ID.
 ├ loading           Marks the loading state.
+├ max               Most values selectable; defaults to the number of options.
 ├ name              Form control name.
 ├ options           Available options.
 ├ value             Controlled value.
@@ -28,7 +29,7 @@ UiMultiSelectProps  Multi-select control props.
 
 import type { StringSet } from '@core/std'
 import { Listbox } from '@kobalte/core/listbox'
-import { splitProps } from '@solid-js'
+import { createSignal, splitProps } from '@solid-js'
 import { controlState, uiOptionLabel } from './ui-helpers.ts'
 import type { UiComponent, UiOption } from './ui-helpers.ts'
 
@@ -38,6 +39,7 @@ export type UiMultiSelectProps = {
   error?: boolean
   id?: string
   loading?: boolean
+  max?: number
   name?: string
   options: ReadonlyArray<UiOption>
   value?: string[]
@@ -57,12 +59,24 @@ export const UiMultiSelect = (props: UiMultiSelectProps): UiComponent => {
     'error',
     'id',
     'loading',
+    'max',
     'name',
     'options',
     'value',
     'defaultValue',
     'onChange'
   ])
+  const max = (): number => local.max ?? local.options.length
+  const [selectedValue, setSelectedValue] = createSignal(local.defaultValue ?? [])
+  const value = (): string[] => local.value ?? selectedValue()
+  const optionDisabled = (option: UiOption): boolean =>
+    max() > 1 && value().length >= max() && !value().includes(option.value)
+  const handleChange = (selected: StringSet): void => {
+    const nextValue = [...selected]
+    if (local.value === undefined) setSelectedValue(nextValue)
+    local.onChange?.(nextValue)
+  }
+
   return (
     <Listbox
       id={local.id ?? local.name}
@@ -71,10 +85,10 @@ export const UiMultiSelect = (props: UiMultiSelectProps): UiComponent => {
       options={local.options as UiOption[]}
       optionValue='value'
       optionTextValue={uiOptionLabel}
-      selectionMode='multiple'
-      value={local.value}
-      defaultValue={local.defaultValue}
-      onChange={(selected: StringSet) => local.onChange?.([...selected])}
+      optionDisabled={optionDisabled}
+      selectionMode={max() === 1 ? 'single' : 'multiple'}
+      value={value()}
+      onChange={handleChange}
       renderItem={item => (
         <Listbox.Item data-ui='multi-select-item' item={item}>
           {uiOptionLabel(item.rawValue)}
