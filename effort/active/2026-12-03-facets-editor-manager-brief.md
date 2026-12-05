@@ -366,4 +366,7 @@ The production works; these departures from its siblings are repaired.
     `readFacetDraft`. `CatalogDraft`, `BucketDraft`, and `LeafFacetDraft` are private, and the
     header lists only the exports.
 
+40. **The FacetsEditor's badges sit in a `UiLayout` `cluster-wrap`,** as the style guide's `UiBadge`
+    section does: each badge at its natural width, wrapping to the next line when the row is full.
+
 _End of Brief_
