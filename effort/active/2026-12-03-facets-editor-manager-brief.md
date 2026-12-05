@@ -245,16 +245,18 @@ The production works; these departures from its siblings are repaired.
    into a bucket the curator chose.
 6. **The FacetsEditor's frame is `CollectionPanel`'s:** minimum and maximum heights of 2.5 and 5
    touch targets, its height following its badges between them; Add Facet in the action slot
-   `CollectionPanel` gives New; the empty state in `CollectionPanel`'s empty treatment, reading "No
-   facets yet. Use <kbd>Add Facet</kbd> to add one."
+   `CollectionPanel` gives New; _[superseded in part by item 16: the empty state is `PanelEmpty`.]_
+   the empty state in `CollectionPanel`'s empty treatment, reading "No facets yet. Use <kbd>Add
+   Facet</kbd> to add one."
 7. **The Library toolbar's launchers are in alphabetical order:** Asset Types, Assets, Chemicals,
    Facets, Services. Facets has the `bookmark` icon.
 8. **The `/facets` route is declared among the workbench routes, in their form.**
 9. **The new CSS files' headers match their siblings':** the box alone, and a blank line between
    rules.
-10. **A drilled surface has one header.** The FacetsEditor's picker shows the navigator's level
-    table, not a `DrillNavigator`: no card, title, or navigation of its own inside the panel;
-    drilling opens the next level through the drill host it was given, under the panel's one header
+10. **A drilled surface has one header.** _[Superseded in part by item 17: the picker's levels move
+    within its one panel.]_ The FacetsEditor's picker shows the navigator's level table, not a
+    `DrillNavigator`: no card, title, or navigation of its own inside the panel; drilling opens the
+    next level through the drill host it was given, under the panel's one header
     and its one return control, which `DrillDown` draws as it does for every Step. The navigator's
     level table is shared with `DrillNavigator`, additively, in `front/app/shell/retrieval/`; the
     picker's checks stay one draft, and every level shows its Save. The navigator's own header
@@ -271,9 +273,56 @@ The production works; these departures from its siblings are repaired.
 14. **Row actions are dense,** as `CollectionPanel`'s are: the facet rows' retire action, and every
     action a navigator row carries.
 15. **A picker row shows its selection with a dense, ringed action button** at its trailing end,
-    where the Facet Manager's retire action sits, not with a checkbox. Its icon is `dot` while the
-    facet is not in the draft and `check` once it is; tapping the button or the row toggles it, and
+    where the Facet Manager's retire action sits, not with a checkbox. It is an empty ring while the
+    facet is not in the draft and shows `check` once it is; tapping the button or the row toggles it, and
     its label says what a tap does ("Select Liquid-Spray", "Deselect Liquid-Spray"). The CA reviews
     it on screen.
+16. **The empty cue is one shared piece, `PanelEmpty`,** in `ux/shell/panel/` beside
+    `CollectionPanel`. It takes the message as text or a component, as `CollectionPanel`'s
+    `emptyMessage` does, and carries the cue's treatment: centred placeholder text, the `<kbd>`
+    chip, and the frame's smaller empty height. `CollectionPanel`, `AttachmentList`, and the
+    FacetsEditor show their empty state through it, and `AttachmentList`'s copied
+    `attachment-list-empty` rules go. `CollectionPanel` looks as it does today. Foundation mode, for
+    this item.
+17. **The picker is one panel, and its levels move sideways within it.** Add Facet opens it
+    through the panel's drill host; at its top the header reads `Chemical details / Facets` and its
+    return is `↑`, back to the form. Drilling into a namespace or a bucket stays inside the picker:
+    the header drops the root and reads `Facets / Work`, then `Facets / Work / Application`, and its
+    return is `←`, back one level, as the `›` that led there implies. Back at the picker's top, the
+    header and `↑` are the Step's again. A drilled panel sets the header's path and return control
+    while it is active through an additive member of `DrillPanelContext` (`ux/shell/panel/`); no
+    existing panel uses it, so Notes and every other Step are unchanged. Foundation mode, for this
+    item.
+18. **`UiMultiSelect` reports only the user's changes.** It does not call `onChange` as it unmounts
+    or when its value changes from outside. The Facet Manager then reads its draft through
+    `Show`'s value; the retained `formDraft` and the `onChange` guards against cleanup go.
+    Foundation mode (`ux/ui`), for this item.
+19. **The Facet Manager does not write `Manager`'s private markup.** `Manager`'s header and its
+    collapsed-width controls are one shared piece, `ManagerHeader`, in `ux/shell/workbench/`, that
+    `Manager` and the Facet Manager both render; no front code writes `data-shell='manager-…'`
+    hooks. Foundation mode, for this item.
+20. **The naming rule exists once.** `Facets` (`front/api/facets.ts`) exports its name check, and
+    the form calls it; `facet-draft.ts` holds no copy of the rule or its connector words.
+21. **The draft's types prove what Save needs.** A new facet carries its namespace and bucket, a
+    new bucket its namespace, so Save and the navigator levels need no non-null assertions.
+22. **The list height is a token, not a count.** The two lists share one height without
+    multiplying by the number of namespaces.
+23. **A failure shows where its subject is, as in `Manager`.** A draft's failure shows in the
+    main's feedback; a failure with no draft open, such as a retire, shows in the collection's
+    feedback, as `Manager`'s collection error does. Feedback never changes the Manager's mode.
+24. **The main's empty state is `PanelEmpty`.**
+25. **A row's action stops the row's activation in its own handler,** as `CollectionPanel`'s
+    delete does; no wrapping elements.
+26. **Retiring a facet leaves an unrelated open draft alone;** only retiring the facet being edited
+    closes its form.
+27. **The naming hint's placement on the caption line is interim.** It stays as built until
+    `UiField` offers a trailing caption slot.
+28. **Table rows have a tone of their own.** `--sa-table-bg-row` no longer points at
+    `--sa-card-tonal-light-bg`, so a table on a light tonal surface (the picker, Notes, Labels, and
+    Sites in a Step's main) stands apart from it, and tables on dark tonal surfaces and cards keep
+    their look. In the dark theme rows are `oklch(36.5% 0.024 236)` and table body text is
+    `oklch(72% 0.016 262)`, through a `--sa-table-*` text token; in the light theme rows are
+    `oklch(99.5% 0.004 100)` and body text is unchanged. The CA checks the light theme on both
+    displays. Foundation mode (`ux/`), for this item.
 
 _End of Brief_
