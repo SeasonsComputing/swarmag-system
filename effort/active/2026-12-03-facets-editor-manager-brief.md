@@ -270,5 +270,10 @@ The production works; these departures from its siblings are repaired.
     size, not as a line below the input.
 14. **Row actions are dense,** as `CollectionPanel`'s are: the facet rows' retire action, and every
     action a navigator row carries.
+15. **A picker row shows its selection with a dense, ringed action button** at its trailing end,
+    where the Facet Manager's retire action sits, not with a checkbox. Its icon is `dot` while the
+    facet is not in the draft and `check` once it is; tapping the button or the row toggles it, and
+    its label says what a tap does ("Select Liquid-Spray", "Deselect Liquid-Spray"). The CA reviews
+    it on screen.
 
 _End of Brief_
