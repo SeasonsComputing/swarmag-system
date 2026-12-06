@@ -474,32 +474,7 @@ A script that sets the environment for a target would make it one command. The s
 
 **Observed:** 2026-09-07 · normal
 
-Group D's live E2E verification (create a real prospect through the onboarding wizard, ≥2
-sites, one address-only and one coordinates) was done entirely by hand: Ted read a table of
-field values off screen and typed them into the deployed stage app one field at a time,
-losing a site along the way when Finish fired before the second site was added. Nothing
-about that pass is repeatable without re-typing the same data by hand again.
-
-This is the live, felt consequence of the gap `[[project_testing_gap_backlog_pending]]`
-already named structurally: `CONVENTIONS.md` §18's testing convention
-(`source/tests/cases/{abstraction}-api-test.ts`) covers domain/adapter/API only —
-`ux/shell`'s Wizard host, `DrillDown`, the onboarding stages themselves have no test
-mechanism to land in, by convention, not oversight. Today's session is a second, concrete
-data point: a JSON fixture (the exact prospect/site field data used for a manual pass could
-be captured once as data) plus a driver over it would make this pass repeatable and immune
-to the exact slip that happened today (finishing early, losing a site).
-
-Deserves its own scoped brief, not a drive-by fix here — needs a decision on where such a
-driver would even run (headless browser against a deployed stage URL, per `smoke-ux.ts`'s
-existing pattern? something narrower against the wizard's own state layer?) before scoping
-begins.
-
-**Amended 2026-09-24:** a second, structural case. The Customer Manager production introduces
-`PanelSequence` in `ux/shell/panel/`, a UX-layer controller with real gating logic, and its
-tests were scoped out for exactly this reason: only the API-level tests (the combined Customer
-update scope, excluded-field preservation, optional-field clearing) have a conventional home.
-Extending the testing convention to the UX layer is a `CONVENTIONS.md` amendment and needs CA
-authorization before any UX test lands.
+Design record: [UI Behavior Tests — Brief](../pending/2026-10-21-ui-behavior-tests-brief.md).
 
 ### B-51 · `library-levels-test.ts` cannot run without stage configuration
 

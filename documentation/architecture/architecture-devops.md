@@ -85,7 +85,12 @@ For example, an `app-admin` bundle built with the stage endpoint, stage public
 key, and browser client mode is stage-bound even when served locally during
 development.
 
-Local UX hosting is development tooling. It serves a bundle that is bound to a real backend target, normally dev or stage. The system does not define a local Supabase backend target for UX packages. The local runner preserves the generated target `.env` file and applies a process-local package metadata override by appending `-local` to `VITE_PACKAGE_VERSION` before Vite starts.
+Local UX hosting is development tooling. It serves an application bound to a real backend target,
+normally dev or stage. The system does not define a local Supabase backend target for UX packages.
+The default Vite source host preserves the generated target `.env` file and applies a process-local
+package metadata override by appending `-local` to `VITE_PACKAGE_VERSION` before Vite starts.
+Preview hosting serves the packaged build with its embedded backend binding and package metadata
+unchanged. The hosting contract is defined in §9.
 
 Backend packages still use environment files for their own runtime deployment environment.
 
@@ -599,14 +604,35 @@ Local UX hosting is development tooling. It serves a bundle bound to a real
 backend target.
 
 ```bash
-deno task app-dev-local {admin|ops|customer}
-deno task app-stage-local {admin|ops|customer}
+deno task app-dev-local {admin|ops|customer} [--host {vite|preview}]
+deno task app-stage-local {admin|ops|customer} [--host {vite|preview}]
 deno task app-style-guide-local
 ```
 
-`app-local.sh` serves a dev-bound or stage-bound UX app locally and appends
-`-local` to `VITE_PACKAGE_VERSION` in the Vite process environment. It does not
-mutate the generated target `.env` file.
+`app-local.sh` accepts an optional `--host {vite|preview}` selector after the app name. Omitting it
+selects `vite`. Unsupported hosts and unexpected arguments fail before starting a host or building
+an artifact. Both hosts preserve the selected dev/stage backend binding and use the existing
+`PORT` environment setting, defaulting to `5173`.
+
+- **`--host vite`** serves source through the existing Vite development server with live reload.
+  It appends `-local` to `VITE_PACKAGE_VERSION` in the Vite process environment without mutating
+  the generated target `.env` file.
+- **`--host preview`** serves the newest existing package artifact for the selected app/target
+  under `build/packages/`. It does not package: packaging stays its own step, with the
+  environment file and secret registry it already requires, and serving needs neither. The runner
+  fails before serving when no artifact exists. It extracts the artifact into a temporary
+  directory, which Vite preview serves with SPA route fallback, and retains the artifact's package
+  version and build metadata without adding `-local`. The temporary extraction is cleaned up when
+  the runner exits.
+
+```bash
+deno task app-admin-package-stage
+deno task app-stage-local admin
+deno task app-stage-local admin --host preview
+```
+
+Preview tests the packaged application locally; it does not apply Netlify header rules or replace
+remote deployment smoke tests. Neither host deploys an application or changes hosted configuration.
 
 `app-style-guide-local` serves the non-deployable style-guide harness and has no
 package env or secret-registry dependency.
@@ -628,6 +654,16 @@ supported task groups; individual task bodies remain in `deno.jsonc`.
 | Deployment    | `deploy`, `app-deploy-auth-config`, `app-deploy-storage-config`, `ux-smoke`, `ux-stage-smoke` |
 | Local servers | `app-dev-local`, `app-stage-local`, `app-style-guide-local`                                   |
 | Git hooks     | `hooks:install`                                                                               |
+
+### 10.1 Command Argument Conventions
+
+Named options use kebab-case long flags. Options with values use separate arguments
+(`--host preview`); boolean switches stand alone (`--init-env`). Positional arguments identify
+the command's primary subject where established (`app-stage-local admin`). Reject unknown
+options, missing values, and unsupported values before operational work begins.
+
+Existing `key=value` interfaces remain supported where documented. New options follow this
+convention; changing existing interfaces requires explicit scope.
 
 ## 11. Architectural Guards
 

@@ -301,8 +301,11 @@ line and no production data yet. Environments are added when the project needs t
 Packaging, environment files, and the secret registry already treat all three as first-class, so
 adding one is configuration, not rework.
 
-Local UX hosting is development tooling. A locally served app is still bound to the backend target embedded in its package env file. The local runner appends `-local` to the package version in the Vite process environment so login
-diagnostics identify local hosting without changing package identity or the generated `.env` file.
+Local UX hosting is development tooling. A locally served app remains bound to its selected backend
+target. The default Vite source host appends `-local` to the package version in the Vite process
+environment so login diagnostics identify local hosting without changing package identity or the
+generated `.env` file. Preview hosting serves an existing packaged build and retains its package
+metadata.
 
 ### 3.2 Environment Files
 
@@ -357,15 +360,26 @@ Individual `guard:*` tasks are documented in
 
 ### 4.2 Local Servers
 
-| Command                     | Purpose                            |
-| --------------------------- | ---------------------------------- |
-| `dot app-dev-local {app}`   | Serve a dev-bound UX app locally   |
-| `dot app-stage-local {app}` | Serve a stage-bound UX app locally |
-| `dot app-style-guide-local` | Serve the style-guide harness      |
+| Command                                              | Purpose                            |
+| ---------------------------------------------------- | ---------------------------------- |
+| `dot app-dev-local {app} [--host {vite\|preview}]`   | Serve a dev-bound UX app locally   |
+| `dot app-stage-local {app} [--host {vite\|preview}]` | Serve a stage-bound UX app locally |
+| `dot app-style-guide-local`                          | Serve the style-guide harness      |
 
 Where:
 
 - `{app}`: `admin` | `ops` | `customer`.
+- `--host vite` (default): serve source through the Vite development server with live reload.
+- `--host preview`: extract the newest existing package artifact for the selected app/target from
+  `build/packages/` and serve it through Vite preview. Packaging stays its own step; serving needs
+  no secrets. Retains packaged metadata and supports SPA route fallback. Netlify header rules are
+  not applied locally.
+
+```bash
+dot app-admin-package-stage                 # Package (secrets, as for deployment)
+dot app-stage-local admin                   # Vite source host (default)
+dot app-stage-local admin --host preview    # Newest packaged build through Vite preview
+```
 
 ### 4.3 Packaging And Deployment
 

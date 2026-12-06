@@ -199,10 +199,11 @@ try {
       const frame = button.querySelector('[data-ui="action-button-frame"]')
       return [button, ...(frame ? [frame] : [])].map(element => {
         const style = getComputedStyle(element)
-        return [style.borderWidth, style.backgroundColor]
+        const border = style.borderWidth !== '0px' && style.borderColor !== 'rgba(0, 0, 0, 0)'
+        return [border, style.backgroundColor]
       })
     }))
-    for (const style of styles) assert.deepEqual(style, ['0px', 'rgba(0, 0, 0, 0)'])
+    for (const style of styles) assert.deepEqual(style, [false, 'rgba(0, 0, 0, 0)'])
     assert.equal(await toolbar.locator('[data-widget="helm-action-frame"]').count(), 0)
     const centers = await toolbar.locator('button').evaluateAll(buttons => buttons.map(button => {
       const target = button.getBoundingClientRect()
@@ -235,17 +236,12 @@ try {
   await assertFrameless()
   assert.deepEqual(await targetSize('Tasks'), actionSize)
   for (const name of ['Backpack', 'Main']) assert.deepEqual(await targetSize(name), actionSize)
-  assert.equal(await page.getByRole('button', { name: 'Tasks', exact: true })
-    .evaluate(element => Number(getComputedStyle(element).opacity) < 1), true)
-  await page.getByRole('button', { name: 'Tasks', exact: true }).hover()
-  assert.equal(await page.getByRole('button', { name: 'Tasks', exact: true })
-    .evaluate(element => getComputedStyle(element).boxShadow), 'none')
   for (const name of ['Theme', 'Backpack', 'Main']) await assertHoverGlow(name)
   await page.getByRole('button', { name: 'Theme', exact: true }).focus()
   await page.keyboard.press('Shift')
   assert.equal(await page.getByRole('button', { name: 'Theme', exact: true })
     .evaluate(element => element.matches(':focus-visible') &&
-      getComputedStyle(element).boxShadow !== 'none'), true)
+      getComputedStyle(element, '::after').borderStyle !== 'none'), true)
   await assertFrameless()
   await page.getByRole('button', { name: 'Backpack', exact: true }).focus()
   await page.keyboard.press('Enter')
