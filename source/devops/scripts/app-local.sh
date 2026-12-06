@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ╔══════════════════════════════════════════════════════════════════════════╗
 # ║ Application local serving                                                ║
-# ║ Serves a target-bound application bundle through the local Vite host.    ║
+# ║ Serves target-bound source or a packaged build through Vite.             ║
 # ╚══════════════════════════════════════════════════════════════════════════╝
 
 set -euo pipefail
@@ -9,9 +9,28 @@ set -euo pipefail
 TARGET="${1:-}"
 APP_NAME="${2:-}"
 
-if [[ -z "${TARGET}" || -z "${APP_NAME}" ]]; then
-  echo "Usage: $0 <dev|stage> <admin|ops|customer>"
+usage() {
+  echo "Usage: $0 <dev|stage> <admin|ops|customer> [--host <vite|preview>]" >&2
   exit 1
+}
+
+if [[ -z "${TARGET}" || -z "${APP_NAME}" ]]; then
+  usage
+fi
+
+LOCAL_HOST=vite
+if [[ "$#" -ne 2 ]]; then
+  if [[ "$#" -ne 4 || "${3:-}" != --host ]]; then
+    usage
+  fi
+  LOCAL_HOST="$4"
+  case "${LOCAL_HOST}" in
+    vite|preview) ;;
+    *)
+      echo "Invalid host '${LOCAL_HOST}'. Expected vite or preview." >&2
+      usage
+      ;;
+  esac
 fi
 
 case "${TARGET}" in
@@ -39,6 +58,36 @@ UX_CONFIG_FILE="${ROOT}/source/front/config/ux-config.ts"
 VERSION_FILE="${ROOT}/VERSION"
 SECRETS_FILE="${SECRETS_FILE:-${ROOT}/secrets.jsonc}"
 PORT="${PORT:-5173}"
+
+if [[ "${LOCAL_HOST}" == preview ]]; then
+  PACKAGE_DIR="${BUILD_ROOT:-${ROOT}/build}/packages"
+  ARTIFACT_PATH="$(ls -1dt "${PACKAGE_DIR}/${APP_ID}-${TARGET}-"*.zip 2>/dev/null | head -n 1 || true)"
+  if [[ ! -f "${ARTIFACT_PATH}" ]]; then
+    echo "Could not find a package for ${APP_NAME}/${TARGET} in ${PACKAGE_DIR}" >&2
+    echo "Run: deno task app-${APP_NAME}-package-${TARGET}" >&2
+    exit 1
+  fi
+
+  echo "Previewing ${ARTIFACT_PATH}"
+  if ! bash "${ROOT}/source/devops/scripts/app-${APP_NAME}-package-verify.sh" \
+    "${TARGET}" "${ARTIFACT_PATH}"; then
+    echo "Invalid preview package: ${ARTIFACT_PATH}" >&2
+    exit 1
+  fi
+
+  PREVIEW_ROOT="$(mktemp -d)"
+  trap 'rm -rf -- "${PREVIEW_ROOT}"' EXIT
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
+  if ! unzip -q "${ARTIFACT_PATH}" -d "${PREVIEW_ROOT}/dist"; then
+    echo "Could not extract preview package: ${ARTIFACT_PATH}" >&2
+    exit 1
+  fi
+
+  cd "${ROOT}"
+  deno run -A npm:vite preview "${PREVIEW_ROOT}" --host 0.0.0.0 --port "${PORT}"
+  exit
+fi
 
 if [[ ! -f "${ENV_FILE}" ]]; then
   echo "Missing environment file: ${ENV_FILE}"

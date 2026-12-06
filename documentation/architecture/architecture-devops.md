@@ -617,13 +617,15 @@ an artifact. Both hosts preserve the selected dev/stage backend binding and use 
 - **`--host vite`** serves source through the existing Vite development server with live reload.
   It appends `-local` to `VITE_PACKAGE_VERSION` in the Vite process environment without mutating
   the generated target `.env` file.
-- **`--host preview`** serves the newest existing package artifact for the selected app/target
-  under `build/packages/`. It does not package: packaging stays its own step, with the
-  environment file and secret registry it already requires, and serving needs neither. The runner
-  fails before serving when no artifact exists. It extracts the artifact into a temporary
-  directory, which Vite preview serves with SPA route fallback, and retains the artifact's package
-  version and build metadata without adding `-local`. The temporary extraction is cleaned up when
-  the runner exits.
+- **`--host preview`** selects the most recently modified ZIP for the selected app/target in
+  `${BUILD_ROOT}/packages/`, matching the package verifier. `BUILD_ROOT` defaults to the
+  repository's `build/` directory. The runner prints the selected ZIP path. Packaging stays its
+  own step, and preview needs neither the environment file nor the secret registry. If no ZIP
+  matches, the runner reports the directory and the exact package command for the app/target.
+  If the selected ZIP is invalid, the runner reports its path and stops before starting Vite.
+  It extracts a valid artifact into a temporary directory, which Vite preview serves with SPA
+  route fallback, and retains the artifact's package version and build metadata without adding
+  `-local`. The temporary extraction is cleaned up when the runner exits.
 
 ```bash
 deno task app-admin-package-stage

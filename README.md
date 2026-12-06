@@ -370,9 +370,11 @@ Where:
 
 - `{app}`: `admin` | `ops` | `customer`.
 - `--host vite` (default): serve source through the Vite development server with live reload.
-- `--host preview`: extract the newest existing package artifact for the selected app/target from
-  `build/packages/` and serve it through Vite preview. Packaging stays its own step; serving needs
-  no secrets. Retains packaged metadata and supports SPA route fallback. Netlify header rules are
+- `--host preview`: serve the most recently modified package ZIP for the selected app/target
+  through Vite preview. The package directory defaults to `build/packages/` and follows
+  `BUILD_ROOT` when set. The runner prints the selected ZIP path and stops if the ZIP is invalid.
+  If no ZIP matches, it reports the directory and the package command to run. Preview needs no
+  secrets, retains packaged metadata, and supports SPA route fallback. Netlify header rules are
   not applied locally.
 
 ```bash
