@@ -375,7 +375,6 @@ const CatalogOverview = (): UiComponent => {
           </For>
         </UiTableBody>
       </UiTable>
-      <p>Choose a namespace to add or edit its buckets.</p>
     </UiLayout>
   )
 }
