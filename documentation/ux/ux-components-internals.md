@@ -225,7 +225,7 @@ Controls and parts may additionally declare these extension attributes:
 | `action-button`   | `data-ui-decoration`  | `ring`                                                               |
 | `action-button`   | `data-ui-icon`        | Any `icons.css` catalog name                                         |
 | `action-button`   | `data-ui-label-mode`  | `visible`, `hidden`                                                  |
-| `badge`           | `data-ui-color`       | `gray`, `yellow`, `green`, `red`, `blue`, `purple`, `orange`, `cyan` |
+| `badge`           | `data-ui-color`       | `gray`, `yellow`, `green`, `red`, `blue`, `purple`, `orange`, `pink` |
 | `layout`          | `data-ui-gap`         | `loose`, `tight`, `none`                                             |
 | `tab-list`        | `data-ui-drag`        | `enabled`, `active`                                                  |
 | `tab-list`        | `data-ui-layout`      | `between`                                                            |

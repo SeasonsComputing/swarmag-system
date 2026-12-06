@@ -116,7 +116,7 @@
   --sa-bg-color-blue: oklch(var(--sa-lch-info) / 0.12);
   --sa-bg-color-purple: oklch(var(--sa-lch-purple) / 0.12);
   --sa-bg-color-orange: oklch(var(--sa-lch-orange) / 0.12);
-  --sa-bg-color-cyan: oklch(var(--sa-lch-cyan) / 0.12);
+  --sa-bg-color-pink: oklch(var(--sa-lch-pink) / 0.12);
 
   /* Text */
   --sa-text-primary: oklch(var(--sa-lch-neutral-1));
@@ -280,7 +280,7 @@
   --sa-bg-color-blue: oklch(var(--sa-lch-info) / 0.16);
   --sa-bg-color-purple: oklch(var(--sa-lch-purple) / 0.16);
   --sa-bg-color-orange: oklch(var(--sa-lch-orange) / 0.16);
-  --sa-bg-color-cyan: oklch(var(--sa-lch-cyan) / 0.16);
+  --sa-bg-color-pink: oklch(var(--sa-lch-pink) / 0.16);
   --sa-border-color-gray: oklch(32% 0.026 230 / 0.22);
   --sa-border-color-yellow: oklch(var(--sa-lch-warning) / 0.36);
   --sa-border-color-green: oklch(var(--sa-lch-success) / 0.36);
@@ -288,7 +288,7 @@
   --sa-border-color-blue: oklch(var(--sa-lch-info) / 0.36);
   --sa-border-color-purple: oklch(var(--sa-lch-purple) / 0.36);
   --sa-border-color-orange: oklch(var(--sa-lch-orange) / 0.36);
-  --sa-border-color-cyan: oklch(var(--sa-lch-cyan) / 0.36);
+  --sa-border-color-pink: oklch(var(--sa-lch-pink) / 0.36);
   --sa-text-color-gray: oklch(32% 0.026 230);
   --sa-text-color-yellow: oklch(50% 0.12 80);
   --sa-text-color-green: oklch(46% 0.13 150);
@@ -296,7 +296,7 @@
   --sa-text-color-blue: oklch(46% 0.1 225);
   --sa-text-color-purple: oklch(46% 0.18 300);
   --sa-text-color-orange: oklch(52% 0.15 50);
-  --sa-text-color-cyan: oklch(48% 0.09 200);
+  --sa-text-color-pink: oklch(48% 0.16 340);
 
   /* Text */
   --sa-text-primary: oklch(40% 0.026 238);

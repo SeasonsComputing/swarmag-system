@@ -1261,10 +1261,10 @@
   color: var(--sa-text-color-orange);
 }
 
-[data-ui='badge'][data-ui-variant='color'][data-ui-color='cyan'] {
-  background: var(--sa-bg-color-cyan);
-  border-color: var(--sa-border-color-cyan);
-  color: var(--sa-text-color-cyan);
+[data-ui='badge'][data-ui-variant='color'][data-ui-color='pink'] {
+  background: var(--sa-bg-color-pink);
+  border-color: var(--sa-border-color-pink);
+  color: var(--sa-text-color-pink);
 }
 
 /* ─────────────────────────────────────────────────────────────────────────── */

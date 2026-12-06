@@ -40,10 +40,10 @@ export type FacetsEditorProps = {
 /** Each fixed namespace's badge colour. */
 export const NAMESPACE_COLOR: Readonly<Record<string, UiBadgeColor>> = {
   Work: 'yellow',
-  Target: 'blue',
+  Target: 'purple',
   Site: 'green',
-  Activity: 'cyan',
-  Equipment: 'purple',
+  Activity: 'pink',
+  Equipment: 'blue',
   Material: 'orange'
 }
 

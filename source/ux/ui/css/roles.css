@@ -90,14 +90,20 @@
   /* Popup */
   --sa-lch-popup: 28.5% 0.023 236;
 
-  /* State primitives */
-  --sa-lch-success: 72.2% 0.192 149.579;
-  --sa-lch-warning: 91.885% 0.3231 80.8277;
-  --sa-lch-danger: 62.8% 0.2577 29.234;
-  --sa-lch-info: 60.8% 0.108 216.744;
+  /* Color primitives */
+  --sa-lch-yellow: 91.885% 0.3231 80.8277;
+  --sa-lch-green: 72.2% 0.192 149.579;
+  --sa-lch-red: 62.8% 0.2577 29.234;
+  --sa-lch-blue: 66.8% 0.108 216.744;
   --sa-lch-purple: 62% 0.2 300;
   --sa-lch-orange: 72% 0.17 55;
-  --sa-lch-cyan: 76% 0.12 200;
+  --sa-lch-pink: 76% 0.16 340;
+
+  /* State primitives */
+  --sa-lch-success: var(--sa-lch-green);
+  --sa-lch-warning: var(--sa-lch-yellow);
+  --sa-lch-danger: var(--sa-lch-red);
+  --sa-lch-info: var(--sa-lch-blue);
 
   /* Brand */
   --sa-color-primary: oklch(var(--sa-lch-brand-end));
@@ -123,29 +129,13 @@
   );
   --sa-bg-backdrop: oklch(0% 0 0 / 0.6);
   --sa-bg-color-gray: oklch(var(--sa-lch-neutral-1) / 0.09);
-  --sa-bg-color-yellow: oklch(var(--sa-lch-warning) / 0.09);
-  --sa-bg-color-green: oklch(var(--sa-lch-success) / 0.09);
-  --sa-bg-color-red: oklch(var(--sa-lch-danger) / 0.09);
-  --sa-bg-color-blue: oklch(var(--sa-lch-info) / 0.09);
+  --sa-bg-color-yellow: oklch(var(--sa-lch-yellow) / 0.09);
+  --sa-bg-color-green: oklch(var(--sa-lch-green) / 0.09);
+  --sa-bg-color-red: oklch(var(--sa-lch-red) / 0.09);
+  --sa-bg-color-blue: oklch(var(--sa-lch-blue) / 0.09);
   --sa-bg-color-purple: oklch(var(--sa-lch-purple) / 0.09);
   --sa-bg-color-orange: oklch(var(--sa-lch-orange) / 0.09);
-  --sa-bg-color-cyan: oklch(var(--sa-lch-cyan) / 0.09);
-  --sa-border-color-gray: oklch(var(--sa-lch-neutral-1) / 0.3);
-  --sa-border-color-yellow: oklch(var(--sa-lch-warning) / 0.3);
-  --sa-border-color-green: oklch(var(--sa-lch-success) / 0.3);
-  --sa-border-color-red: oklch(var(--sa-lch-danger) / 0.3);
-  --sa-border-color-blue: oklch(var(--sa-lch-info) / 0.3);
-  --sa-border-color-purple: oklch(var(--sa-lch-purple) / 0.3);
-  --sa-border-color-orange: oklch(var(--sa-lch-orange) / 0.3);
-  --sa-border-color-cyan: oklch(var(--sa-lch-cyan) / 0.3);
-  --sa-text-color-gray: oklch(var(--sa-lch-neutral-1));
-  --sa-text-color-yellow: oklch(var(--sa-lch-warning));
-  --sa-text-color-green: oklch(var(--sa-lch-success));
-  --sa-text-color-red: oklch(var(--sa-lch-danger));
-  --sa-text-color-blue: oklch(var(--sa-lch-info));
-  --sa-text-color-purple: oklch(var(--sa-lch-purple));
-  --sa-text-color-orange: oklch(var(--sa-lch-orange));
-  --sa-text-color-cyan: oklch(var(--sa-lch-cyan));
+  --sa-bg-color-pink: oklch(var(--sa-lch-pink) / 0.09);
 
   /* Text */
   --sa-text-primary: oklch(var(--sa-lch-neutral-1));
@@ -160,6 +150,14 @@
   --sa-text-h5: oklch(var(--sa-lch-gradient-1-start));
   --sa-text-on-brand: oklch(var(--sa-lch-white));
   --sa-text-label: var(--sa-text-secondary);
+  --sa-text-color-gray: oklch(var(--sa-lch-neutral-1));
+  --sa-text-color-yellow: oklch(var(--sa-lch-yellow));
+  --sa-text-color-green: oklch(var(--sa-lch-green));
+  --sa-text-color-red: oklch(var(--sa-lch-red));
+  --sa-text-color-blue: oklch(var(--sa-lch-blue));
+  --sa-text-color-purple: oklch(var(--sa-lch-purple));
+  --sa-text-color-orange: oklch(var(--sa-lch-orange));
+  --sa-text-color-pink: oklch(var(--sa-lch-pink));
 
   /* Border */
   --sa-border-subtle: 1px solid oklch(var(--sa-lch-neutral-1) / 0.05);
@@ -171,6 +169,14 @@
   --sa-border-input-error: oklch(var(--sa-lch-danger));
   --sa-border-input-focus: var(--sa-color-primary);
   --sa-border-card: 1px solid rgb(148 163 184 / 0.1);
+  --sa-border-color-gray: oklch(var(--sa-lch-neutral-1) / 0.3);
+  --sa-border-color-yellow: oklch(var(--sa-lch-yellow) / 0.3);
+  --sa-border-color-green: oklch(var(--sa-lch-green) / 0.3);
+  --sa-border-color-red: oklch(var(--sa-lch-red) / 0.3);
+  --sa-border-color-blue: oklch(var(--sa-lch-blue) / 0.3);
+  --sa-border-color-purple: oklch(var(--sa-lch-purple) / 0.3);
+  --sa-border-color-orange: oklch(var(--sa-lch-orange) / 0.3);
+  --sa-border-color-pink: oklch(var(--sa-lch-pink) / 0.3);
 
   /* Shadow */
   --sa-shadow-sm: 0 2px 8px oklch(0% 0 0 / 0.15);

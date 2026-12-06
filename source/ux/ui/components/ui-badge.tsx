@@ -32,7 +32,7 @@ import type { UiComponent, UiComponentProps } from './ui-helpers.ts'
 export type UiBadgeVariant = 'success' | 'warning' | 'danger' | 'info'
 
 /** Named colors for the color variant. */
-export type UiBadgeColor = 'gray' | 'yellow' | 'green' | 'red' | 'blue' | 'purple' | 'orange' | 'cyan'
+export type UiBadgeColor = 'gray' | 'yellow' | 'green' | 'red' | 'blue' | 'purple' | 'orange' | 'pink'
 
 /** Badge control props. */
 export type UiBadgeProps =

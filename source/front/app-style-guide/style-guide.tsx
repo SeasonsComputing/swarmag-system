@@ -886,7 +886,7 @@ export const StyleGuide = (): UiComponent => {
                 <UiBadge variant='color' color='blue'>Blue</UiBadge>
                 <UiBadge variant='color' color='purple'>Purple</UiBadge>
                 <UiBadge variant='color' color='orange'>Orange</UiBadge>
-                <UiBadge variant='color' color='cyan'>Cyan</UiBadge>
+                <UiBadge variant='color' color='pink'>Pink</UiBadge>
               </UiLayout>
             </UiFieldset>
           </SgSection>

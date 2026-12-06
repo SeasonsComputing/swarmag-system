@@ -932,7 +932,7 @@ Extends native `span` attributes, excluding styling and semantic hook props.
 | Prop       | Type                                                                                 | Default | Description                               |
 | ---------- | ------------------------------------------------------------------------------------ | ------- | ----------------------------------------- |
 | `variant`  | `'success' \| 'warning' \| 'danger' \| 'info' \| 'color'`                            | unset   | Semantic status or named-color treatment. |
-| `color`    | `'gray' \| 'yellow' \| 'green' \| 'red' \| 'blue' \| 'purple' \| 'orange' \| 'cyan'` | unset   | Required only for `variant='color'`.      |
+| `color`    | `'gray' \| 'yellow' \| 'green' \| 'red' \| 'blue' \| 'purple' \| 'orange' \| 'pink'` | unset   | Required only for `variant='color'`.      |
 | `disabled` | `boolean`                                                                            | `false` | Emits disabled state.                     |
 | `error`    | `boolean`                                                                            | `false` | Emits error state.                        |
 | `loading`  | `boolean`                                                                            | `false` | Emits loading state.                      |
