@@ -32,7 +32,6 @@ import { useShellNavigate } from '@ux/shell/runtime/use-shell-navigate.ts'
 import { UiActionButton, UiLayout, UiPopover, UiText } from '@ux/ui'
 import type { UiComponent } from '@ux/ui'
 import { BackgroundTaskList } from './background-task-list.tsx'
-import { HelmButtonGlyph } from './helm-button.tsx'
 import { readHelmToolbar } from './helm-widget-contract.ts'
 import type { HelmBindings, HelmCommand, HelmMenuItem, HelmToolbarItem } from './helm-widget-contract.ts'
 
@@ -128,8 +127,13 @@ export const makeHelmWidget = (bindings: HelmBindings): WidgetComponent =>
   const menu = (surface: HelmToolbarItem, spec: HelmMenuSpec): UiComponent => (
     <UiPopover
       surface='liquid'
-      trigger={<HelmButtonGlyph label={surface.label} icon={spec.icon} />}
-      triggerVariant='ghost'
+      trigger={{
+        density: 'dense',
+        get icon() {
+          return spec.icon
+        },
+        label: surface.label
+      }}
       disabled={spec.disabled()}
       open={open() === surface}
       onOpenChange={value => changeOpen(surface, value)}

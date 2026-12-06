@@ -441,7 +441,7 @@ This selector shape is invalid because one element cannot hold two different `da
 | Control          | Intent                                                                 |
 | ---------------- | ---------------------------------------------------------------------- |
 | `button`         | Action trigger with primary, secondary, ghost, and danger variants     |
-| `action-button`  | Glyph, bar, and label action; a declared ring among data               |
+| `action-button`  | Glyph, bar, and label action; a declared ring beside an input          |
 | `input`          | Single-line text entry                                                 |
 | `textarea`       | Multi-line text entry                                                  |
 | `single-select`  | Dropdown single-value picker                                           |

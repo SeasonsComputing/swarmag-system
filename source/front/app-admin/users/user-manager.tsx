@@ -88,7 +88,7 @@ export const UserManager = (props: UserManagerProps): UiComponent => {
       {
         name: 'delete',
         label: 'Delete',
-        icon: 'minus',
+        icon: 'trash',
         confirmation: {
           title: 'Delete user?',
           message: user =>

@@ -117,7 +117,7 @@ export const FieldBinderManager = (props: FieldBinderManagerProps): UiComponent 
     }, {
       name: 'remove',
       label: 'Remove',
-      icon: 'minus',
+      icon: 'trash',
       confirmation: {
         title: 'Remove Binder document?',
         message: entry =>

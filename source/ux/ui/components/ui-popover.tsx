@@ -10,13 +10,13 @@ Emits popover control semantics without styling concerns.
 
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
+UiPopoverTrigger  The action button that opens the popover.
 UiPopover         Popover control with declared states.
 
 COMPONENT PROPERTIES
 ───────────────────────────────────────────────────────────────────────────────
 UiPopoverProps    Popover control props; extends UiComponentProps.
-├ trigger         Content of the built-in trigger button.
-├ triggerVariant  Visual variant of the trigger button.
+├ trigger         The action button that opens it.
 ├ surface         Optional liquid surface treatment.
 ├ open            Controlled open state.
 ├ defaultOpen     Initial uncontrolled open state.
@@ -28,14 +28,20 @@ UiPopoverProps    Popover control props; extends UiComponentProps.
 
 import { Popover } from '@kobalte/core/popover'
 import { splitProps } from '@solid-js'
-import { UiButton, type UiButtonVariant } from './ui-button.tsx'
+import { UiActionButton } from './ui-action-button.tsx'
+import type { UiActionButtonProps } from './ui-action-button.tsx'
 import { controlState } from './ui-helpers.ts'
 import type { UiComponent, UiComponentProps } from './ui-helpers.ts'
 
+/** The action button that opens the popover; the popover owns its disabled state. */
+export type UiPopoverTrigger = Pick<
+  UiActionButtonProps,
+  'align' | 'density' | 'icon' | 'label' | 'labelMode'
+>
+
 /** Popover control props. */
 export type UiPopoverProps = UiComponentProps & {
-  trigger?: UiComponent
-  triggerVariant?: UiButtonVariant
+  trigger: UiPopoverTrigger
   surface?: 'liquid'
   open?: boolean
   defaultOpen?: boolean
@@ -56,7 +62,6 @@ export const UiPopover = (props: UiPopoverProps): UiComponent => {
   const [local] = splitProps(props, [
     'children',
     'trigger',
-    'triggerVariant',
     'surface',
     'open',
     'defaultOpen',
@@ -68,12 +73,11 @@ export const UiPopover = (props: UiPopoverProps): UiComponent => {
   return (
     <Popover open={local.open} defaultOpen={local.defaultOpen} onOpenChange={local.onOpenChange}>
       <Popover.Trigger
-        as={UiButton}
-        disabled={local.disabled || local.loading}
-        variant={local.triggerVariant ?? 'secondary'}
-      >
-        {local.trigger}
-      </Popover.Trigger>
+        as={UiActionButton}
+        {...local.trigger}
+        disabled={local.disabled}
+        loading={local.loading}
+      />
       <Popover.Portal>
         <Popover.Content
           data-ui='popover'

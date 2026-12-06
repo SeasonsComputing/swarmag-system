@@ -1552,7 +1552,7 @@
   font-weight: var(--sa-ui-font-weight);
   max-inline-size: 16rem;
   padding: var(--sa-space-md);
-  z-index: var(--sa-z-popover);
+  z-index: calc(var(--sa-z-overlay) + 1);
 }
 
 [data-ui='dialog'][data-ui-variant='liquid'],

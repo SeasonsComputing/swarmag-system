@@ -114,9 +114,8 @@ export const CollectionPanel = <T extends unknown>(props: CollectionPanelProps<T
                       </UiTableCell>
                       <UiTableCell align='end'>
                         <UiActionButton
-                          decoration='ring'
                           density='dense'
-                          icon='minus'
+                          icon='trash'
                           label={`Delete ${props.label(item, index())}`}
                           onClick={event => {
                             event.stopPropagation()

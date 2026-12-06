@@ -84,7 +84,7 @@ export const ChemicalManager = (props: ChemicalManagerProps): UiComponent => {
     actions: [{
       name: 'delete',
       label: 'Delete',
-      icon: 'minus',
+      icon: 'trash',
       confirmation: {
         title: 'Delete chemical?',
         message: item => `Delete ${item.name}? This removes the chemical from active records.`

@@ -17,6 +17,7 @@ FacetNavigation       Consumer callbacks and row state.
 ├ enter               Receive the current namespace and bucket.
 ├ checked             Read a facet's checked state.
 ├ selected            Read an entry's selection.
+├ edit                Optional independent bucket action.
 └ retire              Optional independent facet action.
 */
 
@@ -32,13 +33,14 @@ export type FacetNavigation = {
   enter?: (namespace?: RegistryDeclaration, bucket?: FacetEntry) => void
   checked?: (entry: FacetEntry) => boolean
   selected?: (entry: FacetEntry) => boolean
+  edit?: (entry: FacetEntry, namespace: RegistryDeclaration) => void
   retire?: (entry: FacetEntry) => void
 }
 
 /** Live catalog levels; snapshot replacement immediately updates the visible rows. */
 export const FacetNavigatorLevels = {
   root: (consumer: FacetNavigation): DrillLevel => {
-    const { checked, selected, retire } = consumer
+    const { checked, selected, edit, retire } = consumer
     const level = (
       column: string,
       rows: () => readonly DrillRow[],
@@ -63,9 +65,8 @@ export const FacetNavigatorLevels = {
             selected: selected && (() => selected(entry)),
             action: retire
               ? {
-                icon: 'minus',
+                icon: 'trash',
                 label: `Retire ${entry.name}`,
-                decoration: 'ring',
                 onClick: () => retire(entry)
               }
               : undefined
@@ -83,6 +84,13 @@ export const FacetNavigatorLevels = {
           FacetsState.buckets(namespace.id).map(entry => ({
             label: FacetsState.label(entry.path),
             selected: selected && (() => selected(entry)),
+            action: edit
+              ? {
+                icon: 'pencil-1',
+                label: `Edit ${entry.name}`,
+                onClick: () => edit(entry, namespace)
+              }
+              : undefined,
             open: () => facets(namespace, entry)
           })),
         () => consumer.enter?.(namespace),

@@ -923,7 +923,9 @@ export const StyleGuide = (): UiComponent => {
               </UiFieldset>
               <UiFieldset legend='UiPopover'>
                 <UiLayout variant='inline-fit'>
-                  <UiPopover trigger='About swarmAg'>
+                  <UiPopover
+                    trigger={{ icon: 'info-circled', label: 'About swarmAg', labelMode: 'visible' }}
+                  >
                     <UiCard>
                       <UiLayout>
                         <img data-app='style-guide-popover-image' src={logo} alt='swarmAg' />

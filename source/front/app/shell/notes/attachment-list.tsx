@@ -164,7 +164,6 @@ export const AttachmentList = (props: AttachmentListProps): UiComponent => {
                     </UiTableCell>
                     <UiTableCell align='end'>
                       <UiActionButton
-                        decoration='ring'
                         density='dense'
                         disabled={busy()}
                         icon='pencil-1'
@@ -176,10 +175,9 @@ export const AttachmentList = (props: AttachmentListProps): UiComponent => {
                         }}
                       />
                       <UiActionButton
-                        decoration='ring'
                         density='dense'
                         disabled={busy()}
-                        icon='minus'
+                        icon='trash'
                         label='Remove'
                         onClick={event => {
                           event.stopPropagation()

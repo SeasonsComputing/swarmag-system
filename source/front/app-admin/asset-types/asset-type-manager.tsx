@@ -73,7 +73,7 @@ export const AssetTypeManager = (props: AssetTypeManagerProps): UiComponent => {
     actions: [{
       name: 'delete',
       label: 'Delete',
-      icon: 'minus',
+      icon: 'trash',
       confirmation: {
         title: 'Delete asset type?',
         message: item => `Delete ${item.label}? This removes the asset type from active records.`

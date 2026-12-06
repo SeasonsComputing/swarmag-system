@@ -98,7 +98,7 @@ export const ServiceManager = (props: ServiceManagerProps): UiComponent => {
     actions: [{
       name: 'delete',
       label: 'Delete',
-      icon: 'minus',
+      icon: 'trash',
       confirmation: {
         title: 'Delete service?',
         message: item => `Delete ${item.name}? This removes the service from active records.`

@@ -44,12 +44,17 @@ Both trace to one cause: the overlay wrappers over-specify their triggers.
    `UiDialog`, `UiPopover`, and `UiTooltip`. What remains is `trigger`, `children`, `open`,
    `defaultOpen`, and `onOpenChange`, plus each control's own design-language props (`UiDialog`'s
    `size` and `dismissible`).
-3. **The dialog and popover triggers stay `UiButton`s.** A trigger that opens a panel reads as a
-   button. The popover's movement is fixed instead by an expanded trigger keeping its hover state:
-   `ui.css` pairs each button hover rule with `[data-expanded]`, Kobalte's state attribute on an
-   open trigger, so the anchor does not move while the popover is open, and the trigger shows as
-   engaged. Made directly on 2026-10-13 (CA) with a dead duplicate `box-shadow` removed from the
-   hover rule; not part of this production.
+3. **The dialog trigger stays a `UiButton`; the popover trigger is a `UiActionButton`.** _[CA,
+   2026-12-05.]_ A trigger that opens a panel reads as a button. Every popover in the applications
+   opens a menu from a toolbar of action buttons, so its trigger is one of them: `UiPopover`
+   renders Kobalte's polymorphic trigger `as={UiActionButton}`, and `trigger` takes the action
+   button's `icon`, `label`, `labelMode`, `density`, and `align`. An action button does not lift on
+   hover, so the anchor holds still. The dialog's movement is fixed by an expanded trigger keeping
+   its hover state: `ui.css` pairs each button hover rule with `[data-expanded]`, Kobalte's state
+   attribute on an open trigger, so the trigger shows as engaged. Made directly on 2026-10-13
+   (CA) with a dead duplicate `box-shadow` removed from the hover rule; not part of this
+   production. The popover trigger was made directly on 2026-12-05 (CA + AI Architect), with
+   `triggerVariant` removed from `UiPopover`; not part of this production.
 4. **The tooltip trigger is unstyled and inline,** its content supplied by the caller, typically an
    info icon beside a label. It remains a `<button>`, so it is keyboard-focusable and Kobalte shows
    the tooltip on focus as well as hover:
@@ -82,7 +87,7 @@ Operating mode: **Foundation** (`ux/ui`, under strict scrutiny).
    `ux-components-guide.md` changes.
 
 **Out of scope:** the overlays' content parts (Kobalte's Title, Description, CloseButton, Arrow);
-any menu control.
+any menu control; the popover trigger (Decision 3), already made.
 
 ## Checks
 
@@ -105,5 +110,13 @@ hover and keyboard focus each show the tooltip; the dialog closes on Escape.
 - **The popover example** was rewritten directly, as local to the example: `About swarmAg` opens a
   `UiCard` holding the swarmAg wordmark and a line of text.
 - **No `UiMenu`.** The menu question came from the old popover example's wording.
+- **The popover trigger becomes an action button (2026-12-05).** Decision 3 kept the popover
+  trigger a `UiButton` before the Helm had menus. The Helm's menus (2026-11-13) then restyled that
+  `UiButton` to look like their neighbouring action buttons, in `helm-button.css`, and the Library
+  toolbar needed a labelled menu of the same kind when its launchers outgrew a collapsed window.
+  With two consumers and an override, the CA chose to fix `UiPopover`: its trigger is a
+  `UiActionButton`, the Helm's `HelmButtonGlyph` and its styles go, and the Library's Asset Types
+  and Assets launchers move into an Assets menu. A shared menu panel in `ux/shell` waits for a
+  third consumer.
 
 _End of Brief_

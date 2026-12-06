@@ -377,10 +377,11 @@ Workbench height is `calc(clamp(32rem, 85dvh, 42rem) - 50px)` and sheet height i
 each section is an unframed fieldset whose legend is a small uppercase label, and a hairline
 separates it from the next. A frame is kept for what is a separate thing, not for what is a group.
 
-**Actions are bare; among data they wear a ring.** An action is a glyph, a bar, and its label,
-with no frame of its own: in a toolbar or a header every item is a control, so nothing needs
-marking. Among data — a table's row actions, a button beside an input — a control must stand out
-from the values around it, so it wears a ring. The caller declares the ring; nothing infers it.
+**Actions are bare; beside an input they wear a ring.** An action is a glyph, a bar, and its
+label, with no frame of its own: in a toolbar or a header every item is a control, and a table's
+row actions sit in the row's trailing cell, apart from its values, so nothing needs marking. A
+button beside an input sits among the values it acts on, so it wears a ring. The caller declares
+the ring; nothing infers it. Removing is `trash`, bare, wherever it appears.
 
 **A region is tonal.** A sheet's single region, like a workbench's panes, is a tonal card: the
 dark tone.

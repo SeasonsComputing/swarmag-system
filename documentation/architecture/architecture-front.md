@@ -330,8 +330,9 @@ instance and the established document-format policy. Ops/Portal composition does
 these screens or commands.
 
 Admin registers `/library` with `Routes.sheet` as `LibraryDialog`, opened from a Library button on
-the Admin Helm toolbar. Its top row launches the Asset Types, Assets, Chemicals, and Services
-managers; the Administration menu does not list them. Below the launchers, a `DrillNavigator` over
+the Admin Helm toolbar. Its top row launches the catalog managers: an Assets menu holding Asset
+Types and Assets, then Chemicals, Facets, and Services; the Administration menu does not list
+them. Below the launchers, a `DrillNavigator` over
 `LibraryLevels` walks a Library topic, its records, and their documents; activating a document
 opens it in a secondary window.
 

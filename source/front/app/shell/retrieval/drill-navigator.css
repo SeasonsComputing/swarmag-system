@@ -13,3 +13,15 @@
 [data-app='drill-row'][data-app-selected='true'] {
   background: var(--sa-bg-selected);
 }
+
+[data-app='drill-row'] [data-ui='action-button'] {
+  vertical-align: middle;
+}
+
+[data-app='drill-row'][data-ui-interactive]:hover [data-ui='table-cell'] {
+  color: var(--sa-text-primary);
+}
+
+[data-app='drill-row'][data-ui-interactive] [data-app='drill-mark']:hover {
+  color: var(--sa-color-primary);
+}

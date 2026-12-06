@@ -27,7 +27,7 @@ COMPONENT PROPERTIES
 ───────────────────────────────────────────────────────────────────────────────
 UiActionButtonProps      Action button control props; extends filtered button attributes.
 ├ align                  Icon alignment beside the label.
-├ decoration             A ring around the glyph, for a control set among data.
+├ decoration             A ring around the glyph, for a control beside an input.
 ├ disabled               Disables interaction.
 ├ density                Button density.
 ├ error                  Marks the error state.
@@ -52,7 +52,7 @@ export type UiActionButtonLabelMode = 'visible' | 'hidden'
 /** Action button visual density. */
 export type UiActionButtonDensity = 'standard' | 'dense'
 
-/** Action button decoration: a ring marks a control that sits among data. */
+/** Action button decoration: a ring marks a control that sits beside an input. */
 export type UiActionButtonDecoration = 'ring'
 
 /** Action button icon alignment when the label is visible. */

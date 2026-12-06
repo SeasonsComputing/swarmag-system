@@ -5,6 +5,11 @@
 ╚══════════════════════════════════════════════════════════════════════════════╝
 */
 
+/* A list keeps its natural height inside a taller frame. */
+[data-shell='collection-frame'] {
+  align-content: start;
+}
+
 [data-shell='collection-frame']:has(> [data-shell='panel-empty']:only-child) {
   block-size: calc(var(--sa-touch-target-sm) * 2.5);
 }

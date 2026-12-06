@@ -63,7 +63,7 @@ export const FacetManager = (props: FacetManagerProps): UiComponent => {
     enter: (ns, parent) => {
       setNamespace(ns?.id)
       setBucket(parent?.id)
-      open(ns && parent ? { kind: 'bucket', id: parent.id, namespace: ns.id, name: parent.name } : null)
+      open(null)
     },
     choose: (entry, ns, parent) =>
       open({
@@ -74,6 +74,8 @@ export const FacetManager = (props: FacetManagerProps): UiComponent => {
         name: entry.name
       }),
     selected: entry => draft()?.id === entry.id,
+    edit: (entry, ns) =>
+      guard(() => open({ kind: 'bucket', id: entry.id, namespace: ns.id, name: entry.name })),
     retire: entry => {
       if (!busy()) setRetiring(entry)
     }

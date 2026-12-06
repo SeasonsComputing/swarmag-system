@@ -83,7 +83,7 @@ export const AssetManager = (props: AssetManagerProps): UiComponent => {
     actions: [{
       name: 'delete',
       label: 'Delete',
-      icon: 'minus',
+      icon: 'trash',
       confirmation: {
         title: 'Delete asset?',
         message: item => `Delete ${item.label}? This removes the asset from active records.`

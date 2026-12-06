@@ -756,7 +756,7 @@ Emitted attributes: `data-ui='confirm-dialog'`, `data-ui='confirm-dialog-title'`
 
 ### 3.13 UiPopover
 
-Floating panel anchored to a trigger button.
+Floating panel anchored to the action button that opens it.
 
 **Use When**
 
@@ -765,16 +765,30 @@ modal interruption.
 
 **Props**
 
-Same open-state and trigger props as `UiDialog`. Optional `surface='liquid'` selects the
-shared liquid treatment; omitting it retains the standard popover surface.
+The same open-state props as `UiDialog`. Its `trigger` is a `UiActionButton`, given as that
+control's `icon`, `label`, `labelMode`, `density`, and `align`; the popover's `disabled` and
+`loading` apply to it. Optional `surface='liquid'` selects the shared liquid treatment; omitting it
+retains the standard popover surface.
 
 **Example**
 
 ```tsx
-<UiPopover trigger='Options' triggerVariant='ghost'>
-  <UiLayout>
-    <UiButton variant='ghost' onClick={handleEdit}>Edit</UiButton>
-    <UiButton variant='danger' onClick={handleDelete}>Delete</UiButton>
+<UiPopover trigger={{ icon: 'cube', label: 'Assets', labelMode: 'visible', density: 'dense' }}>
+  <UiLayout variant='block-fit' gap='tight'>
+    <UiActionButton
+      align='start'
+      icon='layers'
+      label='Asset Types'
+      labelMode='visible'
+      onClick={openAssetTypes}
+    />
+    <UiActionButton
+      align='start'
+      icon='cube'
+      label='Assets'
+      labelMode='visible'
+      onClick={openAssets}
+    />
   </UiLayout>
 </UiPopover>
 ```
@@ -897,7 +911,7 @@ catalog name is valid for an action button.
 <UiActionButton decoration='ring' icon='pencil-1' label='Edit user' onClick={onEdit} />
 <UiActionButton icon='info-circled' label='About' onClick={onAbout} />
 <UiActionButton icon='person' label='Users' onClick={onUsers} />
-<UiActionButton decoration='ring' icon='minus' label='Delete record' onClick={onDelete} />
+<UiActionButton icon='trash' label='Delete record' onClick={onDelete} />
 <UiActionButton icon='check' label='Save' labelMode='visible' type='submit' />
 <UiActionButton icon='arrow-left' label='Back' labelMode='visible' align='start' onClick={onBack} />
 ```

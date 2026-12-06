@@ -48,7 +48,6 @@ async function browserHarness() {
   )
   const { makeHelmWidget } = await import('/source/ux/widgets/make-helm-widget.tsx')
   const { HelmWidget } = await import('/source/ux/widgets/helm-widget.tsx')
-  const { HelmButtonGlyph } = await import('/source/ux/widgets/helm-button.tsx')
   const { UiActionButton } = await import('/source/ux/ui/components/ui-action-button.tsx')
   const { UiPopover } = await import('/source/ux/ui/components/ui-popover.tsx')
   const { createComponent, createSignal, onCleanup } = await import('solid-js')
@@ -131,8 +130,7 @@ async function browserHarness() {
           onClick: () => { probeCalls++ }
         }),
         createComponent(UiPopover, {
-          trigger: createComponent(HelmButtonGlyph, { icon: 'backpack', label: 'Probe menu' }),
-          triggerVariant: 'ghost',
+          trigger: { density: 'dense', icon: 'backpack', label: 'Probe menu' },
           get loading() { return probeLoading() }, get disabled() { return probeDisabled() },
           children: 'Probe content'
         })
@@ -193,8 +191,8 @@ try {
   assert.deepEqual(await page.evaluate(() => Harness.events), ['session', 'mount'])
   assert.equal(await page.getByRole('button', { name: 'Tasks', exact: true }).isDisabled(), false)
   const toolbar = page.locator('[data-widget="helm-widget"]')
-  assert.deepEqual(await toolbar.locator('[data-widget="helm-button-glyph"]').evaluateAll(glyphs =>
-    glyphs.map(glyph => glyph.getAttribute('aria-label'))), ['Backpack', 'Theme', 'Tasks', 'Main'])
+  assert.deepEqual(await toolbar.locator('button[aria-haspopup]').evaluateAll(triggers =>
+    triggers.map(trigger => trigger.getAttribute('aria-label'))), ['Backpack', 'Theme', 'Tasks', 'Main'])
   assert.equal(await toolbar.getByRole('button', { name: 'About', exact: true }).count(), 0)
   const assertFrameless = async () => {
     const styles = await toolbar.locator('button').evaluateAll(buttons => buttons.flatMap(button => {
@@ -208,7 +206,7 @@ try {
     assert.equal(await toolbar.locator('[data-widget="helm-action-frame"]').count(), 0)
     const centers = await toolbar.locator('button').evaluateAll(buttons => buttons.map(button => {
       const target = button.getBoundingClientRect()
-      const glyph = button.querySelector('[data-widget="helm-button-glyph"]').getBoundingClientRect()
+      const glyph = button.querySelector('[data-ui="action-button-frame"]').getBoundingClientRect()
       return [Math.abs(target.x + target.width / 2 - glyph.x - glyph.width / 2),
         Math.abs(target.y + target.height / 2 - glyph.y - glyph.height / 2)]
     }))
@@ -263,8 +261,7 @@ try {
   await page.evaluate(() => Harness.setDisabled(true))
   assert.equal(await page.getByRole('button', { name: 'Sync', exact: true }).isDisabled(), true)
   await page.keyboard.press('Escape')
-  await page.waitForFunction(() => document.activeElement?.textContent !== undefined &&
-    document.activeElement?.querySelector('[aria-label="Backpack"]'))
+  await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Backpack')
   await page.evaluate(() => Harness.setDisabled(false))
   await page.getByRole('button', { name: 'Backpack', exact: true }).click()
   await page.evaluate(() => Harness.mode('expected'))
@@ -373,8 +370,7 @@ try {
   await page.keyboard.press('Space')
   await page.getByText('Probe content', { exact: true }).waitFor()
   await page.keyboard.press('Escape')
-  await page.waitForFunction(() => document.activeElement?.textContent !== undefined &&
-    document.activeElement?.querySelector('[aria-label="Probe menu"]'))
+  await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Probe menu')
   await page.evaluate(() => Harness.probeCleanup())
   await page.evaluate(() => Harness.dispose())
   assert.deepEqual(errors, [])

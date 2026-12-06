@@ -165,7 +165,7 @@ export function UiCollectionCursor<T>(props: UiCollectionCursorProps<T>): UiComp
           <UiActionButton
             density='dense'
             disabled={!hasItems()}
-            icon='minus'
+            icon='trash'
             label='Delete'
             labelMode='visible'
             onClick={() => setDeleteOpen(true)}

@@ -89,7 +89,7 @@ export const CustomerManager = (props: CustomerManagerProps): UiComponent => {
     actions: [{
       name: 'delete',
       label: 'Delete',
-      icon: 'minus',
+      icon: 'trash',
       confirmation: {
         title: 'Delete customer?',
         message: customer => `Delete ${customer.name}? This removes the customer from active records.`

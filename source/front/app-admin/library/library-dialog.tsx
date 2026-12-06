@@ -23,7 +23,7 @@ import { LibraryLevels } from '@front/app/shell/retrieval/library-levels.ts'
 import { createSignal } from '@solid-js'
 import { PanelClose } from '@ux/shell/panel/panel-close.tsx'
 import { useShellNavigate } from '@ux/shell/runtime/use-shell-navigate.ts'
-import { UiActionButton, UiLayout, UiWindow } from '@ux/ui'
+import { UiActionButton, UiLayout, UiPopover, UiWindow } from '@ux/ui'
 import type { UiComponent } from '@ux/ui'
 
 import './library-dialog.css'
@@ -57,22 +57,33 @@ export const LibraryDialog = (props: LibraryDialogProps): UiComponent => {
         feedback={error() ? { message: error(), variant: 'danger' } : null}
         toolbar={
           <UiLayout variant='inline-fit' data-app='library-toolbar'>
-            <UiActionButton
-              align='start'
-              density='dense'
-              icon='layers'
-              label='Asset Types'
-              labelMode='visible'
-              onClick={() => void redirect('/asset-types')}
-            />
-            <UiActionButton
-              align='start'
-              density='dense'
-              icon='cube'
-              label='Assets'
-              labelMode='visible'
-              onClick={() => void redirect('/assets')}
-            />
+            <UiPopover
+              surface='liquid'
+              trigger={{
+                align: 'start',
+                density: 'dense',
+                icon: 'cube',
+                label: 'Assets',
+                labelMode: 'visible'
+              }}
+            >
+              <UiLayout variant='block-fit' gap='tight'>
+                <UiActionButton
+                  align='start'
+                  icon='layers'
+                  label='Asset Types'
+                  labelMode='visible'
+                  onClick={() => void redirect('/asset-types')}
+                />
+                <UiActionButton
+                  align='start'
+                  icon='cube'
+                  label='Assets'
+                  labelMode='visible'
+                  onClick={() => void redirect('/assets')}
+                />
+              </UiLayout>
+            </UiPopover>
             <UiActionButton
               align='start'
               density='dense'
