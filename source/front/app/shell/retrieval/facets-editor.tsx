@@ -15,6 +15,7 @@ FacetsEditorProps  Controlled facets, change callback, and panel drill host.
 ├ onChange         Replace paths in the record draft.
 └ drill            Open the catalog picker.
 FacetsEditor       Render badges and open the catalog picker.
+NAMESPACE_COLOR    Each fixed namespace's badge colour.
 */
 
 import { FacetsState } from '@front/app/stores/facets-state.ts'
@@ -37,7 +38,7 @@ export type FacetsEditorProps = {
 }
 
 /** Each fixed namespace's badge colour. */
-const NAMESPACE_COLOR: Readonly<Record<string, UiBadgeColor>> = {
+export const NAMESPACE_COLOR: Readonly<Record<string, UiBadgeColor>> = {
   Work: 'yellow',
   Target: 'blue',
   Site: 'green',

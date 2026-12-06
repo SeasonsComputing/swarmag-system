@@ -28,3 +28,8 @@
   font-family: var(--sa-ui-font-family);
   font-size: var(--sa-ui-font-size-compact);
 }
+
+[data-app='facet-overview'] p {
+  margin: 0;
+  color: var(--sa-text-secondary);
+}
