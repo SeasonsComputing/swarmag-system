@@ -1,10 +1,10 @@
 ![Seasons Computing logo](seasonscomputing-logo.png)
 
-# Software Construction Conventions (1.23)
+# Software Construction Conventions (1.24)
 
 - Source: [CONVENTIONS.md](CONVENTIONS.md)
-- Version: 1.23
-- Published: 2026 December 3rd
+- Version: 1.24
+- Published: 2026 December 5th
 - Author: Ted V. Kremer
 
 **MANDATORY: THIS FILE MAY NOT BE EDITED BY ANY AI AGENT WITHOUT PRIOR AUTHORIZATION**
@@ -1576,11 +1576,13 @@ Routes.sheet('/documents', DocumentsDialog)
 
 ```text
 source/tests/
-  cases/                      <- test files: {subject}-test.ts
+  cases/                      <- test files: {subject}-test.ts; browser scenarios: {surface}-ui-test.ts
   fixtures/
     samples.ts                <- barrel export for all fixtures
     {abstraction}-samples.ts  <- named constants producing valid domain objects
     fixtures-test.ts          <- fixture integrity checks
+    memory-backend.ts         <- in-memory Supabase: REST tables and auth, seeded from samples
+    ui-harness.ts             <- serves an application to Chromium over the memory backend
 ```
 
 - Test files live in `source/tests/cases/`, named `{subject}-test.ts`, where the subject is what the
@@ -1589,6 +1591,15 @@ source/tests/
 - `fixtures-test.ts` — validates fixture integrity: Id format, required fields, association linkage. If a fixture fails here the domain types have drifted.
 - Tests exercise the public contract of each layer, not implementation details.
 - Each abstraction's adapter must have a round-trip test: `toAbstraction(fromAbstraction(obj))` round-trips cleanly.
+- **Browser scenarios** drive an application in Chromium through `ui-harness.ts`. A scenario file is
+  `{surface}-ui-test.ts`, named for the surface it drives. The harness serves the application's
+  source through Vite with a test environment, routes its Supabase calls to `memory-backend.ts`, and
+  signs in there; a scenario needs no stage, network, or secrets.
+- **Scenarios always run** under `deno task test`; none is opt-in.
+- **Scenarios assert behavior, never paint:** what a user perceives and does, through roles and
+  accessible names: shown, enabled, open, selected, on top. A scenario never reads a computed color,
+  border, shadow, or opacity.
+- Tests that fake the backend use `memory-backend.ts`; none builds its own.
 
 ## 19. DevOps and Guards
 
@@ -1631,6 +1642,7 @@ Each published version supersedes the one before it. Versions below 1.0 were nev
 
 | Version | Published           | Change                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | ------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.24    | 2026 December 5th   | §18: browser scenarios. A scenario file is `cases/{surface}-ui-test.ts`; it drives an application in Chromium through `fixtures/ui-harness.ts`, which serves source through Vite and routes Supabase to `fixtures/memory-backend.ts`, with no stage, network, or secrets. Scenarios always run under `deno task test` and assert behavior, never paint. Tests that fake the backend share `memory-backend.ts`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | 1.23    | 2026 December 3rd   | §16.3: state is chosen by lifetime; server data a session reads whole, such as catalogs, is a reactive store module served by the session coordinator, and the query state module is withdrawn. §16.4: session services (`SessionServiceContract`), initialized before the session is ready and cleared with it.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | 1.22    | 2026 November 28th  | §10.8: the shared level operations name `update`, as `RegistryCatalogContract` does, not rename.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | 1.21    | 2026 November 27th  | §10.8: an address is a Registry path (`registry-grammar.ts`), whose segment may carry both its id and its name (`id:{id}:{name}`); the id form is canonical and matching compares canonical forms; a reference is stored in id or verbose form, never as a name path; `toDocumentId` replaces `DocumentAddresses.id`; each level's contract extends `RegistryCatalogContract`; a level fixed in code is a `RegistryDeclaration`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
