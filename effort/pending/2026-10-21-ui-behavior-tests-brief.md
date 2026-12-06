@@ -68,17 +68,22 @@ and the Helm's menus.
 5. **No component-test layer for now.** The pyramid's middle layer, rendering one control over a DOM
    shim, is not built: a local browser over the fake backend is fast enough to cover prompts,
    banners, and field errors in the real page.
-6. **CONVENTIONS §18 is amended** (governance: the CA's authorization, a separate commit): where
-   scenario files live, the harness and fake backend, always run, behavior only.
+6. **Scenarios live with the other tests.** A scenario file is `source/tests/cases/{surface}-ui-test.ts`:
+   its subject is the surface it drives, and `-ui-test` marks it a browser scenario. The fake
+   backend (`memory-backend.ts`) and the harness (`ui-harness.ts`) live in `source/tests/fixtures/`,
+   the shared test support the API tests already import from. No new folder; `deno task test`'s
+   glob already finds the scenarios. _[AI Architect, delegated by the CA.]_
+7. **CONVENTIONS §18 is amended** (governance: the CA's authorization, a separate commit): Decision
+   6's layout, the harness and fake backend, always run, behavior only.
 
 ## Production scope
 
 Operating mode: **Foundation**: test tooling, DevOps structure, and CONVENTIONS §18. In order:
 
-1. **CONVENTIONS §18,** per Decision 6. The AI Architect drafts it; the CA reads and authorizes.
+1. **CONVENTIONS §18,** per Decision 7. The AI Architect drafts it; the CA reads and authorizes.
 2. **The fake backend** in `source/tests/fixtures/`, and the five API tests moved onto it.
-3. **The harness,** and `bootstrap-lifecycle-test.ts` rebased onto it as the first scenario, its
-   paint assertions dropped.
+3. **The harness,** and `bootstrap-lifecycle-test.ts` rebased onto it as the first scenario,
+   renamed to the `-ui-test` form, its paint assertions dropped.
 4. **First scenarios:**
    - the discard prompt, the feedback banner, and New, Save, and Delete in `Manager`, which every
      copied manager inherits
@@ -88,9 +93,7 @@ Operating mode: **Foundation**: test tooling, DevOps structure, and CONVENTIONS 
 
 ## Open
 
-1. **Where scenario files live,** `source/tests/ux/` or beside the cases, is settled in the §18
-   draft.
-2. **The time a run adds** is measured on the first scenarios; if `deno task test` grows slow, the
+1. **The time a run adds** is measured on the first scenarios; if `deno task test` grows slow, the
    browser scenarios share one server and one browser per run.
 
 ## Design history
@@ -102,6 +105,8 @@ Operating mode: **Foundation**: test tooling, DevOps structure, and CONVENTIONS 
 - **Opt-in, then always.** `bootstrap-lifecycle-test.ts` was opt-in and never passed. The Look and
   Feel pass recorded it unrun (`effort/completed/2026-11/2026-11-15-look-and-feel-pass-brief.md`);
   on 2026-12-05 three repairs in a row each uncovered the next stale assertion.
+- **A `tests/ux/` folder, then `cases/`.** A folder of its own for scenarios and their harness was
+  weighed; §18 would have had to describe it as a third kind of thing beside cases and fixtures.
 - **Component tests, then none.** The draft's pyramid had a component layer over a DOM shim. A local
   browser makes it unnecessary for now.
 
