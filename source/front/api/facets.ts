@@ -18,6 +18,8 @@ FacetLevels    Registry levels bound to one snapshot.
 ├ bucket       Curated bucket operations.
 ├ facet        Curated facet operations.
 ├ label        Current label of a stored reference, or its saved label when retired.
+├ lineage      Labels of a reference's lineage, namespace to facet.
+├ order        Sort references in catalog order.
 └ includes     Match facet references by identity.
 Facets         Facet catalog provider.
 ├ nameError    Validate a bucket or facet name.
@@ -53,6 +55,8 @@ export type FacetLevels = {
   bucket: CuratedLevel
   facet: CuratedLevel
   label: (path: string) => string
+  lineage: (path: string) => readonly string[]
+  order: (paths: readonly string[]) => string[]
   includes: (paths: readonly string[], path: string) => boolean
 }
 
@@ -161,6 +165,8 @@ export class Facets {
         }
       },
       label: path => snapshot.label(path),
+      lineage: path => snapshot.lineage(path),
+      order: paths => snapshot.order(paths),
       includes: (paths, path) => {
         const identity = canonical(path)
         return identity !== undefined && paths.some(candidate => canonical(candidate) === identity)
@@ -199,6 +205,7 @@ class CatalogSnapshot {
   readonly #paths: readonly RegistryPath[]
   readonly #nodes = new Map<Id, CatalogNode>()
   readonly #children = new Map<Id | void, Map<string, CatalogNode>>()
+  readonly #rank = new Map<Id, number>()
   readonly #save: (paths: readonly RegistryPath[]) => Promise<When>
 
   /** Parse the record once and index its namespace, bucket, and facet identities. */
@@ -210,6 +217,7 @@ class CatalogSnapshot {
       this.#index(build(path.slice(0, 2)), 2)
       if (path.length === 3) this.#index(path, 3)
     }
+    this.#walk(1, undefined)
   }
 
   /** Require the id at the requested level. */
@@ -255,11 +263,24 @@ class CatalogSnapshot {
   /** The node's current label; a retired reference keeps the label it was saved with. */
   label(reference: string): string {
     const path = parseReference(reference)
-    const last = path?.at(-1)
-    if (!path || !isVerbose(last)) return reference
-    const node = this.#nodes.get(last.id)
-    if (node && Registry.canonical(node.pathSegments) === Registry.canonical(path)) return node.name
-    return last.name
+    return path ? this.#label(path, reference) : reference
+  }
+
+  /** The labels of a reference's lineage, from its namespace to the reference itself. */
+  lineage(reference: string): readonly string[] {
+    const path = parseReference(reference)
+    if (!path) return [reference]
+    return path.map((_, index) => this.#label(build(path.slice(0, index + 1)), reference))
+  }
+
+  /** Sort references in catalog order; one no longer in the catalog follows, as given. */
+  order(references: readonly string[]): string[] {
+    const rank = (reference: string): number => {
+      const path = parseReference(reference)
+      const node = path ? this.#current(path) : undefined
+      return node ? this.#rank.get(node.id) ?? Number.MAX_SAFE_INTEGER : Number.MAX_SAFE_INTEGER
+    }
+    return [...references].sort((a, b) => rank(a) - rank(b))
   }
 
   /** Create a child without reusing an id from another lineage. */
@@ -300,6 +321,29 @@ class CatalogSnapshot {
       if (!next.some(path => under(path, 2, Registry.canonical(parent)))) next.push(parent)
     }
     return { id, deletedAt: await this.#save(next) }
+  }
+
+  /** Rank every node in the order the levels list them. */
+  #walk(depth: number, parent: Id | void): void {
+    for (const node of this.children(depth, parent)) {
+      this.#rank.set(node.id, this.#rank.size)
+      if (depth < 3) this.#walk(depth + 1, node.id)
+    }
+  }
+
+  /** The indexed node the path still names, if any. */
+  #current(path: RegistryPath): CatalogNode | undefined {
+    const last = path.at(-1)
+    const node = isVerbose(last) ? this.#nodes.get(last.id) : undefined
+    return node && Registry.canonical(node.pathSegments) === Registry.canonical(path)
+      ? node
+      : undefined
+  }
+
+  /** The node's current label, else the label the path was saved with. */
+  #label(path: RegistryPath, fallback: string): string {
+    const last = path.at(-1)
+    return this.#current(path)?.name ?? (isVerbose(last) ? last.name : fallback)
   }
 
   /** Index one verbose node, allowing repeated parent prefixes. */

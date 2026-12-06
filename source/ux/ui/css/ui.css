@@ -568,7 +568,7 @@
 }
 
 [data-ui='multi-select-item']:not([data-disabled]):hover,
-[data-ui='multi-select-item'][data-highlighted] {
+[data-ui='multi-select-item'][data-highlighted]:focus-visible {
   background: var(--sa-multi-select-item-bg-hover);
   color: var(--sa-text-primary);
 }
@@ -586,7 +586,7 @@
 }
 
 [data-ui='multi-select-item'][data-selected]:not([data-disabled]):hover,
-[data-ui='multi-select-item'][data-selected][data-highlighted] {
+[data-ui='multi-select-item'][data-selected][data-highlighted]:focus-visible {
   background: color-mix(in oklch, var(--sa-bg-selected) 76%, var(--sa-color-primary) 24%);
 }
 

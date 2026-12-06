@@ -23,7 +23,7 @@ import type { DrillContract, DrillPanelContext } from '@ux/shell/panel/drill-con
 import { PanelEmpty, PanelEmptyFrame } from '@ux/shell/panel/panel-empty.tsx'
 import { copyDraft, isDraftChanged } from '@ux/shell/workbench/workbench-draft.ts'
 import { UiActionButton, UiBadge, UiConfirmDialog, UiFieldset, UiLayout } from '@ux/ui'
-import type { UiComponent } from '@ux/ui'
+import type { UiBadgeColor, UiComponent } from '@ux/ui'
 import { DrillLevelTable } from './drill-level-table.tsx'
 import type { DrillLevel } from './drill-navigator.tsx'
 import { FacetNavigatorLevels } from './facet-navigator-levels.ts'
@@ -35,6 +35,19 @@ export type FacetsEditorProps = {
   onChange: (facets: readonly string[]) => void
   drill: DrillContract
 }
+
+/** Each fixed namespace's badge colour. */
+const NAMESPACE_COLOR: Readonly<Record<string, UiBadgeColor>> = {
+  Work: 'yellow',
+  Target: 'blue',
+  Site: 'green',
+  Activity: 'cyan',
+  Equipment: 'purple',
+  Material: 'orange'
+}
+
+/** A badge names its bucket and facet; its colour names its namespace. */
+const badgeLabel = (path: string): string => FacetsState.lineage(path).slice(1).join(' / ')
 
 /** Facet badges with confirmed removal and an isolated catalog picker draft. */
 export const FacetsEditor = (props: FacetsEditorProps): UiComponent => {
@@ -73,12 +86,14 @@ export const FacetsEditor = (props: FacetsEditorProps): UiComponent => {
             </PanelEmpty>
           }
         >
-          <For each={props.facets()}>
+          <For each={FacetsState.order(props.facets())}>
             {path => (
               <UiBadge
+                variant='color'
+                color={NAMESPACE_COLOR[FacetsState.lineage(path)[0] ?? ''] ?? 'gray'}
                 role='button'
                 tabindex={0}
-                aria-label={`Remove ${FacetsState.label(path)}`}
+                aria-label={`Remove ${badgeLabel(path)}`}
                 onClick={() => setRemove(path)}
                 onKeyDown={event => {
                   if (event.key !== 'Enter' && event.key !== ' ') return
@@ -86,7 +101,7 @@ export const FacetsEditor = (props: FacetsEditorProps): UiComponent => {
                   setRemove(path)
                 }}
               >
-                {FacetsState.label(path)}
+                {badgeLabel(path)}
               </UiBadge>
             )}
           </For>
@@ -96,7 +111,7 @@ export const FacetsEditor = (props: FacetsEditorProps): UiComponent => {
         {path => (
           <UiConfirmDialog
             title='Remove facet?'
-            message={`Remove ${FacetsState.label(path())}?`}
+            message={`Remove ${badgeLabel(path())}?`}
             action={{ label: 'Remove' }}
             onCancel={() => setRemove(undefined)}
             onConfirm={() => {

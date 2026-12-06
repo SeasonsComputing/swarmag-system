@@ -1,7 +1,9 @@
 # Facets Editor & Facet Manager — Brief
 
-**Dispatched 2026-12-04 for ACE review; four amendments follow it.** Drafted 2026-12-03 and rewritten 2026-12-04 from CA + AI Architect
-sessions, after an ACE review of the earlier draft. An M-7 feature, built before the Workflow
+**Closed 2026-12-05: shipped through item 54 in `c5eaf8d` and items 55–56 with the closing commit,
+verified by the CA on screen.** Item 27's trailing caption slot is backlog B-56; nothing else is
+deferred. Dispatched 2026-12-04 for ACE review; five amendments follow it. Drafted 2026-12-03 and
+rewritten 2026-12-04 from CA + AI Architect sessions, after an ACE review of the earlier draft. An M-7 feature, built before the Workflow
 Template Builder (`2026-11-15-workflow-builder-brief.md`), whose Workflow Manager edits facets with
 it. Feature mode, in `front/app/shell/retrieval/` and `front/app-admin/`. Depends on the facets
 brief (`effort/completed/2026-10/2026-10-06-facets-workflow-seeding-brief.md`): `Facets`,
@@ -319,7 +321,7 @@ The production works; these departures from its siblings are repaired.
 26. **Retiring a facet leaves an unrelated open draft alone;** only retiring the facet being edited
     closes its form.
 27. **The naming hint's placement on the caption line is interim.** It stays as built until
-    `UiField` offers a trailing caption slot.
+    `UiField` offers a trailing caption slot. _[Backlog B-56.]_
 28. **Table rows have a tone of their own.** `--sa-table-bg-row` no longer points at
     `--sa-card-tonal-light-bg`, so a table on a light tonal surface (the picker, Notes, Labels, and
     Sites in a Step's main) stands apart from it, and tables on dark tonal surfaces and cards keep
@@ -429,5 +431,17 @@ The AA made these changes directly; ACE does not produce them.
 54. **The style guide shows these states.** Its multi-selects are a two-by-two with a fourth,
     disabled specimen, and its scrolling table's item rows are interactive: hover shows item 53's
     tint and activating a row selects it.
+55. **A multi-select option is lit by hover or visible focus, not by Kobalte's highlight alone.**
+    Kobalte keeps a clicked option focused and highlighted, so after a click its cue stayed when the
+    pointer left. The highlight rules take `:focus-visible`, as `button`, `action-button`, and
+    `input` do; the single-select's popover items keep `data-highlighted`. Foundation mode
+    (`ux/ui`), for this item.
+56. **A badge reads "Bucket / Facet", coloured by its namespace, in catalog order.** A facet's name
+    is unique only among its siblings, so the bucket names it; the colour carries the namespace the
+    label leaves out: Work cyan, Target orange, Site green, Activity purple, Equipment blue,
+    Material yellow. Red and gray keep their meanings. The FacetsEditor holds the colour map; the
+    catalog gives `lineage(path)`, the current labels from namespace to facet, and `order(paths)`,
+    the order the picker lists them in, with a path no longer in the catalog following as given.
+    `FacetLevels` and `FacetsState` gain both reads.
 
 _End of Brief_

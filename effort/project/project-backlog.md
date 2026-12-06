@@ -194,6 +194,19 @@ The rename touches each control and its callers.
 
 **Picking this up:** with the next change to either control.
 
+### B-56 · `UiField` has no trailing caption slot
+
+**Observed:** 2026-12-05 · low
+
+The Facet Manager shows Name's naming rule on the caption line, right-justified, in the UI font at
+its compact size. With no slot for it, `facet-manager.tsx` positions a `facet-name-hint` element
+over the field, and `facet-manager.css` places it. The Facets Editor & Facet Manager brief
+(`effort/completed/2026-12/2026-12-03-facets-editor-manager-brief.md`, item 27) keeps that placement
+as interim until `UiField` offers a trailing caption slot; the hint then moves into it and the two
+rules go.
+
+**Picking this up:** with the next `UiField` change.
+
 ## Auth
 
 ### B-7 · A stale session survives genesis and is not ejected

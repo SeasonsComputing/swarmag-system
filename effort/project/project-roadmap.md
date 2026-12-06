@@ -310,8 +310,12 @@ across templates and jobs is `effort/discovery/2026-11-20-workflows-jobs-brief.m
 
 **Features:**
 
-- **Facets Editor & Facet Manager** — active, `effort/active/2026-12-03-facets-editor-manager-brief.md`.
-  Depends on the facets brief; built first, since the Workflow Manager edits facets with it.
+- **Facets Editor & Facet Manager** — closed 2026-12-05, `c5eaf8d`,
+  `effort/completed/2026-12/2026-12-03-facets-editor-manager-brief.md`: the FacetsEditor, badges in
+  a list frame with Add Facet opening a drill picker over the facet navigator's levels; the Facet
+  Manager on the Library toolbar, editing namespaces, buckets, and facets; `PanelEmpty` and
+  `PanelEmptyFrame`; `UiLayout`'s wrap point; a disabled `UiMultiSelect`; per-theme table row tone
+  and hover. Its interim naming hint is B-56.
 - **Workflow Template Builder** — active, `effort/active/2026-11-15-workflow-builder-brief.md`.
   Depends on the enablers and on the Facets Editor & Facet Manager.
 

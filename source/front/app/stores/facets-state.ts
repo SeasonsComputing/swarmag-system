@@ -18,6 +18,8 @@ FacetsStateContract  Extends SessionServiceContract.
 ├ buckets            List buckets in a namespace.
 ├ facets             List facets in a bucket.
 ├ label              Prefer the current label and retain retired labels.
+├ lineage            Labels of a path's lineage, namespace to facet.
+├ order              Sort paths in catalog order.
 ├ includes           Compare canonical facet identities.
 ├ createBucket       Create an empty bucket.
 ├ createFacet        Create a facet within a bucket.
@@ -44,6 +46,8 @@ export interface FacetsStateContract extends SessionServiceContract {
   buckets: (namespace: Id) => readonly FacetEntry[]
   facets: (bucket: Id) => readonly FacetEntry[]
   label: (path: string) => string
+  lineage: (path: string) => readonly string[]
+  order: (paths: readonly string[]) => string[]
   includes: (paths: readonly string[], path: string) => boolean
   createBucket: (namespace: Id, name: string, id?: Id) => Promise<void>
   createFacet: (bucket: Id, name: string, id?: Id) => Promise<void>
@@ -81,6 +85,12 @@ const facetsIn = (bucket: Id): readonly FacetEntry[] =>
 /** Prefer the current label and retain retired labels. */
 const labelOf = (path: string): string => facetsStore.levels?.label(path) ?? path
 
+/** Labels of a path's lineage, from its namespace to the path itself. */
+const lineageOf = (path: string): readonly string[] => facetsStore.levels?.lineage(path) ?? [path]
+
+/** Sort paths in catalog order; one no longer in the catalog follows, as given. */
+const orderOf = (paths: readonly string[]): string[] => facetsStore.levels?.order(paths) ?? [...paths]
+
 /** Compare facet identities independently of their display names. */
 const includesFacet = (paths: readonly string[], path: string): boolean =>
   facetsStore.levels?.includes(paths, path) ?? false
@@ -115,6 +125,8 @@ export const FacetsState: FacetsStateContract = {
   buckets: bucketsIn,
   facets: facetsIn,
   label: labelOf,
+  lineage: lineageOf,
+  order: orderOf,
   includes: includesFacet,
   createBucket,
   createFacet,
