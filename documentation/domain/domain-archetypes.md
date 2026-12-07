@@ -183,6 +183,7 @@ export type SelectQuestionType = (typeof SELECT_QUESTION_TYPES)[number]
 
 /** Common shape shared by all question constituents. */
 export type BaseQuestion = Instantiable & {
+  notes: CompositionMany<Note>
   type: QuestionType
   prompt: string
   helpText?: string

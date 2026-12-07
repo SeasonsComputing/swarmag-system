@@ -499,6 +499,12 @@ Purpose: **Common shape shared by all Question constituents**
 
 Type: **Instantiable**
 
+Attributes: **Relations**
+
+| **Attribute** | **Relation**    | **Abstraction** |
+| ------------- | --------------- | --------------- |
+| `notes`       | CompositionMany | Note            |
+
 Attributes: **State**
 
 | **Attribute** | **Type**     |

@@ -2,14 +2,11 @@
 
 **Active, not dispatched.** Drafted 2026-11-15 and revised 2026-12-07 from CA + AI Architect
 exploration sessions. The M-7 feature. Foundation mode: the Builder is a feature in
-`front/app-admin/jobs/workflows/`, and it needs two domain additions and two junction reads. Depends
-on the Workflow Domain brief (`effort/completed/2026-11/2026-11-15-workflow-domain-brief.md`) and
-the Dashboard Feature brief (`effort/completed/2026-11/2026-11-15-dashboard-feature-brief.md`). The
-spec is the mockup canvas [Workflow Builder
-Mockup](https://claude.ai/artifact/UWyqKXwh5xZ35esEA4ao6G): the MainReadOnly board for the Builder,
-the TaskLibraryCurrent and QuestionLibraryCurrent boards for the libraries. The CA tunes the look on
-screen; the boards fix structure and behavior. Where a board and this brief differ, the brief
-governs.
+`front/app-admin/jobs/workflows/`, and it needs three domain additions and two junction reads.
+Depends on the Workflow Domain brief
+(`effort/completed/2026-11/2026-11-15-workflow-domain-brief.md`) and the Dashboard Feature brief
+(`effort/completed/2026-11/2026-11-15-dashboard-feature-brief.md`). This brief is the spec. The CA
+tunes the look on screen. Produced in four stages (Production scope).
 
 ## The model
 
@@ -26,6 +23,21 @@ governs.
 ## Target design
 
 ### Domain and contracts
+
+**Question notes.** A Question carries notes, as a Task and a Workflow do: its author's notes,
+apart from `helpText`, which is for the crew.
+
+```ts
+export type BaseQuestion = Instantiable & {
+  notes: CompositionMany<Note>
+  type: QuestionType
+  prompt: string
+  helpText?: string
+  required?: boolean
+}
+```
+
+`questions` gains `notes JSONB NOT NULL DEFAULT '[]'` with its array check, as `tasks` has it.
 
 **Task facets.** A Task carries facets, as a Workflow does:
 
@@ -56,8 +68,10 @@ export type PhotoQuestion = BaseQuestion & {
 export type Question = InternalQuestion | ScalarQuestion | PhotoQuestion | SelectQuestion
 ```
 
-The `questions` type check admits `photo`. A required photo Answer has a `photo` attachment at
-`notes[0].attachments[0]`.
+The `questions` type check admits `photo`. Domain validation checks shape: a `photo` Answer has no
+`value`, and an attachment at `notes[0].attachments[0]`, if present, is of kind `photo`. Content
+sufficiency belongs to the editing surface: the Runner (M-9) holds a required photo Question until
+its photo is attached, as it holds a `requiresNote` option until its Note exists.
 
 **Junction counts.** A junction is one relation, read from either end. One maker builds one client
 per junction table: the owner end reads and changes membership; the partner end reads.
@@ -251,27 +265,54 @@ workflow.remove(task)
 
 ## Production scope
 
-Paths are under `source/` unless rooted.
+Paths are under `source/`. ACE scopes the whole effort once and produces it in four stages, in
+order. Each stage is produced on the CA's Proceed; the CA runs its checks, reviews, and commits it
+before the next.
 
-| Files                                                 | Work                                                        |
-| ----------------------------------------------------- | ----------------------------------------------------------- |
-| `domain/` workflow abstraction, adapter, validator    | Task facets; the `photo` Question type                      |
-| `supabase/functions/_shared/domain/schema/schema.sql` | `tasks.facets`; the `questions` type check                  |
-| `core/std/api-contracts.ts`                           | `partnerCount`, `ownerCount`                                |
-| `core/cli/make-supabase-client.ts`                    | the two counts in the junction maker                        |
-| `ux/shell/panel/panel-detail.tsx`                     | `PanelDetail`                                               |
-| `ux/ui/components/ui-collection-cursor.tsx`           | the read-only look                                          |
-| `front/app/shell/notes/notes-editor.tsx`              | `readOnly`                                                  |
-| `front/app/shell/retrieval/facets-editor.tsx`         | `readOnly`                                                  |
-| `front/app-admin/`                                    | regroup as architecture-front §2 draws it                   |
-| `front/app-admin/jobs/workflows/*`                    | the Builder, the Workflow Manager, the Builder's API        |
-| `front/app-admin/jobs/{tasks,questions}/*`            | the Task and Question Managers                              |
-| `front/app-admin/app.tsx`                             | the Builder route; `/tasks` and `/questions`                |
-| `front/app-admin/dashboard-admin.json`                | the Admin Helm groups                                       |
-| `front/app-admin/documents/library/*`                 | `LibraryDialog` without the catalog launchers               |
-| `tests/cases/…`                                       | Task facets, photo Answers, counts; stacks, clone, versions |
+### Stage 1 — Domain and contracts
 
-The schema is changed in `schema.sql`; the CA runs genesis on stage.
+| Files                                              | Work                                                          |
+| -------------------------------------------------- | ------------------------------------------------------------- |
+| `domain/` workflow abstraction, adapter, validator | Question notes; Task facets; the `photo` Question type        |
+| `domain/schema/schema.sql`                         | `questions.notes`; `tasks.facets`; the `questions` type check |
+| `core/std/api-contracts.ts`                        | `partnerCount`, `ownerCount`                                  |
+| `core/cli/make-supabase-client.ts`                 | the two counts in the junction maker                          |
+| `tests/cases/…`                                    | Question notes, Task facets, photo Answers, junction counts   |
+
+The schema is changed in its canonical source, `domain/schema/schema.sql`; `edge-sync` copies it to
+the edge functions. The CA runs genesis on stage.
+
+### Stage 2 — Read-only controls
+
+| Files                                         | Work                         |
+| --------------------------------------------- | ---------------------------- |
+| `ux/shell/panel/panel-detail.tsx`             | `PanelDetail`                |
+| `ux/ui/components/ui-collection-cursor.tsx`   | `readOnly` and its look      |
+| `front/app/shell/notes/notes-editor.tsx`      | `readOnly`                   |
+| `front/app/shell/retrieval/facets-editor.tsx` | `readOnly`                   |
+| `front/app-style-guide/*`                     | a read-only specimen of each |
+
+### Stage 3 — Admin regroup and Helm
+
+| Files                                  | Work                                                      |
+| -------------------------------------- | --------------------------------------------------------- |
+| `front/app-admin/`                     | regroup as architecture-front §2 draws it; imports follow |
+| `front/app-admin/app.tsx`              | `/tasks` and `/questions` routes                          |
+| `front/app-admin/dashboard-admin.json` | the Admin Helm groups                                     |
+| `front/app-admin/documents/library/*`  | `LibraryDialog` without the catalog launchers             |
+
+The Helm gains entries only for Managers that exist; stage 4 adds Workflows, Tasks, and Questions
+with their Managers.
+
+### Stage 4 — The Builder
+
+| Files                                      | Work                                                 |
+| ------------------------------------------ | ---------------------------------------------------- |
+| `front/app-admin/jobs/workflows/*`         | the Builder, the Workflow Manager, the Builder's API |
+| `front/app-admin/jobs/{tasks,questions}/*` | the Task and Question Managers                       |
+| `front/app-admin/app.tsx`                  | the Builder route; `/tasks` and `/questions`         |
+| `front/app-admin/dashboard-admin.json`     | Workflows in Jobs; Tasks and Questions in Catalog    |
+| `tests/cases/…`                            | the Builder's API: stacks, clone, versions           |
 
 Out of scope:
 
@@ -284,14 +325,31 @@ Escalate any change outside this scope.
 
 ## Acceptance
 
-- A Task stores and returns facets; a Workflow's are unchanged.
-- A `photo` Question validates; a required photo Answer validates only with a `photo` attachment at
-  `notes[0].attachments[0]`.
+**Stage 1**
+
+- A Question and a Task store and return notes; a Task stores and returns facets; a Workflow is
+  unchanged.
+- A `photo` Question validates. A `photo` Answer has no `value`; an attachment at
+  `notes[0].attachments[0]`, if present, is of kind `photo`.
 - `partnerCount` and `ownerCount` return the counts from either end of `TaskQuestions` and
   `WorkflowTasks`, and fetch no rows.
-- The Admin Helm shows the groups as specified; each command opens what it names.
-- Library browses documents and has no catalog launchers.
+- The CA runs genesis on stage.
+
+**Stage 2**
+
+- `PanelDetail`, read-only `NotesEditor` and `FacetsEditor`, and the cursor's `readOnly` show as
+  specified in the style guide; their existing callers are unchanged.
+
+**Stage 3**
+
 - `app-admin/` is grouped as architecture-front §2 draws it; every route still opens.
+- The Admin Helm shows the Customers, Catalog, and Administration groups and Background Tasks;
+  each command opens what it names.
+- Library browses documents and has no catalog launchers.
+
+**Stage 4**
+
+- Jobs holds Workflows; Catalog holds Tasks and Questions; each opens what it names.
 - Workflows opens the Builder on this device's last session, or on a new Workflow.
 - New Workflow starts a Workflow at `1.0`.
 - The Workflow card is expanded; a Task card is expanded only while it or one of its Questions is
@@ -299,8 +357,6 @@ Escalate any change outside this scope.
 - + Task shows only while the Workflow is selected; + Question only on the selected Task.
 - Tasks and Questions are added from their libraries, moved, and removed; each change persists at
   once.
-- `PanelDetail`, read-only `NotesEditor` and `FacetsEditor`, and the cursor's read-only look show
-  as specified; their existing callers are unchanged.
 - The info panel shows the selected item read-only as specified, with the shared notice when
   `ownerCount` is above one, and Edit launches its Manager; the Manager edits, clones, and saves,
   and asks before leaving a changed Draft.
@@ -311,9 +367,9 @@ Escalate any change outside this scope.
   follows the body. This accepts `ShellFrame` and the Builder's route stack from the Dashboard
   Feature brief.
 - Exit navigates to `/`.
-- The CA runs genesis on stage and verifies on screen in Admin.
 
-Run `deno task check`, `deno task fmt:check`, the permitted unit suite, and STYLE_AUDIT.
+**Every stage:** the CA verifies on screen in Admin where the stage shows there. Run
+`deno task check`, `deno task fmt:check`, the permitted unit suite, and STYLE_AUDIT.
 
 ## Open
 
