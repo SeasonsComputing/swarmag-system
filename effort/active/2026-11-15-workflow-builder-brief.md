@@ -1,6 +1,6 @@
 # Workflow Template Builder — Brief
 
-**Active, dispatched 2026-12-07; three amendments follow Open.** Drafted 2026-11-15 and revised
+**Active, dispatched 2026-12-07; four amendments follow Open.** Drafted 2026-11-15 and revised
 2026-12-07 from CA + AI Architect exploration sessions. The M-7 feature. Foundation mode: the
 Builder is a feature in `front/app-admin/jobs/workflows/`, and it needs three domain additions and
 two junction reads. Depends on the Workflow Domain brief
@@ -192,6 +192,8 @@ record's Manager to edit it.
 - **Read-only props are a union.** In read-only mode an editor takes its data only, with no
   `onChange`, `drill`, or `attach`. `UiCollectionCursor` declares `readOnly` the same way, and
   offers no New or Delete. Existing callers are unchanged.
+
+_[Superseded by the amendment "Stage 2 review", item 4: the editors draw their own fieldsets.]_
 
 ```tsx
 <PanelForm variant='tonal-light' header={…}>
@@ -432,6 +434,24 @@ After the CA's stage 1 review asked whether genesis could produce the photo rule
 4. **Stage 1 review, repaired before commit.** `isAnswer` loses its photo case.
    `ApiJunctionContract`'s header and doc comment state owner-side membership with counts from
    either end, and the interface declares the counts in the order the header lists them.
+
+## Amendment — 2026-12-07 — Stage 2 review
+
+Repaired before stage 2 is committed.
+
+1. **Read-only Notes reuse the Attachments tab.** `AttachmentList` gains `readOnly`: its rows, with
+   kind icon, name, and size, open as they do now, with no rename, removal, or add. `NotesDisplay`
+   renders a Note's attachments through it and keeps no opening code of its own. Stage 2's scope
+   gains `front/app/shell/notes/attachment-list.tsx`.
+2. **`PanelDetail` does not format.** It renders what the caller passes; a boolean is not turned
+   into text. Callers pass display text, such as "Yes".
+3. **The read-only cursor looks like the existing cursor** (the style guide's `UiCollectionCursor`
+   specimens). Read-only only removes New and Delete; the `data-ui-read-only` nav rule leaves
+   `ui.css`. `NotesDisplay` sits in a framed `UiFieldset` with the legend "Notes", as the specimens
+   do, and renders each Note as `PanelDetail`s: Created, Note (long text), and Attachments, through
+   `AttachmentList` read-only (item 1).
+4. **For stage 4:** `FacetsEditor` and read-only `NotesEditor` draw their own fieldsets; a caller
+   does not wrap them in another.
 
 ## Records
 
