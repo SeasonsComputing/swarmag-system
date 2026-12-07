@@ -429,6 +429,9 @@ After the CA's stage 1 review asked whether genesis could produce the photo rule
 2. **The Runner's capture is the seam (M-9).** It creates `notes[0]` with a `photo` attachment and
    holds a required photo Question until that photo exists.
 3. **Stage 1 acceptance:** a `photo` Question validates, and a photo Answer validates as any Answer.
+4. **Stage 1 review, repaired before commit.** `isAnswer` loses its photo case.
+   `ApiJunctionContract`'s header and doc comment state owner-side membership with counts from
+   either end, and the interface declares the counts in the order the header lists them.
 
 ## Records
 
