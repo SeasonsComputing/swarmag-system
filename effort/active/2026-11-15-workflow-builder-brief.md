@@ -1,9 +1,9 @@
 # Workflow Template Builder — Brief
 
-**Active, not dispatched.** Drafted 2026-11-15 and revised 2026-12-07 from CA + AI Architect
-exploration sessions. The M-7 feature. Foundation mode: the Builder is a feature in
-`front/app-admin/jobs/workflows/`, and it needs three domain additions and two junction reads.
-Depends on the Workflow Domain brief
+**Active, dispatched 2026-12-07; one amendment, "Clone belongs to jobs", follows Open.** Drafted
+2026-11-15 and revised 2026-12-07 from CA + AI Architect exploration sessions. The M-7 feature.
+Foundation mode: the Builder is a feature in `front/app-admin/jobs/workflows/`, and it needs three
+domain additions and two junction reads. Depends on the Workflow Domain brief
 (`effort/completed/2026-11/2026-11-15-workflow-domain-brief.md`) and the Dashboard Feature brief
 (`effort/completed/2026-11/2026-11-15-dashboard-feature-brief.md`). This brief is the spec. The CA
 tunes the look on screen. Produced in four stages (Production scope).
@@ -16,8 +16,9 @@ tunes the look on screen. Produced in four stages (Production scope).
   record's content is edited in its own Manager, the one place that record is edited.
 - **Edit always edits the thing.** Tasks and Questions are shared by reference; editing one changes
   it everywhere it is used.
-- **Clone is how creative work happens.** Clone creates a new item. It lives in the Managers; Job
-  Assessment and Job Plan specialize a Workflow the same way.
+- _[Superseded by the amendment "Clone belongs to jobs".]_ **Clone is how creative work happens.**
+  Clone creates a new item. It lives in the Managers; Job Assessment and Job Plan specialize a
+  Workflow the same way.
 - **Delete follows the standard soft-delete rules.** A stack shows a deleted reference as deleted.
 
 ## Target design
@@ -219,11 +220,13 @@ and the Question Manager in `jobs/questions/`. Each can be launched on its own, 
 the Customer Manager; the Builder hosts each locally in a `sheet`-sized frameless dialog with a
 `label`.
 
-- **Workflow Manager:** the Workflow's metadata (name, description, facets, notes), Clone, and
-  choosing which Workflow the Builder opens. It never edits the stack.
-- **Task Manager:** label, description, facets, notes, and Clone.
-- **Question Manager:** prompt, type, help text, required, options, notes, and Clone. `photo` is
-  one of the types.
+- _[Superseded by the amendment "Clone belongs to jobs".]_ **Workflow Manager:** the Workflow's
+  metadata (name, description, facets, notes), Clone, and choosing which Workflow the Builder opens.
+  It never edits the stack.
+- _[Superseded by the amendment "Clone belongs to jobs".]_ **Task Manager:** label, description,
+  facets, notes, and Clone.
+- _[Superseded by the amendment "Clone belongs to jobs".]_ **Question Manager:** prompt, type, help
+  text, required, options, notes, and Clone. `photo` is one of the types.
 - **As the libraries,** the Task and Question Managers are opened with `pick` labelled **Add**,
   collapsed, with Add and Cancel in the header: Add puts the chosen item in the stack at the chosen
   place; New creates one and adds it.
@@ -239,8 +242,9 @@ the Customer Manager; the Builder hosts each locally in a `sheet`-sized frameles
 
 ### Versions
 
-- The domain stores `version` as a nonempty string; `major.minor` is the Builder's reading of it,
-  a label for people. A new Workflow, and a clone, start at `1.0`.
+- _[Superseded by the amendment "Clone belongs to jobs".]_ The domain stores `version` as a nonempty
+  string; `major.minor` is the Builder's reading of it, a label for people. A new Workflow, and a
+  clone, start at `1.0`.
 - **Minor:** raised whenever anything in the open Workflow's tree is saved from the Builder: the
   Workflow, one of its Tasks or Questions through a Manager, or a stack.
 - **Major:** the Builder does not raise it.
@@ -249,9 +253,9 @@ the Customer Manager; the Builder hosts each locally in a `sheet`-sized frameles
 
 ### The Builder's API
 
-The UI uses an API for building Workflows, composed over `api` in `jobs/workflows/`. `api` gives it
-CRUD, junction access, and the junction counts; the Builder's API gives it stacks, clone, and the
-version rule.
+_[Superseded by the amendment "Clone belongs to jobs".]_ The UI uses an API for building Workflows,
+composed over `api` in `jobs/workflows/`. `api` gives it CRUD, junction access, and the junction
+counts; the Builder's API gives it stacks, clone, and the version rule.
 
 ```ts
 const workflow = await Workflows.stack(workflowId) // a stack of Tasks
@@ -312,7 +316,7 @@ with their Managers.
 | `front/app-admin/jobs/{tasks,questions}/*` | the Task and Question Managers                       |
 | `front/app-admin/app.tsx`                  | the Builder route; `/tasks` and `/questions`         |
 | `front/app-admin/dashboard-admin.json`     | Workflows in Jobs; Tasks and Questions in Catalog    |
-| `tests/cases/…`                            | the Builder's API: stacks, clone, versions           |
+| `tests/cases/…`                            | the Builder's API: stacks, versions                  |
 
 Out of scope:
 
@@ -357,9 +361,9 @@ Escalate any change outside this scope.
 - + Task shows only while the Workflow is selected; + Question only on the selected Task.
 - Tasks and Questions are added from their libraries, moved, and removed; each change persists at
   once.
-- The info panel shows the selected item read-only as specified, with the shared notice when
-  `ownerCount` is above one, and Edit launches its Manager; the Manager edits, clones, and saves,
-  and asks before leaving a changed Draft.
+- _[Superseded by the amendment "Clone belongs to jobs".]_ The info panel shows the selected item
+  read-only as specified, with the shared notice when `ownerCount` is above one, and Edit launches
+  its Manager; the Manager edits, clones, and saves, and asks before leaving a changed Draft.
 - The Workflow Manager edits metadata and chooses the open Workflow; it never edits the stack.
 - Saving raises the minor.
 - A deleted Task or Question shows as deleted.
@@ -376,19 +380,39 @@ Escalate any change outside this scope.
 1. **Lessons flowing back.** Whether a job's specialization can be promoted into the template, or
    the administrator re-authors it by hand (stories §2.9 item 4).
 
+## Amendment — 2026-12-07 — Clone belongs to jobs
+
+After ACE's review asked how deep a template clone goes.
+
+1. **Clone belongs to jobs (M-8).** A job starts from a template and specializes it: a Job
+   Workflow's modified Workflow is a clone of its basis (`domain-model.md` §2.5). That is what
+   clone means in this domain. A template copied in the Builder would carry no basis and share its
+   children, so it would not be a clone.
+2. **The Builder and its Managers have no Clone.** The Workflow, Task, and Question Managers create,
+   edit, and delete. An author who wants a variant of a shared Task builds a new Task and swaps it
+   into the stack.
+3. **Versions.** A new Workflow starts at `1.0`; the minor rule is unchanged.
+4. **The Builder's API** gives the UI stacks and the version rule. Its tests cover stacks and
+   versions.
+5. **Acceptance.** The Manager edits and saves, and asks before leaving a changed Draft.
+6. **Records.** Shared items stay shared; a variant is a new record the author builds. A job's
+   clone is a new record with its own id (M-8).
+7. **Later, if needed:** starting a new template from an existing one is a feature to layer in
+   when authors need it, with its own decision on depth.
+
 ## Records
 
 - **The Builder arranges; the Managers author and acquire.** Each record keeps one editor, and an
   edit made in its Manager reads as what it is: a change to a shared record.
-- **Edit edits the thing; Clone is the creative move.** Shared items stay shared; a variant is
-  always a new thing.
+- _[Superseded by the amendment "Clone belongs to jobs".]_ **Edit edits the thing; Clone is the
+  creative move.** Shared items stay shared; a variant is always a new thing.
 - **Managers, not Listers, for the libraries.** The library selects or creates; a Manager opened
   with a return value does both.
 - **The last session is the user's, on this device.** Shared data cannot say what one user was
   working on.
-- **A clone is a new record with its own id.** Identity is the version: an Answer's `questionId`
-  names the exact Question the crew saw, so a change of meaning made by cloning keeps history
-  coherent and variants comparable.
+- _[Superseded by the amendment "Clone belongs to jobs".]_ **A clone is a new record with its own
+  id.** Identity is the version: an Answer's `questionId` names the exact Question the crew saw, so
+  a change of meaning made by cloning keeps history coherent and variants comparable.
 - **The version is a label.** The minor follows every change a crew would see; M-9 records the
   version a job ran.
 - **The Builder's API is the feature's.** It lives with the feature and uses `api`; `api` keeps the
