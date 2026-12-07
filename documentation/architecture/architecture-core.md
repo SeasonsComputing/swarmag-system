@@ -909,6 +909,7 @@ inbox and server. Physical root configuration is owned by the per-target storage
 | Services  | Library   | `Services`        | Service                                                                                        |
 | Workflows | Library   | `Workflows`       | Workflow                                                                                       |
 | Tasks     | Library   | `Tasks`           | Task                                                                                           |
+| Questions | Library   | `Questions`       | Question                                                                                       |
 
 - **Records and the Field Binder.** An asset's or a chemical's attachments are its records: a
   seller's order, an invoice, a warranty. A document day-to-day onsite operations require (a safety

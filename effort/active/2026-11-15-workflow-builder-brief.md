@@ -1,6 +1,6 @@
 # Workflow Template Builder — Brief
 
-**Active, dispatched 2026-12-07; five amendments follow Open.** Drafted 2026-11-15 and revised
+**Active, dispatched 2026-12-07; six amendments follow Open.** Drafted 2026-11-15 and revised
 2026-12-07 from CA + AI Architect exploration sessions. The M-7 feature. Foundation mode: the
 Builder is a feature in `front/app-admin/jobs/workflows/`, and it needs three domain additions and
 two junction reads. Depends on the Workflow Domain brief
@@ -467,6 +467,15 @@ The CA's placement, before stage 3.
    Tasks, and Administration (About, Logout).
 4. **Left to right is most to least used.** Every top-level item opens a popup; a dialog opens only
    from a popup's item, never from the bar.
+
+## Amendment — 2026-12-07 — Template attachments
+
+After ACE stopped stage 4: the Managers edit Notes, and a Note's attachments need a placement.
+
+1. **Placement follows architecture-core §10.4.** Workflow, Task, and Question Notes place their
+   attachments in the `Library` namespace's fixed buckets `Workflows`, `Tasks`, and `Questions`.
+2. **Stage 4's scope gains** `front/api/attachments.ts` and its tests.
+3. **Library browsing is unchanged.** Its topics stay Chemicals, Assets, and Services.
 
 ## Records
 
