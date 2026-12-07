@@ -167,6 +167,7 @@ export const QUESTION_TYPES = [
   'text',
   'number',
   'boolean',
+  'photo',
   'single-select',
   'multi-select'
 ] as const
@@ -198,6 +199,11 @@ export type ScalarQuestion = BaseQuestion & {
   type: ScalarQuestionType
 }
 
+/** Photo capture question variant; its answer is the first Note's first attachment. */
+export type PhotoQuestion = BaseQuestion & {
+  type: 'photo'
+}
+
 /** Selectable option metadata. */
 export type SelectOption = {
   value: string
@@ -212,7 +218,7 @@ export type SelectQuestion = BaseQuestion & {
 }
 
 /** Discriminated union of all question variants. */
-export type Question = InternalQuestion | ScalarQuestion | SelectQuestion
+export type Question = InternalQuestion | ScalarQuestion | PhotoQuestion | SelectQuestion
 ```
 
 ### 3.8 Association and Composition Relations

@@ -489,6 +489,7 @@ Type: **const-enum**
 | `text`          |
 | `number`        |
 | `boolean`       |
+| `photo`         |
 | `single-select` |
 | `multi-select`  |
 
@@ -535,7 +536,21 @@ Attributes: **State**
 | ------------- | ------------------------------------- |
 | `type`        | `'text'` \| `'number'` \| `'boolean'` |
 
-### 11.5 SelectOption
+### 11.5 PhotoQuestion
+
+Purpose: **Photo capture question; its answer is one photo, the attachment at `notes[0].attachments[0]`, of kind `photo`, with no `value`**
+
+Type: **intersection-type**
+
+Constituents: `BaseQuestion`
+
+Attributes: **State**
+
+| **Attribute** | **Type**  |
+| ------------- | --------- |
+| `type`        | `'photo'` |
+
+### 11.6 SelectOption
 
 Purpose: **Selectable option metadata; only valid on SelectQuestion**
 
@@ -549,7 +564,7 @@ Attributes: **State**
 | `label?`        | string   |
 | `requiresNote?` | boolean  |
 
-### 11.6 SelectQuestion
+### 11.7 SelectQuestion
 
 Purpose: **Select input question; options required and non-empty**
 
@@ -569,17 +584,17 @@ Attributes: **State**
 | ------------- | ------------------------------------- |
 | `type`        | `'single-select'` \| `'multi-select'` |
 
-### 11.7 Question
+### 11.8 Question
 
 Purpose: **General purpose reusable prompt; shared across tasks**
 
 Type: **union-type**
 
-Constituents: `ScalarQuestion | SelectQuestion | InternalQuestion`
+Constituents: `ScalarQuestion | PhotoQuestion | SelectQuestion | InternalQuestion`
 
 Discriminator: `type`
 
-### 11.8 Answer
+### 11.9 Answer
 
 Purpose: **Records the question's answer at capture time; notes carry crew annotations and attachments**
 
@@ -600,7 +615,7 @@ Attributes: **State**
 | `value?`      | `string` \| `number` \| `boolean` \| `string[]` |
 | `capturedAt`  | When                                            |
 
-### 11.9 Task
+### 11.10 Task
 
 Purpose: **Reusable named grouping of ordered questions**
 
@@ -614,12 +629,13 @@ Attributes: **Relations**
 
 Attributes: **State**
 
-| **Attribute**  | **Type** |
-| -------------- | -------- |
-| `label`        | string   |
-| `description?` | string   |
+| **Attribute**  | **Type**                  | **Domain**   |
+| -------------- | ------------------------- | ------------ |
+| `label`        | string                    |              |
+| `description?` | string                    |              |
+| `facets`       | CompositionMany\<string\> | `facet-path` |
 
-### 11.10 TaskQuestion
+### 11.11 TaskQuestion
 
 Purpose: **m:m junction — tasks to questions with explicit ordering; hard delete only**
 
@@ -638,7 +654,7 @@ Attributes: **State**
 | ------------- | -------- |
 | `sequence`    | number   |
 
-### 11.11 Workflow
+### 11.12 Workflow
 
 Purpose: **Versioned template of ordered tasks; read-only except for administrator role**
 
@@ -659,7 +675,7 @@ Attributes: **State**
 | `version`      | string                    |              |
 | `facets`       | CompositionMany\<string\> | `facet-path` |
 
-### 11.12 WorkflowTask
+### 11.13 WorkflowTask
 
 Purpose: **Ordered tasks that define a workflow**
 

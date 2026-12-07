@@ -14,7 +14,7 @@ A Service is a listed product representing work swarmAg sells, identified by an 
 
 Many services require the use of regulated chemicals. The acquisition, storage, mixing, and application of chemicals must be managed to maintain licensing and regulatory compliance.
 
-Services, Workflows, asset types, and chemicals carry facets: curated classifications that narrow a list while a person chooses. The Services selected for a job filter the Workflow library by their facets, and people choose the Workflows that define the job. Facets help choose; the relationships the choice creates are ids.
+Services, Workflows, Tasks, Asset Types, and Chemicals carry Facets: curated classifications that narrow a list while a person chooses. The Services selected for a Job filter the Workflow library by their Facets, and people choose the Workflows that define the Job. Tasks are many and shared across Workflows; their Facets find them in the Task library. Facets help choose; the relationships the choice creates are ids.
 
 ### 2.2 Workflow, Tasks & Questions
 
@@ -24,7 +24,7 @@ A Workflow is structured as an ordered sequence of Tasks. Tasks are Instantiable
 
 Each Task is a named, ordered, sequence of Questions. Questions are Instantiable life-cycled and reusable across Tasks.
 
-Questions are expressed using a small set of fundamental response formats: text, number, yes/no, single-select, multi-select. A special `internal` question type is reserved for system-generated log entries such as telemetry, GPS coordinates, and operational metadata. Internal questions exist as seed records in the question library and are referenced directly by log entries — no wrapper workflow is required.
+Questions are expressed using a small set of fundamental response formats: text, number, yes/no, photo, single-select, multi-select. A photo answer is one photo, held as a Note attachment like every photo. A special `internal` question type is reserved for system-generated log entries such as telemetry, GPS coordinates, and operational metadata. Internal questions exist as seed records in the question library and are referenced directly by log entries — no wrapper workflow is required.
 
 All Answers may be annotated with one or more Notes. Notes may contain one or more Attachments. Attachments are mime-type specified, such as images, videos, or documents.
 
