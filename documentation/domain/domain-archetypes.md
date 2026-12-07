@@ -375,6 +375,7 @@ Validate the discriminator first with `expectConstEnum`. Then validate shared ba
 ```typescript
 import {
   expectBoolean,
+  expectCompositionMany,
   expectCompositionPositive,
   expectConstEnum,
   expectId,
@@ -386,6 +387,7 @@ import type { ExpectResult } from '@core/std'
 import { QUESTION_TYPES } from '@domain/abstractions/workflow.ts'
 import type { SelectOption } from '@domain/abstractions/workflow.ts'
 import type { QuestionCreate, QuestionUpdate } from '@domain/protocols/workflow-protocol.ts'
+import { isNote } from '@domain/validators/common-validator.ts'
 
 // ────────────────────────────────────────────────────────────────────────────
 // VALIDATORS
@@ -396,6 +398,7 @@ export const validateQuestionCreate = (input: QuestionCreate): ExpectResult => {
   const typeError = expectConstEnum(input.type, 'type', QUESTION_TYPES)
   if (typeError) return typeError
   const baseError = expectValid(
+    expectCompositionMany(input.notes, 'notes', isNote),
     expectNonEmptyString(input.prompt, 'prompt'),
     expectNonEmptyString(input.helpText, 'helpText', true),
     expectBoolean(input.required, 'required', true)
@@ -406,6 +409,7 @@ export const validateQuestionCreate = (input: QuestionCreate): ExpectResult => {
     case 'text':
     case 'number':
     case 'boolean':
+    case 'photo':
       return null
     case 'single-select':
     case 'multi-select':
@@ -419,6 +423,7 @@ export const validateQuestionUpdate = (input: QuestionUpdate): ExpectResult => {
   if (typeError) return typeError
   const baseError = expectValid(
     expectId(input.id, 'id'),
+    expectCompositionMany(input.notes, 'notes', isNote, true),
     expectNonEmptyString(input.prompt, 'prompt', true),
     expectNonEmptyString(input.helpText, 'helpText', true),
     expectBoolean(input.required, 'required', true)
@@ -430,6 +435,7 @@ export const validateQuestionUpdate = (input: QuestionUpdate): ExpectResult => {
     case 'text':
     case 'number':
     case 'boolean':
+    case 'photo':
       return null
     case 'single-select':
     case 'multi-select':
@@ -676,17 +682,31 @@ Tables where domain intent is not mechanically obvious.
 
 ```sql
 CREATE TABLE questions (
-  id         UUID        PRIMARY KEY,
-  prompt     TEXT        NOT NULL,
-  type       TEXT        NOT NULL
-                         CHECK (type IN ('text', 'number', 'boolean',
-                                        'single-select', 'multi-select', 'internal')),
-  help_text  TEXT,
-  required   BOOLEAN,
-  options    JSONB       NOT NULL DEFAULT '[]'::jsonb,
+  id UUID PRIMARY KEY,
+  notes JSONB NOT NULL DEFAULT '[]'::jsonb,
+  prompt TEXT NOT NULL,
+  type TEXT NOT NULL,
+  help_text TEXT,
+  required BOOLEAN,
+  options JSONB NOT NULL DEFAULT '[]'::jsonb,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-  deleted_at TIMESTAMPTZ
+  deleted_at TIMESTAMPTZ,
+  CONSTRAINT questions_type_check CHECK (type IN (
+    'internal',
+    'text',
+    'number',
+    'boolean',
+    'photo',
+    'single-select',
+    'multi-select'
+  )),
+  CONSTRAINT questions_notes_array_check CHECK (jsonb_typeof(notes) = 'array'),
+  CONSTRAINT questions_options_array_check CHECK (jsonb_typeof(options) = 'array'),
+  CONSTRAINT questions_options_variant_check CHECK (
+    (type IN ('single-select', 'multi-select') AND jsonb_array_length(options) > 0)
+    OR (type IN ('internal', 'text', 'number', 'boolean', 'photo'))
+  )
 );
 ```
 
