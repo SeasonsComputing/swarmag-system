@@ -9,16 +9,18 @@ PURPOSE
 Edits notes within a step-owned drill host without persisting. New notes remain
 local until Save; existing timestamps and attachments survive content edits.
 Save requires text or an attachment; either supplies the Note's content.
+Read-only mode presents notes and attachments in a navigation-only cursor.
 
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
 NotesEditorProps    Controlled collection and drill host inputs.
+├ readOnly          Display notes and attachments without editing callbacks.
 ├ notes             Current notes.
 ├ onChange          Replace notes in the parent draft.
 ├ drill             Existing Step drill host.
 ├ attach            Host-owned staging callback.
 └ attachmentKinds   Optional accepted kinds.
-NotesEditor       Render the notes Index-Detail pair.
+NotesEditor       Render editable notes or a read-only cursor.
 */
 
 import { toTrimmed, when } from '@core/std'
@@ -28,10 +30,13 @@ import { createSignal, onCleanup, Show } from '@solid-js'
 import { createStore } from '@solid-js/store'
 import { CollectionPanel } from '@ux/shell/panel/collection-panel.tsx'
 import type { DrillContract, DrillPanelContext } from '@ux/shell/panel/drill-contract.ts'
+import { PanelDetail } from '@ux/shell/panel/panel-detail.tsx'
 import { copyDraft, isDraftChanged } from '@ux/shell/workbench/workbench-draft.ts'
 import {
   UiAlert,
+  UiCollectionCursor,
   UiField,
+  UiFieldset,
   UiLayout,
   UiTab,
   UiTabList,
@@ -46,17 +51,31 @@ import { LabelCell } from './table-cells.tsx'
 
 import './notes-editor.css'
 
-/** Controlled notes collection; the containing step owns its drill host. */
-export type NotesEditorProps = {
-  notes: () => readonly Note[]
-  onChange: (notes: readonly Note[]) => void
-  drill: DrillContract
-  attach: (file: File) => Promise<Attachment>
-  attachmentKinds?: readonly AttachmentKind[]
-}
+/** Notes data with either read-only display or step-owned editing callbacks. */
+export type NotesEditorProps =
+  & {
+    notes: () => readonly Note[]
+  }
+  & ({
+    readOnly: true
+    onChange?: never
+    drill?: never
+    attach?: never
+    attachmentKinds?: never
+  } | {
+    readOnly?: false
+    onChange: (notes: readonly Note[]) => void
+    drill: DrillContract
+    attach: (file: File) => Promise<Attachment>
+    attachmentKinds?: readonly AttachmentKind[]
+  })
 
-/** Render stock note creation, editing, and confirmed removal. */
-export const NotesEditor = (props: NotesEditorProps): UiComponent => {
+/** Render note editing or read-only navigation and attachment access. */
+export const NotesEditor = (props: NotesEditorProps): UiComponent =>
+  props.readOnly ? <NotesDisplay notes={props.notes} /> : <EditableNotes {...props} />
+
+/** Existing draft editor, available only in editable mode. */
+const EditableNotes = (props: Extract<NotesEditorProps, { readOnly?: false }>): UiComponent => {
   const [pendingNote, setPendingNote] = createSignal<Note | null>(null)
   const notes = (): readonly Note[] => {
     const pending = pendingNote()
@@ -108,6 +127,32 @@ export const NotesEditor = (props: NotesEditorProps): UiComponent => {
     </div>
   )
 }
+
+/** Read-only notes use the same document activation as the Attachments tab. */
+const NotesDisplay = (props: { notes: () => readonly Note[] }): UiComponent => (
+  <UiFieldset variant='framed' legend='Notes'>
+    <div data-app='notes-editor'>
+      <UiCollectionCursor
+        readOnly
+        items={props.notes()}
+        empty={{ icon: 'file-text', message: 'No notes.' }}
+        renderItem={note => (
+          <UiLayout>
+            <PanelDetail label='Created'>
+              <time dateTime={note.createdAt} title={new Date(note.createdAt).toLocaleString()}>
+                {UiText.relativeTime(note.createdAt)}
+              </time>
+            </PanelDetail>
+            <PanelDetail label='Note' longText>{note.content}</PanelDetail>
+            <PanelDetail label='Attachments'>
+              <AttachmentList readOnly attachments={() => note.attachments} />
+            </PanelDetail>
+          </UiLayout>
+        )}
+      />
+    </div>
+  </UiFieldset>
+)
 
 // ────────────────────────────────────────────────────────────────────────────
 // NOTE: DRAFT

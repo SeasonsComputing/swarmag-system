@@ -6,15 +6,17 @@
 
 PURPOSE
 ───────────────────────────────────────────────────────────────────────────────
-Controlled facet badges and an isolated catalog picker draft.
+Controlled facet badges and an isolated catalog picker draft. Read-only mode
+shows noninteractive badges without picker or change callbacks.
 
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
 FacetsEditorProps  Controlled facets, change callback, and panel drill host.
+├ readOnly         Display labels without editing callbacks.
 ├ facets           Current record draft paths.
 ├ onChange         Replace paths in the record draft.
 └ drill            Open the catalog picker.
-FacetsEditor       Render badges and open the catalog picker.
+FacetsEditor       Render read-only badges or an editable catalog picker.
 NAMESPACE_COLOR    Each fixed namespace's badge colour.
 */
 
@@ -30,12 +32,20 @@ import type { DrillLevel } from './drill-navigator.tsx'
 import { FacetNavigatorLevels } from './facet-navigator-levels.ts'
 import './facets-editor.css'
 
-/** Controlled record facets; persistence belongs to the containing Manager. */
-export type FacetsEditorProps = {
-  facets: () => readonly string[]
-  onChange: (facets: readonly string[]) => void
-  drill: DrillContract
-}
+/** Facet data with either read-only display or Manager-owned editing callbacks. */
+export type FacetsEditorProps =
+  & {
+    facets: () => readonly string[]
+  }
+  & ({
+    readOnly: true
+    onChange?: never
+    drill?: never
+  } | {
+    readOnly?: false
+    onChange: (facets: readonly string[]) => void
+    drill: DrillContract
+  })
 
 /** Each fixed namespace's badge colour. */
 export const NAMESPACE_COLOR: Readonly<Record<string, UiBadgeColor>> = {
@@ -50,8 +60,31 @@ export const NAMESPACE_COLOR: Readonly<Record<string, UiBadgeColor>> = {
 /** A badge names its bucket and facet; its colour names its namespace. */
 const badgeLabel = (path: string): string => FacetsState.lineage(path).slice(1).join(' / ')
 
-/** Facet badges with confirmed removal and an isolated catalog picker draft. */
-export const FacetsEditor = (props: FacetsEditorProps): UiComponent => {
+/** Render facet labels or confirmed removal and an isolated catalog picker draft. */
+export const FacetsEditor = (props: FacetsEditorProps): UiComponent =>
+  props.readOnly
+    ? (
+      <UiFieldset legend='Facets'>
+        <UiLayout variant='cluster-wrap' data-app='facet-badges'>
+          <Show when={props.facets().length} fallback={<PanelEmpty>No facets.</PanelEmpty>}>
+            <For each={FacetsState.order(props.facets())}>
+              {path => (
+                <UiBadge
+                  variant='color'
+                  color={NAMESPACE_COLOR[FacetsState.lineage(path)[0] ?? ''] ?? 'gray'}
+                >
+                  {badgeLabel(path)}
+                </UiBadge>
+              )}
+            </For>
+          </Show>
+        </UiLayout>
+      </UiFieldset>
+    )
+    : <EditableFacets {...props} />
+
+/** Existing picker and removal behavior, available only in editable mode. */
+const EditableFacets = (props: Extract<FacetsEditorProps, { readOnly?: false }>): UiComponent => {
   const [remove, setRemove] = createSignal<string>()
   return (
     <UiFieldset legend='Facets'>

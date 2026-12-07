@@ -16,6 +16,7 @@ UiCollectionCursor       Cursor control for generic value-in/value-out collectio
 COMPONENT PROPERTIES
 ───────────────────────────────────────────────────────────────────────────────
 UiCollectionCursorProps  Cursor surface over a bounded collection: position and lifecycle.
+├ readOnly               Navigation-only display without lifecycle callbacks.
 ├ items                  Host-owned collection; never mutated in place.
 ├ onItemsChange          Receives the collection after New or Delete.
 ├ newItem                Creates a blank item for New.
@@ -25,7 +26,7 @@ UiCollectionCursorProps  Cursor surface over a bounded collection: position and 
 └ renderNav              Optionally wraps the navigation element.
 */
 
-import { createMemo, createSignal, For, Show, untrack } from '@solid-js'
+import { createEffect, createMemo, createSignal, For, Show, untrack } from '@solid-js'
 import { UiActionButton } from './ui-action-button.tsx'
 import { UiConfirmDialog } from './ui-confirm-dialog.tsx'
 import { UiFormActions } from './ui-form-actions.tsx'
@@ -34,22 +35,31 @@ import { UiIcon } from './ui-icon.tsx'
 import { UiLayout } from './ui-layout.tsx'
 
 /** Cursor surface over a bounded collection: position and lifecycle. */
-export type UiCollectionCursorProps<T> = {
-  /** The collection. Owned by the host; never mutated in place. */
-  items: T[]
-  /** Receives the next collection after New or Delete. */
-  onItemsChange: (items: T[]) => void
-  /** Produces a blank item for New. */
-  newItem: () => T
-  /** Renders the item at the cursor. */
-  renderItem: (item: T, index: number) => UiComponent
-  /** Shown when the collection is empty. */
-  empty: { icon: string; message: string }
-  /** Host-supplied copy for the delete confirmation. */
-  confirmDelete: (item: T) => { title: string; message: string }
-  /** Receives the navbar element and returns its wrapper. Omit to render it bare. */
-  renderNav?: (nav: UiComponent) => UiComponent
-}
+export type UiCollectionCursorProps<T> =
+  & {
+    /** The collection. Owned by the host; never mutated in place. */
+    items: readonly T[]
+    /** Renders the item at the cursor. */
+    renderItem: (item: T, index: number) => UiComponent
+    /** Shown when the collection is empty. */
+    empty: { icon: string; message: string }
+    /** Receives the navbar element and returns its wrapper. Omit to render it bare. */
+    renderNav?: (nav: UiComponent) => UiComponent
+  }
+  & ({
+    readOnly: true
+    onItemsChange?: never
+    newItem?: never
+    confirmDelete?: never
+  } | {
+    readOnly?: false
+    /** Receives the next collection after New or Delete. */
+    onItemsChange: (items: T[]) => void
+    /** Produces a blank item for New. */
+    newItem: () => T
+    /** Host-supplied copy for the delete confirmation. */
+    confirmDelete: (item: T) => { title: string; message: string }
+  })
 
 /** Pip slots rendered by the position readout before it falls back to `N of M`. */
 const PIP_SLOTS = 6
@@ -68,10 +78,17 @@ export function UiCollectionCursor<T>(props: UiCollectionCursorProps<T>): UiComp
   /** Cursor item. */
   const currentItem = (): T | undefined => props.items[cursor()]
 
+  createEffect(() => {
+    if (props.readOnly) {
+      const last = Math.max(0, count() - 1)
+      setCursor(index => Math.min(index, last))
+    }
+  })
+
   /** Delete confirmation copy for the current item, when one is selected. */
   const currentDeleteCopy = () => {
     const item = currentItem()
-    return item === undefined ? undefined : props.confirmDelete(item)
+    return props.readOnly || item === undefined ? undefined : props.confirmDelete(item)
   }
 
   /** Visual state for a fixed pip slot in the bounded position readout. */
@@ -96,6 +113,7 @@ export function UiCollectionCursor<T>(props: UiCollectionCursorProps<T>): UiComp
 
   /** Appends a new host-created item and moves the cursor to it. */
   const addItem = (): void => {
+    if (props.readOnly) return
     const nextItems = [...props.items, props.newItem()]
     props.onItemsChange(nextItems)
     moveCursor(nextItems.length - 1)
@@ -104,6 +122,7 @@ export function UiCollectionCursor<T>(props: UiCollectionCursorProps<T>): UiComp
 
   /** Removes the current item and keeps the cursor inside the next collection. */
   const deleteItem = (): void => {
+    if (props.readOnly) return
     const index = cursor()
     const nextItems = props.items.filter((_, itemIndex) => itemIndex !== index)
     props.onItemsChange(nextItems)
@@ -112,8 +131,12 @@ export function UiCollectionCursor<T>(props: UiCollectionCursorProps<T>): UiComp
     setBodyRender(value => value + 1)
   }
 
-  /** Host-rendered current item body, refreshed only on cursor lifecycle changes. */
+  /** Read-only bodies follow incoming data; editable bodies refresh on cursor lifecycle changes. */
   const body = createMemo(() => {
+    if (props.readOnly) {
+      const item = props.items[cursor()]
+      return item === undefined ? undefined : props.renderItem(item, cursor())
+    }
     bodyRender()
     const index = untrack(cursor)
     const item = untrack(() => props.items[index])
@@ -161,29 +184,31 @@ export function UiCollectionCursor<T>(props: UiCollectionCursorProps<T>): UiComp
             onClick={() => moveCursor(Math.min(count() - 1, cursor() + 1))}
           />
         </UiLayout>
-        <UiLayout variant='inline-fit'>
-          <UiActionButton
-            density='dense'
-            disabled={!hasItems()}
-            icon='trash'
-            label='Delete'
-            labelMode='visible'
-            onClick={() => setDeleteOpen(true)}
-          />
-          <UiActionButton
-            density='dense'
-            icon='plus'
-            label='New'
-            labelMode='visible'
-            onClick={addItem}
-          />
-        </UiLayout>
+        <Show when={!props.readOnly}>
+          <UiLayout variant='inline-fit'>
+            <UiActionButton
+              density='dense'
+              disabled={!hasItems()}
+              icon='trash'
+              label='Delete'
+              labelMode='visible'
+              onClick={() => setDeleteOpen(true)}
+            />
+            <UiActionButton
+              density='dense'
+              icon='plus'
+              label='New'
+              labelMode='visible'
+              onClick={addItem}
+            />
+          </UiLayout>
+        </Show>
       </UiFormActions>
     </div>
   )
 
   return (
-    <section data-ui='collection-cursor'>
+    <section data-ui='collection-cursor' data-ui-read-only={props.readOnly ? '' : undefined}>
       {props.renderNav === undefined ? nav() : props.renderNav(nav())}
       <div ref={bodyElement} data-ui='collection-cursor-body'>
         <Show

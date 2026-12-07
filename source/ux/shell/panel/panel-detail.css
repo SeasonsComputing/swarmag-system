@@ -1,0 +1,12 @@
+/*
+╔══════════════════════════════════════════════════════════════════════════════╗
+║ Panel detail styles                                                          ║
+║ Read-only values retain line breaks and wrap long content.                   ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+*/
+
+[data-shell-panel='detail-value'] {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}

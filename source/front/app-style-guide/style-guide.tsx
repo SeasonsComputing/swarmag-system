@@ -18,6 +18,7 @@ import type { UiComponent, UiContainerProps } from '@ux/ui'
 import '@ux/css'
 import './style-guide.css'
 import { ManagerExample } from './manager-example.tsx'
+import { ReadOnlyExample } from './read-only-example.tsx'
 
 import icon from './favicon.ico'
 import logo from './swarmag-logo-wordmark.png'
@@ -92,12 +93,12 @@ const SgMain = (props: SgMainProps): UiComponent => (
 )
 
 /** Framed style-guide section used to group related control specimens. */
-type SgSectionProps = UiContainerProps & { title: string }
+type SgSectionProps = UiContainerProps & { title: string; variant?: 'tonal-light' }
 const SgSection = (props: SgSectionProps): UiComponent => (
   <section data-app='style-guide-section'>
     <UiLayout gap='tight'>
       <h2>{props.title}</h2>
-      <UiCard elevation='raised'>
+      <UiCard {...(props.variant ? { variant: props.variant } : { elevation: 'raised' as const })}>
         <UiLayout>
           {props.children}
         </UiLayout>
@@ -663,6 +664,10 @@ export const StyleGuide = (): UiComponent => {
                 </UiField>
               </UiFieldset>
             </UiLayout>
+          </SgSection>
+
+          <SgSection title='Read-only records' variant='tonal-light'>
+            <ReadOnlyExample />
           </SgSection>
 
           <SgSection title='UiCollectionCursor'>
