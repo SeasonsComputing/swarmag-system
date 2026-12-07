@@ -15,39 +15,77 @@
           "toolbar": {
             "items": [
               {
-                "command": "/users",
-                "label": "Users",
-                "icon": "person"
+                "label": "Customers",
+                "icon": "id-card",
+                "items": [
+                  {
+                    "command": "/customers",
+                    "label": "Customers",
+                    "icon": "id-card"
+                  },
+                  {
+                    "command": "/onboarding",
+                    "label": "Onboarding",
+                    "icon": "id-card"
+                  }
+                ]
               },
               {
-                "command": "/onboarding",
-                "label": "Onboarding",
-                "icon": "id-card"
+                "label": "Catalog",
+                "icon": "cube",
+                "items": [
+                  {
+                    "command": "/asset-types",
+                    "label": "Asset Types",
+                    "icon": "layers"
+                  },
+                  {
+                    "command": "/assets",
+                    "label": "Assets",
+                    "icon": "cube"
+                  },
+                  {
+                    "command": "/chemicals",
+                    "label": "Chemicals",
+                    "icon": "opacity"
+                  },
+                  {
+                    "command": "/facets",
+                    "label": "Facets",
+                    "icon": "bookmark"
+                  },
+                  {
+                    "command": "/services",
+                    "label": "Services",
+                    "icon": "target"
+                  },
+                  {
+                    "command": "/users",
+                    "label": "Users",
+                    "icon": "person"
+                  }
+                ]
               },
               {
-                "command": "/library",
-                "label": "Library",
-                "icon": "archive"
-              },
-              {
-                "command": "@theme",
-                "label": "Theme",
-                "icon": "moon"
-              },
-              {
-                "command": "@tasks",
-                "label": "Tasks",
-                "icon": "update"
+                "label": "Documents",
+                "icon": "file-text",
+                "items": [
+                  {
+                    "command": "/library",
+                    "label": "Library",
+                    "icon": "archive"
+                  },
+                  {
+                    "command": "/field-binder-manager",
+                    "label": "Field Binder",
+                    "icon": "backpack"
+                  }
+                ]
               },
               {
                 "label": "Field Binder",
                 "icon": "backpack",
                 "items": [
-                  {
-                    "command": "/field-binder-manager",
-                    "label": "Manage",
-                    "icon": "gear"
-                  },
                   {
                     "command": "/field-binder",
                     "label": "Open",
@@ -64,6 +102,16 @@
                 ]
               },
               {
+                "command": "@theme",
+                "label": "Theme",
+                "icon": "moon"
+              },
+              {
+                "command": "@tasks",
+                "label": "Background Tasks",
+                "icon": "update"
+              },
+              {
                 "label": "Administration",
                 "icon": "dots-vertical",
                 "items": [
@@ -71,11 +119,6 @@
                     "command": "/about",
                     "label": "About",
                     "icon": "info-circled"
-                  },
-                  {
-                    "command": "/customers",
-                    "label": "Customers",
-                    "icon": "id-card"
                   },
                   {
                     "command": "/logout",

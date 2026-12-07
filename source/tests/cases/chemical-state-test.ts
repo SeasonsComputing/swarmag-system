@@ -13,7 +13,7 @@ import {
   chemicalDraft,
   createChemicalState,
   reEntryIntervalError
-} from '@front/app-admin/chemicals/chemical-state.ts'
+} from '@front/app-admin/catalogs/chemicals/chemical-state.ts'
 import { assert, assertEquals } from '@std/assert'
 
 Deno.test('Chemical scope owns labels and projects edits and clearing atomically', () => {

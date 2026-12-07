@@ -11,8 +11,11 @@ import { isId } from '@core/std'
 import type { Dictionary } from '@core/std'
 import { AssetTypeAdapter } from '@domain/adapters/asset-adapter.ts'
 import { scopes } from '@front/api/scopes.ts'
-import { assetTypeDraft, createAssetTypeState } from '@front/app-admin/asset-types/asset-type-state.ts'
-import { assetDraft, createAssetState } from '@front/app-admin/assets/asset-state.ts'
+import {
+  assetTypeDraft,
+  createAssetTypeState
+} from '@front/app-admin/catalogs/asset-types/asset-type-state.ts'
+import { assetDraft, createAssetState } from '@front/app-admin/catalogs/assets/asset-state.ts'
 import { assert, assertEquals, assertRejects } from '@std/assert'
 import { createClient } from '@supabase/client'
 

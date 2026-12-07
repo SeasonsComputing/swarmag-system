@@ -10,7 +10,7 @@ import { Supabase } from '@core/db/supabase.ts'
 import { id, instantiable } from '@core/std'
 import type { Dictionary, Id } from '@core/std'
 import type { AssetType } from '@domain/abstractions/asset.ts'
-import { createServiceState, serviceDraft } from '@front/app-admin/services/service-state.ts'
+import { createServiceState, serviceDraft } from '@front/app-admin/catalogs/services/service-state.ts'
 import { assert, assertEquals, assertRejects } from '@std/assert'
 import { createClient } from '@supabase/client'
 
@@ -34,7 +34,7 @@ const {
   resolveServiceAssetTypes,
   serviceAssetTypeOptions,
   serviceAssetTypeLabels
-} = await import('@front/app-admin/services/service-data.ts')
+} = await import('@front/app-admin/catalogs/services/service-data.ts')
 
 Deno.test('Service CRUD preserves facets, clears description, and soft deletes', async () => {
   await withTransport(async test => {

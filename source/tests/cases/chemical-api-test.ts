@@ -10,7 +10,10 @@ import { Supabase } from '@core/db/supabase.ts'
 import { isId } from '@core/std'
 import type { Dictionary } from '@core/std'
 import { scopes } from '@front/api/scopes.ts'
-import { chemicalDraft, createChemicalState } from '@front/app-admin/chemicals/chemical-state.ts'
+import {
+  chemicalDraft,
+  createChemicalState
+} from '@front/app-admin/catalogs/chemicals/chemical-state.ts'
 import { assert, assertEquals, assertRejects } from '@std/assert'
 import { createClient } from '@supabase/client'
 

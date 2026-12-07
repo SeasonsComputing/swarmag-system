@@ -8,8 +8,11 @@
 import { id, toWhen } from '@core/std'
 import type { Note } from '@domain/abstractions/common.ts'
 import { scopes } from '@front/api/scopes.ts'
-import { assetTypeDraft, createAssetTypeState } from '@front/app-admin/asset-types/asset-type-state.ts'
-import { assetDraft, createAssetState } from '@front/app-admin/assets/asset-state.ts'
+import {
+  assetTypeDraft,
+  createAssetTypeState
+} from '@front/app-admin/catalogs/asset-types/asset-type-state.ts'
+import { assetDraft, createAssetState } from '@front/app-admin/catalogs/assets/asset-state.ts'
 import { assertEquals } from '@std/assert'
 import { AssetSamples } from '@tests/fixtures/asset-samples.ts'
 

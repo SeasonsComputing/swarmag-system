@@ -8,11 +8,17 @@
 import { id } from '@core/std'
 import { Facets } from '@front/api/facets.ts'
 import { scopes } from '@front/api/scopes.ts'
-import { assetTypeDraft, createAssetTypeState } from '@front/app-admin/asset-types/asset-type-state.ts'
-import { chemicalDraft, createChemicalState } from '@front/app-admin/chemicals/chemical-state.ts'
-import { readFacetDraft } from '@front/app-admin/facets/facet-draft.ts'
-import type { FacetForm } from '@front/app-admin/facets/facet-draft.ts'
-import { createServiceState, serviceDraft } from '@front/app-admin/services/service-state.ts'
+import {
+  assetTypeDraft,
+  createAssetTypeState
+} from '@front/app-admin/catalogs/asset-types/asset-type-state.ts'
+import {
+  chemicalDraft,
+  createChemicalState
+} from '@front/app-admin/catalogs/chemicals/chemical-state.ts'
+import { readFacetDraft } from '@front/app-admin/catalogs/facets/facet-draft.ts'
+import type { FacetForm } from '@front/app-admin/catalogs/facets/facet-draft.ts'
+import { createServiceState, serviceDraft } from '@front/app-admin/catalogs/services/service-state.ts'
 import { assert, assertEquals, assertNotStrictEquals } from '@std/assert'
 import { AssetSamples } from '@tests/fixtures/asset-samples.ts'
 import { FacetSamples } from '@tests/fixtures/facet-samples.ts'

@@ -1,14 +1,10 @@
 /*
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║ Library dialog styles                                                        ║
-║ Panel-local launcher spacing above the Library documents.                    ║
+║ Panel-local header spacing above the Library documents.                      ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
 */
 
 [data-app='library'] [data-shell-panel='header'] {
-  padding-block-end: var(--sa-rhythm-gap-tight);
-}
-
-[data-app='library-toolbar'] {
   padding-block-end: var(--sa-rhythm-gap-tight);
 }
