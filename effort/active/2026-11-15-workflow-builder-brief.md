@@ -1,6 +1,6 @@
 # Workflow Template Builder — Brief
 
-**Active, dispatched 2026-12-07; two amendments follow Open.** Drafted 2026-11-15 and revised
+**Active, dispatched 2026-12-07; three amendments follow Open.** Drafted 2026-11-15 and revised
 2026-12-07 from CA + AI Architect exploration sessions. The M-7 feature. Foundation mode: the
 Builder is a feature in `front/app-admin/jobs/workflows/`, and it needs three domain additions and
 two junction reads. Depends on the Workflow Domain brief
@@ -58,8 +58,15 @@ attachment like every photo: `notes[0].attachments[0]`, of kind `photo`. A photo
 `value`.
 
 ```ts
-export const QUESTION_TYPES = ['internal', 'text', 'number', 'boolean', 'photo',
-  'single-select', 'multi-select'] as const
+export const QUESTION_TYPES = [
+  'internal',
+  'text',
+  'number',
+  'boolean',
+  'photo',
+  'single-select',
+  'multi-select'
+] as const
 
 /** Photo capture question; its answer is the first Note's first attachment. */
 export type PhotoQuestion = BaseQuestion & {
@@ -69,10 +76,11 @@ export type PhotoQuestion = BaseQuestion & {
 export type Question = InternalQuestion | ScalarQuestion | PhotoQuestion | SelectQuestion
 ```
 
-The `questions` type check admits `photo`. Domain validation checks shape: a `photo` Answer has no
-`value`, and an attachment at `notes[0].attachments[0]`, if present, is of kind `photo`. Content
-sufficiency belongs to the editing surface: the Runner (M-9) holds a required photo Question until
-its photo is attached, as it holds a `requiresNote` option until its Note exists.
+The `questions` type check admits `photo`. _[Superseded by the amendment "Verify at the seams".]_
+Domain validation checks shape: a `photo` Answer has no `value`, and an attachment at
+`notes[0].attachments[0]`, if present, is of kind `photo`. Content sufficiency belongs to the
+editing surface: the Runner (M-9) holds a required photo Question until its photo is attached, as it
+holds a `requiresNote` option until its Note exists.
 
 **Junction counts.** A junction is one relation, read from either end. One maker builds one client
 per junction table: the owner end reads and changes membership; the partner end reads.
@@ -205,11 +213,11 @@ record's Manager to edit it.
   Workflows" or "… N Tasks", and that editing changes it everywhere. N is `ownerCount`.
 - **Fieldsets:** the item's details, then its sets.
 
-| Item     | Details                                                        | Sets           | Edit launches    |
-| -------- | -------------------------------------------------------------- | -------------- | ---------------- |
-| Workflow | version, Tasks and Questions, description                      | facets, notes  | Workflow Manager |
-| Task     | Questions, description                                         | facets, notes  | Task Manager     |
-| Question | type (its badge), required, help text                          | options, notes | Question Manager |
+| Item     | Details                                   | Sets           | Edit launches    |
+| -------- | ----------------------------------------- | -------------- | ---------------- |
+| Workflow | version, Tasks and Questions, description | facets, notes  | Workflow Manager |
+| Task     | Questions, description                    | facets, notes  | Task Manager     |
+| Question | type (its badge), required, help text     | options, notes | Question Manager |
 
 Options are a list, each marked where it `requiresNote`.
 
@@ -333,8 +341,8 @@ Escalate any change outside this scope.
 
 - A Question and a Task store and return notes; a Task stores and returns facets; a Workflow is
   unchanged.
-- A `photo` Question validates. A `photo` Answer has no `value`; an attachment at
-  `notes[0].attachments[0]`, if present, is of kind `photo`.
+- _[Superseded by the amendment "Verify at the seams".]_ A `photo` Question validates. A `photo`
+  Answer has no `value`; an attachment at `notes[0].attachments[0]`, if present, is of kind `photo`.
 - `partnerCount` and `ownerCount` return the counts from either end of `TaskQuestions` and
   `WorkflowTasks`, and fetch no rows.
 - The CA runs genesis on stage.
@@ -358,7 +366,8 @@ Escalate any change outside this scope.
 - New Workflow starts a Workflow at `1.0`.
 - The Workflow card is expanded; a Task card is expanded only while it or one of its Questions is
   selected; the selected card is decorated, raised, and zoomed.
-- + Task shows only while the Workflow is selected; + Question only on the selected Task.
+-
+  - Task shows only while the Workflow is selected; + Question only on the selected Task.
 - Tasks and Questions are added from their libraries, moved, and removed; each change persists at
   once.
 - _[Superseded by the amendment "Clone belongs to jobs".]_ The info panel shows the selected item
@@ -408,6 +417,18 @@ After ACE's scope named multi-request structure and version writes as a risk.
    written first, then the Workflow's version.
 2. **A failed version write** shows its error in the Builder; the change stands. The version is a
    label for people (Versions), so a missed raise is corrected by the next save.
+
+## Amendment — 2026-12-07 — Verify at the seams
+
+After the CA's stage 1 review asked whether genesis could produce the photo rule.
+
+1. **Domain validation is shape only.** A photo Answer validates as every Answer does; `isAnswer`
+   has no photo case. Domain validators check shape, never meaning: an attribute's Domain
+   (`facet-path`, `document-address`) is verified where the value enters, and `domain/` stays
+   regenerable from genesis.
+2. **The Runner's capture is the seam (M-9).** It creates `notes[0]` with a `photo` attachment and
+   holds a required photo Question until that photo exists.
+3. **Stage 1 acceptance:** a `photo` Question validates, and a photo Answer validates as any Answer.
 
 ## Records
 
