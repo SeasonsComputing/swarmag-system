@@ -226,7 +226,6 @@ attaches and shares documents; field capture and its upload are the Ops applicat
   `Lister`, a standalone list whose Items
   the consumer activates, over `CollectionContract`, which `ManagerContract` extends. The Field
   Binder's viewer is its first consumer.
-
 - **Durable upload lifecycle and root binding** — closed 2026-11-11, `07a6ce5` and the closing
   commit, `effort/completed/2026-11/2026-11-11-upload-brief.md`: `Uploads` in `core/cli`, composed per
   inbox/server pair, and `SupabaseDocumentProvider` bound to a configured native root from one
@@ -307,6 +306,10 @@ across templates and jobs is `effort/discovery/2026-11-20-workflows-jobs-brief.m
   `effort/completed/2026-12/2026-12-03-multi-select-max-brief.md`: `max` bounds the selection,
   `max={1}` is Kobalte single selection, and a larger `max` disables the unchosen options at the
   limit; the Facet Manager's single-selection lists.
+- **Collection Search** — active, `effort/active/2026-12-06-collection-search-brief.md`: every
+  Collection of labelled records is searched, and one of records with facets is also filtered by
+  them, through a `search` slot on `CollectionContract` filled by `CollectionSearch`. The Builder's
+  Task and Question libraries depend on it.
 
 **Features:**
 
@@ -317,7 +320,8 @@ across templates and jobs is `effort/discovery/2026-11-20-workflows-jobs-brief.m
   `PanelEmptyFrame`; `UiLayout`'s wrap point; a disabled `UiMultiSelect`; per-theme table row tone
   and hover. Its interim naming hint is B-56.
 - **Workflow Template Builder** — active, `effort/active/2026-11-15-workflow-builder-brief.md`.
-  Depends on the enablers and on the Facets Editor & Facet Manager.
+  Depends on the Facets Editor & Facet Manager. Collection Search runs alongside it; the Builder
+  does not wait for it.
 
 **Rides along:**
 

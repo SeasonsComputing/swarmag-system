@@ -363,8 +363,6 @@ and keyset paging. Nothing tracked the deferral until now.
 **What it is:** general-purpose support for large datasets in the Collection and Index archetypes,
 for every CRUD list rather than each surface:
 
-- **Collection search:** a search box over a query's declared search fields, a considered feature
-  of each surface (list-query decision 6).
 - **Traversal:** sort, direction, and paging in `AbstractionManager`'s home for them.
 - **Large multi-selects** (junction partners, pickers): selected items first, fixed when the editor
   opens and never reordered while editing; clear all; type to filter. `UiMultiSelect` is an inline

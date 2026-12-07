@@ -1,12 +1,15 @@
 # Workflow Template Builder — Brief
 
-**Active, not dispatched.** Drafted 2026-11-15 from a CA + AI Architect exploration session. The
-M-7 feature. Feature mode, in `front/app-admin/workflows/`. Depends on the Workflow Domain brief
-(`effort/completed/2026-11/2026-11-15-workflow-domain-brief.md`) and the Dashboard Feature brief
-(`effort/completed/2026-11/2026-11-15-dashboard-feature-brief.md`). Facets ride along
-(`effort/completed/2026-10/2026-10-06-facets-workflow-seeding-brief.md`). The spec is the mockup canvas
-[Workflow Builder Mockup](https://claude.ai/artifact/UWyqKXwh5xZ35esEA4ao6G): the MainAttached
-board for the Builder, the TaskLibraryCurrent and QuestionLibraryCurrent boards for the libraries.
+**Active, not dispatched.** Drafted 2026-11-15 and revised 2026-12-07 from CA + AI Architect
+exploration sessions. The M-7 feature. Foundation mode: the Builder is a feature in
+`front/app-admin/jobs/workflows/`, and it needs two domain additions and two junction reads. Depends
+on the Workflow Domain brief (`effort/completed/2026-11/2026-11-15-workflow-domain-brief.md`) and
+the Dashboard Feature brief (`effort/completed/2026-11/2026-11-15-dashboard-feature-brief.md`). The
+spec is the mockup canvas [Workflow Builder
+Mockup](https://claude.ai/artifact/UWyqKXwh5xZ35esEA4ao6G): the MainReadOnly board for the Builder,
+the TaskLibraryCurrent and QuestionLibraryCurrent boards for the libraries. The CA tunes the look on
+screen; the boards fix structure and behavior. Where a board and this brief differ, the brief
+governs.
 
 ## The model
 
@@ -22,18 +25,93 @@ board for the Builder, the TaskLibraryCurrent and QuestionLibraryCurrent boards 
 
 ## Target design
 
+### Domain and contracts
+
+**Task facets.** A Task carries facets, as a Workflow does:
+
+```ts
+export type Task = Instantiable & {
+  notes: CompositionMany<Note>
+  label: string
+  description?: string
+  facets: CompositionMany<string>
+}
+```
+
+`tasks` gains `facets JSONB NOT NULL DEFAULT '[]'` with its array check, as `workflows` has it.
+
+**The photo Question.** `photo` is a Question type. Its answer is one photo, held as a Note
+attachment like every photo: `notes[0].attachments[0]`, of kind `photo`. A photo Answer has no
+`value`.
+
+```ts
+export const QUESTION_TYPES = ['internal', 'text', 'number', 'boolean', 'photo',
+  'single-select', 'multi-select'] as const
+
+/** Photo capture question; its answer is the first Note's first attachment. */
+export type PhotoQuestion = BaseQuestion & {
+  type: 'photo'
+}
+
+export type Question = InternalQuestion | ScalarQuestion | PhotoQuestion | SelectQuestion
+```
+
+The `questions` type check admits `photo`. A required photo Answer has a `photo` attachment at
+`notes[0].attachments[0]`.
+
+**Junction counts.** A junction is one relation, read from either end. One maker builds one client
+per junction table: the owner end reads and changes membership; the partner end reads.
+
+```ts
+export interface ApiJunctionContract {
+  partners(owner: Id): Promise<readonly Id[]>
+  partnersOf(owners: readonly Id[]): Promise<ReadonlyMap<Id, readonly Id[]>>
+  replace(owner: Id, partners: readonly Id[]): Promise<void>
+  /** Count the partners this owner holds. */
+  partnerCount(owner: Id): Promise<number>
+  /** Count the owners that hold this partner. */
+  ownerCount(partner: Id): Promise<number>
+}
+```
+
+Each count is one exact-count request that returns no rows, filtered on an indexed column. The
+addition is backward compatible: every junction client gains both from the maker.
+
 ### Entry and exit
 
 The Workflow Template Builder is the first Builder Work Page (`ux-design-archetypes.md` §5.3): it
 authors templates; the Job Builder (M-8) specializes them for a job. The design across both is
 `effort/discovery/2026-11-20-workflows-jobs-brief.md`.
 
-- **Workflows** is a command on the Admin Helm toolbar. It navigates to the Builder's own
+- **Workflows** is a command in the Admin Helm's Jobs menu. It navigates to the Builder's own
   authenticated route stack, `makeAuthenticatedShell` holding `Routes.page('/workflows', …)`,
   outside the dashboard shell.
 - The Builder opens on the Workflow of this user's last Builder session on this device, or on a
   new Workflow when there is none or it has been deleted. The last session is remembered locally,
   per device.
+
+### The Admin Helm
+
+The Admin Helm toolbar groups commands by what the administrator is doing, in the order of a job's
+life. A group is a toolbar menu, as Field Binder's is.
+
+```
+Jobs ▾           Workflows                       (M-8 adds Jobs, Assessment, Planning)
+Customers ▾      Customers, Onboarding
+Catalog ▾        Asset Types, Assets, Chemicals, Services, Tasks, Questions, Facets
+Users
+Library
+Field Binder ▾   (unchanged)
+Theme · Background Tasks
+Administration ▾ About, Logout
+```
+
+- **Tasks** and **Questions** are workbench routes (`/tasks`, `/questions`) for their Managers, as
+  the other catalog Managers are.
+- **Background Tasks** is the `@tasks` command, relabelled so it is not read as the Task Manager.
+- **Library** browses documents only. Its catalog launchers move to the Catalog menu.
+- The toolbar is arranged for the administrator and need not follow the `app-admin/` folders;
+  each Manager launches on its own.
 
 ### The frame
 
@@ -49,47 +127,92 @@ sit side by side beneath it.
 
 ### The stack
 
-A vertical stack of cards, indented with guide lines, as the mockup draws it.
+A vertical stack of cards, indented with guide lines, as the board draws it.
 
-- The **Workflow card** is the root. It is always expanded.
-- Each **Task card** shows its position, label, and Question count, with controls to add a
-  Question, move up, move down, and remove. It is expanded only while it or one of its Questions
-  is selected; it has no expand control.
+- The **Workflow card** is the root. It is always expanded. It shows the name, its Task and
+  Question counts beside it, and the version.
+- Each **Task card** shows its position, label, and Question count beside the label, with controls
+  to move up, move down, and remove. It is expanded only while it or one of its Questions is
+  selected; it has no expand control.
 - Each **Question row** shows its type as a `UiBadge` in a named color and its prompt, with controls
   to move up, move down, and remove.
+- **Add follows selection.** **+ Task** shows only while the Workflow card is selected; **+
+  Question** shows only on the selected Task card. Each opens its library, the libraries' only
+  entry.
 - The **selected** Workflow or Task card is a `UiCard` with `decoration='gradient'` and
   `elevation='raised'`, drawn slightly zoomed. A connector to the parent sits outside the zoomed
   card.
-- **Add Task** and **Add Question** open the Task or Question library. They are the libraries'
-  only entry.
 - **Remove** takes the item out of this stack. It deletes nothing.
 - A deleted reference shows a "Deleted" `UiBadge` in a named color: a record status, not a state
-  variant.
+  variant. A deleted Task has no add or move controls.
 - The stack controls are custom, not `UiActionButton`.
+- Elements this brief does not name, the Question type colors among them, map onto shipped
+  controls and named colors; the CA tunes them on screen.
 
 ### The info panel
 
-The info panel is attached to the frame at the header's layer, on the right, in the light tonal
-surface (`--sa-card-tonal-light-bg`). It is read-only: it shows the selected card and launches that
+The info panel sits beside the stack, sticky, so it stays in view while the stack scrolls; it does
+not move with the selected card. It is read-only: it shows the selected item and launches that
 record's Manager to edit it.
 
-- **Workflow:** name, description, facets, notes, version. Launches the Workflow Manager.
-- **Task:** label, description, notes. Launches the Task Manager.
-- **Question:** prompt, type, help text, required; for select types, the options and each option's
-  `requiresNote`. Launches the Question Manager.
-- Notes show read-only; they are edited in the Manager's Detail, where `NotesEditor` has its drill
-  host.
+**Read-only display.** A single value is a `PanelDetail`; a set is its editor with `readOnly`.
+
+- **The panel** is a `PanelForm` with `variant='tonal-light'` and no feedback. Its content is
+  `UiFieldset` groups, as in the Manager's form.
+- **`PanelDetail`** (`ux/shell/panel/`) shows a label above its value, as `UiField` shows a label
+  above its control. An empty short value reads "None"; absent long text shows nothing.
+- **Notes** are `NotesEditor` with `readOnly`: a `UiCollectionCursor` in its read-only look, with
+  navigation only, showing each Note in place with its text and attachments. An attachment opens
+  as it does in the Attachments tab.
+- **Facets** are `FacetsEditor` with `readOnly`: `Bucket / Facet` badges in their namespace's
+  color, as labels.
+- **Read-only props are a union.** In read-only mode an editor takes its data only, with no
+  `onChange`, `drill`, or `attach`. `UiCollectionCursor` declares `readOnly` the same way, and
+  offers no New or Delete. Existing callers are unchanged.
+
+```tsx
+<PanelForm variant='tonal-light' header={…}>
+  <UiFieldset legend='Question'>
+    <PanelDetail label='Type'><UiBadge variant='color' color='blue'>Single select</UiBadge></PanelDetail>
+    <PanelDetail label='Help text'>{question.helpText}</PanelDetail>
+  </UiFieldset>
+  <UiFieldset legend='Notes'>
+    <NotesEditor notes={() => question.notes} readOnly />
+  </UiFieldset>
+</PanelForm>
+```
+
+**Every item reads the same way,** top to bottom:
+
+- **Header:** the item's kind and position (`TASK 2`, `QUESTION 2.1`), its title (name, label, or
+  prompt), and **Edit**, which launches its Manager.
+- **Shared notice:** for a Task or Question used in more than one place, "Shared: used in N
+  Workflows" or "… N Tasks", and that editing changes it everywhere. N is `ownerCount`.
+- **Fieldsets:** the item's details, then its sets.
+
+| Item     | Details                                                        | Sets           | Edit launches    |
+| -------- | -------------------------------------------------------------- | -------------- | ---------------- |
+| Workflow | version, Tasks and Questions, description                      | facets, notes  | Workflow Manager |
+| Task     | Questions, description                                         | facets, notes  | Task Manager     |
+| Question | type (its badge), required, help text                          | options, notes | Question Manager |
+
+Options are a list, each marked where it `requiresNote`.
 
 ### The Managers
 
-The Workflow, Task, and Question Managers live in `workflows/` and are reached only from the
-Builder. Each is hosted locally in a `sheet`-sized frameless dialog with a `label`.
+The Workflow Manager lives with the Builder in `jobs/workflows/`; the Task Manager in `jobs/tasks/`
+and the Question Manager in `jobs/questions/`. Each can be launched on its own, as Onboarding uses
+the Customer Manager; the Builder hosts each locally in a `sheet`-sized frameless dialog with a
+`label`.
 
 - **Workflow Manager:** the Workflow's metadata (name, description, facets, notes), Clone, and
   choosing which Workflow the Builder opens. It never edits the stack.
-- **Task and Question Managers:** the record's content and Clone. As the libraries, they are
-  opened with `pick` labelled **Add**, collapsed, with Add and Cancel in the header: Add puts the
-  chosen item in the stack at the chosen place; New creates one and adds it.
+- **Task Manager:** label, description, facets, notes, and Clone.
+- **Question Manager:** prompt, type, help text, required, options, notes, and Clone. `photo` is
+  one of the types.
+- **As the libraries,** the Task and Question Managers are opened with `pick` labelled **Add**,
+  collapsed, with Add and Cancel in the header: Add puts the chosen item in the stack at the chosen
+  place; New creates one and adds it.
 - A stack holds an item at most once (each junction's key is the pair). The library says so rather
   than failing.
 
@@ -112,9 +235,9 @@ Builder. Each is hosted locally in a `sheet`-sized frameless dialog with a `labe
 
 ### The Builder's API
 
-The UI uses an API for building Workflows, composed over `api` in `workflows/`. `api` gives it CRUD
-and junction access to Workflows, Tasks, and Questions; the Builder's API gives it stacks, clone,
-and the version rule.
+The UI uses an API for building Workflows, composed over `api` in `jobs/workflows/`. `api` gives it
+CRUD, junction access, and the junction counts; the Builder's API gives it stacks, clone, and the
+version rule.
 
 ```ts
 const workflow = await Workflows.stack(workflowId) // a stack of Tasks
@@ -126,42 +249,61 @@ workflow.move(task, to)
 workflow.remove(task)
 ```
 
-## Governing documents to amend
-
-Amended first, since documentation leads code:
-
-- **architecture-front:** the normative tree's `workflow-builder/` is `workflows/`.
-- **ux-design-archetypes:** the Builder, if it is recorded as an archetype.
-
 ## Production scope
 
-Paths are under `source/`.
+Paths are under `source/` unless rooted.
 
-| Files                                  | Work                                                 |
-| -------------------------------------- | ---------------------------------------------------- |
-| `front/app-admin/workflows/*`          | the Builder: API, stack, cards, info panel, Managers |
-| `front/app-admin/app.tsx`              | the feature route                                    |
-| `front/app-admin/dashboard-admin.json` | the Workflows toolbar command                        |
-| `tests/cases/…`                        | the Builder's API: stacks, clone, versions           |
+| Files                                                 | Work                                                        |
+| ----------------------------------------------------- | ----------------------------------------------------------- |
+| `domain/` workflow abstraction, adapter, validator    | Task facets; the `photo` Question type                      |
+| `supabase/functions/_shared/domain/schema/schema.sql` | `tasks.facets`; the `questions` type check                  |
+| `core/std/api-contracts.ts`                           | `partnerCount`, `ownerCount`                                |
+| `core/cli/make-supabase-client.ts`                    | the two counts in the junction maker                        |
+| `ux/shell/panel/panel-detail.tsx`                     | `PanelDetail`                                               |
+| `ux/ui/components/ui-collection-cursor.tsx`           | the read-only look                                          |
+| `front/app/shell/notes/notes-editor.tsx`              | `readOnly`                                                  |
+| `front/app/shell/retrieval/facets-editor.tsx`         | `readOnly`                                                  |
+| `front/app-admin/`                                    | regroup as architecture-front §2 draws it                   |
+| `front/app-admin/jobs/workflows/*`                    | the Builder, the Workflow Manager, the Builder's API        |
+| `front/app-admin/jobs/{tasks,questions}/*`            | the Task and Question Managers                              |
+| `front/app-admin/app.tsx`                             | the Builder route; `/tasks` and `/questions`                |
+| `front/app-admin/dashboard-admin.json`                | the Admin Helm groups                                       |
+| `front/app-admin/documents/library/*`                 | `LibraryDialog` without the catalog launchers               |
+| `tests/cases/…`                                       | Task facets, photo Answers, counts; stacks, clone, versions |
+
+The schema is changed in `schema.sql`; the CA runs genesis on stage.
 
 Out of scope:
 
-- the Runner, including the Builder's Runner command (M-9)
+- the Runner and its photo capture, including the Builder's Runner command (M-9)
 - the Job Builder (M-8)
 - seeding (M-8)
+- search and facet filters in the libraries (the Collection Search brief)
 
 Escalate any change outside this scope.
 
 ## Acceptance
 
+- A Task stores and returns facets; a Workflow's are unchanged.
+- A `photo` Question validates; a required photo Answer validates only with a `photo` attachment at
+  `notes[0].attachments[0]`.
+- `partnerCount` and `ownerCount` return the counts from either end of `TaskQuestions` and
+  `WorkflowTasks`, and fetch no rows.
+- The Admin Helm shows the groups as specified; each command opens what it names.
+- Library browses documents and has no catalog launchers.
+- `app-admin/` is grouped as architecture-front §2 draws it; every route still opens.
 - Workflows opens the Builder on this device's last session, or on a new Workflow.
 - New Workflow starts a Workflow at `1.0`.
 - The Workflow card is expanded; a Task card is expanded only while it or one of its Questions is
   selected; the selected card is decorated, raised, and zoomed.
+- + Task shows only while the Workflow is selected; + Question only on the selected Task.
 - Tasks and Questions are added from their libraries, moved, and removed; each change persists at
   once.
-- The info panel shows the selected item read-only and launches its Manager; the Manager edits,
-  clones, and saves, and asks before leaving a changed Draft.
+- `PanelDetail`, read-only `NotesEditor` and `FacetsEditor`, and the cursor's read-only look show
+  as specified; their existing callers are unchanged.
+- The info panel shows the selected item read-only as specified, with the shared notice when
+  `ownerCount` is above one, and Edit launches its Manager; the Manager edits, clones, and saves,
+  and asks before leaving a changed Draft.
 - The Workflow Manager edits metadata and chooses the open Workflow; it never edits the stack.
 - Saving raises the minor.
 - A deleted Task or Question shows as deleted.
@@ -169,16 +311,13 @@ Escalate any change outside this scope.
   follows the body. This accepts `ShellFrame` and the Builder's route stack from the Dashboard
   Feature brief.
 - Exit navigates to `/`.
-- CA verifies on screen in Admin.
+- The CA runs genesis on stage and verifies on screen in Admin.
 
 Run `deno task check`, `deno task fmt:check`, the permitted unit suite, and STYLE_AUDIT.
 
 ## Open
 
-1. **Mapping the rest of the mockup.** The elements not yet named here are mapped onto shipped
-   controls and tokens before dispatch.
-2. **Search in the libraries:** whether a Manager's list is enough.
-3. **Lessons flowing back.** Whether a job's specialization can be promoted into the template, or
+1. **Lessons flowing back.** Whether a job's specialization can be promoted into the template, or
    the administrator re-authors it by hand (stories §2.9 item 4).
 
 ## Records
@@ -198,6 +337,16 @@ Run `deno task check`, `deno task fmt:check`, the permitted unit suite, and STYL
   version a job ran.
 - **The Builder's API is the feature's.** It lives with the feature and uses `api`; `api` keeps the
   CRUD and junction clients.
+- **Tasks carry facets; Questions are found by prompt.** Tasks are many and overlap across
+  Workflows; facets find them. A Question is found by what it asks.
+- **A photo is always a Note attachment.** The photo Question makes one the answer; the storage is
+  the same for every type.
+- **Read-only shows the record as the form does.** Same fieldsets, a label above each value; a set
+  is its own editor, read-only.
+- **Leaf folders are topics; the Helm is arranged for the UI.** A leaf owns one domain topic's
+  Managers; the groups above organize the leaves, and the Helm is free to differ.
+- **One junction, one client.** The owner end changes membership because order and sets belong to
+  the owner; either end reads.
 
 ## Design history
 
@@ -207,20 +356,18 @@ Run `deno task check`, `deno task fmt:check`, the permitted unit suite, and STYL
   replaced it.
 - Index-Detail recursion was proposed for the stack and rejected; the stack uses selective
   disclosure.
-- Facets on Task and Question were proposed and dropped; the domain carries facets on Workflow only.
 - A Runner command in the Builder was planned and moved to M-9 with the Runner itself, a full page.
 - The Builder's API was first placed in `front/api`. It belongs to the feature.
 - `version` was weighed as an author's label and as a plain counter before `major.minor`.
 - Lineage fields on a clone were considered and cut; a job's clone already carries its basis.
-- The info panel first edited the selected item with a per-item Draft and Save, which needed a drill
-  host for `NotesEditor`. It became read-only; the Managers edit.
+- The info panel first edited the selected item. It became read-only; the Managers edit.
 - The Helm first carried Open, Clone, and Save. Open and Clone moved to the Managers; Save went
   with the info panel's editing.
-- Task cards first expanded by a chevron, one open card and remembered open cards were Open or
-  backlogged. Selection drives expansion instead.
+- Task cards first expanded by a chevron. Selection drives expansion instead.
 - The libraries were weighed as Listers. A Lister selects only; the library also creates.
-- The info panel first floated; it is attached at the header's layer, as the prototype drew it.
-- Release was planned to raise the major version. A released state was weighed; released and
-  answered can be derived from job data if needed, so Release is not built.
+- The info panel first floated beside the stack, then was attached at the right edge. It sits
+  beside the stack, sticky, where the eye already is.
+- Release was planned to raise the major version. Released and answered can be derived from job
+  data if needed, so Release is not built.
 
 _End of Brief_
