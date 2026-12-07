@@ -323,7 +323,9 @@ Clients conform to the contracts in `@core/std/api-contracts.ts`. CONVENTIONS §
 are declared and used; the `core/std` module headers state their semantics, including list
 filtering, search, ordering, and cursors (`make-query.ts`, `api-contracts.ts`).
 
-A junction client edits a many-to-many from its owning side. Unordered junctions manage partner
+A junction client edits a many-to-many from its owning side and reads it from either side. One
+client serves each junction table: the owner side reads and changes membership; either side counts
+its links (`partnerCount`, `ownerCount`) without reading rows. Unordered junctions manage partner
 membership as a set. Ordered junctions use distinct sequence positions within each owner; gaps
 are valid. They expose a mutator bound to one owner. Callers identify partners; the client owns
 sequence arithmetic and persistence of affected links. The capability is independent of domain

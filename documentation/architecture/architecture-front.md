@@ -54,17 +54,24 @@ source/
     │   ├── sw.js
     │   ├── vite.config.ts
     │   ├── users/                   — user manager
-    │   ├── customers/               — customer manager and its steps
-    │   ├── onboarding/              — guided new customer intake (COW)
-    │   ├── asset-types/             — asset type manager
-    │   ├── assets/                  — asset manager
-    │   ├── chemicals/               — chemical manager
-    │   ├── services/                — service manager
-    │   ├── library/                 — Library sheet: catalog manager launchers and document browsing
-    │   ├── field-binder/            — Field Binder manager and its library and chemical dialogs
-    │   ├── workflow-builder/        — workflow authoring/editing
-    │   ├── job-assessment/          — guided onsite detailed assessment (maps, photos, workflow mods)
-    │   └── job-planning/            — workflow mods + crew + equipment + chemical assignment
+    │   ├── customers/
+    │   │   ├── customers/           — customer manager and its steps
+    │   │   └── onboarding/          — guided new customer intake (COW)
+    │   ├── catalogs/
+    │   │   ├── asset-types/         — asset type manager
+    │   │   ├── assets/              — asset manager
+    │   │   ├── chemicals/           — chemical manager
+    │   │   ├── services/            — service manager
+    │   │   └── facets/              — facet manager
+    │   ├── jobs/
+    │   │   ├── workflows/           — Workflow Template Builder and the workflow manager
+    │   │   ├── tasks/               — task manager; the Builder's Task library
+    │   │   ├── questions/           — question manager; the Builder's Question library
+    │   │   ├── assessment/          — guided onsite detailed assessment (maps, photos, workflow mods)
+    │   │   └── planning/            — workflow mods + crew + equipment + chemical assignment
+    │   └── documents/
+    │       ├── library/             — Library sheet: document browsing
+    │       └── field-binder/        — Field Binder manager and its library and chemical dialogs
     ├── app-customer/
     │   ├── app.tsx
     │   ├── dashboard-customer.json  — default dashboard layout for app-customer
@@ -329,12 +336,15 @@ a source entry does not implicitly prepare the local reader. Binder consumes its
 instance and the established document-format policy. Ops/Portal composition does not register
 these screens or commands.
 
-Admin registers `/library` with `Routes.sheet` as `LibraryDialog`, opened from a Library button on
-the Admin Helm toolbar. Its top row launches the catalog managers: an Assets menu holding Asset
-Types and Assets, then Chemicals, Facets, and Services; the Administration menu does not list
-them. Below the launchers, a `DrillNavigator` over
-`LibraryLevels` walks a Library topic, its records, and their documents; activating a document
-opens it in a secondary window.
+The Admin Helm toolbar groups commands by what the administrator is doing, in the order of a job's
+life: **Jobs** (Jobs, Assessment, Planning, Workflows), **Customers** (Customers, Onboarding),
+**Catalog** (Asset Types, Assets, Chemicals, Services, Tasks, Questions, Facets), Users, Library,
+Field Binder, Theme, Background Tasks, and **Administration** (About, Logout). A group is a toolbar
+menu, arranged for the administrator; it need not follow the `app-admin/` folders.
+
+Admin registers `/library` with `Routes.sheet` as `LibraryDialog`, opened from Library on the
+Admin Helm toolbar. A `DrillNavigator` over `LibraryLevels` walks a Library topic, its records,
+and their documents; activating a document opens it in a secondary window.
 
 ### 7.3 Provided Infrastructure
 
@@ -674,6 +684,13 @@ whether the list has content.
 `CollectionPanel` retains its own frame. `ManagerHeader` owns Manager header composition and
 collapsed-width controls for both ordinary Managers and the Facet Manager.
 
+A read-only record is a `PanelForm` without feedback, its content in `UiFieldset` groups as in
+the record's form. A single value is a `PanelDetail`, a label above its value, as `UiField` sets a
+label above its control; an empty short value reads "None" and absent long text shows nothing. A
+set is its own editor with `readOnly`: `NotesEditor` steps through Notes in a read-only
+`UiCollectionCursor`, and `FacetsEditor` shows its badges as labels. In read-only mode an editor
+takes its data only.
+
 A drilled panel may register an active header override through `DrillPanelContext`: its own path
 and return command replace the host's default while registered. The facet picker uses this for
 horizontal navigation within one draft panel; its top level restores the host's ordinary Up.
@@ -711,10 +728,10 @@ size variant retains its responsive behavior independently of panel-header compo
   collapse threshold.
 - `UserManager` returns the single `user-step-detail` step; `user-state.ts` owns the state,
   `UserDraft`, and the `userDraft(state)` projection.
-- `library/` supplies `LibraryDialog`, the Library sheet (§7.2.4). Catalog launchers occupy the
-  document panel toolbar inside the tonal card; Library context and Close belong to its header,
-  with operation failures shown inside the panel. Field Binder's read-only Lister owns its
-  context and Close in the collection header. Both sheet hosts remain modal and frameless.
+- `documents/library/` supplies `LibraryDialog`, the Library sheet (§7.2.4). Library context and
+  Close belong to its header, with operation failures shown inside the panel. Field Binder's
+  read-only Lister owns its context and Close in the collection header. Both sheet hosts remain
+  modal and frameless.
 - Steps follow the naming in CONVENTIONS §4.2.
 
 The Customer workbench declares contact, identity, status, account-manager assignment, address,
@@ -898,7 +915,7 @@ Assessment involves: location capture, photos, risk notes, workflow selection, w
 
 #### 11.2.3 Workflow Editing in Context
 
-Job assessment and job planning may modify job-specific workflow clones. The editor operates on a cloned `Workflow` record (not the canonical template) scoped to the job context. The canonical workflow builder feature lives in `source/front/app-admin/workflow-builder/` and is mounted by app routes where needed.
+Job assessment and job planning may modify job-specific workflow clones. The editor operates on a cloned `Workflow` record (not the canonical template) scoped to the job context. The canonical Workflow Template Builder lives in `source/front/app-admin/jobs/workflows/` and is mounted by app routes where needed.
 
 Per `domain-model.md §2.5`:
 
