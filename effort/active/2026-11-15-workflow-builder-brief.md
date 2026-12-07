@@ -1,9 +1,9 @@
 # Workflow Template Builder — Brief
 
-**Active, dispatched 2026-12-07; one amendment, "Clone belongs to jobs", follows Open.** Drafted
-2026-11-15 and revised 2026-12-07 from CA + AI Architect exploration sessions. The M-7 feature.
-Foundation mode: the Builder is a feature in `front/app-admin/jobs/workflows/`, and it needs three
-domain additions and two junction reads. Depends on the Workflow Domain brief
+**Active, dispatched 2026-12-07; two amendments follow Open.** Drafted 2026-11-15 and revised
+2026-12-07 from CA + AI Architect exploration sessions. The M-7 feature. Foundation mode: the
+Builder is a feature in `front/app-admin/jobs/workflows/`, and it needs three domain additions and
+two junction reads. Depends on the Workflow Domain brief
 (`effort/completed/2026-11/2026-11-15-workflow-domain-brief.md`) and the Dashboard Feature brief
 (`effort/completed/2026-11/2026-11-15-dashboard-feature-brief.md`). This brief is the spec. The CA
 tunes the look on screen. Produced in four stages (Production scope).
@@ -399,6 +399,15 @@ After ACE's review asked how deep a template clone goes.
    clone is a new record with its own id (M-8).
 7. **Later, if needed:** starting a new template from an existing one is a feature to layer in
    when authors need it, with its own decision on depth.
+
+## Amendment — 2026-12-07 — Version writes
+
+After ACE's scope named multi-request structure and version writes as a risk.
+
+1. **No transaction.** Raising the minor follows the change that raises it: the link or record is
+   written first, then the Workflow's version.
+2. **A failed version write** shows its error in the Builder; the change stands. The version is a
+   label for people (Versions), so a missed raise is corrected by the next save.
 
 ## Records
 
