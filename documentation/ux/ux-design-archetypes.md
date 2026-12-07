@@ -139,8 +139,6 @@ below the threshold — becomes Index-Detail
 └─────────────────────┘         └─────────────────────┘
 ```
 
-**Known uses.** The Users manager in Admin, above its container threshold.
-
 **Manager presentation.** Every Manager uses panel-owned chrome inside a frameless dialog host.
 Context appears only above the aside collection title. During full disclosure, collection and
 editor titles align at their bottom edges. Close belongs to main, with a collection copy when
@@ -194,8 +192,6 @@ The sketch shows an Index embedded in a form, where a Detail commits into its pa
 - Hosted inside a Sequence Step, drill-back replaces the Sequence's controls rather than joining them (§4.2).
 - An Index-Detail surface nests freely. A Collection nested inside a Detail is another Index-Detail, and the Index it replaces is the panel it was opened from.
 
-**Known uses.** The onboarding job-sites stage — sites, and notes within a site. The Users manager in Admin, below its container threshold.
-
 ### 3.4 Collection-Cursor
 
 **Purpose.** Traverse a Collection one Item at a time where choosing is not the point. Use it for capture and review in sequence, where the user works through every Item rather than picking one.
@@ -215,8 +211,6 @@ The sketch shows an Index embedded in a form, where a Detail commits into its pa
 └─────────────────────────────────────────────────────┘
     ▲ the readout is this Collection's visualization
 ```
-
-**Known uses.** None currently. `UiCollectionCursor` is catalog stock; the onboarding job-sites stage used it before adopting Index-Detail, which is why the archetype is documented rather than deduced.
 
 ### 3.5 Collection Invariants
 
@@ -292,8 +286,6 @@ Rules for the composition:
 
 §3.3's sketch shows this composition at the onboarding job-sites Step.
 
-**Known uses.** The customer onboarding wizard in Admin; its job-sites Step hosts the sites and notes Index-Detail.
-
 **Wizard progress.** Above the collapse threshold, a titled steps panel presents the stepflow
 tree. Context sits on the first panel displayed; each step is a panel, so below the threshold
 only the first step carries it.
@@ -321,7 +313,7 @@ position and does not adapt.
 ```
 ┌─ Admin ─────────────────────────────────────────────┐
 │  ┌─ Brand ────────┐ ┌─ Helm ─────────────────────┐  │
-│  │  swarmAg       │ │  Users  Onboarding  Logout │  │
+│  │  swarmAg       │ │  (cmd)  (cmd)  (menu ▾)    │  │
 │  └────────────────┘ └────────────────────────────┘  │
 │  ┌─ Jobs today ───┐ ┌─ Fleet ──────┐ ┌─ Alerts ──┐  │
 │  │       12       │ │  4 of 6 up   │ │  2 open   │  │
@@ -331,7 +323,7 @@ position and does not adapt.
    which Parts appear, and where, is configuration
 ```
 
-**Known uses.** The Admin, Customer, and Ops dashboards, composed from the shared widget catalog. Each application supplies only its dashboard JSON — the catalog is the kit, the dashboard is the chassis. In each application the dashboard is also the primary navigation: a page opens from it, and closing the page returns to it. The dashboard is a Digest (§5.2) whose body is this Chassis.
+**The dashboard.** Each application composes its dashboard from the shared widget catalog and supplies only its dashboard JSON — the catalog is the kit, the dashboard is the chassis. In each application the dashboard is also the primary navigation: a page opens from it, and closing the page returns to it. The dashboard is a Digest (§5.2) whose body is this Chassis.
 
 ## 5. Work Page Archetypes
 
@@ -377,8 +369,6 @@ A Work Page is a whole page given to one activity. It is a route, not an overlay
    one subject, read in order, drawn from the domain
 ```
 
-**Known uses.** The Admin, Customer, and Ops dashboards; the job report.
-
 ### 5.3 Builder
 
 **Purpose.** Make one structured subject: a whole assembled from parts, where arranging the parts is as much the work as their content. Use it when the user builds a structure; a single record is a Collection's Detail.
@@ -387,31 +377,33 @@ A Work Page is a whole page given to one activity. It is a route, not an overlay
 
 **The body arranges.** Adding, moving, and removing a part are structural changes and take effect at once. Selection opens the parts it contains and closes the rest, so the structure's depth follows the user's attention.
 
-**The info panel discloses.** It shows the selection's detail, read-only, and opens the Manager that owns the part. A Builder edits structure, never content: each part keeps the one editor it has everywhere else, and an edit there reads as what it is.
+**The info panel discloses.** It shows the selection's detail, read-only, the way the part's form shows it: the same fieldsets, a label above each value, and each set through its own editor, read-only. It opens the Manager that owns the part. A Builder edits structure, never content: each part keeps the one editor it has everywhere else, and an edit there reads as what it is.
 
-**Placement.** The info panel sits beside the body at the header's layer, and the body scrolls beside it. Below the collapse threshold the info panel stacks after the body.
+**Placement.** The info panel sits beside the body, sticky, where the eye already is; it stays in view while the body scrolls and does not follow the selection. Below the collapse threshold the info panel stacks after the body.
 
 **Sketch**
 
 ```
-┌─ Drone Obstacle Preflight · v4.2 ───────────────────────────────┐
-├─────────────────────────────────────────┬───────────────────────┤
-│  ┌─ Workflow ────────────────────────┐  │  Task                 │
-│  └───────────────────────────────────┘  │  Site Hazards         │
-│     ┌─ 1 · Site Hazards ◂ selected ─┐   │  description, notes   │
-│     │  Power lines nearby?          │   │                       │
-│     │  People in the area?          │   │  (Edit) → Manager     │
-│     └───────────────────────────────┘   │                       │
-│     ┌─ 2 · Weather ─────────────────┐   │                       │
-│     └───────────────────────────────┘   │                       │
-├─────────────────────────────────────────┤                       │
-│  footer                                 │                       │
-└─────────────────────────────────────────┴───────────────────────┘
-   the body arranges the structure;    the info panel discloses
-   the selection opens its parts       the selection
+┌─ Drone Obstacle Preflight · v4.2 ──────────────────────────── (+) (Exit) ┐
+├──────────────────────────────────────────────────────────────────────────┤
+│  ┌─ Workflow · 6 Tasks · 18 Questions ─┐  ┌─ TASK 1 ────────── (Edit) ┐  │
+│  └─────────────────────────────────────┘  │  Site Hazards             │  │
+│     ┌─ 1 · Site Hazards ◂ (+ Question) ┐  │  Shared: used in 3        │  │
+│     │  Power lines nearby?             │  │  ┌ Task ───────────────┐  │  │
+│     │  People in the area?             │  │  │ Questions           │  │  │
+│     └──────────────────────────────────┘  │  │ 2                   │  │  │
+│     ┌─ 2 · Weather ────────────────────┐  │  │ Description         │  │  │
+│     └──────────────────────────────────┘  │  │ None                │  │  │
+│                                           │  └─────────────────────┘  │  │
+│                                           │  Facets · Notes           │  │
+│                                           └───────────────────────────┘  │
+├──────────────────────────────────────────────────────────────────────────┤
+│  footer                                                                  │
+└──────────────────────────────────────────────────────────────────────────┘
+   the body arranges the structure;          the info panel, beside the
+   the selection opens its parts             body and sticky, discloses
+                                             the selection read-only
 ```
-
-**Known uses.** The Workflow Template Builder, which authors a Workflow from Tasks and Questions; the Job Builder, which assembles a Job's Workflows, specializes them, and assigns them.
 
 ## 6. Composition Rules
 
@@ -469,9 +461,9 @@ section component such as a notes editor. A group inside a section is a framed `
 ### 6.5 Panel-Owned Sheet Chrome
 
 A panel-owned sheet uses a frameless modal host. Context, navigation, and Close belong to its
-panel header; feature controls belong inside the panel. Library places catalog-manager launchers
-in the document panel's toolbar. Field Binder's read-only Lister places context and Close in the
-collection header. Feedback from activating a document stays inside that panel.
+panel header; feature controls belong inside the panel. Field Binder's read-only Lister places
+context and Close in the collection header. Feedback from activating a document stays inside
+that panel.
 
 `DrillDialog` uses the same frameless sheet host. Its trigger label supplies panel context,
 while the navigator owns the title/path and Back control. `PanelClose` sits in the

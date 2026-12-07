@@ -80,12 +80,12 @@ Wizard providers may set `stepsTitle`; the stepflow header defaults to Steps. On
 Onboarding steps. The tree's items and states derive from the composed sequence.
 
 `DrillNavigator` forwards `toolbar` to `PanelList.toolbar`. Its optional `contextTitle`,
-`hostActions`, and `feedback` supply panel chrome and operation feedback. Library applies tight
-rhythm above and below its launcher toolbar. Lister renders `CollectionTable` directly, retaining
-serialized activation, local error reporting, and a Close action disabled while activation runs.
-`DrillDialog` renders `DrillNavigator` directly in a frameless sheet, supplying panel context
-and a Close action through the existing navigator slots. The leaf-selection callback closes
-before activation. Outside interaction and Escape retain the existing dismissal behavior.
+`hostActions`, and `feedback` supply panel chrome and operation feedback. Lister renders
+`CollectionTable` directly, retaining serialized activation, local error reporting, and a Close
+action disabled while activation runs. `DrillDialog` renders `DrillNavigator` directly in a
+frameless sheet, supplying panel context and a Close action through the existing navigator
+slots. The leaf-selection callback closes before activation. Outside interaction and Escape
+retain the existing dismissal behavior.
 
 `Routes.workbench` and `Routes.sheet` take the overlay's label, its accessible name, and an
 optional surface override, both forwarded to `UiDialog`.

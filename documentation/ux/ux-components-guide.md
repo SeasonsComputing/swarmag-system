@@ -1401,7 +1401,8 @@ collections.
 
 Use when a host owns an editable collection and needs consistent New, Delete,
 previous/next, empty, and position readout behavior around a host-rendered item
-form.
+form. With `readOnly`, the cursor offers navigation only, in its read-only look,
+around a host-rendered item display.
 
 **Props**
 
@@ -1414,6 +1415,10 @@ form.
 | `empty`         | `{ icon: string; message: string }`               | yes      | —       | Empty-state icon catalog name and message. |
 | `confirmDelete` | `(item: T) => { title: string; message: string }` | yes      | —       | Host-supplied delete confirmation content. |
 | `renderNav`     | `(nav: UiComponent) => UiComponent`               | no       | —       | Wraps the navbar element in host chrome.   |
+| `readOnly`      | `true`                                            | no       | —       | Navigation only, in the read-only look.    |
+
+The props are a union on `readOnly`. Without it, `onItemsChange`, `newItem`, and `confirmDelete`
+are required; with it, they are absent.
 
 `renderNav` receives the navbar element and returns whatever wraps it. Omit it
 and the navbar renders bare, above the item body. The navbar carries
