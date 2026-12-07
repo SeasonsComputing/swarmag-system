@@ -170,7 +170,7 @@ export function makeJunctionSupabaseClient<J>(
     }
   }
 
-  return { partners, partnersOf, replace }
+  return { partners, partnersOf, replace, ...makeJunctionCounts(table, ownerColumn, partnerColumn) }
 }
 
 /**
@@ -515,6 +515,25 @@ const translateOperator = (
 /** Identifier fields accepted as junction sides. */
 type IdKey<J> = { [K in keyof J]: J[K] extends Id ? K : never }[keyof J]
 
+/** Exact link counts from either indexed end, returning no rows. */
+const makeJunctionCounts = (
+  table: string,
+  ownerColumn: string,
+  partnerColumn: string
+): Pick<ApiJunctionContract, 'partnerCount' | 'ownerCount'> => {
+  const countLinks = async (column: string, target: Id): Promise<number> => {
+    const { count, error } = await Supabase.client().from(table)
+      .select('*', { count: 'exact', head: true }).eq(column, target)
+    checkApiError(error, 'Failed to count junction links', Supabase.errorToStatus)
+    if (count === null) throw new ApiError('Junction count was not returned', 502)
+    return count
+  }
+  return {
+    partnerCount: ownerId => countLinks(ownerColumn, ownerId),
+    ownerCount: partnerId => countLinks(partnerColumn, partnerId)
+  }
+}
+
 /** Bind complete membership reads to declared columns; cursors use immutable pair keys. */
 const makeJunctionReader = (
   table: string,
@@ -731,5 +750,11 @@ const makeOrderedJunctionClient = <J>(
       moveForward: partnerId => move(partnerId, 1)
     }
   }
-  return { partners, partnersOf, replace, list }
+  return {
+    partners,
+    partnersOf,
+    replace,
+    list,
+    ...makeJunctionCounts(table, ownerColumn, partnerColumn)
+  }
 }

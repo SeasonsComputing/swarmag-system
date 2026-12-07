@@ -14,10 +14,12 @@ TaskCreate                Create payload for Task.
 TaskUpdate                Update payload for Task.
 QuestionCreate            Union create payload for Question variants.
 ├ InternalQuestionCreate  Create payload for internal questions.
+├ PhotoQuestionCreate     Create payload for photo questions.
 ├ ScalarQuestionCreate    Create payload for scalar questions.
 └ SelectQuestionCreate    Create payload for select questions.
 QuestionUpdate            Union update payload for Question variants.
 ├ InternalQuestionUpdate  Update payload for internal questions.
+├ PhotoQuestionUpdate     Update payload for photo questions.
 ├ ScalarQuestionUpdate    Update payload for scalar questions.
 └ SelectQuestionUpdate    Update payload for select questions.
 TaskQuestionCreate        Create payload for TaskQuestion junction.
@@ -31,6 +33,7 @@ WorkflowTaskUpdate        Update payload for WorkflowTask junction.
 import type { CreateFromInstantiable, UpdateFromInstantiable } from '@core/std'
 import type {
   InternalQuestion,
+  PhotoQuestion,
   ScalarQuestion,
   SelectQuestion,
   Task,
@@ -45,17 +48,21 @@ export type TaskUpdate = UpdateFromInstantiable<Task>
 
 /* Question protocol */
 export type InternalQuestionCreate = CreateFromInstantiable<InternalQuestion>
+export type PhotoQuestionCreate = CreateFromInstantiable<PhotoQuestion>
 export type ScalarQuestionCreate = CreateFromInstantiable<ScalarQuestion>
 export type SelectQuestionCreate = CreateFromInstantiable<SelectQuestion>
 export type QuestionCreate =
   | InternalQuestionCreate
+  | PhotoQuestionCreate
   | ScalarQuestionCreate
   | SelectQuestionCreate
 export type InternalQuestionUpdate = UpdateFromInstantiable<InternalQuestion>
+export type PhotoQuestionUpdate = UpdateFromInstantiable<PhotoQuestion>
 export type ScalarQuestionUpdate = UpdateFromInstantiable<ScalarQuestion>
 export type SelectQuestionUpdate = UpdateFromInstantiable<SelectQuestion>
 export type QuestionUpdate =
   | InternalQuestionUpdate
+  | PhotoQuestionUpdate
   | ScalarQuestionUpdate
   | SelectQuestionUpdate
 

@@ -36,7 +36,8 @@ export const TaskAdapter = makeAdapter<Task>({
   ...InstantiableAdapt,
   notes: ['notes', NoteAdapter],
   label: ['label'],
-  description: ['description']
+  description: ['description'],
+  facets: ['facets']
 })
 
 /** Deserialize/Serialize TaskQuestion. */
@@ -73,6 +74,7 @@ export const SelectOptionAdapter = makeAdapter<SelectOption>({
 /** Deserialize/Serialize Question. */
 export const QuestionAdapter = makeAdapter<Question>({
   ...InstantiableAdapt,
+  notes: ['notes', NoteAdapter],
   type: ['type'],
   prompt: ['prompt'],
   helpText: ['help_text'],

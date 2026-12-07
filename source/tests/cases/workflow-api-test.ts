@@ -44,18 +44,25 @@ Deno.test('workflow clients persist CRUD and ordered membership on stage', async
       assert(await containsRecord(api.Workflows, workflow.id))
 
       for (let index = 0; index < 3; index++) {
-        const task = await api.Tasks.create({ label: `Stage task ${nonce} ${index}`, notes: [] })
+        const task = await api.Tasks.create({
+          label: `Stage task ${nonce} ${index}`,
+          notes: [],
+          facets: []
+        })
         tasks.push(task.id)
       }
-      const label = makeAdaptedScope({ fields: [TaskAdapter.label], defaults: { notes: [] } })
+      const label = makeAdaptedScope({
+        fields: [TaskAdapter.label],
+        defaults: { notes: [], facets: [] }
+      })
       await api.Tasks.update(label.adapter, label.toUpdate(tasks[0], { label: `Updated task ${nonce}` }))
       assertEquals((await api.Tasks.get(tasks[0])).label, `Updated task ${nonce}`)
       assert(await containsRecord(api.Tasks, tasks[0]))
 
       const inputs = [
-        { type: 'text', prompt: `Text ${nonce}` },
-        { type: 'single-select', prompt: `Select ${nonce}`, options: [{ value: 'ready' }] },
-        { type: 'boolean', prompt: `Boolean ${nonce}` }
+        { notes: [], type: 'text', prompt: `Text ${nonce}` },
+        { notes: [], type: 'single-select', prompt: `Select ${nonce}`, options: [{ value: 'ready' }] },
+        { notes: [], type: 'boolean', prompt: `Boolean ${nonce}` }
       ] as const
       for (const input of inputs) {
         const question = await api.Questions.create(input)
@@ -66,7 +73,7 @@ Deno.test('workflow clients persist CRUD and ordered membership on stage', async
       }
       const prompt = makeAdaptedScope({
         fields: [QuestionAdapter.prompt],
-        defaults: { type: 'internal' }
+        defaults: { type: 'internal', notes: [] }
       })
       await api.Questions.update(
         prompt.adapter,

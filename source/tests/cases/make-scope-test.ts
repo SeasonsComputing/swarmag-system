@@ -24,6 +24,7 @@ import type { Customer } from '@domain/abstractions/customer.ts'
 import type { User } from '@domain/abstractions/user.ts'
 import type {
   InternalQuestion,
+  PhotoQuestion,
   Question,
   ScalarQuestion,
   SelectQuestion
@@ -70,7 +71,11 @@ Deno.test('union mutation protocols retain the named Question variants', () => {
   assertEquals(exactCreate, true)
   assertEquals(exactUpdate, true)
   // @ts-expect-error A select Question still requires options at the CRUD create boundary.
-  const missingOptions: CreateFromInstantiable<Question> = { type: 'single-select', prompt: 'Choose' }
+  const missingOptions: CreateFromInstantiable<Question> = {
+    notes: [],
+    type: 'single-select',
+    prompt: 'Choose'
+  }
   assertEquals(missingOptions.type, 'single-select')
 })
 
@@ -78,10 +83,12 @@ Deno.test('union scopes preserve constituent projections of their common fields'
   type Fields = 'type' | 'prompt'
   type ExpectedDraft =
     | ScopeDraft<InternalQuestion, Fields>
+    | ScopeDraft<PhotoQuestion, Fields>
     | ScopeDraft<ScalarQuestion, Fields>
     | ScopeDraft<SelectQuestion, Fields>
   type ExpectedUpdate =
     | ScopedUpdate<InternalQuestion, Fields>
+    | ScopedUpdate<PhotoQuestion, Fields>
     | ScopedUpdate<ScalarQuestion, Fields>
     | ScopedUpdate<SelectQuestion, Fields>
   const exactDraft: Equal<ScopeDraft<Question, Fields>, ExpectedDraft> = true

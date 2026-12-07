@@ -16,13 +16,15 @@ import type { Dictionary, Id } from '@core/std'
 import { ApiError, makeAdapter } from '@core/stdx'
 import type { ApiJunctionContract } from '@core/stdx'
 import type { ServiceRequiredAssetType } from '@domain/abstractions/service.ts'
-import type { TaskQuestion } from '@domain/abstractions/workflow.ts'
+import type { TaskQuestion, WorkflowTask } from '@domain/abstractions/workflow.ts'
 import { ServiceRequiredAssetTypeAdapter } from '@domain/adapters/service-adapter.ts'
-import { TaskQuestionAdapter } from '@domain/adapters/workflow-adapter.ts'
+import { TaskQuestionAdapter, WorkflowTaskAdapter } from '@domain/adapters/workflow-adapter.ts'
 import { validateServiceRequiredAssetTypeCreate } from '@domain/validators/service-validator.ts'
 import {
   validateTaskQuestionCreate,
-  validateTaskQuestionUpdate
+  validateTaskQuestionUpdate,
+  validateWorkflowTaskCreate,
+  validateWorkflowTaskUpdate
 } from '@domain/validators/workflow-validator.ts'
 import { assert, assertEquals, assertRejects, assertThrows } from '@std/assert'
 import { createClient } from '@supabase/client'
@@ -49,6 +51,54 @@ type Harness = {
   wrongWriteResult?: 'owner' | 'partner' | 'sequence'
   blockedPartner?: Id
 }
+
+Deno.test('junction counts read either end without rows for unordered and ordered clients', async () => {
+  for (const kind of ['service', 'task', 'workflow'] as const) {
+    const ordered = kind !== 'service'
+    const workflow = kind === 'workflow'
+    await withJunction(
+      async test => {
+        const client = workflow
+          ? makeJunctionSupabaseClient<WorkflowTask>({
+            table: 'workflow_tasks',
+            adapter: WorkflowTaskAdapter,
+            validator: {
+              validateCreate: validateWorkflowTaskCreate,
+              validateUpdate: validateWorkflowTaskUpdate
+            },
+            owner: 'workflowId',
+            partner: 'taskId',
+            sequence: 'sequence'
+          })
+          : ordered
+          ? makeJunctionSupabaseClient(OrderedSpec)
+          : test.client
+        const ownerColumn = workflow ? 'workflow_id' : ordered ? 'task_id' : 'service_id'
+        const partnerColumn = workflow ? 'task_id' : ordered ? 'question_id' : 'asset_type_id'
+        const [owner, otherOwner, partner, otherPartner] = [id(), id(), id(), id()]
+        test.rows.push(
+          { [ownerColumn]: owner, [partnerColumn]: partner },
+          { [ownerColumn]: owner, [partnerColumn]: otherPartner },
+          { [ownerColumn]: otherOwner, [partnerColumn]: partner }
+        )
+        assertEquals(await client.partnerCount(owner), 2)
+        assertEquals(await client.ownerCount(partner), 2)
+        assertEquals(await client.partnerCount(id()), 0)
+        assertEquals(await client.ownerCount(id()), 0)
+        assertEquals(test.requests.length, 4)
+        assert(test.requests.every(request => request.method === 'HEAD'))
+        assertEquals(new URL(test.requests[0].url).searchParams.get(ownerColumn), `eq.${owner}`)
+        assertEquals(new URL(test.requests[1].url).searchParams.get(partnerColumn), `eq.${partner}`)
+        for (const count of [() => client.partnerCount(owner), () => client.ownerCount(partner)]) {
+          test.fail = 'HEAD'
+          await assertRejects(count, ApiError, 'Injected failure')
+        }
+      },
+      ordered,
+      workflow
+    )
+  }
+})
 
 Deno.test('junction membership round-trips, replaces as a set, and isolates owners', async () => {
   await withJunction(async test => {
@@ -246,10 +296,11 @@ const OrderedSpec: OrderedJunctionSupabaseSpecification<TaskQuestion> = {
 // Run the real SDK against a capped, in-memory PostgREST test endpoint.
 const withJunction = async (
   run: (test: Harness) => Promise<void>,
-  ordered = false
+  ordered = false,
+  workflow = false
 ): Promise<void> => {
-  const ownerColumn = ordered ? 'task_id' : 'service_id'
-  const partnerColumn = ordered ? 'question_id' : 'asset_type_id'
+  const ownerColumn = workflow ? 'workflow_id' : ordered ? 'task_id' : 'service_id'
+  const partnerColumn = workflow ? 'task_id' : ordered ? 'question_id' : 'asset_type_id'
   const pairColumns = `${ownerColumn},${partnerColumn}`
   const original = Supabase.client
   const test: Harness = {
@@ -291,10 +342,19 @@ const withJunction = async (
         const url = new URL(request.url)
         assertEquals(
           url.pathname,
-          `/rest/v1/${ordered ? 'task_questions' : 'service_required_asset_types'}`
+          `/rest/v1/${
+            workflow ? 'workflow_tasks' : ordered ? 'task_questions' : 'service_required_asset_types'
+          }`
         )
         const owner = url.searchParams.get(ownerColumn)?.slice(3)
         switch (request.method) {
+          case 'HEAD': {
+            assertEquals(request.headers.get('prefer'), 'count=exact')
+            const column = url.searchParams.has(ownerColumn) ? ownerColumn : partnerColumn
+            const target = url.searchParams.get(column)!.slice(3)
+            const count = test.rows.filter(row => row[column] === target).length
+            return new Response(null, { headers: { 'Content-Range': `*/${count}` } })
+          }
           case 'GET': {
             if (url.searchParams.get('select') === (ordered ? `${pairColumns},sequence` : pairColumns)) {
               assertEquals(url.searchParams.get('order'), `${ownerColumn}.asc,${partnerColumn}.asc`)

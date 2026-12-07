@@ -13,9 +13,11 @@ and keyset cursor validation.
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
 ApiCrudContract<T>   CrudBaseContract<T> & AdaptedUpdateContract<T> & CrudListContract<T>
-ApiJunctionContract                   Owner-side junction membership contract.
+ApiJunctionContract                   Owner-side membership with counts from either end.
 ├ partners(owner)                     Read complete unordered partner membership.
 ├ partnersOf(owners)                  Read complete membership grouped by owner.
+├ partnerCount(owner)                 Count links held by the owner without reading rows.
+├ ownerCount(partner)                 Count owners holding the partner without reading rows.
 └ replace(owner, partners)            Replace membership as a set.
 JunctionListContract                  One owner's ordered partner ids.
 ├ items()                             Read an isolated membership snapshot.
@@ -209,13 +211,19 @@ export function checkValidatorError(result: ExpectResult): void {
 // CRUD, JUNCTION & BUSINESS RULE API CONTRACTS
 // ────────────────────────────────────────────────────────────────────────────
 
-/** A junction seen from its owning side. */
+/** Owner-side junction membership with counts from either end. */
 export interface ApiJunctionContract {
   /** Read the owner's complete, unordered partner membership. */
   partners(owner: Id): Promise<readonly Id[]>
 
   /** Read complete membership for every listed owner, including [] for owners without partners. */
   partnersOf(owners: readonly Id[]): Promise<ReadonlyMap<Id, readonly Id[]>>
+
+  /** Count the partners this owner holds without reading rows. */
+  partnerCount(owner: Id): Promise<number>
+
+  /** Count the owners that hold this partner without reading rows. */
+  ownerCount(partner: Id): Promise<number>
 
   /**
    * Replace membership as a set, validating additions before any deletion.

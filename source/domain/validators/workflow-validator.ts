@@ -61,6 +61,7 @@ export const validateQuestionCreate = (input: QuestionCreate): ExpectResult => {
   if (typeError) return typeError
 
   const baseError = expectValid(
+    expectCompositionMany(input.notes, 'notes', isNote),
     expectNonEmptyString(input.prompt, 'prompt'),
     expectNonEmptyString(input.helpText, 'helpText', true),
     expectBoolean(input.required, 'required', true)
@@ -72,6 +73,7 @@ export const validateQuestionCreate = (input: QuestionCreate): ExpectResult => {
     case 'text':
     case 'number':
     case 'boolean':
+    case 'photo':
       return null
     case 'single-select':
     case 'multi-select':
@@ -86,6 +88,7 @@ export const validateQuestionUpdate = (input: QuestionUpdate): ExpectResult => {
 
   const baseError = expectValid(
     expectId(input.id, 'id'),
+    expectCompositionMany(input.notes, 'notes', isNote, true),
     expectNonEmptyString(input.prompt, 'prompt', true),
     expectNonEmptyString(input.helpText, 'helpText', true),
     expectBoolean(input.required, 'required', true)
@@ -98,6 +101,7 @@ export const validateQuestionUpdate = (input: QuestionUpdate): ExpectResult => {
     case 'text':
     case 'number':
     case 'boolean':
+    case 'photo':
       return null
     case 'single-select':
     case 'multi-select':
@@ -110,7 +114,8 @@ export const validateTaskCreate = (input: TaskCreate): ExpectResult =>
   expectValid(
     expectCompositionMany(input.notes, 'notes', isNote),
     expectNonEmptyString(input.label, 'label'),
-    expectNonEmptyString(input.description, 'description', true)
+    expectNonEmptyString(input.description, 'description', true),
+    expectCompositionMany(input.facets, 'facets', isNonEmptyString)
   )
 
 /** Validate TaskUpdate payloads. */
@@ -119,7 +124,8 @@ export const validateTaskUpdate = (input: TaskUpdate): ExpectResult =>
     expectId(input.id, 'id'),
     expectCompositionMany(input.notes, 'notes', isNote, true),
     expectNonEmptyString(input.label, 'label', true),
-    expectNonEmptyString(input.description, 'description', true)
+    expectNonEmptyString(input.description, 'description', true),
+    expectCompositionMany(input.facets, 'facets', isNonEmptyString, true)
   )
 
 /** Validate TaskQuestionCreate payloads. */

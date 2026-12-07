@@ -19,6 +19,7 @@ SelectQuestionType      Select question type derived from SELECT_QUESTION_TYPES.
 BaseQuestion            Common shape shared by all question constituents.
 InternalQuestion        System-generated question variant.
 ScalarQuestion          Scalar input question variant.
+PhotoQuestion           Photo capture question variant.
 SelectOption            Selectable option metadata.
 SelectQuestion          Select input question variant.
 Question                Discriminated union of all question variants.
@@ -45,6 +46,7 @@ export const QUESTION_TYPES = [
   'text',
   'number',
   'boolean',
+  'photo',
   'single-select',
   'multi-select'
 ] as const
@@ -60,6 +62,7 @@ export type SelectQuestionType = (typeof SELECT_QUESTION_TYPES)[number]
 
 /** Common shape shared by all question constituents. */
 export type BaseQuestion = Instantiable & {
+  notes: CompositionMany<Note>
   type: QuestionType
   prompt: string
   helpText?: string
@@ -76,6 +79,11 @@ export type ScalarQuestion = BaseQuestion & {
   type: ScalarQuestionType
 }
 
+/** Photo capture question; its answer is a Note attachment with no value. */
+export type PhotoQuestion = BaseQuestion & {
+  type: 'photo'
+}
+
 /** Selectable option metadata. */
 export type SelectOption = {
   value: string
@@ -90,7 +98,7 @@ export type SelectQuestion = BaseQuestion & {
 }
 
 /** Discriminated union of all question variants. */
-export type Question = InternalQuestion | ScalarQuestion | SelectQuestion
+export type Question = InternalQuestion | ScalarQuestion | PhotoQuestion | SelectQuestion
 
 /** Captured response to a question. */
 export type Answer = {
@@ -106,6 +114,7 @@ export type Task = Instantiable & {
   notes: CompositionMany<Note>
   label: string
   description?: string
+  facets: CompositionMany<string>
 }
 
 /** Junction from task to question with sequence. */

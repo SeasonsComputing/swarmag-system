@@ -385,10 +385,12 @@ CREATE TABLE tasks (
   notes JSONB NOT NULL DEFAULT '[]'::jsonb,
   label TEXT NOT NULL,
   description TEXT,
+  facets JSONB NOT NULL DEFAULT '[]'::jsonb,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   deleted_at TIMESTAMPTZ,
-  CONSTRAINT tasks_notes_array_check CHECK (jsonb_typeof(notes) = 'array')
+  CONSTRAINT tasks_notes_array_check CHECK (jsonb_typeof(notes) = 'array'),
+  CONSTRAINT tasks_facets_array_check CHECK (jsonb_typeof(facets) = 'array')
 );
 
 ALTER TABLE tasks ENABLE ROW LEVEL SECURITY;
@@ -409,6 +411,7 @@ CREATE INDEX tasks_deleted_at_idx ON tasks (deleted_at);
 
 CREATE TABLE questions (
   id UUID PRIMARY KEY,
+  notes JSONB NOT NULL DEFAULT '[]'::jsonb,
   prompt TEXT NOT NULL,
   type TEXT NOT NULL,
   help_text TEXT,
@@ -422,13 +425,15 @@ CREATE TABLE questions (
     'text',
     'number',
     'boolean',
+    'photo',
     'single-select',
     'multi-select'
   )),
+  CONSTRAINT questions_notes_array_check CHECK (jsonb_typeof(notes) = 'array'),
   CONSTRAINT questions_options_array_check CHECK (jsonb_typeof(options) = 'array'),
   CONSTRAINT questions_options_variant_check CHECK (
     (type IN ('single-select', 'multi-select') AND jsonb_array_length(options) > 0)
-    OR (type IN ('internal', 'text', 'number', 'boolean'))
+    OR (type IN ('internal', 'text', 'number', 'boolean', 'photo'))
   )
 );
 
