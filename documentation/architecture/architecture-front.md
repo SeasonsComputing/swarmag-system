@@ -336,11 +336,14 @@ a source entry does not implicitly prepare the local reader. Binder consumes its
 instance and the established document-format policy. Ops/Portal composition does not register
 these screens or commands.
 
-The Admin Helm toolbar groups commands by what the administrator is doing, in the order of a job's
-life: **Jobs** (Jobs, Assessment, Planning, Workflows), **Customers** (Customers, Onboarding),
-**Catalog** (Asset Types, Assets, Chemicals, Services, Tasks, Questions, Facets), Users, Library,
-Field Binder, Theme, Background Tasks, and **Administration** (About, Logout). A group is a toolbar
-menu, arranged for the administrator; it need not follow the `app-admin/` folders.
+The Admin Helm toolbar groups commands by what the administrator is doing, left to right from most
+to least used: **Jobs** (Jobs, Assessment, Planning, Workflows), **Customers** (Customers,
+Onboarding), **Catalog**, sorted by label (Asset Types, Assets, Chemicals, Facets, Questions,
+Services, Tasks, Users), **Documents** (Library, Field Binder), **Field Binder** (Open,
+Synchronize), Theme, Background Tasks, and **Administration** (About, Logout). Documents work on the
+server's documents; Field Binder works on this device's copy. Every top-level item opens a popup,
+and dialogs open only from its items. The toolbar is arranged for the administrator; it need not
+follow the `app-admin/` folders.
 
 Admin registers `/library` with `Routes.sheet` as `LibraryDialog`, opened from Library on the
 Admin Helm toolbar. A `DrillNavigator` over `LibraryLevels` walks a Library topic, its records,

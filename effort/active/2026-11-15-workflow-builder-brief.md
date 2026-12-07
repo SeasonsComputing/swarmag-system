@@ -1,6 +1,6 @@
 # Workflow Template Builder — Brief
 
-**Active, dispatched 2026-12-07; four amendments follow Open.** Drafted 2026-11-15 and revised
+**Active, dispatched 2026-12-07; five amendments follow Open.** Drafted 2026-11-15 and revised
 2026-12-07 from CA + AI Architect exploration sessions. The M-7 feature. Foundation mode: the
 Builder is a feature in `front/app-admin/jobs/workflows/`, and it needs three domain additions and
 two junction reads. Depends on the Workflow Domain brief
@@ -117,6 +117,8 @@ authors templates; the Job Builder (M-8) specializes them for a job. The design 
 
 The Admin Helm toolbar groups commands by what the administrator is doing, in the order of a job's
 life. A group is a toolbar menu, as Field Binder's is.
+
+_[Superseded by the amendment "Helm placement".]_
 
 ```
 Jobs ▾           Workflows                       (M-8 adds Jobs, Assessment, Planning)
@@ -452,6 +454,19 @@ Repaired before stage 2 is committed.
    `AttachmentList` read-only (item 1).
 4. **For stage 4:** `FacetsEditor` and read-only `NotesEditor` draw their own fieldsets; a caller
    does not wrap them in another.
+
+## Amendment — 2026-12-07 — Helm placement
+
+The CA's placement, before stage 3.
+
+1. **Catalog** holds the record Managers, sorted by label: Asset Types, Assets, Chemicals, Facets,
+   Questions, Services, Tasks, Users.
+2. **Documents** holds the server's documents: Library, and Field Binder (the Field Binder
+   Manager). The **Field Binder** menu keeps this device's copy: Open, Synchronize, and its status.
+3. The Helm's top level is Jobs, Customers, Catalog, Documents, Field Binder, Theme, Background
+   Tasks, and Administration (About, Logout).
+4. **Left to right is most to least used.** Every top-level item opens a popup; a dialog opens only
+   from a popup's item, never from the bar.
 
 ## Records
 
