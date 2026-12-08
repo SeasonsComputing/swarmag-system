@@ -10,14 +10,34 @@
   max-block-size: calc(var(--sa-touch-target-sm) * 5);
   align-content: start;
   overflow: auto;
+  /* Room for the remove control where it overlaps a badge's top-right corner. */
+  padding-block-start: calc(var(--sa-action-button-ring-size-dense) / 2);
+  padding-inline-end: calc(var(--sa-action-button-ring-size-dense) / 2);
 }
 
-[data-app='facet-badges'] [data-ui='badge'][role='button'] {
-  cursor: pointer;
+[data-app='facet-badge'] {
+  display: inline-flex;
+  position: relative;
 }
 
-[data-app='facet-badges'] [data-ui='badge'][role='button']:focus-visible {
-  box-shadow: var(--sa-focus-ring);
+/* A small round remove control on the badge's top-right corner, shown on hover or focus. */
+[data-app='facet-badge'] > [data-app='facet-remove'] {
+  background: var(--sa-bg-surface-2);
+  border-radius: var(--sa-radius-full);
+  box-shadow: var(--sa-shadow-sm);
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+  transform: translate(50%, -50%);
+  z-index: var(--sa-z-raised);
+}
+
+[data-app='facet-badge']:hover > [data-app='facet-remove'],
+[data-app='facet-badge']:focus-within > [data-app='facet-remove'] {
+  opacity: 1;
+  pointer-events: auto;
 }
 
 [data-app='facet-picker'][data-app-direction='descend'] > * {

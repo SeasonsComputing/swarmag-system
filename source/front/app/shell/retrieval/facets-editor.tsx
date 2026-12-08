@@ -7,7 +7,8 @@
 PURPOSE
 ───────────────────────────────────────────────────────────────────────────────
 Controlled facet badges and an isolated catalog picker draft. Read-only mode
-shows noninteractive badges without picker or change callbacks.
+shows noninteractive badges without picker or change callbacks. In editing
+mode a badge shows a remove control on its corner on hover or keyboard focus.
 
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
@@ -130,21 +131,22 @@ const EditableFacets = (props: Extract<FacetsEditorProps, { readOnly?: false }>)
         >
           <For each={FacetsState.order(props.facets())}>
             {path => (
-              <UiBadge
-                variant='color'
-                color={NAMESPACE_COLOR[FacetsState.lineage(path)[0] ?? ''] ?? 'gray'}
-                role='button'
-                tabindex={0}
-                aria-label={`Remove ${badgeLabel(path)}`}
-                onClick={() => setRemove(path)}
-                onKeyDown={event => {
-                  if (event.key !== 'Enter' && event.key !== ' ') return
-                  event.preventDefault()
-                  setRemove(path)
-                }}
-              >
-                {badgeLabel(path)}
-              </UiBadge>
+              <span data-app='facet-badge'>
+                <UiBadge
+                  variant='color'
+                  color={NAMESPACE_COLOR[FacetsState.lineage(path)[0] ?? ''] ?? 'gray'}
+                >
+                  {badgeLabel(path)}
+                </UiBadge>
+                <UiActionButton
+                  data-app='facet-remove'
+                  density='dense'
+                  icon='cross-2'
+                  label={`Remove ${badgeLabel(path)}`}
+                  labelMode='hidden'
+                  onClick={() => setRemove(path)}
+                />
+              </span>
             )}
           </For>
         </PanelEmptyFrame>
