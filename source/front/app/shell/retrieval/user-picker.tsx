@@ -75,7 +75,6 @@ export const UserPicker = (props: UserPickerProps): UiComponent => {
   }
   const failed = (): boolean => eligible.isError || (needsStored() && stored.isError)
   const loading = (): boolean => eligible.isLoading || (needsStored() && stored.isLoading)
-
   return (
     <UiLayout variant='block-fit'>
       <UiSingleSelect
