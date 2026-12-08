@@ -687,12 +687,12 @@ whether the list has content.
 `CollectionPanel` retains its own frame. `ManagerHeader` owns Manager header composition and
 collapsed-width controls for both ordinary Managers and the Facet Manager.
 
-A read-only record is a `PanelForm` without feedback, its content in `UiFieldset` groups as in
-the record's form. A single value is a `PanelDetail`, a label above its value, as `UiField` sets a
-label above its control; an empty short value reads "None" and absent long text shows nothing. A
-set is its own editor with `readOnly`: `NotesEditor` steps through Notes in a read-only
-`UiCollectionCursor`, and `FacetsEditor` shows its badges as labels. In read-only mode an editor
-takes its data only.
+A read-only record is a `PanelForm` without feedback, its content in `PanelSections` as in the
+record's form. A read-only view shows what the record has: an absent value, short or long, and an
+empty set are omitted, label and section included. A single value is a `PanelDetail`, a label above
+its value, as `UiField` sets a label above its control. A set is its own editor with `readOnly`:
+`NotesEditor` steps through Notes in a read-only `UiCollectionCursor`, and `FacetsEditor` shows its
+badges as labels. In read-only mode an editor takes its data only.
 
 A drilled panel may register an active header override through `DrillPanelContext`: its own path
 and return command replace the host's default while registered. The facet picker uses this for

@@ -1,0 +1,177 @@
+/*
+╔══════════════════════════════════════════════════════════════════════════════╗
+║ Question detail Step                                                         ║
+║ Record fields, validation timing, notes, and nested draft editors.           ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+PURPOSE
+───────────────────────────────────────────────────────────────────────────────
+Record fields, validation timing, notes, and nested draft editors.
+
+PUBLIC
+───────────────────────────────────────────────────────────────────────────────
+QuestionStepDetailProps  Step inputs.
+├ editor  Retained state and setters.
+├ attach  Stage attachments for this editor.
+└ context  Host validation and drill context.
+QuestionStepDetail  Render the detail Step.
+*/
+
+import { expectCompositionPositive, expectNonEmptyString } from '@core/std'
+import type { Attachment } from '@domain/abstractions/common.ts'
+import { QUESTION_TYPES } from '@domain/abstractions/workflow.ts'
+import type { QuestionType } from '@domain/abstractions/workflow.ts'
+import { isSelectOption } from '@domain/validators/workflow-validator.ts'
+import { NotesEditor } from '@front/app/shell/notes/notes-editor.tsx'
+import { For, Show } from '@solid-js'
+
+import { onCleanup } from '@solid-js'
+import { DrillDown } from '@ux/shell/panel/drill-down.tsx'
+import { PanelSections } from '@ux/shell/panel/panel-sections.tsx'
+import type { PanelStepContext } from '@ux/shell/panel/panel-sequence-contract.ts'
+import { useFormKeyboard } from '@ux/shell/workbench/use-form-keyboard.ts'
+import { useFormValidation } from '@ux/shell/workbench/use-form-validation.ts'
+import {
+  UiCheckbox,
+  UiCollectionCursor,
+  UiField,
+  UiFieldset,
+  UiInput,
+  UiLayout,
+  UiRadioGroup,
+  UiRadioItem,
+  UiTextArea
+} from '@ux/ui'
+import type { UiComponent } from '@ux/ui'
+import { QuestionTypes } from './question-data.ts'
+import type { createQuestionState } from './question-state.ts'
+
+/** Retained state, attachment staging, and host validation context. */
+export type QuestionStepDetailProps = {
+  editor: ReturnType<typeof createQuestionState>
+  attach: (file: File) => Promise<Attachment>
+  context: PanelStepContext
+}
+
+/** Render the record's fields using the existing Step and drill lifetime. */
+export const QuestionStepDetail = (props: QuestionStepDetailProps): UiComponent => {
+  const { state, setState } = props.editor
+  let form: HTMLFormElement | undefined
+  const validation = useFormValidation(() => form, {
+    prompt: () => expectNonEmptyString(state.prompt, 'Prompt'),
+    options: () =>
+      state.type === 'single-select' || state.type === 'multi-select'
+        ? expectCompositionPositive(props.editor.draft().options, 'Options', isSelectOption)
+        : null
+  })
+  onCleanup(props.context.registerValidation(validation.validateForm))
+  useFormKeyboard(() => form, name => validation.blurField(name))
+  return (
+    <DrillDown
+      rootTitle='Question details'
+      context={props.context}
+      root={drill => (
+        <form ref={form} onSubmit={event => event.preventDefault()}>
+          <PanelSections>
+            <UiFieldset legend='Question'>
+              <UiLayout>
+                <UiField for='question-prompt' label='Prompt' required>
+                  <UiInput
+                    name='question-prompt'
+                    value={state.prompt}
+                    required
+                    error={validation.isInvalid('prompt')}
+                    onInput={event => {
+                      setState('prompt', event.currentTarget.value)
+                      validation.inputField('prompt')
+                    }}
+                    onBlur={() => validation.blurField('prompt')}
+                  />
+                </UiField>
+                <UiField variant='caption' label='Type'>
+                  <UiRadioGroup<QuestionType>
+                    name='question-type'
+                    value={state.type}
+                    onChange={value => {
+                      setState('type', value)
+                      validation.changeField('options')
+                    }}
+                  >
+                    <For each={QUESTION_TYPES}>
+                      {type => <UiRadioItem value={type}>{QuestionTypes.label(type)}</UiRadioItem>}
+                    </For>
+                  </UiRadioGroup>
+                </UiField>
+                <UiField for='question-help' label='Help text'>
+                  <UiTextArea
+                    name='question-help'
+                    value={state.helpText ?? ''}
+                    onInput={event => setState('helpText', event.currentTarget.value)}
+                  />
+                </UiField>
+                <UiCheckbox
+                  checked={state.required ?? false}
+                  onChange={value => setState('required', value)}
+                >
+                  Required
+                </UiCheckbox>
+                <Show when={state.type === 'single-select' || state.type === 'multi-select'}>
+                  <UiFieldset legend='Options'>
+                    <UiCollectionCursor
+                      items={state.options}
+                      onItemsChange={options => {
+                        setState('options', options)
+                        validation.changeField('options')
+                      }}
+                      newItem={() => ({ value: '', label: '', requiresNote: false })}
+                      empty={{ icon: 'list-bullet', message: 'Add an option.' }}
+                      confirmDelete={() => ({ title: 'Delete option?', message: 'Remove this option?' })}
+                      renderItem={(option, index) => (
+                        <UiLayout>
+                          <UiField for={`option-value-${index}`} label='Value' required>
+                            <UiInput
+                              name={`option-value-${index}`}
+                              value={option.value}
+                              required
+                              error={validation.isInvalid('options')}
+                              onBlur={() => validation.blurField('options')}
+                              onInput={event => {
+                                setState('options', index, 'value', event.currentTarget.value)
+                                validation.inputField('options')
+                              }}
+                            />
+                          </UiField>
+                          <UiField for={`option-label-${index}`} label='Label'>
+                            <UiInput
+                              name={`option-label-${index}`}
+                              value={option.label ?? ''}
+                              onInput={event =>
+                                setState('options', index, 'label', event.currentTarget.value)}
+                            />
+                          </UiField>
+                          <UiCheckbox
+                            checked={option.requiresNote ?? false}
+                            onChange={value => setState('options', index, 'requiresNote', value)}
+                          >
+                            Requires note
+                          </UiCheckbox>
+                        </UiLayout>
+                      )}
+                    />
+                  </UiFieldset>
+                </Show>
+              </UiLayout>
+            </UiFieldset>
+
+            <NotesEditor
+              notes={() => state.notes}
+              onChange={value => setState('notes', [...value])}
+              drill={drill}
+              attach={props.attach}
+            />
+          </PanelSections>
+        </form>
+      )}
+    />
+  )
+}

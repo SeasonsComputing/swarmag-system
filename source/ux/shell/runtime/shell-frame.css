@@ -68,7 +68,10 @@
   }
 }
 
+/* The scroll region's size comes from the frame, never its content, so it is a size
+   container: pages size to the visible body with cqb units. */
 [data-shell='shell-frame-scroll'] {
+  container: shell-frame-scroll / size;
   display: flex;
   flex-direction: column;
   flex: 1 1 auto;

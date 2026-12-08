@@ -36,7 +36,7 @@ import type { UiComponent, UiComponentProps } from './ui-helpers.ts'
 /** The action button that opens the popover; the popover owns its disabled state. */
 export type UiPopoverTrigger = Pick<
   UiActionButtonProps,
-  'align' | 'density' | 'icon' | 'label' | 'labelMode'
+  'align' | 'density' | 'icon' | 'label' | 'labelMode' | 'title'
 >
 
 /** Popover control props. */

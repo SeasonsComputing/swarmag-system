@@ -15,6 +15,17 @@
           "toolbar": {
             "items": [
               {
+                "label": "Jobs",
+                "icon": "clipboard",
+                "items": [
+                  {
+                    "command": "/workflows",
+                    "label": "Workflows",
+                    "icon": "stack"
+                  }
+                ]
+              },
+              {
                 "label": "Customers",
                 "icon": "id-card",
                 "items": [
@@ -55,9 +66,19 @@
                     "icon": "bookmark"
                   },
                   {
+                    "command": "/questions",
+                    "label": "Questions",
+                    "icon": "question-mark-circled"
+                  },
+                  {
                     "command": "/services",
                     "label": "Services",
                     "icon": "target"
+                  },
+                  {
+                    "command": "/tasks",
+                    "label": "Tasks",
+                    "icon": "list-bullet"
                   },
                   {
                     "command": "/users",

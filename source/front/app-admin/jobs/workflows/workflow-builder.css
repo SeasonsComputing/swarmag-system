@@ -1,0 +1,301 @@
+/*
+╔══════════════════════════════════════════════════════════════════════════════╗
+║ Workflow Builder styles                                                      ║
+║ Selective stack disclosure, connectors, and sticky record inspection.        ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+*/
+
+[data-app='workflow-builder'] {
+  padding: var(--sa-space-lg);
+}
+
+[data-app='workflow-columns'] {
+  align-items: start;
+  display: grid;
+  gap: var(--sa-space-lg);
+  grid-template-columns: minmax(38rem, 48rem) minmax(22rem, 26rem);
+  justify-content: center;
+}
+
+[data-app='workflow-stack'] {
+  display: grid;
+  gap: var(--sa-space-md);
+  min-inline-size: 0;
+}
+
+[data-app='workflow-node'] {
+  min-inline-size: 0;
+  position: relative;
+}
+
+[data-app='workflow-node'][data-app-depth='task'] {
+  margin-inline-start: var(--sa-space-lg);
+  padding-inline-start: var(--sa-space-lg);
+}
+
+/* Tree guides: the vertical line runs the stack's left edge; each Task hangs from it. */
+[data-app='workflow-node'][data-app-depth='task']::before,
+[data-app='workflow-node'][data-app-depth='task']::after,
+[data-app='workflow-question']::before,
+[data-app='workflow-question']::after {
+  background: var(--sa-color-primary);
+  content: '';
+  opacity: 0.45;
+  position: absolute;
+}
+
+[data-app='workflow-node'][data-app-depth='task']::before {
+  block-size: 1px;
+  inline-size: var(--sa-space-lg);
+  /* Card padding plus half the position circle: the header row's center. */
+  inset-block-start: calc(var(--sa-card-panel-pad) + (var(--sa-space-xl) + var(--sa-space-xs)) / 2);
+  inset-inline-start: 0;
+}
+
+[data-app='workflow-node'][data-app-depth='task']::after {
+  inline-size: 1px;
+  /* Each segment runs 1px into the next so sub-pixel rounding leaves no seam. */
+  inset-block: calc(var(--sa-space-md) * -1) -1px;
+  inset-inline-start: 0;
+}
+
+/* The guide ends at the last item's tick. */
+[data-app='workflow-node'][data-app-depth='task']:last-child::after {
+  block-size: calc(
+    var(--sa-space-md) + var(--sa-card-panel-pad) + (var(--sa-space-xl) + var(--sa-space-xs)) / 2
+  );
+  inset-block: calc(var(--sa-space-md) * -1) auto;
+}
+
+[data-app='workflow-heading'],
+[data-app='workflow-question'],
+[data-app='workflow-controls'] {
+  align-items: center;
+  display: flex;
+  gap: var(--sa-space-sm);
+}
+
+[data-app='workflow-controls'] {
+  gap: 0;
+}
+
+[data-app='workflow-tile'] {
+  align-items: center;
+  background: var(--sa-gradient-brand);
+  border-radius: var(--sa-radius-md);
+  color: var(--sa-text-on-brand);
+  display: inline-flex;
+  flex: none;
+  justify-content: center;
+  block-size: 3rem;
+  inline-size: 3rem;
+}
+
+[data-app='workflow-position'] {
+  align-items: center;
+  background: var(--sa-bg-selected);
+  block-size: calc(var(--sa-space-xl) + var(--sa-space-xs));
+  border-radius: var(--sa-radius-full);
+  color: var(--sa-color-primary);
+  display: inline-flex;
+  flex: none;
+  font-size: var(--sa-font-size-sm);
+  font-weight: var(--sa-font-weight-semibold);
+  inline-size: calc(var(--sa-space-xl) + var(--sa-space-xs));
+  justify-content: center;
+  line-height: 1;
+  /* The display face's digits sit high in their line box; nudge them to optical center. */
+  padding-block-start: calc(var(--sa-space-xs) / 2);
+}
+
+[data-app='workflow-card-top'] {
+  align-items: flex-start;
+  display: flex;
+  gap: var(--sa-space-sm);
+}
+
+/* New Task and the version share one centered line at the row's top. */
+[data-app='workflow-card-actions'] {
+  align-items: center;
+  display: flex;
+  flex: none;
+  gap: var(--sa-space-md);
+}
+
+[data-app='workflow-titles'] {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--sa-space-xs);
+  min-inline-size: 0;
+}
+
+[data-app='workflow-card-bottom'] {
+  align-items: end;
+  display: flex;
+  gap: var(--sa-space-md);
+  justify-content: space-between;
+  margin-block-start: var(--sa-space-md);
+}
+
+[data-app='workflow-card-bottom'] > [data-app='workflow-meta'] {
+  margin-inline-start: auto;
+  white-space: nowrap;
+}
+
+[data-app='workflow-description'] {
+  color: var(--sa-text-secondary);
+  font-weight: var(--sa-font-weight-normal);
+  margin: 0;
+  padding-inline: var(--sa-space-xs);
+  overflow-wrap: anywhere;
+}
+
+[data-app='workflow-titles'] > [data-app='workflow-select'] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sa-space-xx);
+}
+
+[data-app='workflow-heading'] > [data-app='workflow-select'] {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sa-space-sm);
+}
+
+[data-app='workflow-kicker'] {
+  color: var(--sa-text-secondary);
+  font-family: var(--sa-ui-font-family);
+  font-size: var(--sa-panel-header-context-size);
+  font-weight: var(--sa-font-weight-semibold);
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+[data-app='workflow-title'] {
+  font-family: var(--sa-heading-font-family);
+  font-size: var(--sa-heading-font-size-h2);
+  line-height: 1.1;
+}
+
+[data-app='workflow-label'] {
+  font-weight: var(--sa-font-weight-bold);
+}
+
+[data-app='workflow-meta'],
+[data-app='workflow-number'] {
+  color: var(--sa-text-secondary);
+  flex: none;
+  font-size: var(--sa-font-size-sm);
+  min-inline-size: 1.75rem;
+}
+
+[data-app='workflow-questions'] {
+  display: grid;
+  gap: var(--sa-space-sm);
+  margin-block-start: var(--sa-space-sm);
+  margin-inline-start: var(--sa-space-md);
+  padding-inline-start: var(--sa-space-lg);
+  position: relative;
+}
+
+[data-app='workflow-question'] {
+  background: var(--sa-bg-surface-2);
+  border: var(--sa-border-brand);
+  border-color: transparent;
+  border-radius: var(--sa-radius-sm);
+  padding: var(--sa-space-xs) var(--sa-space-sm);
+  position: relative;
+}
+
+[data-app='workflow-question']::before {
+  block-size: 1px;
+  inline-size: var(--sa-space-lg);
+  inset-block-start: 50%;
+  inset-inline-start: calc(var(--sa-space-lg) * -1);
+}
+
+[data-app='workflow-question']::after {
+  inline-size: 1px;
+  inset-block: 0 calc((var(--sa-space-sm) + 1px) * -1);
+  inset-inline-start: calc(var(--sa-space-lg) * -1);
+}
+
+[data-app='workflow-question']:last-child::after {
+  inset-block-end: 50%;
+}
+
+[data-app='workflow-question'][data-app-selected] {
+  background: var(--sa-bg-selected);
+  border: var(--sa-border-brand);
+}
+
+[data-app='workflow-prompt'] {
+  align-items: baseline;
+  display: flex;
+  flex: 1;
+  gap: var(--sa-space-xs);
+  min-inline-size: 0;
+}
+
+[data-app='workflow-prompt'] > [data-app='workflow-select'] {
+  flex: 0 1 auto;
+}
+
+/* The prompt's select button stretches over its whole row, so a click anywhere selects the
+   Question; the row's controls sit above the stretch. */
+[data-app='workflow-question'] [data-app='workflow-prompt'] > [data-app='workflow-select']::after {
+  content: '';
+  inset: 0;
+  position: absolute;
+}
+
+[data-app='workflow-question'] [data-app='workflow-controls'] {
+  position: relative;
+  z-index: var(--sa-z-raised);
+}
+
+[data-app='workflow-required'] {
+  color: var(--sa-text-color-red);
+  font-weight: var(--sa-font-weight-bold);
+  opacity: 0.75;
+}
+
+[data-app='workflow-select'] {
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  flex: 1;
+  font: inherit;
+  overflow-wrap: anywhere;
+  padding: var(--sa-space-xs);
+  text-align: start;
+}
+
+[data-app='workflow-select']:focus-visible {
+  box-shadow: var(--sa-focus-ring);
+}
+
+[data-app='workflow-info'] {
+  /* The visible body: the frame's scroll region less the footer bar and the page's block padding. */
+  block-size: calc(100cqb - var(--sa-size-bar) - 2 * var(--sa-space-lg));
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  position: sticky;
+  top: var(--sa-space-lg);
+}
+
+@media (max-width: 62rem) {
+  [data-app='workflow-columns'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  [data-app='workflow-info'] {
+    block-size: auto;
+    position: static;
+  }
+}

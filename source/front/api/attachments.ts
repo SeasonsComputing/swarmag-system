@@ -34,7 +34,10 @@ Attachments      Attachment recognition, placement, and references.
 ├ Jobs           Place job notes.
 ├ Chemicals      Place library chemical notes.
 ├ Assets         Place library asset notes.
-└ Services       Place library service notes.
+├ Services       Place library service notes.
+├ Workflows      Place template Workflow notes.
+├ Tasks          Place template Task notes.
+└ Questions      Place author Question notes.
 AttachmentTopic  Placement for one topic's notes.
 ├ constructor    Bind Uploads, the inbox, the upload tasks, and a destination.
 └ address        Give staged references their placed addresses.
@@ -75,12 +78,15 @@ const Jobs: RegistryDeclaration = immutable({
 })
 
 /** The Library namespace owns its fixed company-wide buckets. */
-const Library: RegistryDeclaration<LibraryTopic> = immutable({
+const Library: RegistryDeclaration<LibraryTopic | 'Workflows' | 'Tasks' | 'Questions'> = immutable({
   id: toId('019a6000-0000-7000-8000-000000000006'),
   name: 'Library',
   Chemicals: immutable({ id: toId('019a6000-0000-7000-8000-000000000007'), name: 'Chemicals' }),
   Assets: immutable({ id: toId('019a6000-0000-7000-8000-000000000008'), name: 'Assets' }),
-  Services: immutable({ id: toId('019a6000-0000-7000-8000-000000000009'), name: 'Services' })
+  Services: immutable({ id: toId('019a6000-0000-7000-8000-000000000009'), name: 'Services' }),
+  Workflows: immutable({ id: toId('019a6000-0000-7000-8000-00000000000a'), name: 'Workflows' }),
+  Tasks: immutable({ id: toId('019a6000-0000-7000-8000-00000000000b'), name: 'Tasks' }),
+  Questions: immutable({ id: toId('019a6000-0000-7000-8000-00000000000c'), name: 'Questions' })
 })
 
 /** An upload task, and the bucket it places into once a Save has given it a placed address. */
@@ -101,6 +107,9 @@ export class Attachments {
   readonly Chemicals: AttachmentTopic
   readonly Assets: AttachmentTopic
   readonly Services: AttachmentTopic
+  readonly Workflows: AttachmentTopic
+  readonly Tasks: AttachmentTopic
+  readonly Questions: AttachmentTopic
   readonly #uploads: Uploads
   readonly #chosen = new Map<Id, ChosenUpload>()
 
@@ -115,6 +124,9 @@ export class Attachments {
     this.Chemicals = topic({ namespace: Library, bucket: Library.Chemicals })
     this.Assets = topic({ namespace: Library, bucket: Library.Assets })
     this.Services = topic({ namespace: Library, bucket: Library.Services })
+    this.Workflows = topic({ namespace: Library, bucket: Library.Workflows })
+    this.Tasks = topic({ namespace: Library, bucket: Library.Tasks })
+    this.Questions = topic({ namespace: Library, bucket: Library.Questions })
   }
 
   /**

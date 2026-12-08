@@ -22,6 +22,9 @@ import { CustomerManager } from '@front/app-admin/customers/customers/customer-m
 import { OnboardingWizard } from '@front/app-admin/customers/onboarding/onboarding-wizard.tsx'
 import { FieldBinderManager } from '@front/app-admin/documents/field-binder/field-binder-manager.tsx'
 import { LibraryDialog } from '@front/app-admin/documents/library/library-dialog.tsx'
+import { QuestionManager } from '@front/app-admin/jobs/questions/question-manager.tsx'
+import { TaskManager } from '@front/app-admin/jobs/tasks/task-manager.tsx'
+import { WorkflowBuilder } from '@front/app-admin/jobs/workflows/workflow-builder.tsx'
 import { UserManager } from '@front/app-admin/users/user-manager.tsx'
 import { FieldBinderDialog } from '@front/app/shell/field-binder/field-binder-dialog.tsx'
 import { FieldBinderHelm } from '@front/app/shell/field-binder/field-binder-helm.ts'
@@ -32,6 +35,7 @@ import { AssetTypesState } from '@front/app/stores/asset-types-state.ts'
 import { FacetsState } from '@front/app/stores/facets-state.ts'
 import { AppWidgetRegistry } from '@front/app/widgets/widget-registry.ts'
 import { BackgroundTaskWarnings } from '@ux/shell/runtime/background-task-warnings.ts'
+import { makeAuthenticatedShell } from '@ux/shell/runtime/shell-makers.tsx'
 import { Routes } from '@ux/shell/runtime/shell.ts'
 import { makeHelmWidget } from '@ux/widgets/make-helm-widget.tsx'
 import { UxWidgetRegistry } from '@ux/widgets/widget-registry.ts'
@@ -53,6 +57,11 @@ void bootstrap(
           HelmWidget: makeHelmWidget(FieldBinderHelm)
         },
         [
+          Routes.workbench('/tasks', TaskManager, { label: 'Task Manager', surface: 'frameless' }),
+          Routes.workbench('/questions', QuestionManager, {
+            label: 'Question Manager',
+            surface: 'frameless'
+          }),
           Routes.workbench('/onboarding', OnboardingWizard, {
             label: 'Customer Onboarding',
             surface: 'frameless'
@@ -98,7 +107,8 @@ void bootstrap(
             surface: 'frameless'
           })
         ]
-      )
+      ),
+      makeAuthenticatedShell([Routes.page('/workflows', WorkflowBuilder)])
     ],
     SessionCoordinator.serve(FacetsState, AssetTypesState)
   ),

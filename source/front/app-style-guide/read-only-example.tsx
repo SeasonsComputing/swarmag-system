@@ -82,7 +82,7 @@ export const ReadOnlyExample = (): UiComponent => (
     <UiFieldset legend='Details'>
       <PanelDetail label='Name'>Site inspection</PanelDetail>
       <PanelDetail label='Missing short value' />
-      <PanelDetail label='Missing description' longText />
+      <PanelDetail label='Missing description' />
       <PanelDetail label='Zero count'>{0}</PanelDetail>
       <PanelDetail label='Required'>Yes</PanelDetail>
     </UiFieldset>

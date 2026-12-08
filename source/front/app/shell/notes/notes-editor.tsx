@@ -130,28 +130,32 @@ const EditableNotes = (props: Extract<NotesEditorProps, { readOnly?: false }>): 
 
 /** Read-only notes use the same document activation as the Attachments tab. */
 const NotesDisplay = (props: { notes: () => readonly Note[] }): UiComponent => (
-  <UiFieldset variant='framed' legend='Notes'>
-    <div data-app='notes-editor'>
-      <UiCollectionCursor
-        readOnly
-        items={props.notes()}
-        empty={{ icon: 'file-text', message: 'No notes.' }}
-        renderItem={note => (
-          <UiLayout>
-            <PanelDetail label='Created'>
-              <time dateTime={note.createdAt} title={new Date(note.createdAt).toLocaleString()}>
-                {UiText.relativeTime(note.createdAt)}
-              </time>
-            </PanelDetail>
-            <PanelDetail label='Note' longText>{note.content}</PanelDetail>
-            <PanelDetail label='Attachments'>
-              <AttachmentList readOnly attachments={() => note.attachments} />
-            </PanelDetail>
-          </UiLayout>
-        )}
-      />
-    </div>
-  </UiFieldset>
+  <Show when={props.notes().length}>
+    <UiFieldset legend='Notes'>
+      <div data-app='notes-editor'>
+        <UiCollectionCursor
+          readOnly
+          items={props.notes()}
+          empty={{ icon: 'file-text', message: 'No notes.' }}
+          renderItem={note => (
+            <UiLayout>
+              <PanelDetail label='Created'>
+                <time dateTime={note.createdAt} title={new Date(note.createdAt).toLocaleString()}>
+                  {UiText.relativeTime(note.createdAt)}
+                </time>
+              </PanelDetail>
+              <PanelDetail label='Note'>{note.content}</PanelDetail>
+              <Show when={note.attachments.length}>
+                <PanelDetail label='Attachments'>
+                  <AttachmentList readOnly attachments={() => note.attachments} />
+                </PanelDetail>
+              </Show>
+            </UiLayout>
+          )}
+        />
+      </div>
+    </UiFieldset>
+  </Show>
 )
 
 // ────────────────────────────────────────────────────────────────────────────

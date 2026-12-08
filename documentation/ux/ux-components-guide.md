@@ -965,11 +965,13 @@ Extends native `div` attributes, excluding styling and semantic hook props.
 | Prop       | Type                                           | Default | Description           |
 | ---------- | ---------------------------------------------- | ------- | --------------------- |
 | `variant`  | `'success' \| 'warning' \| 'danger' \| 'info'` | unset   | Feedback tone.        |
+| `icon`     | `string`                                       | unset   | Leading icon.         |
 | `disabled` | `boolean`                                      | `false` | Emits disabled state. |
 | `error`    | `boolean`                                      | `false` | Emits error state.    |
 | `loading`  | `boolean`                                      | `false` | Emits loading state.  |
 
-`UiAlert` renders with `role='alert'`.
+`UiAlert` renders with `role='alert'`. Without `icon` the message is centered; with `icon` the
+icon leads and the message aligns to the start, for a callout such as a shared-record notice.
 
 **Example**
 

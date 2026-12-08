@@ -5,7 +5,7 @@
 ╚══════════════════════════════════════════════════════════════════════════════╝
 */
 
-[data-app='facet-badges'] {
+[data-app='facet-badges']:not([data-app-read-only]) {
   min-block-size: calc(var(--sa-touch-target-sm) * 2.5);
   max-block-size: calc(var(--sa-touch-target-sm) * 5);
   align-content: start;

@@ -1,0 +1,88 @@
+/*
+╔══════════════════════════════════════════════════════════════════════════════╗
+║ Question editor data                                                         ║
+║ Scoped record writes and attachment placement for one editor.                ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+PURPOSE
+───────────────────────────────────────────────────────────────────────────────
+Scoped record writes and attachment placement for one editor, and the display
+label and badge color of each Question type.
+
+PUBLIC
+───────────────────────────────────────────────────────────────────────────────
+QuestionTypes       Question type presentation.
+├ label(type)         Display label.
+└ color(type)         Badge color.
+createQuestionSave  Build one editor lifetime.
+*/
+
+import type { Question, QuestionType } from '@domain/abstractions/workflow.ts'
+import { api } from '@front/api/api.ts'
+import { scopes } from '@front/api/scopes.ts'
+import { makeAttachmentSave } from '@front/app/shell/notes/make-attachment-save.ts'
+import type { AttachmentSave } from '@front/app/shell/notes/make-attachment-save.ts'
+import type { UiBadgeColor } from '@ux/ui'
+import type { QuestionDraft } from './question-state.ts'
+
+const Labels: Record<QuestionType, string> = {
+  internal: 'Internal',
+  text: 'Text',
+  number: 'Number',
+  boolean: 'Yes / No',
+  photo: 'Photo',
+  'single-select': 'Single select',
+  'multi-select': 'Multi select'
+}
+
+const Colors: Record<QuestionType, UiBadgeColor> = {
+  internal: 'gray',
+  text: 'blue',
+  number: 'purple',
+  boolean: 'green',
+  photo: 'pink',
+  'single-select': 'orange',
+  'multi-select': 'yellow'
+}
+
+/** Question type presentation shared by the Builder and the Question Manager. */
+export const QuestionTypes = {
+  label: (type: QuestionType): string => Labels[type],
+  color: (type: QuestionType): UiBadgeColor => Colors[type]
+}
+
+/** One editor's retryable persistence and attachment lifetime. */
+export const createQuestionSave = (
+  reconcile: (draft: QuestionDraft) => void
+): AttachmentSave<Question, QuestionDraft> => {
+  const create = (draft: QuestionDraft): Promise<Question> => {
+    const { options, ...common } = draft
+    if (common.type === 'single-select' || common.type === 'multi-select') {
+      return api.Questions.create(
+        scopes.Questions.select.toCreate({ ...common, type: common.type, options })
+      )
+    }
+    return api.Questions.create(scopes.Questions.detail.toCreate(common))
+  }
+  const update = (item: Question, draft: QuestionDraft): Promise<Question> => {
+    const { options, ...common } = draft
+    if (common.type === 'single-select' || common.type === 'multi-select') {
+      const scope = scopes.Questions.select
+      return api.Questions.update(
+        scope.adapter,
+        scope.toUpdate(item.id, { ...common, type: common.type, options })
+      )
+    }
+    const scope = scopes.Questions.detail
+    return api.Questions.update(scope.adapter, scope.toUpdate(item.id, common))
+  }
+  return makeAttachmentSave({
+    create,
+    update,
+    reconcile,
+    address: async (owner, draft) => ({
+      ...draft,
+      notes: await api.Attachments.Questions.address(owner, draft.notes)
+    })
+  })
+}

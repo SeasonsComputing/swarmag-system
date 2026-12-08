@@ -715,4 +715,16 @@ runs in Deno and has no IndexedDB. Nothing in M-6 uses it, so the Supabase provi
 
 **Picking this up:** when a back-profile consumer needs it, the sweep (B-42) among them.
 
+### B-57 · An editable facet badge removes on any click, with no visible remove control
+
+**Observed:** 2026-12-07 · normal
+
+In `FacetsEditor`'s editing mode the whole badge is a button (`role='button'`): clicking anywhere on
+it asks to confirm removal. The CA's design: the badge is a plain label, and on hover or keyboard
+focus a small round × sits on its top-right corner, overlapping its edge; the × is a dense icon-only
+`UiActionButton` named "Remove {Bucket / Facet}" and removes after the same confirmation. Read-only
+badges are unchanged.
+
+**Picking this up:** `front/app/shell/retrieval/facets-editor.tsx` and its CSS, editing mode only.
+
 _End of Backlog Document_

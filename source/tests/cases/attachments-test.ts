@@ -9,12 +9,12 @@ import { Config } from '@core/cfg/config.ts'
 import { DocumentStore } from '@core/cli/docstore-client.ts'
 import { Uploads } from '@core/cli/docstore-uploads.ts'
 import { IndexedDbDocumentProvider } from '@core/cli/indexeddb-docstore-provider.ts'
-import { id, ValidatorError } from '@core/std'
+import { id, StringSet, ValidatorError } from '@core/std'
 import type { Id } from '@core/std'
 import { ApiError, DocumentIdentities } from '@core/stdx'
 import type { Attachment, Note } from '@domain/abstractions/common.ts'
 import { AttachmentFormats } from '@front/api/attachment-formats.ts'
-import { Attachments as AttachmentsClass } from '@front/api/attachments.ts'
+import { Attachments as AttachmentsClass, LIBRARY_TOPICS } from '@front/api/attachments.ts'
 import { UploadTask } from '@front/api/upload-task.ts'
 import { assert, assertEquals, assertRejects, assertThrows } from '@std/assert'
 import { BackgroundTasks } from '@ux/shell/runtime/background-tasks.ts'
@@ -333,4 +333,26 @@ Deno.test('cancel ends the task; the completed read discards its staged copy', a
   const staged = await task.staged
   assertEquals(staged?.id.entry, task.id)
   await assertRejects(() => Inbox.document.get(staged!.id))
+})
+
+Deno.test('template topics place into distinct fixed Library buckets without extending browsing topics', async () => {
+  const buckets = new StringSet()
+  for (const topic of [Attachments.Workflows, Attachments.Tasks, Attachments.Questions]) {
+    const row = Attachments.stage(
+      new File(['%PDF-template'], 'template.pdf', { type: 'application/pdf' })
+    )
+    const staged = DocumentIdentities.from(row.documentAddress)
+    const placed = topic.address(undefined, [noteOf(row)])[0].attachments[0]
+    const target = DocumentIdentities.from(placed.documentAddress)
+    assertEquals(target.namespace, AttachmentsClass.namespaces[3].id)
+    assertEquals(target.entry, staged.entry)
+    buckets.add(target.bucket)
+    assertEquals(
+      topic.address(id(), [noteOf(row)])[0].attachments[0].documentAddress,
+      placed.documentAddress
+    )
+    await Attachments.abandon([staged.entry], true)
+  }
+  assertEquals(buckets.size, 3)
+  assertEquals(LIBRARY_TOPICS, ['Chemicals', 'Assets', 'Services'])
 })

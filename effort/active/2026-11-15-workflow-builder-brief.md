@@ -1,6 +1,6 @@
 # Workflow Template Builder — Brief
 
-**Active, dispatched 2026-12-07; six amendments follow Open.** Drafted 2026-11-15 and revised
+**Active, dispatched 2026-12-07; seven amendments follow Open.** Drafted 2026-11-15 and revised
 2026-12-07 from CA + AI Architect exploration sessions. The M-7 feature. Foundation mode: the
 Builder is a feature in `front/app-admin/jobs/workflows/`, and it needs three domain additions and
 two junction reads. Depends on the Workflow Domain brief
@@ -170,7 +170,8 @@ A vertical stack of cards, indented with guide lines, as the board draws it.
 - **Remove** takes the item out of this stack. It deletes nothing.
 - A deleted reference shows a "Deleted" `UiBadge` in a named color: a record status, not a state
   variant. A deleted Task has no add or move controls.
-- The stack controls are custom, not `UiActionButton`.
+- _[Superseded by the amendment "Stage 4 review", item 4.]_ The stack controls are custom, not
+  `UiActionButton`.
 - Elements this brief does not name, the Question type colors among them, map onto shipped
   controls and named colors; the CA tunes them on screen.
 
@@ -182,10 +183,11 @@ record's Manager to edit it.
 
 **Read-only display.** A single value is a `PanelDetail`; a set is its editor with `readOnly`.
 
-- **The panel** is a `PanelForm` with `variant='tonal-light'` and no feedback. Its content is
-  `UiFieldset` groups, as in the Manager's form.
+- _[Superseded by the amendment "Stage 4 review", item 2.]_ **The panel** is a `PanelForm` with
+  `variant='tonal-light'` and no feedback. Its content is `UiFieldset` groups, as in the Manager's
+  form.
 - **`PanelDetail`** (`ux/shell/panel/`) shows a label above its value, as `UiField` shows a label
-  above its control. An empty short value reads "None"; absent long text shows nothing.
+  above its control. _[Superseded by the amendment "Stage 4 review", item 1.]_
 - **Notes** are `NotesEditor` with `readOnly`: a `UiCollectionCursor` in its read-only look, with
   navigation only, showing each Note in place with its text and attachments. An attachment opens
   as it does in the Attachments tab.
@@ -476,6 +478,33 @@ After ACE stopped stage 4: the Managers edit Notes, and a Note's attachments nee
    attachments in the `Library` namespace's fixed buckets `Workflows`, `Tasks`, and `Questions`.
 2. **Stage 4's scope gains** `front/api/attachments.ts` and its tests.
 3. **Library browsing is unchanged.** Its topics stay Chemicals, Assets, and Services.
+
+## Amendment — 2026-12-07 — Stage 4 review
+
+The CA's look-and-feel pass on stage 4, made by the CA and AI Architect while ACE is unavailable.
+
+1. **A read-only view shows what the record has.** An absent value, short or long, and an empty
+   set are omitted, label and section included; there is no "None". `PanelDetail` loses
+   `longText`. Read-only Facets size to their badges; read-only Notes are unframed, as in editing.
+2. **The info panel** is a `PanelForm` in the standard raised card, as the stack's cards are, not
+   the tonal surface; its sections are `PanelSections`, beside the stack: the
+   stack 38–48rem, the panel 22–26rem, the pair centered; one column below 62rem.
+3. **The Builder's header.** The Brand reads "Workflow Builder"; the Workflow's name and version
+   live on its card. The toolbar is the Helm: New Workflow as a `HelmAction`, a labelled action
+   new to the Helm, then Background Tasks and Exit. Every top-level Helm item carries its label as
+   a hover tip.
+4. **The stack follows the reference.** Every stack control is a dense `UiActionButton`: icon-only
+   move up, move down, and remove (trash); labelled **New Task** on the Workflow card and **New
+   Question** on the open Task card (its Task or one of its Questions selected); New Task always
+   shows. The Workflow card shows a tile, the kicker, the name, the description, facets as
+   `FacetBadges` (exported from `facets-editor.tsx`), the counts, and the version; the Task card a
+   two-digit position badge and the label with its question count; each Question row its position,
+   type badge, prompt, and a required mark. Tree guides in the accent color end on the last item.
+   Clicking anywhere on a Question row selects it. Selected cards are not zoomed.
+5. **Loading and failure** use the standard `UiSpinner` and, after a failed load, a dense Retry.
+6. **Shared controls gained:** `HelmAction` (a labelled toolbar action), a `title` on popover
+   triggers, `UiAlert`'s `icon` (the shared notice uses it), and the collection cursor's end glyphs
+   aligned with the content edge.
 
 ## Records
 

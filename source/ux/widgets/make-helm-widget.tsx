@@ -8,8 +8,9 @@ PURPOSE
 ───────────────────────────────────────────────────────────────────────────────
 Binds application behavior without importing application APIs. The toolbar
 renders its items inline and in order: a command as its icon, named and titled
-by its label; a menu as its icon, the trigger of a popover headed by its label,
-then its commands and status lines. The @theme item is a menu of the configured
+by its label; an action as its icon, then its visible label; a menu as its
+icon, the trigger of a popover headed by its label, then its commands and
+status lines. The @theme item is a menu of the configured
 themes, its trigger the current theme's glyph. The @tasks item is a menu whose
 items are the current reports, or an empty state while none exist; it closes
 when the last one clears. Popovers are mutually exclusive and commands close before
@@ -33,7 +34,13 @@ import { UiActionButton, UiLayout, UiPopover, UiText } from '@ux/ui'
 import type { UiComponent } from '@ux/ui'
 import { BackgroundTaskList } from './background-task-list.tsx'
 import { readHelmToolbar } from './helm-widget-contract.ts'
-import type { HelmBindings, HelmCommand, HelmMenuItem, HelmToolbarItem } from './helm-widget-contract.ts'
+import type {
+  HelmAction,
+  HelmBindings,
+  HelmCommand,
+  HelmMenuItem,
+  HelmToolbarItem
+} from './helm-widget-contract.ts'
 
 import './helm-widget.css'
 
@@ -85,23 +92,27 @@ export const makeHelmWidget = (bindings: HelmBindings): WidgetComponent =>
     }
     return value
   })
-  const disabled = (action: HelmCommand) => bindings.commands?.[action.command]?.disabled?.() ?? false
+  const commandKey = (item: HelmCommand | HelmAction): string =>
+    'action' in item ? item.action : item.command
+  const disabled = (action: HelmCommand | HelmAction) =>
+    bindings.commands?.[commandKey(action)]?.disabled?.() ?? false
   const themeIcon = (name: string): string =>
     name === 'dark' ? 'moon' : name === 'light' ? 'sun' : 'color-wheel'
-  const icon = (action: HelmCommand) =>
-    action.command === '@theme' ? themeIcon(ThemeState.store.theme) : action.icon
+  const icon = (action: HelmCommand | HelmAction) =>
+    commandKey(action) === '@theme' ? themeIcon(ThemeState.store.theme) : action.icon
   const chooseTheme = async (name: string): Promise<void> => {
     setOpen(undefined)
     await ThemeState.choose(name)
   }
-  const execute = (action: HelmCommand): void => {
+  const execute = (action: HelmCommand | HelmAction): void => {
     if (disabled(action)) return
     setOpen(undefined)
     queueMicrotask(() => {
       if (disabled(action)) return
-      const pending = action.command.startsWith('/')
-        ? navigate.redirect(action.command)
-        : bindings.commands![action.command].execute()
+      const key = commandKey(action)
+      const pending = key.startsWith('/')
+        ? navigate.redirect(key)
+        : bindings.commands![key].execute()
       Promise.resolve(pending).catch(error => {
         queueMicrotask(() => {
           throw error
@@ -132,7 +143,8 @@ export const makeHelmWidget = (bindings: HelmBindings): WidgetComponent =>
         get icon() {
           return spec.icon
         },
-        label: surface.label
+        label: surface.label,
+        title: surface.label
       }}
       disabled={spec.disabled()}
       open={open() === surface}
@@ -174,7 +186,7 @@ export const makeHelmWidget = (bindings: HelmBindings): WidgetComponent =>
                 disabled: () => false,
                 content: () => <BackgroundTaskList />
               })
-              : item.command === '@theme'
+              : 'command' in item && item.command === '@theme'
               ? menu(item, {
                 get icon() {
                   return icon(item)
@@ -194,6 +206,19 @@ export const makeHelmWidget = (bindings: HelmBindings): WidgetComponent =>
                   </For>
                 )
               })
+              : 'action' in item
+              ? (
+                <UiActionButton
+                  density='dense'
+                  align='start'
+                  icon={icon(item)}
+                  label={item.label}
+                  labelMode='visible'
+                  title={item.label}
+                  disabled={disabled(item)}
+                  onClick={() => execute(item)}
+                />
+              )
               : (
                 <UiActionButton
                   density='dense'

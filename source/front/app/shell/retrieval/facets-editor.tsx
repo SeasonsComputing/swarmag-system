@@ -16,6 +16,7 @@ FacetsEditorProps  Controlled facets, change callback, and panel drill host.
 ├ facets           Current record draft paths.
 ├ onChange         Replace paths in the record draft.
 └ drill            Open the catalog picker.
+FacetBadges        Legendless read-only facet badges; nothing when empty.
 FacetsEditor       Render read-only badges or an editable catalog picker.
 NAMESPACE_COLOR    Each fixed namespace's badge colour.
 */
@@ -60,26 +61,33 @@ export const NAMESPACE_COLOR: Readonly<Record<string, UiBadgeColor>> = {
 /** A badge names its bucket and facet; its colour names its namespace. */
 const badgeLabel = (path: string): string => FacetsState.lineage(path).slice(1).join(' / ')
 
+/** Noninteractive facet badges without a legend; renders nothing when empty. */
+export const FacetBadges = (props: { facets: () => readonly string[] }): UiComponent => (
+  <Show when={props.facets().length}>
+    <UiLayout variant='cluster-wrap' data-app='facet-badges' data-app-read-only=''>
+      <For each={FacetsState.order(props.facets())}>
+        {path => (
+          <UiBadge
+            variant='color'
+            color={NAMESPACE_COLOR[FacetsState.lineage(path)[0] ?? ''] ?? 'gray'}
+          >
+            {badgeLabel(path)}
+          </UiBadge>
+        )}
+      </For>
+    </UiLayout>
+  </Show>
+)
+
 /** Render facet labels or confirmed removal and an isolated catalog picker draft. */
 export const FacetsEditor = (props: FacetsEditorProps): UiComponent =>
   props.readOnly
     ? (
-      <UiFieldset legend='Facets'>
-        <UiLayout variant='cluster-wrap' data-app='facet-badges'>
-          <Show when={props.facets().length} fallback={<PanelEmpty>No facets.</PanelEmpty>}>
-            <For each={FacetsState.order(props.facets())}>
-              {path => (
-                <UiBadge
-                  variant='color'
-                  color={NAMESPACE_COLOR[FacetsState.lineage(path)[0] ?? ''] ?? 'gray'}
-                >
-                  {badgeLabel(path)}
-                </UiBadge>
-              )}
-            </For>
-          </Show>
-        </UiLayout>
-      </UiFieldset>
+      <Show when={props.facets().length}>
+        <UiFieldset legend='Facets'>
+          <FacetBadges facets={props.facets} />
+        </UiFieldset>
+      </Show>
     )
     : <EditableFacets {...props} />
 
