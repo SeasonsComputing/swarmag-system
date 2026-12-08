@@ -50,7 +50,7 @@ import { ApiError, DocumentIdentities } from '@core/stdx'
 import type { ApiDocumentStoreContract, BucketId, DocumentLink } from '@core/stdx'
 import type { Attachment, AttachmentKind, Note } from '@domain/abstractions/common.ts'
 import { AttachmentFormats } from './attachment-formats.ts'
-import { UploadTask } from './upload-task.ts'
+import { readChunks, UploadTask } from './upload-task.ts'
 
 /** The Library namespace's topics. */
 export const LIBRARY_TOPICS = ['Chemicals', 'Assets', 'Services'] as const
@@ -210,18 +210,7 @@ export class Attachments {
       throw new ApiError(`Unable to read ${attachment.filename}.`, response.status)
     }
     const total = Number(response.headers.get('content-length') ?? 0)
-    const reader = response.body.getReader()
-    // Each chunk is copied into its own ArrayBuffer, which a File part requires.
-    const chunks: Uint8Array<ArrayBuffer>[] = []
-    let completed = 0
-    report?.(completed, total)
-    for (;;) {
-      const { done, value } = await reader.read()
-      if (done) break
-      chunks.push(value.slice())
-      completed += value.byteLength
-      report?.(completed, total)
-    }
+    const chunks = await readChunks(response.body, total, report)
     return new File(chunks, attachment.filename, { type: attachment.contentType })
   }
 

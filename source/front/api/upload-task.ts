@@ -17,6 +17,7 @@ exit responsibility until it places, fails, or is abandoned.
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
 UploadRead       Read a chosen document, reporting bytes read against the total.
+readChunks       Read a byte stream into File parts, reporting bytes read.
 UploadTask       One chosen document's upload.
 ├ constructor    Mint the id, publish the task, and start staging.
 ├ id             The minted document id.
@@ -35,6 +36,28 @@ import { BackgroundTasks } from '@ux/shell/runtime/background-tasks.ts'
 
 /** Read a chosen document, reporting bytes read against the total; an interrupted read rejects. */
 export type UploadRead = (report: (completed: number, total: number) => void) => Promise<File>
+
+/**
+ * Read a byte stream to its end into File parts, reporting bytes read against the total.
+ * @param total The expected byte count; 0 when unknown.
+ */
+export const readChunks = async (
+  stream: ReadableStream<Uint8Array>,
+  total: number,
+  report?: (completed: number, total: number) => void
+): Promise<Uint8Array<ArrayBuffer>[]> => {
+  const reader = stream.getReader()
+  // Each chunk is copied into its own ArrayBuffer, which a File part requires.
+  const chunks: Uint8Array<ArrayBuffer>[] = []
+  let completed = 0
+  report?.(completed, total)
+  for (let chunk = await reader.read(); !chunk.done; chunk = await reader.read()) {
+    chunks.push(chunk.value.slice())
+    completed += chunk.value.byteLength
+    report?.(completed, total)
+  }
+  return chunks
+}
 
 /** One chosen document's upload: stage with progress, then place once released after Save. */
 export class UploadTask {
@@ -59,18 +82,7 @@ export class UploadTask {
   /** A read of a local File through its stream; the bytes are assembled, never chunked to storage. */
   static fromFile(file: File): UploadRead {
     return async report => {
-      const reader = file.stream().getReader()
-      // Each chunk is copied into its own ArrayBuffer, which a File part requires.
-      const chunks: Uint8Array<ArrayBuffer>[] = []
-      let completed = 0
-      report(completed, file.size)
-      for (;;) {
-        const { done, value } = await reader.read()
-        if (done) break
-        chunks.push(value.slice())
-        completed += value.byteLength
-        report(completed, file.size)
-      }
+      const chunks = await readChunks(file.stream(), file.size, report)
       return new File(chunks, file.name, { type: file.type, lastModified: file.lastModified })
     }
   }
