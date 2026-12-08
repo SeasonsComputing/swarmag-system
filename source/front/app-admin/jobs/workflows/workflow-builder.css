@@ -120,6 +120,8 @@
   display: flex;
   flex: none;
   gap: var(--sa-space-md);
+  position: relative;
+  z-index: var(--sa-z-raised);
 }
 
 [data-app='workflow-titles'] {
@@ -253,6 +255,32 @@
 }
 
 [data-app='workflow-question'] [data-app='workflow-controls'] {
+  position: relative;
+  z-index: var(--sa-z-raised);
+}
+
+/* The Workflow card's select button stretches over the whole card, so a click anywhere on it
+   selects the Workflow; the card's actions sit above it. */
+[data-app='workflow-titles'] > [data-app='workflow-select']::after {
+  content: '';
+  inset: 0;
+  position: absolute;
+}
+
+/* The Task heading's select button stretches over the heading and the card's padding around it,
+   so a click anywhere on the Task selects it; the Questions list paints above the stretch, and the
+   heading's other items sit above it. */
+[data-app='workflow-heading'] {
+  position: relative;
+}
+
+[data-app='workflow-heading'] > [data-app='workflow-select']::after {
+  content: '';
+  inset: calc(var(--sa-card-panel-pad) * -1);
+  position: absolute;
+}
+
+[data-app='workflow-heading'] > :not([data-app='workflow-select']) {
   position: relative;
   z-index: var(--sa-z-raised);
 }
