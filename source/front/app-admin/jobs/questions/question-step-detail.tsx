@@ -20,10 +20,9 @@ QuestionStepDetail  Render the detail Step.
 import { expectCompositionPositive, expectNonEmptyString } from '@core/std'
 import type { Attachment } from '@domain/abstractions/common.ts'
 import { QUESTION_TYPES } from '@domain/abstractions/workflow.ts'
-import type { QuestionType } from '@domain/abstractions/workflow.ts'
 import { isSelectOption } from '@domain/validators/workflow-validator.ts'
 import { NotesEditor } from '@front/app/shell/notes/notes-editor.tsx'
-import { For, Show } from '@solid-js'
+import { Show } from '@solid-js'
 
 import { onCleanup } from '@solid-js'
 import { DrillDown } from '@ux/shell/panel/drill-down.tsx'
@@ -38,9 +37,10 @@ import {
   UiFieldset,
   UiInput,
   UiLayout,
-  UiRadioGroup,
-  UiRadioItem,
-  UiTextArea
+  UiMultiSelect,
+  UiTextArea,
+  UiToggleGroup,
+  UiToggleItem
 } from '@ux/ui'
 import type { UiComponent } from '@ux/ui'
 import { QuestionTypes } from './question-data.ts'
@@ -89,18 +89,22 @@ export const QuestionStepDetail = (props: QuestionStepDetailProps): UiComponent 
                   />
                 </UiField>
                 <UiField variant='caption' label='Type'>
-                  <UiRadioGroup<QuestionType>
+                  <UiMultiSelect
+                    max={1}
                     name='question-type'
-                    value={state.type}
-                    onChange={value => {
-                      setState('type', value)
+                    options={QUESTION_TYPES.map(type => ({
+                      value: type,
+                      label: QuestionTypes.label(type)
+                    }))}
+                    value={[state.type]}
+                    onChange={values => {
+                      // A Question always has a type; deselecting the current one keeps it.
+                      const type = QUESTION_TYPES.find(item => item === values[0])
+                      if (!type) return
+                      setState('type', type)
                       validation.changeField('options')
                     }}
-                  >
-                    <For each={QUESTION_TYPES}>
-                      {type => <UiRadioItem value={type}>{QuestionTypes.label(type)}</UiRadioItem>}
-                    </For>
-                  </UiRadioGroup>
+                  />
                 </UiField>
                 <UiField for='question-help' label='Help text'>
                   <UiTextArea
@@ -109,12 +113,15 @@ export const QuestionStepDetail = (props: QuestionStepDetailProps): UiComponent 
                     onInput={event => setState('helpText', event.currentTarget.value)}
                   />
                 </UiField>
-                <UiCheckbox
-                  checked={state.required ?? false}
-                  onChange={value => setState('required', value)}
-                >
-                  Required
-                </UiCheckbox>
+                <UiField variant='caption' label='Required'>
+                  <UiToggleGroup<'no' | 'yes'>
+                    value={state.required ? 'yes' : 'no'}
+                    onChange={value => setState('required', value === 'yes')}
+                  >
+                    <UiToggleItem value='no'>No</UiToggleItem>
+                    <UiToggleItem value='yes'>Yes</UiToggleItem>
+                  </UiToggleGroup>
+                </UiField>
                 <Show when={state.type === 'single-select' || state.type === 'multi-select'}>
                   <UiFieldset legend='Options'>
                     <UiCollectionCursor
@@ -162,7 +169,6 @@ export const QuestionStepDetail = (props: QuestionStepDetailProps): UiComponent 
                 </Show>
               </UiLayout>
             </UiFieldset>
-
             <NotesEditor
               notes={() => state.notes}
               onChange={value => setState('notes', [...value])}
