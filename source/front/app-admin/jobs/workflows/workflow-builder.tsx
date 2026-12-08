@@ -6,9 +6,10 @@
 
 PURPOSE
 ───────────────────────────────────────────────────────────────────────────────
-Arranges shared Tasks and Questions and hosts their Managers. State and server
-data live in workflow-builder-state.ts; this page renders them. The page composes
-its own authenticated frame; it never edits record content outside a Manager.
+Arranges shared Tasks and Questions, chosen in library pickers, and hosts
+their Managers. State and server data live in workflow-builder-state.ts; this
+page renders them. The page composes its own authenticated frame; it never edits
+record content outside a Manager.
 
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
@@ -16,12 +17,15 @@ WorkflowBuilder  Workflow authoring Work Page.
 */
 
 import type { Id } from '@core/std'
-import type { Question } from '@domain/abstractions/workflow.ts'
+import type { Question, Task } from '@domain/abstractions/workflow.ts'
 import footerLogo from '@front/app/assets/swarmag-logo-wordmark.png'
 import { NotesEditor } from '@front/app/shell/notes/notes-editor.tsx'
+import { DrillNavigator } from '@front/app/shell/retrieval/drill-navigator.tsx'
+import type { DrillLevel } from '@front/app/shell/retrieval/drill-navigator.tsx'
 import { FacetBadges, FacetsEditor } from '@front/app/shell/retrieval/facets-editor.tsx'
 import { BrandWidget } from '@front/app/widgets/brand-widget.tsx'
-import { For, onMount, Show } from '@solid-js'
+import { createSignal, For, onMount, Show } from '@solid-js'
+import { PanelClose } from '@ux/shell/panel/panel-close.tsx'
 import { PanelDetail } from '@ux/shell/panel/panel-detail.tsx'
 import { PanelForm } from '@ux/shell/panel/panel-form.tsx'
 import { PanelHeaderTitle } from '@ux/shell/panel/panel-header-title.tsx'
@@ -33,6 +37,7 @@ import {
   UiAlert,
   UiBadge,
   UiCard,
+  UiConfirmDialog,
   UiDialog,
   UiFieldset,
   UiFooter,
@@ -42,8 +47,9 @@ import {
 } from '@ux/ui'
 import type { UiComponent } from '@ux/ui'
 import { makeHelmWidget } from '@ux/widgets/make-helm-widget.tsx'
-import { QuestionTypes } from '../questions/question-data.ts'
+import { QuestionLevels, QuestionTypes } from '../questions/question-data.ts'
 import { QuestionManager } from '../questions/question-manager.tsx'
+import { TaskLevels } from '../tasks/task-data.ts'
 import { TaskManager } from '../tasks/task-manager.tsx'
 import { createWorkflowBuilderState } from './workflow-builder-state.ts'
 import { WorkflowManager } from './workflow-manager.tsx'
@@ -187,8 +193,8 @@ export const WorkflowBuilder = (): UiComponent => {
                       <div data-app='workflow-card-actions'>
                         <UiActionButton
                           density='dense'
-                          icon='plus'
-                          label='New Task'
+                          icon='card-stack-plus'
+                          label='Add Task'
                           labelMode='visible'
                           align='start'
                           disabled={busy()}
@@ -243,8 +249,8 @@ export const WorkflowBuilder = (): UiComponent => {
                           <Show when={parent()?.task.id === entry.task.id && !entry.task.deletedAt}>
                             <UiActionButton
                               density='dense'
-                              icon='plus'
-                              label='New Question'
+                              icon='card-stack-plus'
+                              label='Add Question'
                               labelMode='visible'
                               align='start'
                               disabled={busy()}
@@ -417,48 +423,136 @@ export const WorkflowBuilder = (): UiComponent => {
       </UiLayout>
       <Show when={editor()}>
         {mode => (
-          <UiDialog
-            open
-            size='sheet'
-            surface='frameless'
-            dismissible={false}
-            label={mode().includes('workflow')
-              ? 'Workflow Manager'
-              : mode().includes('task')
-              ? 'Task Manager'
-              : 'Question Manager'}
-          >
-            <Show when={mode() === 'workflow'}>
-              <WorkflowManager
-                onCancel={close}
-                onSaved={state.save}
-                pick={{
-                  label: 'Open',
-                  onPick: async item => {
-                    await state.openWorkflow(item.id)
-                  }
-                }}
+          <>
+            <Show when={mode() === 'workflow' || mode() === 'task' || mode() === 'question'}>
+              <UiDialog
+                open
+                size='sheet'
+                surface='frameless'
+                dismissible={false}
+                label={mode() === 'workflow'
+                  ? 'Workflow Manager'
+                  : mode() === 'task'
+                  ? 'Task Manager'
+                  : 'Question Manager'}
+              >
+                <Show when={mode() === 'workflow'}>
+                  <WorkflowManager
+                    onCancel={close}
+                    onSaved={state.save}
+                    pick={{
+                      label: 'Open',
+                      onPick: async item => {
+                        await state.openWorkflow(item.id)
+                      }
+                    }}
+                  />
+                </Show>
+                <Show when={mode() === 'task'}>
+                  <TaskManager onCancel={close} onSaved={state.save} />
+                </Show>
+                <Show when={mode() === 'question'}>
+                  <QuestionManager onCancel={close} onSaved={state.save} />
+                </Show>
+              </UiDialog>
+            </Show>
+            <Show when={mode() === 'add-task'}>
+              <LibraryPicker<Task>
+                context='Workflow'
+                title='Tasks'
+                members={tree()?.tasks.map(entry => entry.task) ?? []}
+                level={TaskLevels.library}
+                onSave={(add, remove) => void state.changeTasks(add, remove)}
+                onClose={close}
               />
             </Show>
-            <Show when={mode() === 'task' || mode() === 'add-task'}>
-              <TaskManager
-                onCancel={close}
-                onSaved={state.save}
-                pick={mode() === 'add-task' ? { label: 'Add', onPick: state.addTask } : undefined}
+            <Show when={mode() === 'add-question'}>
+              <LibraryPicker<Question>
+                context='Task'
+                title='Questions'
+                members={parent()?.questions ?? []}
+                level={QuestionLevels.library}
+                onSave={(add, remove) => void state.changeQuestions(add, remove)}
+                onClose={close}
               />
             </Show>
-            <Show when={mode() === 'question' || mode() === 'add-question'}>
-              <QuestionManager
-                onCancel={close}
-                onSaved={state.save}
-                pick={mode() === 'add-question'
-                  ? { label: 'Add', onPick: state.addQuestion }
-                  : undefined}
-              />
-            </Show>
-          </UiDialog>
+          </>
         )}
       </Show>
     </ShellFrame>
+  )
+}
+
+/**
+ * A library picker that edits the stack's members, as the facet picker does: a check means a
+ * member, choosing a row toggles it, and Save removes the unchecked and adds the newly checked,
+ * last, in the order checked. Close asks before discarding changed checks.
+ */
+const LibraryPicker = <T extends { id: Id }>(props: {
+  context: string
+  title: string
+  members: readonly T[]
+  level: (pick: { checked: (item: T) => boolean; toggle: (item: T) => void }) => DrillLevel
+  onSave: (add: readonly T[], remove: readonly T[]) => void
+  onClose: () => void
+}): UiComponent => {
+  // The members when the picker opened: Save changes the stack relative to them.
+  const members = props.members
+  const [draft, setDraft] = createSignal<readonly T[]>(members)
+  const within = (items: readonly T[], item: T): boolean =>
+    items.some(candidate => candidate.id === item.id)
+  const root = props.level({
+    checked: item => within(draft(), item),
+    toggle: item =>
+      setDraft(items =>
+        within(items, item)
+          ? items.filter(candidate => candidate.id !== item.id)
+          : [...items, item]
+      )
+  })
+  const add = (): readonly T[] => draft().filter(item => !within(members, item))
+  const remove = (): readonly T[] => members.filter(item => !within(draft(), item))
+  const dirty = (): boolean => add().length > 0 || remove().length > 0
+  const [discarding, setDiscarding] = createSignal(false)
+  const save = (): void => {
+    const [added, removed] = [add(), remove()]
+    props.onClose()
+    props.onSave(added, removed)
+  }
+  // Close asks before discarding checks, as a drill's Back does.
+  const close = (): void => {
+    if (dirty()) setDiscarding(true)
+    else props.onClose()
+  }
+  return (
+    <UiDialog open size='sheet' surface='frameless' dismissible={false} label={props.title}>
+      <DrillNavigator
+        variant='tonal-dark'
+        contextTitle={props.context}
+        title={props.title}
+        root={root}
+        hostActions={
+          <>
+            <UiActionButton
+              disabled={!dirty()}
+              icon='check'
+              label='Save'
+              labelMode='visible'
+              onClick={save}
+            />
+            <PanelClose onClick={close} />
+          </>
+        }
+      />
+      <Show when={discarding()}>
+        <UiConfirmDialog
+          title='Discard unsaved changes?'
+          message='Changes to this item will be discarded.'
+          action={{ label: 'Discard' }}
+          onConfirm={props.onClose}
+          onCancel={() => setDiscarding(false)}
+        />
+      </Show>
+    </UiDialog>
   )
 }

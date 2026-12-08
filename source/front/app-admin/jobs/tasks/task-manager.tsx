@@ -1,20 +1,19 @@
 /*
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║ Task Manager                                                                 ║
-║ Record management, persisted library selection, and attachment lifetimes.    ║
+║ Record management and attachment lifetimes.                                  ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
 
 PURPOSE
 ───────────────────────────────────────────────────────────────────────────────
-Record management, persisted library selection, and attachment lifetimes.
+Record management and attachment lifetimes.
 
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
 TaskManagerProps  Manager inputs.
 ├ onCancel  Close the workbench.
-├ pick  Optional caller-labelled selection.
 └ onSaved  Notify the Builder after persistence.
-TaskManager  Create, edit, delete, or select records.
+TaskManager  Create, edit, or delete records.
 */
 
 import { listAll } from '@core/stdx'
@@ -26,21 +25,19 @@ import { createQuery } from '@tanstack/solid-query'
 import { PanelRowIdentity } from '@ux/shell/panel/panel-row-identity.tsx'
 import type { AbstractionManagerContract } from '@ux/shell/workbench/abstraction-manager-contract.ts'
 import { AbstractionManager } from '@ux/shell/workbench/abstraction-manager.tsx'
-import type { ManagerPick } from '@ux/shell/workbench/manager-contract.ts'
 import type { UiComponent } from '@ux/ui'
 import { createTaskSave } from './task-data.ts'
 import { createTaskState } from './task-state.ts'
 import type { TaskDraft } from './task-state.ts'
 import { TaskStepDetail } from './task-step-detail.tsx'
 
-/** Workbench close, optional library selection, and Builder save notification. */
+/** Workbench close and Builder save notification. */
 export type TaskManagerProps = {
   onCancel: () => void
-  pick?: ManagerPick<Task>
   onSaved?: (item: Task) => Promise<void>
 }
 
-/** Record content stays in its Manager; library mode adds the caller's pick action. */
+/** Record content stays in its Manager. */
 export const TaskManager = (props: TaskManagerProps): UiComponent => {
   const query = createQuery(() => ({
     queryKey: ['tasks'],
@@ -55,7 +52,10 @@ export const TaskManager = (props: TaskManagerProps): UiComponent => {
   const provider: AbstractionManagerContract<Task, TaskDraft> = {
     formTitle: 'Task Manager',
     entityLabel: 'Task',
-    listColumns: [{ label: 'Task', render: item => <PanelRowIdentity title={item.label} /> }],
+    listColumns: [{
+      label: 'Task',
+      render: item => <PanelRowIdentity title={item.label} subtitle={item.description} />
+    }],
     list: () => query.data ?? [],
     isListLoading: () => query.isPending,
     listError: () => query.error,
@@ -92,5 +92,5 @@ export const TaskManager = (props: TaskManagerProps): UiComponent => {
       }
     }
   }
-  return <AbstractionManager provider={provider} onCancel={props.onCancel} pick={props.pick} />
+  return <AbstractionManager provider={provider} onCancel={props.onCancel} />
 }

@@ -102,7 +102,7 @@ const EditableFacets = (props: Extract<FacetsEditorProps, { readOnly?: false }>)
           <UiActionButton
             align='start'
             density='dense'
-            icon='plus'
+            icon='card-stack-plus'
             label='Add Facet'
             labelMode='visible'
             onClick={() =>

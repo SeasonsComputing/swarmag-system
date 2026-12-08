@@ -23,8 +23,10 @@ DrillLevelTable  Render rows and open child levels through the supplied host.
 
 import { createEffect, createResource, For, Show, untrack } from '@solid-js'
 import type { DrillContract } from '@ux/shell/panel/drill-contract.ts'
+import { PanelRowIdentity } from '@ux/shell/panel/panel-row-identity.tsx'
 import {
   UiActionButton,
+  UiBadge,
   UiIcon,
   UiSpinner,
   UiTable,
@@ -123,7 +125,15 @@ export const DrillLevelTable = (
                 onActivate={() => activate(row)}
               >
                 <UiTableCell>
-                  {row.label}
+                  <Show when={row.pill || row.subtitle} fallback={row.label}>
+                    <PanelRowIdentity
+                      pill={row.pill && (
+                        <UiBadge variant='color' color={row.pill.color}>{row.pill.label}</UiBadge>
+                      )}
+                      title={row.label}
+                      subtitle={row.subtitle}
+                    />
+                  </Show>
                 </UiTableCell>
                 <UiTableCell align='end'>
                   <Show when={row.checked?.()}>

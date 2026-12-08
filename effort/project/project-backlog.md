@@ -606,6 +606,18 @@ the session user at write time, with no picker (CA, 2026-10-08).
 
 **Picking this up:** with roadmap §9 Ops Application.
 
+### B-58 · No launch edits internal Questions
+
+**Observed:** 2026-12-08 · low
+
+The Question Manager takes `questions='internal'` (Workflow Template Builder brief, amendment
+"Choose and edit split"), but nothing launches it: internal Questions are genesis seed records that
+log entries reference by id, and an edit made in the app drifts from genesis until the next reset
+undoes it.
+
+**Picking this up:** when internal Questions need editing live; one item under Administration in
+`dashboard-admin.json`, launching the Question Manager with `questions='internal'`.
+
 ## UX
 
 ### B-30 · There is no Hub widget

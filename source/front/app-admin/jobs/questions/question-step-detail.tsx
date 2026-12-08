@@ -13,7 +13,8 @@ PUBLIC
 QuestionStepDetailProps  Step inputs.
 ├ editor  Retained state and setters.
 ├ attach  Stage attachments for this editor.
-└ context  Host validation and drill context.
+├ context  Host validation and drill context.
+└ questions  Which Questions the editor serves.
 QuestionStepDetail  Render the detail Step.
 */
 
@@ -51,6 +52,7 @@ export type QuestionStepDetailProps = {
   editor: ReturnType<typeof createQuestionState>
   attach: (file: File) => Promise<Attachment>
   context: PanelStepContext
+  questions: 'authored' | 'internal'
 }
 
 /** Render the record's fields using the existing Step and drill lifetime. */
@@ -88,24 +90,26 @@ export const QuestionStepDetail = (props: QuestionStepDetailProps): UiComponent 
                     onBlur={() => validation.blurField('prompt')}
                   />
                 </UiField>
-                <UiField variant='caption' label='Type'>
-                  <UiMultiSelect
-                    max={1}
-                    name='question-type'
-                    options={QUESTION_TYPES.map(type => ({
-                      value: type,
-                      label: QuestionTypes.label(type)
-                    }))}
-                    value={[state.type]}
-                    onChange={values => {
-                      // A Question always has a type; deselecting the current one keeps it.
-                      const type = QUESTION_TYPES.find(item => item === values[0])
-                      if (!type) return
-                      setState('type', type)
-                      validation.changeField('options')
-                    }}
-                  />
-                </UiField>
+                <Show when={props.questions === 'authored'}>
+                  <UiField variant='caption' label='Type'>
+                    <UiMultiSelect
+                      max={1}
+                      name='question-type'
+                      options={QUESTION_TYPES.filter(type => type !== 'internal').map(type => ({
+                        value: type,
+                        label: QuestionTypes.label(type)
+                      }))}
+                      value={[state.type]}
+                      onChange={values => {
+                        // A Question always has a type; deselecting the current one keeps it.
+                        const type = QUESTION_TYPES.find(item => item === values[0])
+                        if (!type) return
+                        setState('type', type)
+                        validation.changeField('options')
+                      }}
+                    />
+                  </UiField>
+                </Show>
                 <UiField for='question-help' label='Help text'>
                   <UiTextArea
                     name='question-help'

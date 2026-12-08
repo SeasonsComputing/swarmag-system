@@ -1,27 +1,32 @@
 /*
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║ Question editor data                                                         ║
-║ Scoped record writes and attachment placement for one editor.                ║
+║ Scoped record writes, attachment placement, and the library picker level.    ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
 
 PURPOSE
 ───────────────────────────────────────────────────────────────────────────────
 Scoped record writes and attachment placement for one editor, and the display
-label and badge color of each Question type.
+label and badge color of each Question type, and the picker level that lists
+the Question library.
 
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
 QuestionTypes       Question type presentation.
 ├ label(type)         Display label.
 └ color(type)         Badge color.
+QuestionLevels      Question picker levels.
+└ library             Level of every authored Question; choosing toggles its check.
 createQuestionSave  Build one editor lifetime.
 */
 
+import { listAll } from '@core/stdx'
 import type { Question, QuestionType } from '@domain/abstractions/workflow.ts'
 import { api } from '@front/api/api.ts'
 import { scopes } from '@front/api/scopes.ts'
 import { makeAttachmentSave } from '@front/app/shell/notes/make-attachment-save.ts'
 import type { AttachmentSave } from '@front/app/shell/notes/make-attachment-save.ts'
+import type { DrillLevel } from '@front/app/shell/retrieval/drill-navigator.tsx'
 import type { UiBadgeColor } from '@ux/ui'
 import type { QuestionDraft } from './question-state.ts'
 
@@ -49,6 +54,33 @@ const Colors: Record<QuestionType, UiBadgeColor> = {
 export const QuestionTypes = {
   label: (type: QuestionType): string => Labels[type],
   color: (type: QuestionType): UiBadgeColor => Colors[type]
+}
+
+/** Question picker levels. */
+export const QuestionLevels = {
+  /** The authored Questions; a check means in the stack, and choosing a row toggles it. */
+  library: (
+    props: {
+      checked: (question: Question) => boolean
+      toggle: (question: Question) => void
+    }
+  ): DrillLevel => ({
+    column: 'Question',
+    empty: 'No Questions yet.',
+    load: async () =>
+      (await Array.fromAsync(listAll(api.Questions)))
+        .filter(question => question.type !== 'internal')
+        .sort((a, b) => a.prompt.localeCompare(b.prompt))
+        .map(question => ({
+          label: question.prompt,
+          pill: {
+            label: QuestionTypes.label(question.type),
+            color: QuestionTypes.color(question.type)
+          },
+          checked: () => props.checked(question),
+          choose: () => props.toggle(question)
+        }))
+  })
 }
 
 /** One editor's retryable persistence and attachment lifetime. */

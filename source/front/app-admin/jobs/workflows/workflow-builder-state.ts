@@ -36,8 +36,8 @@ WorkflowBuilderState        Reactive state and operations for the Builder.
 ├ openWorkflow(id)            Open a Workflow.
 ├ newWorkflow()               Create and open a Workflow.
 ├ save(record)                Raise the version after a Manager save, then reload.
-├ addTask(record)             Add a Task to the open Workflow.
-├ addQuestion(record)         Add a Question to the selected Task.
+├ changeTasks(add, remove)    Change the open Workflow's Tasks in one change; added go last.
+├ changeQuestions(add, remove) Change the selected Task's Questions in one change; added go last.
 ├ taskAction(id, action)      Move or remove a Task.
 └ questionAction(id, action)  Move or remove a Question.
 createWorkflowBuilderState  Create the state for one Builder instance.
@@ -91,8 +91,8 @@ export type WorkflowBuilderState = {
   openWorkflow: (id: Id) => Promise<void>
   newWorkflow: () => Promise<void>
   save: (record: Workflow | Task | Question) => Promise<void>
-  addTask: (record: Task) => Promise<void>
-  addQuestion: (record: Question) => Promise<void>
+  changeTasks: (add: readonly Task[], remove: readonly Task[]) => Promise<void>
+  changeQuestions: (add: readonly Question[], remove: readonly Question[]) => Promise<void>
   taskAction: (id: Id, action: 'up' | 'down' | 'remove') => void
   questionAction: (id: Id, action: 'up' | 'down' | 'remove') => void
 }
@@ -264,31 +264,33 @@ export const createWorkflowBuilderState = (): WorkflowBuilderState => {
 
   const taskStack = () => Workflows.stack(workflowId()!)
   const questionStack = () => Tasks.stack(parent()!.task.id, workflowId()!)
-  const addTask = async (record: Task): Promise<void> => {
-    if (latest().tasks.some(entry => entry.task.id === record.id)) {
-      return notValid('This Task is already in this Workflow.')
-    }
-    await change(async () => {
-      await (await taskStack()).add(record.id)
+  const changeTasks = (add: readonly Task[], remove: readonly Task[]): Promise<void> =>
+    change(async () => {
+      const stack = await taskStack()
+      for (const record of remove) await stack.remove(record.id)
+      for (const record of add) {
+        if (latest().tasks.some(entry => entry.task.id === record.id)) {
+          return notValid('This Task is already in this Workflow.')
+        }
+        await stack.add(record.id)
+      }
     })
-    if (!latest().tasks.some(entry => entry.task.id === record.id)) {
-      return notValid('The Task was not added. See the Builder error.')
-    }
-  }
-  const addQuestion = async (record: Question): Promise<void> => {
-    const task = parent()!.task.id
-    const questionsOf = (): readonly Question[] =>
-      latest().tasks.find(entry => entry.task.id === task)?.questions ?? []
-    if (questionsOf().some(candidate => candidate.id === record.id)) {
-      return notValid('This Question is already in this Task.')
-    }
-    await change(async () => {
-      await (await questionStack()).add(record.id)
+  const changeQuestions = (add: readonly Question[], remove: readonly Question[]): Promise<void> =>
+    change(async () => {
+      const task = parent()!.task.id
+      const present = latest().tasks.find(entry => entry.task.id === task)?.questions ?? []
+      const stack = await questionStack()
+      for (const record of remove) await stack.remove(record.id)
+      for (const record of add) {
+        if (record.type === 'internal') {
+          return notValid('An internal Question cannot be added to a Task.')
+        }
+        if (present.some(candidate => candidate.id === record.id)) {
+          return notValid('This Question is already in this Task.')
+        }
+        await stack.add(record.id)
+      }
     })
-    if (!questionsOf().some(candidate => candidate.id === record.id)) {
-      return notValid('The Question was not added. See the Builder error.')
-    }
-  }
   const taskAction = (id: Id, action: 'up' | 'down' | 'remove'): void => {
     void change(async () => {
       const stack = await taskStack()
@@ -347,8 +349,8 @@ export const createWorkflowBuilderState = (): WorkflowBuilderState => {
     openWorkflow: id => run(() => open(id)),
     newWorkflow: () => run(async () => await open((await Workflows.create()).id)),
     save,
-    addTask,
-    addQuestion,
+    changeTasks,
+    changeQuestions,
     taskAction,
     questionAction
   }

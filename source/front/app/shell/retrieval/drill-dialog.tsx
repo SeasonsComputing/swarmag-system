@@ -50,7 +50,7 @@ export const DrillDialog = (props: DrillDialogProps): UiComponent => {
         density='dense'
         disabled={props.disabled}
         error={props.error}
-        icon='plus'
+        icon='card-stack-plus'
         label={props.label}
         labelMode='visible'
         name={props.name}

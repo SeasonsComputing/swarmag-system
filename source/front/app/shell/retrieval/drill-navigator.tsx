@@ -23,6 +23,8 @@ DrillRow             Branch or leaf.
 DrillRowAction       Independent row action callback.
 DrillRowBase         Shared row presentation.
 ├ label              Row text.
+├ pill               Optional badge left of the label.
+├ subtitle           Optional second line under the label.
 ├ detail             Optional detail text.
 ├ checked            Optional reactive checked state.
 ├ selected           Optional reactive selected state.
@@ -51,7 +53,7 @@ import type { PanelFeedback } from '@ux/shell/panel/panel-contract.ts'
 import { PanelHeaderTitle } from '@ux/shell/panel/panel-header-title.tsx'
 import { PanelList } from '@ux/shell/panel/panel-list.tsx'
 import { UiAlert, UiLayout } from '@ux/ui'
-import type { UiActionButtonProps, UiComponent } from '@ux/ui'
+import type { UiActionButtonProps, UiBadgeColor, UiComponent } from '@ux/ui'
 import type { UiCardProps } from '@ux/ui/components/ui-card.tsx'
 
 import { DrillLevelTable } from './drill-level-table.tsx'
@@ -75,6 +77,8 @@ export type DrillRow = DrillBranch | DrillLeaf
 /** What every row shows. */
 export type DrillRowBase = {
   label: string
+  pill?: { label: string; color: UiBadgeColor }
+  subtitle?: string
   detail?: string
   checked?: () => boolean
   selected?: () => boolean

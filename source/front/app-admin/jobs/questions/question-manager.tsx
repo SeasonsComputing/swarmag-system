@@ -1,20 +1,20 @@
 /*
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║ Question Manager                                                             ║
-║ Record management, persisted library selection, and attachment lifetimes.    ║
+║ Record management and attachment lifetimes.                                  ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
 
 PURPOSE
 ───────────────────────────────────────────────────────────────────────────────
-Record management, persisted library selection, and attachment lifetimes.
+Record management and attachment lifetimes.
 
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
 QuestionManagerProps  Manager inputs.
 ├ onCancel  Close the workbench.
-├ pick  Optional caller-labelled selection.
+├ questions  Which Questions it lists and creates.
 └ onSaved  Notify the Builder after persistence.
-QuestionManager  Create, edit, delete, or select records.
+QuestionManager  Create, edit, or delete records.
 */
 
 import { listAll } from '@core/stdx'
@@ -26,22 +26,24 @@ import { createQuery } from '@tanstack/solid-query'
 import { PanelRowIdentity } from '@ux/shell/panel/panel-row-identity.tsx'
 import type { AbstractionManagerContract } from '@ux/shell/workbench/abstraction-manager-contract.ts'
 import { AbstractionManager } from '@ux/shell/workbench/abstraction-manager.tsx'
-import type { ManagerPick } from '@ux/shell/workbench/manager-contract.ts'
+import { UiBadge } from '@ux/ui'
 import type { UiComponent } from '@ux/ui'
-import { createQuestionSave } from './question-data.ts'
+import { createQuestionSave, QuestionTypes } from './question-data.ts'
 import { createQuestionState } from './question-state.ts'
 import type { QuestionDraft } from './question-state.ts'
 import { QuestionStepDetail } from './question-step-detail.tsx'
 
-/** Workbench close, optional library selection, and Builder save notification. */
+/** Workbench close, Question kind, and Builder save notification. */
 export type QuestionManagerProps = {
   onCancel: () => void
-  pick?: ManagerPick<Question>
+  /** Which Questions it lists and creates; defaults to 'authored'. */
+  questions?: 'authored' | 'internal'
   onSaved?: (item: Question) => Promise<void>
 }
 
-/** Record content stays in its Manager; library mode adds the caller's pick action. */
+/** Record content stays in its Manager. */
 export const QuestionManager = (props: QuestionManagerProps): UiComponent => {
+  const kind = () => props.questions ?? 'authored'
   const query = createQuery(() => ({
     queryKey: ['questions'],
     queryFn: () => Array.fromAsync(listAll(api.Questions))
@@ -55,8 +57,21 @@ export const QuestionManager = (props: QuestionManagerProps): UiComponent => {
   const provider: AbstractionManagerContract<Question, QuestionDraft> = {
     formTitle: 'Question Manager',
     entityLabel: 'Question',
-    listColumns: [{ label: 'Question', render: item => <PanelRowIdentity title={item.prompt} /> }],
-    list: () => query.data ?? [],
+    listColumns: [{
+      label: 'Question',
+      render: item => (
+        <PanelRowIdentity
+          pill={
+            <UiBadge variant='color' color={QuestionTypes.color(item.type)}>
+              {QuestionTypes.label(item.type)}
+            </UiBadge>
+          }
+          title={item.prompt}
+        />
+      )
+    }],
+    list: () =>
+      (query.data ?? []).filter(item => (item.type === 'internal') === (kind() === 'internal')),
     isListLoading: () => query.isPending,
     listError: () => query.error,
     refresh: async () => {
@@ -76,7 +91,7 @@ export const QuestionManager = (props: QuestionManagerProps): UiComponent => {
       }
     }],
     detail: item => {
-      const editor = createQuestionState(item)
+      const editor = createQuestionState(item, kind() === 'internal' ? 'internal' : undefined)
       save = createQuestionSave(draft => editor.setState('notes', [...draft.notes]))
       const lifetime = save
       onCleanup(() => {
@@ -87,12 +102,17 @@ export const QuestionManager = (props: QuestionManagerProps): UiComponent => {
           name: 'detail',
           title: 'Question details',
           render: context => (
-            <QuestionStepDetail editor={editor} attach={lifetime.stage} context={context} />
+            <QuestionStepDetail
+              editor={editor}
+              attach={lifetime.stage}
+              context={context}
+              questions={kind()}
+            />
           )
         }],
         draft: editor.draft
       }
     }
   }
-  return <AbstractionManager provider={provider} onCancel={props.onCancel} pick={props.pick} />
+  return <AbstractionManager provider={provider} onCancel={props.onCancel} />
 }

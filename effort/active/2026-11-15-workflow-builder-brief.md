@@ -241,9 +241,9 @@ the Customer Manager; the Builder hosts each locally in a `sheet`-sized frameles
   facets, notes, and Clone.
 - _[Superseded by the amendment "Clone belongs to jobs".]_ **Question Manager:** prompt, type, help
   text, required, options, notes, and Clone. `photo` is one of the types.
-- **As the libraries,** the Task and Question Managers are opened with `pick` labelled **Add**,
-  collapsed, with Add and Cancel in the header: Add puts the chosen item in the stack at the chosen
-  place; New creates one and adds it.
+- _[Superseded by the amendment "Choose and edit split".]_ **As the libraries,** the Task and
+  Question Managers are opened with `pick` labelled **Add**, collapsed, with Add and Cancel in the
+  header: Add puts the chosen item in the stack at the chosen place; New creates one and adds it.
 - A stack holds an item at most once (each junction's key is the pair). The library says so rather
   than failing.
 
@@ -394,6 +394,8 @@ Escalate any change outside this scope.
 
 1. **Lessons flowing back.** Whether a job's specialization can be promoted into the template, or
    the administrator re-authors it by hand (stories §2.9 item 4).
+2. **New while choosing.** Whether the Task and Question pickers offer New, creating a record and
+   adding it, or records are created only in their Managers, as facets are.
 
 ## Amendment — 2026-12-07 — Clone belongs to jobs
 
@@ -494,17 +496,47 @@ The CA's look-and-feel pass on stage 4, made by the CA and AI Architect while AC
    new to the Helm, then Background Tasks and Exit. Every top-level Helm item carries its label as
    a hover tip.
 4. **The stack follows the reference.** Every stack control is a dense `UiActionButton`: icon-only
-   move up, move down, and remove (trash); labelled **New Task** on the Workflow card and **New
-   Question** on the open Task card (its Task or one of its Questions selected); New Task always
-   shows. The Workflow card shows a tile, the kicker, the name, the description, facets as
-   `FacetBadges` (exported from `facets-editor.tsx`), the counts, and the version; the Task card a
-   two-digit position badge and the label with its question count; each Question row its position,
-   type badge, prompt, and a required mark. Tree guides in the accent color end on the last item.
-   Clicking anywhere on a Question row selects it. Selected cards are not zoomed.
+   move up, move down, and remove (trash); labelled _[the labels superseded by the amendment "Choose
+   and edit split": Add Task, Add Question]_ **New Task** on the Workflow card and **New Question**
+   on the open Task card (its Task or one of its Questions selected); New Task always shows. The
+   Workflow card shows a tile, the kicker, the name, the description, facets as `FacetBadges`
+   (exported from `facets-editor.tsx`), the counts, and the version; the Task card a two-digit
+   position badge and the label with its question count; each Question row its position, type badge,
+   prompt, and a required mark. Tree guides in the accent color end on the last item. Clicking
+   anywhere on a Question row selects it. Selected cards are not zoomed.
 5. **Loading and failure** use the standard `UiSpinner` and, after a failed load, a dense Retry.
 6. **Shared controls gained:** `HelmAction` (a labelled toolbar action), a `title` on popover
    triggers, `UiAlert`'s `icon` (the shared notice uses it), and the collection cursor's end glyphs
    aligned with the content edge.
+
+## Amendment — 2026-12-08 — Choose and edit split
+
+The CA's review of the Managers as the Builder's libraries: one Manager both chose and edited, so
+choosing a record meant opening its editor, and Save meant two things.
+
+1. **Choosing and editing are two dialogs,** as facets are chosen in a record and edited in the
+   Facet Manager. **Add Task** and **Add Question** (once New Task and New Question) open a picker;
+   Edit opens the Manager. The Builder no longer passes `pick`; the Manager keeps it. Add, choosing
+   an existing record, takes `card-stack-plus`; New, creating one, keeps `plus`. Add Facet and the
+   Field Binder's library picks follow.
+2. **The picker** is the Field Binder's Library pick: a `sheet`-sized frameless `UiDialog` holding a
+   `DrillNavigator` whose one level lists the library. It edits the stack's members as `FacetPicker`
+   edits a record's facets: it opens with the members checked, choosing a row toggles its check, and
+   **Save** beside Close removes the unchecked and adds the newly checked at the end of the stack,
+   in the order checked, in one change, then closes the dialog. Save is enabled only when the checks
+   have changed; Close with changed checks asks before discarding them, as a drill's Back does. Its
+   header names whose members it edits (Workflow, Task) and what (Tasks, Questions). A Task row
+   shows its label with its description on a second line, as the Task Manager's list does; a
+   Question row its prompt after its type as a colored pill, as the stack and the Question Manager's
+   list do; each sorted by name. The picker has no New (Open item 2); a new record is created in its
+   Manager, then added. Each level lives with its topic's data helpers in `task-data.ts` and
+   `question-data.ts`.
+3. **Edit opens the Manager** without `pick`: Save only saves.
+4. **Internal Questions are not authored.** The picker never lists one, and `changeQuestions` refuses
+   one before writing. The Question Manager takes `questions?: 'authored' | 'internal'`, defaulting
+   to `'authored'`: authored lists every Question but internal ones and offers every type but
+   `internal`; internal lists only internal Questions, fixes the type, and hides the Type field.
+   Nothing launches `'internal'` yet (backlog B-58).
 
 ## Records
 
@@ -512,8 +544,8 @@ The CA's look-and-feel pass on stage 4, made by the CA and AI Architect while AC
   edit made in its Manager reads as what it is: a change to a shared record.
 - _[Superseded by the amendment "Clone belongs to jobs".]_ **Edit edits the thing; Clone is the
   creative move.** Shared items stay shared; a variant is always a new thing.
-- **Managers, not Listers, for the libraries.** The library selects or creates; a Manager opened
-  with a return value does both.
+- _[Superseded by the amendment "Choose and edit split".]_ **Managers, not Listers, for the
+  libraries.** The library selects or creates; a Manager opened with a return value does both.
 - **The last session is the user's, on this device.** Shared data cannot say what one user was
   working on.
 - _[Superseded by the amendment "Clone belongs to jobs".]_ **A clone is a new record with its own
@@ -531,6 +563,8 @@ The CA's look-and-feel pass on stage 4, made by the CA and AI Architect while AC
   is its own editor, read-only.
 - **Leaf folders are topics; the Helm is arranged for the UI.** A leaf owns one domain topic's
   Managers; the groups above organize the leaves, and the Helm is free to differ.
+- **Choosing is not editing.** A picker adds library records and never edits one; a record is
+  edited in its Manager, as a facet is chosen in a record and edited in the Facet Manager.
 - **One junction, one client.** The owner end changes membership because order and sets belong to
   the owner; either end reads.
 

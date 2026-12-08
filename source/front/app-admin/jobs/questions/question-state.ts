@@ -29,10 +29,10 @@ export type QuestionDraft = Omit<DraftOf<typeof scopes.Questions.detail>, 'type'
   options: readonly SelectOption[]
 }
 
-/** Open isolated state and project normalized form fields. */
-export const createQuestionState = (record: Question | null) => {
+/** Open isolated state and project normalized form fields; a new record starts as `type`. */
+export const createQuestionState = (record: Question | null, type?: QuestionType) => {
   const [state, setState] = createStore<QuestionDraft>({
-    type: record?.type ?? 'text',
+    type: record?.type ?? type ?? 'text',
     prompt: record?.prompt ?? '',
     helpText: record?.helpText ?? '',
     required: record?.required ?? false,
