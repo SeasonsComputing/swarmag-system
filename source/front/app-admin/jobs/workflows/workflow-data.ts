@@ -32,9 +32,9 @@ export const createWorkflowSave = (
     create,
     update,
     reconcile,
-    address: async (owner, draft) => ({
+    address: (owner, draft) => ({
       ...draft,
-      notes: await api.Attachments.Workflows.address(owner, draft.notes)
+      notes: api.Attachments.Workflows.address(owner, draft.notes)
     })
   })
 }

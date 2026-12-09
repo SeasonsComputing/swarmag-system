@@ -161,7 +161,7 @@ collapsed at every width, and retain their caller-labelled persisted-Item action
 ┌──────────────────────────────────────────────────────┐
 │  (←) Job sites                          (✓) Finish   │
 │  ┌─ Sites ────────────────────────────────────────┐  │
-│  │ (+) New Site                                   │  │
+│  │ (+) New                                        │  │
 │  │ South pasture                             (-)  │  │
 │  │ North forty                               (-)  │  │
 │  └────────────────────────────────────────────────┘  │
@@ -175,7 +175,7 @@ collapsed at every width, and retain their caller-labelled persisted-Item action
 │  │ Site Label   [ South pasture              ]    │  │
 │  └────────────────────────────────────────────────┘  │
 │  ┌─ Notes ────────────────────────────────────────┐  │
-│  │ (+) New Note                                   │  │
+│  │ (+) New                                        │  │
 │  │ Gate code is 4417                         (-)  │  │
 │  └────────────────────────────────────────────────┘  │
 └──────────────────────────────────────────────────────┘

@@ -1,6 +1,6 @@
 # Workflow Template Builder — Brief
 
-**Active, dispatched 2026-12-07; seven amendments follow Open.** Drafted 2026-11-15 and revised
+**Active, dispatched 2026-12-07; nine amendments follow Open.** Drafted 2026-11-15 and revised
 2026-12-07 from CA + AI Architect exploration sessions. The M-7 feature. Foundation mode: the
 Builder is a feature in `front/app-admin/jobs/workflows/`, and it needs three domain additions and
 two junction reads. Depends on the Workflow Domain brief
@@ -106,12 +106,12 @@ The Workflow Template Builder is the first Builder Work Page (`ux-design-archety
 authors templates; the Job Builder (M-8) specializes them for a job. The design across both is
 `effort/discovery/2026-11-20-workflows-jobs-brief.md`.
 
-- **Workflows** is a command in the Admin Helm's Jobs menu. It navigates to the Builder's own
-  authenticated route stack, `makeAuthenticatedShell` holding `Routes.page('/workflows', …)`,
-  outside the dashboard shell.
-- The Builder opens on the Workflow of this user's last Builder session on this device, or on a
-  new Workflow when there is none or it has been deleted. The last session is remembered locally,
-  per device.
+- _[Superseded by the amendment "Build, then save".]_ **Workflows** is a command in the Admin
+  Helm's Jobs menu. It navigates to the Builder's own authenticated route stack,
+  `makeAuthenticatedShell` holding `Routes.page('/workflows', …)`, outside the dashboard shell.
+- _[Superseded by the amendment "Build, then save".]_ The Builder opens on the Workflow of this
+  user's last Builder session on this device, or on a new Workflow when there is none or it has
+  been deleted. The last session is remembered locally, per device.
 
 ### The Admin Helm
 
@@ -146,7 +146,8 @@ sit side by side beneath it.
 - **Brand:** the Workflow's name and its version (`v4.2`), through the Brand's `title` and
   `subtitle`.
 - **Helm:** New Workflow (`+`), Exit.
-  - **New Workflow** starts a Workflow at `1.0` and opens it.
+  - _[Superseded by the amendment "Build, then save".]_ **New Workflow** starts a Workflow at `1.0`
+    and opens it.
   - **Exit** navigates to `/`.
 - The header stays fixed; the stack scrolls; the footer follows the stack in flow.
 
@@ -251,8 +252,8 @@ the Customer Manager; the Builder hosts each locally in a `sheet`-sized frameles
 
 - **Content:** each Manager saves its record with the existing Draft and field state, and asks
   before leaving a changed Draft.
-- **Structure:** add, move, and remove are single link changes and take effect at once. There is
-  nothing to hold.
+- _[Superseded by the amendment "Build, then save".]_ **Structure:** add, move, and remove are
+  single link changes and take effect at once. There is nothing to hold.
 
 ### Versions
 
@@ -368,14 +369,15 @@ Escalate any change outside this scope.
 **Stage 4**
 
 - Jobs holds Workflows; Catalog holds Tasks and Questions; each opens what it names.
-- Workflows opens the Builder on this device's last session, or on a new Workflow.
+- _[Superseded by the amendment "Build, then save".]_ Workflows opens the Builder on this device's
+  last session, or on a new Workflow.
 - New Workflow starts a Workflow at `1.0`.
 - The Workflow card is expanded; a Task card is expanded only while it or one of its Questions is
   selected; the selected card is decorated, raised, and zoomed.
 -
   - Task shows only while the Workflow is selected; + Question only on the selected Task.
-- Tasks and Questions are added from their libraries, moved, and removed; each change persists at
-  once.
+- _[Superseded by the amendment "Build, then save".]_ Tasks and Questions are added from their
+  libraries, moved, and removed; each change persists at once.
 - _[Superseded by the amendment "Clone belongs to jobs".]_ The info panel shows the selected item
   read-only as specified, with the shared notice when `ownerCount` is above one, and Edit launches
   its Manager; the Manager edits, clones, and saves, and asks before leaving a changed Draft.
@@ -393,9 +395,12 @@ Escalate any change outside this scope.
 ## Open
 
 1. **Lessons flowing back.** Whether a job's specialization can be promoted into the template, or
-   the administrator re-authors it by hand (stories §2.9 item 4).
+   the administrator re-authors it by hand (stories §2.9 item 4). _Settled by the CA, 2026-12-08:
+   by hand. A Workflow is user-defined, so a lesson is an edit to it in the Builder, as stories §2.9
+   item 4 describes; promotion is not a feature._
 2. **New while choosing.** Whether the Task and Question pickers offer New, creating a record and
-   adding it, or records are created only in their Managers, as facets are.
+   adding it, or records are created only in their Managers, as facets are. _Moved to the backlog
+   as B-59 by the CA, 2026-12-08: the pickers gain New._
 
 ## Amendment — 2026-12-07 — Clone belongs to jobs
 
@@ -415,9 +420,12 @@ After ACE's review asked how deep a template clone goes.
 6. **Records.** Shared items stay shared; a variant is a new record the author builds. A job's
    clone is a new record with its own id (M-8).
 7. **Later, if needed:** starting a new template from an existing one is a feature to layer in
-   when authors need it, with its own decision on depth.
+   when authors need it, with its own decision on depth. _Moved to the backlog as B-60 by the CA,
+   2026-12-08._
 
 ## Amendment — 2026-12-07 — Version writes
+
+_[Superseded by the amendment "Build, then save".]_
 
 After ACE's scope named multi-request structure and version writes as a risk.
 
@@ -531,12 +539,63 @@ choosing a record meant opening its editor, and Save meant two things.
    list do; each sorted by name. The picker has no New (Open item 2); a new record is created in its
    Manager, then added. Each level lives with its topic's data helpers in `task-data.ts` and
    `question-data.ts`.
-3. **Edit opens the Manager** without `pick`: Save only saves.
+3. _[Superseded by the amendment "Build, then save".]_ **Edit opens the Manager** without `pick`:
+   Save only saves.
 4. **Internal Questions are not authored.** The picker never lists one, and `changeQuestions` refuses
    one before writing. The Question Manager takes `questions?: 'authored' | 'internal'`, defaulting
    to `'authored'`: authored lists every Question but internal ones and offers every type but
    `internal`; internal lists only internal Questions, fixes the type, and hides the Type field.
    Nothing launches `'internal'` yet (backlog B-58).
+
+## Amendment — 2026-12-08 — Build, then save
+
+The CA's review of New Workflow: each click created a Workflow, and each stack change was written
+as it was made. The CA's model is that an author builds a Workflow, then saves it, and enters through
+the library of Workflows. Supersedes Entry and exit, Saving's Structure, the Builder's API sketch,
+Version writes, and New Workflow under the Helm.
+
+1. **Structure is held until Save.** Add, move, and remove show in the Builder at once; nothing is
+   written until the Workflow is saved. **Save** in the Helm writes the changed stacks, then raises
+   the minor once. A Task's Questions are its own stack, so saving them changes the Task everywhere
+   it is used, as the shared notice says.
+2. **The Builder's API is the Workflow being built,** and it is the Builder's state: the Builder
+   renders its tree and enables Save from its dirty check. The UI keeps only the selection and the
+   open dialog.
+
+   ```ts
+   const workflow = await Workflows.open(workflowId) // reads the tree; nothing more is written
+   workflow.tasks.add(task, at?)                     // memory only, validated as before
+   workflow.tasks.move(task, to)
+   workflow.tasks.remove(task)
+   workflow.questions(taskId).add(question, at?)
+   workflow.tree()                                   // what the Builder renders
+   workflow.dirty()                                  // the tree against the one last saved
+   await workflow.save()                             // the changed stacks, then one minor
+   ```
+
+3. **Content keeps its Manager's Save.** A Manager save writes its record and raises the minor, as
+   before, and the Workflow being built takes the saved record without losing unsaved structure.
+4. **Leaving asks first.** Open, New, and Exit with unsaved structure ask before
+   discarding it.
+5. **New writes nothing until Save.** It opens the Workflow Manager on a new record; its
+   Save creates the Workflow at `1.0`, and the Builder opens it.
+6. **The Workflow Lister comes first.** **Workflows** in the Admin Helm opens the Workflow Lister,
+   `Routes.sheet('/workflows', …)` in the dashboard shell, as the Field Binder opens. Activating a
+   Workflow opens the Builder on it; **New** in its heading opens the Workflow Manager on a new
+   record, then the Builder on the saved one; **Delete** on a row soft-deletes it without opening
+   it. The Builder is `Routes.page('/workflows/$workflowId', …)`: the route names the Workflow, read
+   through `useShellParam` beside `useShellNavigate`, and nothing is remembered between sessions. A
+   deleted Workflow is not built. In the Builder's Helm, **Open** (`enter`) returns to the Lister
+   and **New** opens the Workflow Manager on a new record. A Helm label names no noun, since the
+   Builder holds one Workflow; a Manager's New names none, since its title does. A Job list opens a
+   Job page the same way (M-8).
+7. **Edit edits the selected record alone.** `Manager` takes `edit?: T | 'new'`: given a record, it
+   opens that record's Detail with no Collection, no New, and no return to the Index; given
+   `'new'`, a new record's. Save writes, then closes; Close keeps its dirty check. The Builder no
+   longer opens a full Manager, and the Workflow Manager no longer takes `pick`.
+8. **The pickers search.** A `magnifying-glass` toggle beside Save discloses a search row under the
+   header: Tasks match their label or description, Questions their prompt, and the placeholder says
+   which. Hiding the row clears the search; checks survive filtering.
 
 ## Records
 
@@ -587,6 +646,8 @@ choosing a record meant opening its editor, and Save meant two things.
 - The libraries were weighed as Listers. A Lister selects only; the library also creates.
 - The info panel first floated beside the stack, then was attached at the right edge. It sits
   beside the stack, sticky, where the eye already is.
+- Structure was first written on each change, with a minor per change. The CA's model is build,
+  then save: one Save, one minor.
 - Release was planned to raise the major version. Released and answered can be derived from job
   data if needed, so Release is not built.
 

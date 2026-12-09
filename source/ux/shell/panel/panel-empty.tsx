@@ -16,13 +16,16 @@ PanelEmptyFrame  Frame list content or show its supplied empty cue.
 ├ empty          Empty-state cue.
 ├ variant        Optional list layout.
 └ data-app       Consumer-owned styling hook.
+PanelEmptyAction An empty list's action and its purpose.
 PanelEmpty       Render a text or component message in the shared empty cue.
-└ children       Empty-state message.
+├ children       Empty-state message.
+└ action         Optional action offered in the message, where the eye already is: Press, the
+                 button, then its purpose (`to create the first note.`).
 */
 
 import { Show } from '@solid-js'
-import { UiLayout } from '@ux/ui'
-import type { UiComponent, UiLayoutProps } from '@ux/ui'
+import { UiActionButton, UiLayout } from '@ux/ui'
+import type { UiActionButtonProps, UiComponent, UiLayoutProps } from '@ux/ui'
 import './panel-empty.css'
 
 /** List frame showing its content when the caller says there is some, else the empty cue. */
@@ -38,9 +41,36 @@ export const PanelEmptyFrame = (props: {
   </UiLayout>
 )
 
-/** Shared empty cue: centred placeholder text. */
-export const PanelEmpty = (props: { children: UiComponent }): UiComponent => (
+/** An empty list's action and what pressing it does. */
+export type PanelEmptyAction =
+  & Pick<UiActionButtonProps, 'icon' | 'label' | 'onClick' | 'disabled'>
+  & { purpose: string }
+
+/** Shared empty cue: centred placeholder text, offering the list's action in it when given. */
+export const PanelEmpty = (props: {
+  children: UiComponent
+  action?: PanelEmptyAction
+}): UiComponent => (
   <p data-shell='panel-empty'>
-    <span>{props.children}</span>
+    <span>
+      {props.children}
+      <Show when={props.action}>Press</Show>
+    </span>
+    <Show when={props.action}>
+      {action => (
+        <>
+          <UiActionButton
+            align='start'
+            density='dense'
+            icon={action().icon}
+            label={action().label}
+            labelMode='visible'
+            disabled={action().disabled}
+            onClick={action().onClick}
+          />
+          <span>{action().purpose}</span>
+        </>
+      )}
+    </Show>
   </p>
 )

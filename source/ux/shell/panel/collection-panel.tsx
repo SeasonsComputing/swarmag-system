@@ -39,8 +39,7 @@ export type CollectionPanelProps<T> = {
   items: () => readonly T[]
   label: (item: T, index: number) => string
   renderLabel?: (item: T, index: number) => UiComponent
-  emptyMessage: UiComponent
-  newLabel: string
+  empty: { message: string; purpose: string }
   onNew: () => void
   onRemove: (index: number) => void
   confirmRemove: (item: T, index: number) => { title: string; message: string }
@@ -88,7 +87,7 @@ export const CollectionPanel = <T extends unknown>(props: CollectionPanelProps<T
             align='start'
             density='dense'
             icon='plus'
-            label={props.newLabel}
+            label='New'
             labelMode='visible'
             onClick={addItem}
           />
@@ -96,7 +95,13 @@ export const CollectionPanel = <T extends unknown>(props: CollectionPanelProps<T
         <div data-shell='collection-frame' data-shell-collection-body>
           <Show
             when={props.items().length > 0}
-            fallback={<PanelEmpty>{props.emptyMessage}</PanelEmpty>}
+            fallback={
+              <PanelEmpty
+                action={{ icon: 'plus', label: 'New', onClick: addItem, purpose: props.empty.purpose }}
+              >
+                {props.empty.message}
+              </PanelEmpty>
+            }
           >
             <UiTable>
               <UiTableHeader>

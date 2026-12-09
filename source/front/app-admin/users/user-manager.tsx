@@ -117,9 +117,9 @@ export const UserManager = (props: UserManagerProps): UiComponent => {
       save = makeAttachmentSave<User, UserDraft>({
         create: draft => api.Users.create(scope.toCreate(draft)),
         update: (user, draft) => api.Users.update(scope.toUpdate(user.id, draft)),
-        address: async (owner, draft) => ({
+        address: (owner, draft) => ({
           ...draft,
-          notes: await api.Attachments.Users.address(owner, draft.notes)
+          notes: api.Attachments.Users.address(owner, draft.notes)
         }),
         reconcile: draft => state.setNotes(draft.notes)
       })

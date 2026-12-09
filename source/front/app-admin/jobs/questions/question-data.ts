@@ -13,14 +13,13 @@ the Question library.
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
 QuestionTypes       Question type presentation.
-├ label(type)         Display label.
-└ color(type)         Badge color.
+├ label(type)       Display label.
+└ color(type)       Badge color.
 QuestionLevels      Question picker levels.
-└ library             Level of every authored Question; choosing toggles its check.
+└ library           Level of every authored Question; choosing toggles its check.
 createQuestionSave  Build one editor lifetime.
 */
 
-import { listAll } from '@core/stdx'
 import type { Question, QuestionType } from '@domain/abstractions/workflow.ts'
 import { api } from '@front/api/api.ts'
 import { scopes } from '@front/api/scopes.ts'
@@ -59,17 +58,19 @@ export const QuestionTypes = {
 /** Question picker levels. */
 export const QuestionLevels = {
   /** The authored Questions; a check means in the stack, and choosing a row toggles it. */
-  library: (
-    props: {
-      checked: (question: Question) => boolean
-      toggle: (question: Question) => void
-    }
-  ): DrillLevel => ({
-    column: 'Question',
-    empty: 'No Questions yet.',
-    load: async () =>
-      (await Array.fromAsync(listAll(api.Questions)))
-        .filter(question => question.type !== 'internal')
+  library: (props: {
+    records: () => readonly Question[]
+    term: () => string
+    checked: (question: Question) => boolean
+    toggle: (question: Question) => void
+  }): DrillLevel => {
+    const rows = () => {
+      const term = props.term().trim().toLowerCase()
+      return props.records()
+        .filter(question =>
+          question.type !== 'internal'
+          && (!term || [question.prompt].some(text => text?.toLowerCase().includes(term)))
+        )
         .sort((a, b) => a.prompt.localeCompare(b.prompt))
         .map(question => ({
           label: question.prompt,
@@ -80,7 +81,14 @@ export const QuestionLevels = {
           checked: () => props.checked(question),
           choose: () => props.toggle(question)
         }))
-  })
+    }
+    return {
+      column: 'Question',
+      empty: 'No Questions found.',
+      rows,
+      load: () => Promise.resolve(rows())
+    }
+  }
 }
 
 /** One editor's retryable persistence and attachment lifetime. */
@@ -112,9 +120,9 @@ export const createQuestionSave = (
     create,
     update,
     reconcile,
-    address: async (owner, draft) => ({
+    address: (owner, draft) => ({
       ...draft,
-      notes: await api.Attachments.Questions.address(owner, draft.notes)
+      notes: api.Attachments.Questions.address(owner, draft.notes)
     })
   })
 }

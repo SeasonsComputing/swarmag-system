@@ -12,6 +12,7 @@ PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
 TaskManagerProps  Manager inputs.
 ├ onCancel  Close the workbench.
+├ edit  Optional Task to edit alone.
 └ onSaved  Notify the Builder after persistence.
 TaskManager  Create, edit, or delete records.
 */
@@ -34,6 +35,8 @@ import { TaskStepDetail } from './task-step-detail.tsx'
 /** Workbench close and Builder save notification. */
 export type TaskManagerProps = {
   onCancel: () => void
+  /** Edits this Task, or a new one, alone without the Collection. */
+  edit?: Task | 'new'
   onSaved?: (item: Task) => Promise<void>
 }
 
@@ -92,5 +95,5 @@ export const TaskManager = (props: TaskManagerProps): UiComponent => {
       }
     }
   }
-  return <AbstractionManager provider={provider} onCancel={props.onCancel} />
+  return <AbstractionManager provider={provider} onCancel={props.onCancel} edit={props.edit} />
 }

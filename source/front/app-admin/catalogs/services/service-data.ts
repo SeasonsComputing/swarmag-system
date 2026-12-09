@@ -45,9 +45,9 @@ export const createServiceSave = (
       ...await api.Services.update(scope.adapter, scope.toUpdate(record.id, readServiceFields(draft))),
       requiredAssetTypes: [...draft.requiredAssetTypes]
     }),
-    address: async (owner, draft) => ({
+    address: (owner, draft) => ({
       ...draft,
-      notes: await api.Attachments.Services.address(owner, draft.notes)
+      notes: api.Attachments.Services.address(owner, draft.notes)
     }),
     reconcile,
     complete: (record, draft) =>

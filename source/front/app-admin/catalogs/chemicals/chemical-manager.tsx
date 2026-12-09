@@ -98,9 +98,9 @@ export const ChemicalManager = (props: ChemicalManagerProps): UiComponent => {
       save = makeAttachmentSave<Chemical, ChemicalDraft>({
         create: draft => api.Chemicals.create(scope.toCreate(draft)),
         update: (item, draft) => api.Chemicals.update(scope.adapter, scope.toUpdate(item.id, draft)),
-        address: async (owner, draft) => ({
+        address: (owner, draft) => ({
           ...draft,
-          notes: await api.Attachments.Chemicals.address(owner, draft.notes)
+          notes: api.Attachments.Chemicals.address(owner, draft.notes)
         }),
         reconcile: draft => state.setNotes(draft.notes)
       })

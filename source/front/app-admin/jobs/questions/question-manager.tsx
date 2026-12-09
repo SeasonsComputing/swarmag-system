@@ -13,6 +13,7 @@ PUBLIC
 QuestionManagerProps  Manager inputs.
 ├ onCancel  Close the workbench.
 ├ questions  Which Questions it lists and creates.
+├ edit  Optional Question to edit alone.
 └ onSaved  Notify the Builder after persistence.
 QuestionManager  Create, edit, or delete records.
 */
@@ -38,6 +39,8 @@ export type QuestionManagerProps = {
   onCancel: () => void
   /** Which Questions it lists and creates; defaults to 'authored'. */
   questions?: 'authored' | 'internal'
+  /** Edits this Question, or a new one, alone without the Collection. */
+  edit?: Question | 'new'
   onSaved?: (item: Question) => Promise<void>
 }
 
@@ -114,5 +117,5 @@ export const QuestionManager = (props: QuestionManagerProps): UiComponent => {
       }
     }
   }
-  return <AbstractionManager provider={provider} onCancel={props.onCancel} />
+  return <AbstractionManager provider={provider} onCancel={props.onCancel} edit={props.edit} />
 }

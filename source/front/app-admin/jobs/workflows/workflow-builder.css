@@ -327,3 +327,11 @@
     position: static;
   }
 }
+
+[data-app='library-search'] {
+  padding-block-end: var(--sa-space-sm);
+}
+
+[data-app='library-search-toggle'][aria-pressed='true'] {
+  color: var(--sa-toggle-pressed-color-primary);
+}

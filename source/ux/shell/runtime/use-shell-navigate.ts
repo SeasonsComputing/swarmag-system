@@ -13,9 +13,11 @@ PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
 ShellNavigate       Shell-owned route navigation contract.
 useShellNavigate()  Return shell navigation functions for component scope.
+useShellParam(name) Return one path parameter of the current route, as `$name` declares it.
 */
 
-import { useNavigate } from '@tanstack/solid-router'
+import type { Accessor } from '@solid-js'
+import { useNavigate, useParams } from '@tanstack/solid-router'
 
 /** Shell-owned route navigation contract. */
 export type ShellNavigate = {
@@ -29,5 +31,14 @@ export const useShellNavigate = (): ShellNavigate => {
   return {
     redirect: (path: string): Promise<void> => navigate({ to: path }),
     replace: (path: string): Promise<void> => navigate({ to: path, replace: true })
+  }
+}
+
+/** Return one path parameter of the current route, as its path declares it (`/workflows/$workflowId`). */
+export const useShellParam = (name: string): Accessor<string | undefined> => {
+  const params = useParams({ strict: false })
+  return () => {
+    const value: unknown = Object(params())[name]
+    return typeof value === 'string' ? value : undefined
   }
 }

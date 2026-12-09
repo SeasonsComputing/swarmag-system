@@ -25,6 +25,7 @@ import { LibraryDialog } from '@front/app-admin/documents/library/library-dialog
 import { QuestionManager } from '@front/app-admin/jobs/questions/question-manager.tsx'
 import { TaskManager } from '@front/app-admin/jobs/tasks/task-manager.tsx'
 import { WorkflowBuilder } from '@front/app-admin/jobs/workflows/workflow-builder.tsx'
+import { WorkflowLister } from '@front/app-admin/jobs/workflows/workflow-lister.tsx'
 import { UserManager } from '@front/app-admin/users/user-manager.tsx'
 import { FieldBinderDialog } from '@front/app/shell/field-binder/field-binder-dialog.tsx'
 import { FieldBinderHelm } from '@front/app/shell/field-binder/field-binder-helm.ts'
@@ -102,13 +103,17 @@ void bootstrap(
             label: 'Field Binder',
             surface: 'frameless'
           }),
+          Routes.sheet('/workflows', WorkflowLister, {
+            label: 'Workflows',
+            surface: 'frameless'
+          }),
           Routes.sheet('/library', LibraryDialog, {
             label: 'Library',
             surface: 'frameless'
           })
         ]
       ),
-      makeAuthenticatedShell([Routes.page('/workflows', WorkflowBuilder)])
+      makeAuthenticatedShell([Routes.page('/workflows/$workflowId', WorkflowBuilder)])
     ],
     SessionCoordinator.serve(FacetsState, AssetTypesState)
   ),

@@ -104,15 +104,13 @@ export const CustomerManager = (props: CustomerManagerProps): UiComponent => {
         create: draft => api.Customers.create(scope.toCreate(draft)),
         update: (customer, draft) =>
           api.Customers.update(scope.adapter, scope.toUpdate(customer.id, draft)),
-        address: async (owner, draft) => ({
+        address: (owner, draft) => ({
           ...draft,
-          notes: await api.Attachments.Customers.address(owner, draft.notes),
-          sites: await Promise.all(
-            draft.sites.map(async site => ({
-              ...site,
-              notes: await api.Attachments.Customers.address(owner, site.notes)
-            }))
-          )
+          notes: api.Attachments.Customers.address(owner, draft.notes),
+          sites: draft.sites.map(site => ({
+            ...site,
+            notes: api.Attachments.Customers.address(owner, site.notes)
+          }))
         }),
         reconcile: draft => {
           state.setNotes(draft.notes)

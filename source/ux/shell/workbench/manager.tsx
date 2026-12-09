@@ -14,7 +14,8 @@ PUBLIC
 ManagerProps  Props for a generic item manager.
 ├ onCancel    Closes the manager.
 ├ provider    Item-specific list and editor provider.
-└ pick        Optional caller-labelled persisted Item action.
+├ pick        Optional caller-labelled persisted Item action.
+└ edit        Optional Item, or 'new', to edit alone without the Collection.
 Manager       Generic list+panel manager component.
 
 SEMANTICS
@@ -42,6 +43,10 @@ Close is a dense, ringed icon with its accessible label.
 
 Given pick, it is collapsed at any width and its header offers the caller's
 action for the selected Item: it returns the persisted Item, then closes.
+
+Given edit, it opens that Item's Detail alone, or a new Item's given 'new': no
+Collection, no New, and no return to the Index. Save persists the Item, then
+closes; Close keeps its dirty check.
 */
 
 import type { Instance } from '@core/std'
@@ -74,6 +79,7 @@ export type ManagerProps<T extends Instance, Draft> = {
   onCancel: () => void
   provider: ManagerContract<T, Draft>
   pick?: ManagerPick<T>
+  edit?: T | 'new'
 }
 
 /** Mode of the manager: 'list' or 'editor'. */
@@ -97,8 +103,11 @@ type SessionTransitions<Draft> = {
 export const Manager = <T extends Instance, Draft>(
   props: ManagerProps<T, Draft>
 ): UiComponent => {
-  const [selected, setSelected] = createSignal<T | null>(null)
-  const [mode, setMode] = createSignal<ManagerMode>('list')
+  const initial = untrack(() => props.edit)
+  const [selected, setSelected] = createSignal<T | null>(
+    initial === undefined || initial === 'new' ? null : initial
+  )
+  const [mode, setMode] = createSignal<ManagerMode>(initial ? 'editor' : 'list')
   const [session, setSession] = createSignal<SessionTransitions<Draft> | null>(null)
   const [pendingExit, setPendingExit] = createSignal<(() => void) | null>(null)
   const [editorFeedback, setEditorFeedback] = createSignal<PanelFeedback | null>(null)
@@ -222,6 +231,10 @@ export const Manager = <T extends Instance, Draft>(
       if (item) {
         const updated = await props.provider.update(item, draft)
         await props.provider.refresh()
+        if (props.edit) {
+          props.onCancel()
+          return
+        }
         setSelected(() => updated)
         setMode('editor')
         bumpEditorEpoch(false)
@@ -231,6 +244,10 @@ export const Manager = <T extends Instance, Draft>(
         const created = await props.provider.create(draft)
         const pick = props.pick
         await props.provider.refresh()
+        if (props.edit) {
+          props.onCancel()
+          return
+        }
         if (pick) {
           setSelected(() => created)
           bumpEditorEpoch(false)
@@ -364,7 +381,7 @@ export const Manager = <T extends Instance, Draft>(
             title={detail.steps.length === 1 ? editorTitle() : sequence.current().title}
             busy={savePending() || actionPending()}
             actions={() => managerActions()}
-            returnToCollection={{
+            returnToCollection={props.edit ? undefined : {
               label: `${props.provider.entityLabel}s`,
               onClick: () =>
                 requestExit(() => {
@@ -401,9 +418,9 @@ export const Manager = <T extends Instance, Draft>(
     <>
       <PanelContainer
         feature='manager'
-        layout={props.pick ? 'collapsed' : undefined}
+        layout={props.pick || props.edit ? 'collapsed' : undefined}
         mode={mode()}
-        aside={
+        aside={props.edit ? undefined : (
           <CollectionTable
             variant='tonal-dark'
             contextTitle={props.provider.formTitle}
@@ -429,7 +446,7 @@ export const Manager = <T extends Instance, Draft>(
                   density='dense'
                   disabled={savePending() || actionPending()}
                   icon='plus'
-                  label={`New ${props.provider.entityLabel}`}
+                  label='New'
                   labelMode='visible'
                   onClick={onNew}
                 />
@@ -454,7 +471,7 @@ export const Manager = <T extends Instance, Draft>(
               </For>
             )}
           />
-        }
+        )}
         mainRef={element => panelRef = element}
         main={<Show when={editorEpoch()} keyed>{_epoch => <Detail />}</Show>}
       />

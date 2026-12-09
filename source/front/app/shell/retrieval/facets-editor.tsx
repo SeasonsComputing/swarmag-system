@@ -95,28 +95,29 @@ export const FacetsEditor = (props: FacetsEditorProps): UiComponent =>
 /** Existing picker and removal behavior, available only in editable mode. */
 const EditableFacets = (props: Extract<FacetsEditorProps, { readOnly?: false }>): UiComponent => {
   const [remove, setRemove] = createSignal<string>()
+  const add = (): void =>
+    props.drill.open(
+      context => (
+        <FacetPicker
+          facets={props.facets()}
+          context={context}
+          onSave={props.onChange}
+          drill={props.drill}
+        />
+      ),
+      'Facets'
+    )
   return (
     <UiFieldset legend='Facets'>
-      <UiLayout>
+      <UiLayout gap='none'>
         <UiLayout variant='inline-fit'>
           <UiActionButton
             align='start'
             density='dense'
             icon='card-stack-plus'
-            label='Add Facet'
+            label='Add'
             labelMode='visible'
-            onClick={() =>
-              props.drill.open(
-                context => (
-                  <FacetPicker
-                    facets={props.facets()}
-                    context={context}
-                    onSave={props.onChange}
-                    drill={props.drill}
-                  />
-                ),
-                'Facets'
-              )}
+            onClick={add}
           />
         </UiLayout>
         <PanelEmptyFrame
@@ -124,8 +125,15 @@ const EditableFacets = (props: Extract<FacetsEditorProps, { readOnly?: false }>)
           variant='cluster-wrap'
           data-app='facet-badges'
           empty={
-            <PanelEmpty>
-              No facets yet. Use <kbd>Add Facet</kbd> to add one.
+            <PanelEmpty
+              action={{
+                icon: 'card-stack-plus',
+                label: 'Add',
+                onClick: add,
+                purpose: 'to add the first facet.'
+              }}
+            >
+              No facets yet.
             </PanelEmpty>
           }
         >

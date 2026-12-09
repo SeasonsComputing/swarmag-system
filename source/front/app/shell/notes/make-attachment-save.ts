@@ -44,7 +44,7 @@ export type AttachmentSaveSpecification<T, D> = {
   create: (draft: D) => Promise<T>
   update: (record: T, draft: D) => Promise<T>
   /** Undefined owner: before a create, leaving out what needs the record's id. */
-  address: (owner: Id | undefined, draft: D) => Promise<D>
+  address: (owner: Id | undefined, draft: D) => D
   reconcile: (draft: D) => void
   complete?: (record: T, draft: D) => Promise<void>
 }
@@ -74,7 +74,7 @@ export const makeAttachmentSave = <T extends Instance, D>(
   const write = async (draft: D, persist: (projected: D) => Promise<T>, owner?: Id): Promise<T> => {
     attempted = true
     attachments.reset(chosen)
-    const projected = await spec.address(owner, draft)
+    const projected = spec.address(owner, draft)
     const record = await persist(projected)
     written = projected
     return record
@@ -83,7 +83,7 @@ export const makeAttachmentSave = <T extends Instance, D>(
     create: draft => write(draft, spec.create),
     update: (record, draft) => write(draft, projected => spec.update(record, projected), record.id),
     complete: async (record, draft) => {
-      const placed = await spec.address(record.id, draft)
+      const placed = spec.address(record.id, draft)
       // A create left out the attachments that needed its id; this update adds them.
       const final = isDraftChanged(placed, written) ? await spec.update(record, placed) : record
       await spec.complete?.(final, placed)

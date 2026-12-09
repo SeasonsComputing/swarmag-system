@@ -238,8 +238,7 @@ const customerSave = (writes: TestDraft[], failUpdate = () => false) => {
       record = { ...owner, ...draft }
       return Promise.resolve(record)
     },
-    address: (owner, draft) =>
-      Promise.resolve({ notes: Attachments.Customers.address(owner, draft.notes) }),
+    address: (owner, draft) => ({ notes: Attachments.Customers.address(owner, draft.notes) }),
     reconcile: draft => {
       reconciled = draft
     }
@@ -299,7 +298,7 @@ Deno.test('cancel before a write discards staging; after an attempt staging rema
     create: (_draft: TestDraft): Promise<TestRecord> => Promise.reject(new Error('Write refused')),
     update: (_record: TestRecord, _draft: TestDraft): Promise<TestRecord> =>
       Promise.reject(new Error('Write refused')),
-    address: (_owner: Id | undefined, draft: TestDraft): Promise<TestDraft> => Promise.resolve(draft),
+    address: (_owner: Id | undefined, draft: TestDraft): TestDraft => draft,
     reconcile: (_draft: TestDraft): void => {}
   }
   const save = makeAttachmentSave(spec, Attachments)

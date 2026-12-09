@@ -97,9 +97,9 @@ export const AssetManager = (props: AssetManagerProps): UiComponent => {
       save = makeAttachmentSave<Asset, AssetDraft>({
         create: draft => api.Assets.create(scope.toCreate(draft)),
         update: (item, draft) => api.Assets.update(scope.adapter, scope.toUpdate(item.id, draft)),
-        address: async (owner, draft) => ({
+        address: (owner, draft) => ({
           ...draft,
-          notes: await api.Attachments.Assets.address(owner, draft.notes)
+          notes: api.Attachments.Assets.address(owner, draft.notes)
         }),
         reconcile: draft => state.setNotes(draft.notes)
       })

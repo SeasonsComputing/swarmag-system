@@ -12,9 +12,9 @@ PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
 WorkflowManagerProps  Manager inputs.
 ├ onCancel  Close the workbench.
-├ pick  Optional caller-labelled selection.
+├ edit  Optional Workflow to edit alone.
 └ onSaved  Notify the Builder after persistence.
-WorkflowManager  Create, edit, delete, or select records.
+WorkflowManager  Create, edit, or delete records.
 */
 
 import { listAll } from '@core/stdx'
@@ -26,21 +26,21 @@ import { createQuery } from '@tanstack/solid-query'
 import { PanelRowIdentity } from '@ux/shell/panel/panel-row-identity.tsx'
 import type { AbstractionManagerContract } from '@ux/shell/workbench/abstraction-manager-contract.ts'
 import { AbstractionManager } from '@ux/shell/workbench/abstraction-manager.tsx'
-import type { ManagerPick } from '@ux/shell/workbench/manager-contract.ts'
 import type { UiComponent } from '@ux/ui'
 import { createWorkflowSave } from './workflow-data.ts'
 import { createWorkflowState } from './workflow-state.ts'
 import type { WorkflowDraft } from './workflow-state.ts'
 import { WorkflowStepDetail } from './workflow-step-detail.tsx'
 
-/** Workbench close, optional library selection, and Builder save notification. */
+/** Workbench close, optional single-record edit, and Builder save notification. */
 export type WorkflowManagerProps = {
   onCancel: () => void
-  pick?: ManagerPick<Workflow>
+  /** Edits this Workflow, or a new one, alone without the Collection. */
+  edit?: Workflow | 'new'
   onSaved?: (item: Workflow) => Promise<void>
 }
 
-/** Record content stays in its Manager; library mode adds the caller's pick action. */
+/** Record content stays in its Manager. */
 export const WorkflowManager = (props: WorkflowManagerProps): UiComponent => {
   const query = createQuery(() => ({
     queryKey: ['workflows'],
@@ -94,5 +94,5 @@ export const WorkflowManager = (props: WorkflowManagerProps): UiComponent => {
       }
     }
   }
-  return <AbstractionManager provider={provider} onCancel={props.onCancel} pick={props.pick} />
+  return <AbstractionManager provider={provider} onCancel={props.onCancel} edit={props.edit} />
 }

@@ -681,9 +681,10 @@ widening later costs a move, and generalizing early costs an abstraction nobody 
 
 #### 10.1.5 Workbench steps and the shared panel sequence
 
-`PanelEmpty` owns the shared empty cue. `PanelEmptyFrame` owns the list frame and its smaller
-empty height for attachments and facet sections; consumers supply the cue, the list content, and
-whether the list has content.
+`PanelEmpty` owns the shared empty cue. When the list can grow, the cue offers its action in the
+sentence, where the eye already is: `No notes yet. Press (+) New to create the first note.` The
+host's own copy of the action stays in place. `PanelEmptyFrame` owns the list frame and its smaller empty height for attachments and facet sections; consumers supply the
+cue, the list content, and whether the list has content.
 `CollectionPanel` retains its own frame. `ManagerHeader` owns Manager header composition and
 collapsed-width controls for both ordinary Managers and the Facet Manager.
 

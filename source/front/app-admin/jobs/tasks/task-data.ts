@@ -16,7 +16,6 @@ TaskLevels      Task picker levels.
 createTaskSave  Build one editor lifetime.
 */
 
-import { listAll } from '@core/stdx'
 import type { Task } from '@domain/abstractions/workflow.ts'
 import { api } from '@front/api/api.ts'
 import { scopes } from '@front/api/scopes.ts'
@@ -28,16 +27,19 @@ import type { TaskDraft } from './task-state.ts'
 /** Task picker levels. */
 export const TaskLevels = {
   /** The Task library; a check means in the stack, and choosing a row toggles it. */
-  library: (
-    props: {
-      checked: (task: Task) => boolean
-      toggle: (task: Task) => void
-    }
-  ): DrillLevel => ({
-    column: 'Task',
-    empty: 'No Tasks yet.',
-    load: async () =>
-      (await Array.fromAsync(listAll(api.Tasks)))
+  library: (props: {
+    records: () => readonly Task[]
+    term: () => string
+    checked: (task: Task) => boolean
+    toggle: (task: Task) => void
+  }): DrillLevel => {
+    const rows = () => {
+      const term = props.term().trim().toLowerCase()
+      return props.records()
+        .filter(
+          task => (!term
+            || [task.label, task.description].some(text => text?.toLowerCase().includes(term)))
+        )
         .sort((a, b) => a.label.localeCompare(b.label))
         .map(task => ({
           label: task.label,
@@ -45,7 +47,14 @@ export const TaskLevels = {
           checked: () => props.checked(task),
           choose: () => props.toggle(task)
         }))
-  })
+    }
+    return {
+      column: 'Task',
+      empty: 'No Tasks found.',
+      rows,
+      load: () => Promise.resolve(rows())
+    }
+  }
 }
 
 /** One editor's retryable persistence and attachment lifetime. */
@@ -60,9 +69,9 @@ export const createTaskSave = (
     create,
     update,
     reconcile,
-    address: async (owner, draft) => ({
+    address: (owner, draft) => ({
       ...draft,
-      notes: await api.Attachments.Tasks.address(owner, draft.notes)
+      notes: api.Attachments.Tasks.address(owner, draft.notes)
     })
   })
 }

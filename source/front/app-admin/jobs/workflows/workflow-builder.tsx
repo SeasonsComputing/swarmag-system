@@ -16,15 +16,19 @@ PUBLIC
 WorkflowBuilder  Workflow authoring Work Page.
 */
 
+import { isId } from '@core/std'
 import type { Id } from '@core/std'
+import { listAll } from '@core/stdx'
 import type { Question, Task } from '@domain/abstractions/workflow.ts'
+import { api } from '@front/api/api.ts'
 import footerLogo from '@front/app/assets/swarmag-logo-wordmark.png'
 import { NotesEditor } from '@front/app/shell/notes/notes-editor.tsx'
 import { DrillNavigator } from '@front/app/shell/retrieval/drill-navigator.tsx'
 import type { DrillLevel } from '@front/app/shell/retrieval/drill-navigator.tsx'
 import { FacetBadges, FacetsEditor } from '@front/app/shell/retrieval/facets-editor.tsx'
 import { BrandWidget } from '@front/app/widgets/brand-widget.tsx'
-import { createSignal, For, onMount, Show } from '@solid-js'
+import { createEffect, createSignal, For, on, onMount, Show } from '@solid-js'
+import { createQuery } from '@tanstack/solid-query'
 import { PanelClose } from '@ux/shell/panel/panel-close.tsx'
 import { PanelDetail } from '@ux/shell/panel/panel-detail.tsx'
 import { PanelForm } from '@ux/shell/panel/panel-form.tsx'
@@ -32,6 +36,7 @@ import { PanelHeaderTitle } from '@ux/shell/panel/panel-header-title.tsx'
 import { PanelHeader } from '@ux/shell/panel/panel-header.tsx'
 import { PanelSections } from '@ux/shell/panel/panel-sections.tsx'
 import { ShellFrame } from '@ux/shell/runtime/shell-frame.tsx'
+import { useShellNavigate, useShellParam } from '@ux/shell/runtime/use-shell-navigate.ts'
 import {
   UiActionButton,
   UiAlert,
@@ -42,6 +47,7 @@ import {
   UiFieldset,
   UiFooter,
   UiIcon,
+  UiInput,
   UiLayout,
   UiSpinner
 } from '@ux/ui'
@@ -74,9 +80,13 @@ export const WorkflowBuilder = (): UiComponent => {
     title,
     position
   } = state
-  onMount(() => {
-    void state.start()
-  })
+  // The route names the Workflow; a change of route opens the one it names.
+  const workflowId = useShellParam('workflowId')
+  const openRoute = (): void => {
+    const id = workflowId()
+    if (isId(id)) void state.openWorkflow(id)
+  }
+  createEffect(on(workflowId, openRoute))
   const controls = (
     kind: 'Task' | 'Question',
     id: Id,
@@ -112,11 +122,29 @@ export const WorkflowBuilder = (): UiComponent => {
       />
     </div>
   )
+  const navigate = useShellNavigate()
+  // Leaving the open Workflow asks before discarding unsaved structure.
+  const [leaving, setLeaving] = createSignal<() => void>()
+  const leave = (go: () => void): void => {
+    if (state.dirty()) setLeaving(() => go)
+    else go()
+  }
   const HelmWidget = makeHelmWidget({
     commands: {
+      '@open-workflow': {
+        disabled: () => busy(),
+        execute: () => leave(() => void navigate.redirect('/workflows'))
+      },
       '@new-workflow': {
         disabled: () => busy(),
-        execute: () => state.newWorkflow()
+        execute: () => leave(() => edit('new'))
+      },
+      '@save-workflow': {
+        disabled: () => busy() || !state.dirty(),
+        execute: () => state.save()
+      },
+      '@exit': {
+        execute: () => leave(() => void navigate.redirect('/'))
       }
     }
   })
@@ -129,9 +157,11 @@ export const WorkflowBuilder = (): UiComponent => {
             settings={{
               toolbar: {
                 items: [
-                  { action: '@new-workflow', label: 'New Workflow', icon: 'plus' },
+                  { action: '@open-workflow', label: 'Open', icon: 'enter' },
+                  { action: '@new-workflow', label: 'New', icon: 'plus' },
+                  { action: '@save-workflow', label: 'Save', icon: 'check' },
                   { command: '@tasks', label: 'Background Tasks', icon: 'update' },
-                  { command: '/', label: 'Exit', icon: 'exit' }
+                  { command: '@exit', label: 'Exit', icon: 'exit' }
                 ]
               }
             }}
@@ -156,8 +186,7 @@ export const WorkflowBuilder = (): UiComponent => {
                 icon='reload'
                 label='Retry'
                 labelMode='visible'
-                onClick={() =>
-                  void state.start()}
+                onClick={openRoute}
               />
             </Show>
           }
@@ -424,35 +453,36 @@ export const WorkflowBuilder = (): UiComponent => {
       <Show when={editor()}>
         {mode => (
           <>
-            <Show when={mode() === 'workflow' || mode() === 'task' || mode() === 'question'}>
+            <Show
+              when={mode() === 'new' || mode() === 'workflow' || mode() === 'task'
+                || mode() === 'question'}
+            >
               <UiDialog
                 open
                 size='sheet'
                 surface='frameless'
                 dismissible={false}
-                label={mode() === 'workflow'
+                label={mode() === 'new' || mode() === 'workflow'
                   ? 'Workflow Manager'
                   : mode() === 'task'
                   ? 'Task Manager'
                   : 'Question Manager'}
               >
-                <Show when={mode() === 'workflow'}>
+                <Show when={mode() === 'new'}>
                   <WorkflowManager
+                    edit='new'
                     onCancel={close}
-                    onSaved={state.save}
-                    pick={{
-                      label: 'Open',
-                      onPick: async item => {
-                        await state.openWorkflow(item.id)
-                      }
-                    }}
+                    onSaved={workflow => navigate.redirect(`/workflows/${workflow.id}`)}
                   />
                 </Show>
+                <Show when={mode() === 'workflow'}>
+                  <WorkflowManager edit={tree()!.workflow} onCancel={close} onSaved={state.saved} />
+                </Show>
                 <Show when={mode() === 'task'}>
-                  <TaskManager onCancel={close} onSaved={state.save} />
+                  <TaskManager edit={parent()!.task} onCancel={close} onSaved={state.saved} />
                 </Show>
                 <Show when={mode() === 'question'}>
-                  <QuestionManager onCancel={close} onSaved={state.save} />
+                  <QuestionManager edit={question()!} onCancel={close} onSaved={state.saved} />
                 </Show>
               </UiDialog>
             </Show>
@@ -460,7 +490,9 @@ export const WorkflowBuilder = (): UiComponent => {
               <LibraryPicker<Task>
                 context='Workflow'
                 title='Tasks'
+                search='Label or description'
                 members={tree()?.tasks.map(entry => entry.task) ?? []}
+                library={{ queryKey: 'tasks', load: () => Array.fromAsync(listAll(api.Tasks)) }}
                 level={TaskLevels.library}
                 onSave={(add, remove) => void state.changeTasks(add, remove)}
                 onClose={close}
@@ -470,13 +502,30 @@ export const WorkflowBuilder = (): UiComponent => {
               <LibraryPicker<Question>
                 context='Task'
                 title='Questions'
+                search='Prompt'
                 members={parent()?.questions ?? []}
+                library={{ queryKey: 'questions', load: () => Array.fromAsync(listAll(api.Questions)) }}
                 level={QuestionLevels.library}
                 onSave={(add, remove) => void state.changeQuestions(add, remove)}
                 onClose={close}
               />
             </Show>
           </>
+        )}
+      </Show>
+      <Show when={leaving()}>
+        {go => (
+          <UiConfirmDialog
+            title='Discard unsaved changes?'
+            message='Unsaved changes to this Workflow will be discarded.'
+            action={{ label: 'Discard' }}
+            onConfirm={() => {
+              const proceed = go()
+              setLeaving(undefined)
+              proceed()
+            }}
+            onCancel={() => setLeaving(undefined)}
+          />
         )}
       </Show>
     </ShellFrame>
@@ -491,8 +540,16 @@ export const WorkflowBuilder = (): UiComponent => {
 const LibraryPicker = <T extends { id: Id }>(props: {
   context: string
   title: string
+  // What search matches, shown as the input's placeholder.
+  search: string
   members: readonly T[]
-  level: (pick: { checked: (item: T) => boolean; toggle: (item: T) => void }) => DrillLevel
+  library: { queryKey: string; load: () => Promise<readonly T[]> }
+  level: (pick: {
+    records: () => readonly T[]
+    term: () => string
+    checked: (item: T) => boolean
+    toggle: (item: T) => void
+  }) => DrillLevel
   onSave: (add: readonly T[], remove: readonly T[]) => void
   onClose: () => void
 }): UiComponent => {
@@ -501,7 +558,21 @@ const LibraryPicker = <T extends { id: Id }>(props: {
   const [draft, setDraft] = createSignal<readonly T[]>(members)
   const within = (items: readonly T[], item: T): boolean =>
     items.some(candidate => candidate.id === item.id)
+  // The library shares its Manager's query, so an edit there reaches the picker.
+  const library = createQuery(() => ({
+    queryKey: [props.library.queryKey],
+    queryFn: props.library.load
+  }))
+  const [term, setTerm] = createSignal('')
+  // Search is disclosed on demand; hiding it clears the term so no unseen filter applies.
+  const [searching, setSearching] = createSignal(false)
+  const toggleSearch = (): void => {
+    if (searching()) setTerm('')
+    setSearching(!searching())
+  }
   const root = props.level({
+    records: () => library.isSuccess ? library.data : [],
+    term,
     checked: item => within(draft(), item),
     toggle: item =>
       setDraft(items =>
@@ -526,24 +597,49 @@ const LibraryPicker = <T extends { id: Id }>(props: {
   }
   return (
     <UiDialog open size='sheet' surface='frameless' dismissible={false} label={props.title}>
-      <DrillNavigator
-        variant='tonal-dark'
-        contextTitle={props.context}
-        title={props.title}
-        root={root}
-        hostActions={
-          <>
-            <UiActionButton
-              disabled={!dirty()}
-              icon='check'
-              label='Save'
-              labelMode='visible'
-              onClick={save}
-            />
-            <PanelClose onClick={close} />
-          </>
-        }
-      />
+      <Show when={library.isSuccess} fallback={<UiSpinner aria-label={`Loading ${props.title}`} />}>
+        <DrillNavigator
+          variant='tonal-dark'
+          contextTitle={props.context}
+          title={props.title}
+          root={root}
+          toolbar={
+            <Show when={searching()}>
+              <div
+                data-app='library-search'
+                ref={element => onMount(() => element.querySelector('input')?.focus())}
+              >
+                <UiInput
+                  name='library-search'
+                  aria-label={`Search ${props.title}`}
+                  placeholder={props.search}
+                  value={term()}
+                  onInput={event => setTerm(event.currentTarget.value)}
+                />
+              </div>
+            </Show>
+          }
+          hostActions={
+            <>
+              <UiActionButton
+                data-app='library-search-toggle'
+                aria-pressed={searching()}
+                icon='magnifying-glass'
+                label='Search'
+                onClick={toggleSearch}
+              />
+              <UiActionButton
+                disabled={!dirty()}
+                icon='check'
+                label='Save'
+                labelMode='visible'
+                onClick={save}
+              />
+              <PanelClose onClick={close} />
+            </>
+          }
+        />
+      </Show>
       <Show when={discarding()}>
         <UiConfirmDialog
           title='Discard unsaved changes?'

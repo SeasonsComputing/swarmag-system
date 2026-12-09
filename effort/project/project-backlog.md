@@ -618,6 +618,34 @@ undoes it.
 **Picking this up:** when internal Questions need editing live; one item under Administration in
 `dashboard-admin.json`, launching the Question Manager with `questions='internal'`.
 
+### B-59 · A library picker cannot create the record it needs
+
+**Observed:** 2026-12-08 · low
+
+The Builder's Task and Question pickers edit a stack's members from the library (Workflow Template
+Builder brief, amendment "Choose and edit split"), but have no New: a record not yet in the library
+is created in its Manager first, then added in a second trip. The picker gains New: it opens the
+Manager to create the record, then returns to the picker with the new record checked, applied with
+the picker's Save.
+
+**Picking this up:** `front/app-admin/jobs/workflows/workflow-builder.tsx` (`LibraryPicker`) and the
+Task and Question Managers' create mode.
+
+### B-60 · A Workflow cannot start from an existing one
+
+**Observed:** 2026-12-08 · low
+
+An author who wants a new template like an existing one builds it in the Workflow Template Builder,
+checking its Tasks in the library picker and saving them in one step; that is quick enough that
+copying is a convenience, not a need. Starting a new Workflow from an existing one is a feature to
+layer in when authors need it (`effort/completed/2026-11/2026-11-15-workflow-builder-brief.md`,
+amendment "Clone belongs to jobs", item 7). It is not a clone: a clone is a job's specialization of
+its basis (M-8). How deep the copy goes, whether the new Workflow shares the existing Tasks and
+Questions or copies them, is its own decision.
+
+**Picking this up:** when authors ask for it; the Workflow Manager and the Builder's API in
+`front/app-admin/jobs/workflows/`.
+
 ## UX
 
 ### B-30 · There is no Hub widget

@@ -6,42 +6,47 @@
 
 PURPOSE
 ───────────────────────────────────────────────────────────────────────────────
-Composes the domain clients without moving junction sequence arithmetic into
-presentation. Changes persist first; a subsequent version failure leaves them
-in place and propagates for the Builder to report.
+The Workflow being built. It holds structural changes in memory and writes them
+on save, then raises the minor once. A failed version write leaves the saved
+structure in place and propagates for the Builder to report.
 
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
-BuilderStack<T>  Ordered records with immediate structural commands.
-├ items           Read records, including deleted references.
-├ add             Insert a live partner once at a position, or append.
-├ move            Move a live partner to a position.
-└ remove          Remove the link without deleting the record.
 WorkflowTree     A Workflow and its ordered Tasks and Questions.
 ├ workflow        Template metadata.
 └ tasks           Task records and their ordered Questions.
+BuilderStack<T>  One owner's ordered records; changes are held until save.
+├ items           The records, including deleted references.
+├ add             Insert a live record once at a position, or append.
+├ move            Move a live record to a position.
+└ remove          Remove the link without deleting the record.
+BuilderWorkflow  The Workflow being built.
+├ tree            What the Builder renders.
+├ tasks           The Workflow's Task stack.
+├ questions       A Task's Question stack.
+├ dirty           The structure differs from the one last saved.
+├ refresh         Take a record saved elsewhere, keeping unsaved structure.
+└ save            Write the changed stacks, then raise the minor once.
 Workflows        Workflow Builder operations.
-├ create          Create a new template at 1.0.
-├ stack           Open a Workflow's Task stack.
+├ open            Read a Workflow to build.
 ├ tree            Read the complete tree with batched junction access.
-└ raise           Raise the minor after an already-persisted change.
-Tasks            Task Builder operations.
-└ stack           Open a Task's Question stack in an optional Workflow context.
+└ raise           Raise the minor after a saved change.
 */
 
 import { notValid } from '@core/std'
 import type { Id, Instantiable } from '@core/std'
-import type { ApiOrderedJunctionContract, CrudBaseContract } from '@core/stdx'
+import type { ApiOrderedJunctionContract } from '@core/stdx'
 import type { Question, Task, Workflow } from '@domain/abstractions/workflow.ts'
 import { api } from '@front/api/api.ts'
 import { scopes } from '@front/api/scopes.ts'
+import { createSignal } from '@solid-js'
 
-/** One owner's ordered partner records; positions are zero-based. */
+/** One owner's ordered records; positions are zero-based. */
 export type BuilderStack<T> = {
-  items: () => Promise<readonly T[]>
-  add: (item: Id, at?: number) => Promise<void>
-  move: (item: Id, to: number) => Promise<void>
-  remove: (item: Id) => Promise<void>
+  items: () => readonly T[]
+  add: (item: T, at?: number) => Promise<void>
+  move: (item: Id, to: number) => void
+  remove: (item: Id) => void
 }
 
 /** Complete ordered record tree, including soft-deleted reference targets. */
@@ -50,12 +55,19 @@ export type WorkflowTree = {
   tasks: readonly { task: Task; questions: readonly Question[] }[]
 }
 
+/** The Workflow being built: structure is held in memory until save. */
+export type BuilderWorkflow = {
+  tree: () => WorkflowTree
+  tasks: BuilderStack<Task>
+  questions: (task: Id) => BuilderStack<Question>
+  dirty: () => boolean
+  refresh: (record: Workflow | Task | Question) => void
+  save: () => Promise<void>
+}
+
 /** Template Builder operations over the composed application API. */
 export const Workflows = {
-  create: (): Promise<Workflow> =>
-    api.Workflows.create({ name: 'New Workflow', version: '1.0', facets: [], notes: [] }),
-  stack: (owner: Id): Promise<BuilderStack<Task>> =>
-    makeStack(api.WorkflowTasks, api.Tasks, owner, owner),
+  open: async (owner: Id): Promise<BuilderWorkflow> => makeWorkflow(await Workflows.tree(owner)),
   async tree(owner: Id): Promise<WorkflowTree> {
     const workflow = await api.Workflows.get(owner)
     const ids = await api.WorkflowTasks.partners(owner)
@@ -82,62 +94,162 @@ export const Workflows = {
   }
 }
 
-/** A Task can be arranged alone; the Builder supplies its open Workflow for versioning. */
-export const Tasks = {
-  stack: (owner: Id, workflow?: Id): Promise<BuilderStack<Question>> =>
-    makeStack(api.TaskQuestions, api.Questions, owner, workflow)
+/** Ids in order. */
+const ids = (records: readonly { id: Id }[]): readonly Id[] => records.map(record => record.id)
+
+/** Same ids in the same order. */
+const same = (a: readonly Id[], b: readonly Id[]): boolean =>
+  a.length === b.length && a.every((id, at) => id === b[at])
+
+/** Validates an insertion position. */
+const insertion = (count: number, at = count): number =>
+  Number.isInteger(at) && at >= 0 && at <= count
+    ? at
+    : notValid('Choose an insertion position in this stack.')
+
+/** Returns records with one moved to a position; a deleted record cannot move. */
+const moved = <T extends Instantiable>(
+  records: readonly T[],
+  item: Id,
+  to: number
+): readonly T[] => {
+  if (!Number.isInteger(to) || to < 0 || to >= records.length) {
+    return notValid('Choose a position in this stack.')
+  }
+  const from = records.findIndex(record => record.id === item)
+  if (from < 0) return notValid('The item is not in this stack.')
+  if (records[from].deletedAt !== undefined) return notValid('A deleted item cannot be moved.')
+  const next = records.filter(record => record.id !== item)
+  next.splice(to, 0, records[from])
+  return next
 }
 
-/** Wrap one bound mutator; its confirmed state and failure invalidation remain authoritative. */
-const makeStack = async <T extends Instantiable>(
+/** Writes one owner's partners to match the order given: removals, additions, then moves. */
+const arrange = async (
   junction: ApiOrderedJunctionContract,
-  records: Pick<CrudBaseContract<T>, 'get'>,
   owner: Id,
-  workflow?: Id
-): Promise<BuilderStack<T>> => {
+  order: readonly Id[]
+): Promise<void> => {
   const list = await junction.list(owner)
-  let pending: Promise<void> = Promise.resolve()
-  const command = (run: () => Promise<boolean>): Promise<void> => {
-    const next = pending.then(async () => {
-      if (await run() && workflow !== undefined) await Workflows.raise(workflow)
-    })
-    pending = next.catch(() => {})
-    return next
+  for (const item of list.items()) if (!order.includes(item)) await list.remove(item)
+  for (const item of order) if (!list.items().includes(item)) await list.add(item)
+  for (const [to, item] of order.entries()) {
+    for (let at = list.items().indexOf(item); at > to; at--) await list.moveBack(item)
   }
-  const move = async (item: Id, to: number): Promise<boolean> => {
-    if (!Number.isInteger(to) || to < 0 || to >= list.items().length) {
-      return notValid('Choose a position in this stack.')
-    }
-    if ((await records.get(item)).deletedAt !== undefined) {
-      return notValid('A deleted item cannot be moved.')
-    }
-    const from = list.items().indexOf(item)
-    if (from < 0) return notValid('The item is not in this stack.')
-    for (let index = from; index > to; index--) await list.moveBack(item)
-    for (let index = from; index < to; index++) await list.moveForward(item)
-    return from !== to
+}
+
+/** Builds over a read tree; the saved order of each stack is the baseline for dirty and save. */
+const makeWorkflow = (read: WorkflowTree): BuilderWorkflow => {
+  const [tree, setTree] = createSignal(read)
+  const [savedTasks, setSavedTasks] = createSignal(ids(read.tasks.map(entry => entry.task)))
+  const [savedQuestions, setSavedQuestions] = createSignal<ReadonlyMap<Id, readonly Id[]>>(
+    new Map(read.tasks.map(entry => [entry.task.id, ids(entry.questions)]))
+  )
+  const changed = (current: WorkflowTree) => ({
+    tasks: !same(ids(current.tasks.map(entry => entry.task)), savedTasks()),
+    questions: current.tasks.filter(entry =>
+      !same(ids(entry.questions), savedQuestions().get(entry.task.id) ?? [])
+    )
+  })
+  const entry = (task: Id) =>
+    tree().tasks.find(candidate => candidate.task.id === task)
+      ?? notValid('The Task is not in this Workflow.')
+  const setQuestions = (task: Id, questions: readonly Question[]): void => {
+    setTree(current => ({
+      ...current,
+      tasks: current.tasks.map(candidate =>
+        candidate.task.id === task ? { ...candidate, questions } : candidate
+      )
+    }))
   }
-  return {
-    items: () => Promise.all(list.items().map(id => records.get(id))),
-    add: (item, at) =>
-      command(async () => {
-        if (list.items().includes(item)) return notValid('This item is already in the stack.')
-        const position = at ?? list.items().length
-        if (
-          !Number.isInteger(position) || position < 0 || position > list.items().length
-        ) return notValid('Choose an insertion position in this stack.')
-        if ((await records.get(item)).deletedAt !== undefined) {
-          return notValid('A deleted item cannot be added.')
-        }
-        await list.add(item)
-        if (position !== list.items().length - 1) await move(item, position)
-        return true
-      }),
-    move: (item, to) => command(() => move(item, to)),
-    remove: item =>
-      command(async () => {
-        await list.remove(item)
-        return true
+
+  const tasks: BuilderStack<Task> = {
+    items: () => tree().tasks.map(candidate => candidate.task),
+    async add(task, at) {
+      const position = insertion(tree().tasks.length, at)
+      if (tree().tasks.some(candidate => candidate.task.id === task.id)) {
+        return notValid('This Task is already in this Workflow.')
+      }
+      if (task.deletedAt !== undefined) return notValid('A deleted item cannot be added.')
+      // A Task arrives with its own Question stack, as saved.
+      const questions = await Promise.all(
+        (await api.TaskQuestions.partners(task.id)).map(id => api.Questions.get(id))
+      )
+      setSavedQuestions(current => new Map([...current, [task.id, ids(questions)]]))
+      setTree(current => {
+        const next = [...current.tasks]
+        next.splice(position, 0, { task, questions })
+        return { ...current, tasks: next }
       })
+    },
+    move: (task, to) =>
+      setTree(current => ({
+        ...current,
+        tasks: moved(current.tasks.map(candidate => candidate.task), task, to)
+          .map(record => current.tasks.find(candidate => candidate.task.id === record.id)!)
+      })),
+    remove: task =>
+      setTree(current => ({
+        ...current,
+        tasks: current.tasks.filter(candidate => candidate.task.id !== task)
+      }))
+  }
+
+  const questions = (task: Id): BuilderStack<Question> => ({
+    items: () => entry(task).questions,
+    add(question, at) {
+      const present = entry(task).questions
+      const position = insertion(present.length, at)
+      if (question.type === 'internal') {
+        return notValid('An internal Question cannot be added to a Task.')
+      }
+      if (present.some(candidate => candidate.id === question.id)) {
+        return notValid('This Question is already in this Task.')
+      }
+      if (question.deletedAt !== undefined) return notValid('A deleted item cannot be added.')
+      const next = [...present]
+      next.splice(position, 0, question)
+      setQuestions(task, next)
+      return Promise.resolve()
+    },
+    move: (question, to) => setQuestions(task, moved(entry(task).questions, question, to)),
+    remove: question =>
+      setQuestions(task, entry(task).questions.filter(candidate => candidate.id !== question))
+  })
+
+  const refresh = (record: Workflow | Task | Question): void => {
+    setTree(current => ({
+      workflow: 'name' in record && record.id === current.workflow.id ? record : current.workflow,
+      tasks: current.tasks.map(candidate => ({
+        task: 'label' in record && record.id === candidate.task.id ? record : candidate.task,
+        questions: candidate.questions.map(question =>
+          'prompt' in record && record.id === question.id ? record : question
+        )
+      }))
+    }))
+  }
+
+  return {
+    tree,
+    tasks,
+    questions,
+    dirty: () => {
+      const pending = changed(tree())
+      return pending.tasks || pending.questions.length > 0
+    },
+    refresh,
+    async save() {
+      const current = tree()
+      const pending = changed(current)
+      if (!pending.tasks && pending.questions.length === 0) return
+      const order = ids(current.tasks.map(candidate => candidate.task))
+      if (pending.tasks) await arrange(api.WorkflowTasks, current.workflow.id, order)
+      setSavedTasks(order)
+      for (const candidate of pending.questions) {
+        await arrange(api.TaskQuestions, candidate.task.id, ids(candidate.questions))
+        setSavedQuestions(saved => new Map([...saved, [candidate.task.id, ids(candidate.questions)]]))
+      }
+      refresh(await Workflows.raise(current.workflow.id))
+    }
   }
 }

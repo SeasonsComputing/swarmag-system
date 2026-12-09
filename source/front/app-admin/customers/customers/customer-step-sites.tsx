@@ -69,12 +69,7 @@ export const CustomerStepSites = (props: CustomerStepSitesProps): UiComponent =>
           itemColumn='Site'
           items={sites}
           label={siteName}
-          emptyMessage={
-            <>
-              No job sites yet. Use <kbd>New Site</kbd> to add one.
-            </>
-          }
-          newLabel='New Site'
+          empty={{ message: 'No job sites yet.', purpose: 'to create the first job site.' }}
           onNew={() => setPendingSite(newCustomerSite())}
           onRemove={props.state.removeSite}
           confirmRemove={site => ({

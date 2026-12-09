@@ -95,12 +95,7 @@ const EditableNotes = (props: Extract<NotesEditorProps, { readOnly?: false }>): 
             iconLabel={note.attachments.length ? 'Has attachments' : undefined}
           />
         )}
-        emptyMessage={
-          <>
-            No notes yet. Use <kbd>New Note</kbd> to add one.
-          </>
-        }
-        newLabel='New Note'
+        empty={{ message: 'No notes yet.', purpose: 'to create the first note.' }}
         onNew={() => setPendingNote({ attachments: [], createdAt: when(), content: '' })}
         onRemove={index => props.onChange(copyDraft(props.notes().filter((_, i) => i !== index)))}
         confirmRemove={() => ({ title: 'Delete note?', message: 'This note will be removed.' })}

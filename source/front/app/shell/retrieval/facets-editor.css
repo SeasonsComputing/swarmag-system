@@ -10,9 +10,16 @@
   max-block-size: calc(var(--sa-touch-target-sm) * 5);
   align-content: start;
   overflow: auto;
-  /* Room for the remove control where it overlaps a badge's top-right corner. */
-  padding-block-start: calc(var(--sa-action-button-ring-size-dense) / 2);
-  padding-inline-end: calc(var(--sa-action-button-ring-size-dense) / 2);
+  /* Room for the remove control and its shadow where it overlaps a badge's top-right corner. The
+     frame scrolls, so it clips whatever its padding does not hold; the layout above it has no gap,
+     so this padding is the space under Add. */
+  padding-block-start: calc(var(--sa-action-button-ring-size-dense) / 2 + var(--sa-space-sm));
+  padding-inline-end: calc(var(--sa-action-button-ring-size-dense) / 2 + var(--sa-space-sm));
+}
+
+/* Empty, there is no badge to remove, and the empty cue fills the frame exactly. */
+[data-app='facet-badges']:not([data-app-read-only]):has(> [data-shell='panel-empty']) {
+  padding: 0;
 }
 
 [data-app='facet-badge'] {

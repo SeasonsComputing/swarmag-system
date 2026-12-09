@@ -1,7 +1,7 @@
 /*
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║ Workflow Builder API tests                                                   ║
-║ Verify ordered editing, shared tree reads, and post-write version failures.  ║
+║ Verify held structure, save writes, tree reads, and version failures.        ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
 */
 
@@ -28,7 +28,7 @@ Config.init({
   'FIELD_BINDER_DB_NAME'
 ])
 const { api } = await import('@front/api/api.ts')
-const { Tasks, Workflows } = await import('@front/app-admin/jobs/workflows/workflow-api.ts')
+const { Workflows } = await import('@front/app-admin/jobs/workflows/workflow-api.ts')
 
 /** Public client dependencies replaced only for one test lifetime. */
 const withTree = async (
@@ -121,37 +121,47 @@ const withTree = async (
   }
 }
 
-Deno.test('Builder stacks insert, move, reject duplicates, and remove links with one minor per command', async () => {
+Deno.test('structure is held in memory until save, which writes it with one minor', async () => {
   await withTree(async test => {
-    const stack = await Workflows.stack(test.workflow.id)
-    await stack.add(test.second.id, 0)
-    assertEquals((await stack.items()).map(item => item.id), [test.second.id, test.first.id])
+    const workflow = await Workflows.open(test.workflow.id)
+    await workflow.tasks.add(test.second, 0)
+    assertEquals(workflow.tasks.items().map(item => item.id), [test.second.id, test.first.id])
+    assertEquals(test.links.get(test.workflow.id), [test.first.id])
+    assert(workflow.dirty())
+    await assertRejects(() => workflow.tasks.add(test.second), Error, 'already')
+    workflow.tasks.move(test.first.id, 0)
+    workflow.questions(test.first.id).remove(WorkflowSamples.photoInspection.id)
+    assertEquals(test.workflow.version, '1.0')
+    await workflow.save()
+    assertEquals(test.links.get(test.workflow.id), [test.first.id, test.second.id])
+    assertEquals(test.links.get(test.first.id), [])
     assertEquals(test.workflow.version, '1.1')
-    await assertRejects(() => stack.add(test.second.id), Error, 'already')
-    await stack.move(test.first.id, 0)
-    assertEquals(test.workflow.version, '1.2')
-    await stack.move(test.first.id, 0)
-    assertEquals(test.workflow.version, '1.2')
-    await stack.remove(test.second.id)
+    assertEquals(workflow.tree().workflow.version, '1.1')
+    assert(!workflow.dirty())
+    await workflow.save()
+    assertEquals(test.workflow.version, '1.1')
+    workflow.tasks.remove(test.second.id)
     assertEquals(test.second.deletedAt, undefined)
-    assertEquals(test.workflow.version, '1.3')
+    await workflow.save()
+    assertEquals(test.links.get(test.workflow.id), [test.first.id])
+    assertEquals(test.workflow.version, '1.2')
     test.second.deletedAt = test.second.updatedAt
-    await assertRejects(() => stack.add(test.second.id), Error, 'deleted')
+    await assertRejects(() => workflow.tasks.add(test.second), Error, 'deleted')
   })
 })
 
-Deno.test('a failed minor write leaves the structural change persisted and the next save can raise it', async () => {
+Deno.test('a failed minor write leaves the saved structure in place and the next save can raise it', async () => {
   await withTree(async test => {
-    const stack = await Workflows.stack(test.workflow.id)
+    const workflow = await Workflows.open(test.workflow.id)
+    await workflow.tasks.add(test.second)
     test.failVersion()
-    await assertRejects(() => stack.add(test.second.id), ApiError, 'Version write failed')
+    await assertRejects(() => workflow.save(), ApiError, 'Version write failed')
     assertEquals(test.links.get(test.workflow.id), [test.first.id, test.second.id])
     assertEquals(test.workflow.version, '1.0')
-    await stack.remove(test.second.id)
+    assert(!workflow.dirty())
+    workflow.questions(test.first.id).remove(WorkflowSamples.photoInspection.id)
+    await workflow.save()
     assertEquals(test.workflow.version, '1.1')
-    const questions = await Tasks.stack(test.first.id, test.workflow.id)
-    await questions.remove(WorkflowSamples.photoInspection.id)
-    assertEquals(test.workflow.version, '1.2')
   })
 })
 

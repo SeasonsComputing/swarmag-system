@@ -123,8 +123,8 @@ export const AttachmentList = (props: AttachmentListProps): UiComponent => {
                   align='start'
                   density='dense'
                   disabled={busy()}
-                  icon='plus'
-                  label='Add Attachment'
+                  icon='card-stack-plus'
+                  label='Add'
                   labelMode='visible'
                   onClick={() => setPickerOpen(true)}
                 />
@@ -156,10 +156,16 @@ export const AttachmentList = (props: AttachmentListProps): UiComponent => {
           when={props.attachments().length > 0}
           data-app='attachment-list'
           empty={
-            <PanelEmpty>
-              <Show when={!props.readOnly} fallback='No attachments.'>
-                No attachments yet. Use <kbd>Add Attachment</kbd> to add one.
-              </Show>
+            <PanelEmpty
+              action={props.readOnly ? undefined : {
+                icon: 'card-stack-plus',
+                label: 'Add',
+                disabled: busy(),
+                onClick: () => setPickerOpen(true),
+                purpose: 'to add the first attachment.'
+              }}
+            >
+              <Show when={!props.readOnly} fallback='No attachments.'>No attachments yet.</Show>
             </PanelEmpty>
           }
         >
