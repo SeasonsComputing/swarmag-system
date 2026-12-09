@@ -400,7 +400,8 @@ Escalate any change outside this scope.
    item 4 describes; promotion is not a feature._
 2. **New while choosing.** Whether the Task and Question pickers offer New, creating a record and
    adding it, or records are created only in their Managers, as facets are. _Moved to the backlog
-   as B-59 by the CA, 2026-12-08: the pickers gain New._
+   as B-59 by the CA, 2026-12-08: the pickers gain New. Built by the amendment "Build, then save",
+   item 9._
 
 ## Amendment — 2026-12-07 — Clone belongs to jobs
 
@@ -536,8 +537,8 @@ choosing a record meant opening its editor, and Save meant two things.
    header names whose members it edits (Workflow, Task) and what (Tasks, Questions). A Task row
    shows its label with its description on a second line, as the Task Manager's list does; a
    Question row its prompt after its type as a colored pill, as the stack and the Question Manager's
-   list do; each sorted by name. The picker has no New (Open item 2); a new record is created in its
-   Manager, then added. Each level lives with its topic's data helpers in `task-data.ts` and
+   list do; each sorted by name. _[Superseded by the amendment "Build, then save", item 9.]_ The
+   picker has no New (Open item 2); a new record is created in its Manager, then added. Each level lives with its topic's data helpers in `task-data.ts` and
    `question-data.ts`.
 3. _[Superseded by the amendment "Build, then save".]_ **Edit opens the Manager** without `pick`:
    Save only saves.
@@ -593,9 +594,15 @@ Version writes, and New Workflow under the Helm.
    opens that record's Detail with no Collection, no New, and no return to the Index; given
    `'new'`, a new record's. Save writes, then closes; Close keeps its dirty check. The Builder no
    longer opens a full Manager, and the Workflow Manager no longer takes `pick`.
-8. **The pickers search.** A `magnifying-glass` toggle beside Save discloses a search row under the
+8. **The pickers search.** A labelled `magnifying-glass` toggle, Search, discloses a search row under the
    header: Tasks match their label or description, Questions their prompt, and the placeholder says
    which. Hiding the row clears the search; checks survive filtering.
+9. **The pickers create** (B-59). **New**, between Search and Save, shows the
+   Manager on a new record in the picker's place (`edit='new'`; a Question is authored). Its Save
+   creates the record and returns to the picker with it checked; the picker's Save adds it to the
+   stack. An empty library offers New in its message (`No Tasks yet. Press (+) New to create the
+   first Task.`) through `DrillLevel.emptyAction`; a search that matches nothing says so and offers
+   nothing.
 
 ## Records
 

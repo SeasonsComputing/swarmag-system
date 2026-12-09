@@ -54,7 +54,7 @@ export const PanelEmpty = (props: {
   <p data-shell='panel-empty'>
     <span>
       {props.children}
-      <Show when={props.action}>Press</Show>
+      <Show when={props.action}>&#32;Press</Show>
     </span>
     <Show when={props.action}>
       {action => (

@@ -15,6 +15,7 @@ DrillLevel           One level's columns, rows, and empty text.
 ├ column             Main column heading.
 ├ detail             Optional detail heading.
 ├ empty              Empty-level message.
+├ emptyAction        Optional action the empty level offers in its message.
 ├ load               Read the rows.
 ├ rows               Optional live rows instead of asynchronous loading.
 ├ enter              Notify the consumer when this level becomes active.
@@ -58,6 +59,7 @@ import type { UiCardProps } from '@ux/ui/components/ui-card.tsx'
 
 import { DrillLevelTable } from './drill-level-table.tsx'
 
+import type { PanelEmptyAction } from '@ux/shell/panel/panel-empty.tsx'
 import './drill-navigator.css'
 
 /** One level of a picker: its column headings, its rows, and what an empty level says. */
@@ -65,6 +67,7 @@ export type DrillLevel = {
   column: string
   detail?: string
   empty: string
+  emptyAction?: PanelEmptyAction
   load: () => Promise<readonly DrillRow[]>
   rows?: () => readonly DrillRow[]
   enter?: () => void

@@ -494,6 +494,9 @@ export const WorkflowBuilder = (): UiComponent => {
                 members={tree()?.tasks.map(entry => entry.task) ?? []}
                 library={{ queryKey: 'tasks', load: () => Array.fromAsync(listAll(api.Tasks)) }}
                 level={TaskLevels.library}
+                create={(onSaved, onCancel) => (
+                  <TaskManager edit='new' onCancel={onCancel} onSaved={onSaved} />
+                )}
                 onSave={(add, remove) => void state.changeTasks(add, remove)}
                 onClose={close}
               />
@@ -506,6 +509,9 @@ export const WorkflowBuilder = (): UiComponent => {
                 members={parent()?.questions ?? []}
                 library={{ queryKey: 'questions', load: () => Array.fromAsync(listAll(api.Questions)) }}
                 level={QuestionLevels.library}
+                create={(onSaved, onCancel) => (
+                  <QuestionManager edit='new' onCancel={onCancel} onSaved={onSaved} />
+                )}
                 onSave={(add, remove) => void state.changeQuestions(add, remove)}
                 onClose={close}
               />
@@ -549,7 +555,10 @@ const LibraryPicker = <T extends { id: Id }>(props: {
     term: () => string
     checked: (item: T) => boolean
     toggle: (item: T) => void
+    create: () => void
   }) => DrillLevel
+  // The create-only Manager New shows in the picker's place; its save returns here checked.
+  create: (onSaved: (record: T) => Promise<void>, onCancel: () => void) => UiComponent
   onSave: (add: readonly T[], remove: readonly T[]) => void
   onClose: () => void
 }): UiComponent => {
@@ -570,6 +579,11 @@ const LibraryPicker = <T extends { id: Id }>(props: {
     if (searching()) setTerm('')
     setSearching(!searching())
   }
+  const [creating, setCreating] = createSignal(false)
+  const created = async (record: T): Promise<void> => {
+    setDraft(items => [...items, record])
+    await library.refetch()
+  }
   const root = props.level({
     records: () => library.isSuccess ? library.data : [],
     term,
@@ -579,7 +593,8 @@ const LibraryPicker = <T extends { id: Id }>(props: {
         within(items, item)
           ? items.filter(candidate => candidate.id !== item.id)
           : [...items, item]
-      )
+      ),
+    create: () => setCreating(true)
   })
   const add = (): readonly T[] => draft().filter(item => !within(members, item))
   const remove = (): readonly T[] => members.filter(item => !within(draft(), item))
@@ -598,47 +613,59 @@ const LibraryPicker = <T extends { id: Id }>(props: {
   return (
     <UiDialog open size='sheet' surface='frameless' dismissible={false} label={props.title}>
       <Show when={library.isSuccess} fallback={<UiSpinner aria-label={`Loading ${props.title}`} />}>
-        <DrillNavigator
-          variant='tonal-dark'
-          contextTitle={props.context}
-          title={props.title}
-          root={root}
-          toolbar={
-            <Show when={searching()}>
-              <div
-                data-app='library-search'
-                ref={element => onMount(() => element.querySelector('input')?.focus())}
-              >
-                <UiInput
-                  name='library-search'
-                  aria-label={`Search ${props.title}`}
-                  placeholder={props.search}
-                  value={term()}
-                  onInput={event => setTerm(event.currentTarget.value)}
+        <Show when={!creating()} fallback={props.create(created, () => setCreating(false))}>
+          <DrillNavigator
+            variant='tonal-dark'
+            contextTitle={props.context}
+            title={props.title}
+            root={root}
+            toolbar={
+              <Show when={searching()}>
+                <div
+                  data-app='library-search'
+                  ref={element => onMount(() => element.querySelector('input')?.focus())}
+                >
+                  <UiInput
+                    name='library-search'
+                    aria-label={`Search ${props.title}`}
+                    placeholder={props.search}
+                    value={term()}
+                    onInput={event => setTerm(event.currentTarget.value)}
+                  />
+                </div>
+              </Show>
+            }
+            hostActions={
+              <>
+                <UiActionButton
+                  data-app='library-search-toggle'
+                  aria-pressed={searching()}
+                  density='dense'
+                  icon='magnifying-glass'
+                  label='Search'
+                  labelMode='visible'
+                  onClick={toggleSearch}
                 />
-              </div>
-            </Show>
-          }
-          hostActions={
-            <>
-              <UiActionButton
-                data-app='library-search-toggle'
-                aria-pressed={searching()}
-                icon='magnifying-glass'
-                label='Search'
-                onClick={toggleSearch}
-              />
-              <UiActionButton
-                disabled={!dirty()}
-                icon='check'
-                label='Save'
-                labelMode='visible'
-                onClick={save}
-              />
-              <PanelClose onClick={close} />
-            </>
-          }
-        />
+                <UiActionButton
+                  density='dense'
+                  icon='plus'
+                  label='New'
+                  labelMode='visible'
+                  onClick={() => setCreating(true)}
+                />
+                <UiActionButton
+                  density='dense'
+                  disabled={!dirty()}
+                  icon='check'
+                  label='Save'
+                  labelMode='visible'
+                  onClick={save}
+                />
+                <PanelClose onClick={close} />
+              </>
+            }
+          />
+        </Show>
       </Show>
       <Show when={discarding()}>
         <UiConfirmDialog

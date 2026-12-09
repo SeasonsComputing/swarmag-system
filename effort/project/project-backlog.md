@@ -618,19 +618,6 @@ undoes it.
 **Picking this up:** when internal Questions need editing live; one item under Administration in
 `dashboard-admin.json`, launching the Question Manager with `questions='internal'`.
 
-### B-59 · A library picker cannot create the record it needs
-
-**Observed:** 2026-12-08 · low
-
-The Builder's Task and Question pickers edit a stack's members from the library (Workflow Template
-Builder brief, amendment "Choose and edit split"), but have no New: a record not yet in the library
-is created in its Manager first, then added in a second trip. The picker gains New: it opens the
-Manager to create the record, then returns to the picker with the new record checked, applied with
-the picker's Save.
-
-**Picking this up:** `front/app-admin/jobs/workflows/workflow-builder.tsx` (`LibraryPicker`) and the
-Task and Question Managers' create mode.
-
 ### B-60 · A Workflow cannot start from an existing one
 
 **Observed:** 2026-12-08 · low

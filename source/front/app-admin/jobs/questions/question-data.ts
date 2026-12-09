@@ -63,6 +63,7 @@ export const QuestionLevels = {
     term: () => string
     checked: (question: Question) => boolean
     toggle: (question: Question) => void
+    create: () => void
   }): DrillLevel => {
     const rows = () => {
       const term = props.term().trim().toLowerCase()
@@ -82,9 +83,22 @@ export const QuestionLevels = {
           choose: () => props.toggle(question)
         }))
     }
+    // A search that matches nothing is not an empty library: only the library offers New.
     return {
       column: 'Question',
-      empty: 'No Questions found.',
+      get empty() {
+        return props.term().trim() ? 'No Questions match this search.' : 'No Questions yet.'
+      },
+      get emptyAction() {
+        return props.term().trim()
+          ? undefined
+          : {
+            icon: 'plus',
+            label: 'New',
+            onClick: props.create,
+            purpose: 'to create the first Question.'
+          }
+      },
       rows,
       load: () => Promise.resolve(rows())
     }
