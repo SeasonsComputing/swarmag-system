@@ -19,25 +19,14 @@
                 "icon": "clipboard",
                 "items": [
                   {
+                    "command": "/onboarding",
+                    "label": "Onboarding",
+                    "icon": "rocket"
+                  },
+                  {
                     "command": "/workflows",
                     "label": "Workflows",
                     "icon": "stack"
-                  }
-                ]
-              },
-              {
-                "label": "Customers",
-                "icon": "id-card",
-                "items": [
-                  {
-                    "command": "/customers",
-                    "label": "Customers",
-                    "icon": "id-card"
-                  },
-                  {
-                    "command": "/onboarding",
-                    "label": "Onboarding",
-                    "icon": "id-card"
                   }
                 ]
               },
@@ -59,6 +48,11 @@
                     "command": "/chemicals",
                     "label": "Chemicals",
                     "icon": "opacity"
+                  },
+                  {
+                    "command": "/customers",
+                    "label": "Customers",
+                    "icon": "id-card"
                   },
                   {
                     "command": "/facets",

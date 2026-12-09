@@ -337,9 +337,9 @@ instance and the established document-format policy. Ops/Portal composition does
 these screens or commands.
 
 The Admin Helm toolbar groups commands by what the administrator is doing, left to right from most
-to least used: **Jobs** (Jobs, Assessment, Planning, Workflows), **Customers** (Customers,
-Onboarding), **Catalog**, sorted by label (Asset Types, Assets, Chemicals, Facets, Questions,
-Services, Tasks, Users), **Documents** (Library, Field Binder), **Field Binder** (Open,
+to least used: **Jobs** (Onboarding, Jobs, Assessment, Planning, Workflows), **Catalog**, sorted
+by label (Asset Types, Assets, Chemicals, Customers, Facets, Questions, Services, Tasks, Users),
+**Documents** (Library, Field Binder), **Field Binder** (Open,
 Synchronize), Theme, Background Tasks, and **Administration** (About, Logout). Documents work on the
 server's documents; Field Binder works on this device's copy. Every top-level item opens a popup,
 and dialogs open only from its items. The toolbar is arranged for the administrator; it need not
