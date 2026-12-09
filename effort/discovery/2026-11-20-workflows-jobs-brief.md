@@ -111,7 +111,7 @@ specializes.
 ## Lands in
 
 - **`ux-design-archetypes.md` §5** — the Work Page family, Digest and Builder. Landed.
-- **The Workflow Template Builder brief** (`effort/active/2026-11-15-workflow-builder-brief.md`,
+- **The Workflow Template Builder brief** (`effort/completed/2026-11/2026-11-15-workflow-builder-brief.md`,
   M-7) — templates, the Template Builder, the Managers, the version label.
 - **The roadmap, M-8** — the Job Builder: pick, specialize, assign. Landed. The Template Builder
   builds the Builder in `front/`; the Job Builder, its second consumer, moves the Builder and the

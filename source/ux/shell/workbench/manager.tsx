@@ -318,6 +318,7 @@ export const Manager = <T extends Instance, Draft>(
       <Show when={props.pick}>
         {pick => (
           <UiActionButton
+            density='dense'
             disabled={!selected() || savePending() || actionPending()}
             icon='check'
             label={pick().label}

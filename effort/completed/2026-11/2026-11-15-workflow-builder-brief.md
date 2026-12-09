@@ -1,6 +1,11 @@
 # Workflow Template Builder — Brief
 
-**Active, dispatched 2026-12-07; nine amendments follow Open.** Drafted 2026-11-15 and revised
+**Closed 2026-12-08: shipped in four stages (`e4faec2`, `2a9f321`, `79a4caf`, `bec70fb`), then
+through the amendments to `87e8f46` and the closing commit, verified by the CA on screen.** Nothing
+deferred is left open: starting a Workflow from an existing one is backlog B-60; launching an edit
+of internal Questions is B-58; search and facet filters in the libraries are the Collection Search
+brief's; the Job Builder and seeding are M-8's, and the Runner is M-9's. Dispatched 2026-12-07;
+nine amendments follow Open. Drafted 2026-11-15 and revised
 2026-12-07 from CA + AI Architect exploration sessions. The M-7 feature. Foundation mode: the
 Builder is a feature in `front/app-admin/jobs/workflows/`, and it needs three domain additions and
 two junction reads. Depends on the Workflow Domain brief

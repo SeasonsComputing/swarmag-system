@@ -319,9 +319,14 @@ across templates and jobs is `effort/discovery/2026-11-20-workflows-jobs-brief.m
   Manager on the Library toolbar, editing namespaces, buckets, and facets; `PanelEmpty` and
   `PanelEmptyFrame`; `UiLayout`'s wrap point; a disabled `UiMultiSelect`; per-theme table row tone
   and hover. Its interim naming hint is B-56.
-- **Workflow Template Builder** — active, `effort/active/2026-11-15-workflow-builder-brief.md`.
-  Depends on the Facets Editor & Facet Manager. Collection Search runs alongside it; the Builder
-  does not wait for it.
+- **Workflow Template Builder** — closed 2026-12-08, `e4faec2` to `87e8f46`,
+  `effort/completed/2026-11/2026-11-15-workflow-builder-brief.md`: the Workflow Lister at
+  `/workflows` opens the Builder at `/workflows/$workflowId`, a stack of Workflow, Task, and
+  Question cards beside a sticky read-only info panel; structure is built in memory and one Save
+  writes it with one minor; the Task and Question pickers search and create; `Manager` takes
+  `edit?: T | 'new'`; Questions carry notes, Tasks carry facets, and photo is a Question type;
+  junction counts from either end; read-only controls; `app-admin/` grouped by topic under the
+  Admin Helm; `PanelEmpty` offers its list's action. Depends on the Facets Editor & Facet Manager.
 
 **Rides along:**
 
