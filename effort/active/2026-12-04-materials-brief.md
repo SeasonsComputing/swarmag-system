@@ -131,4 +131,18 @@ lands.
 - Stretching `Chemical` with seed and feed usages, and sibling abstractions per material, were
   dropped in discovery.
 
+## Amendment — 2026-12-09 — After AI Coding Engine review
+
+1. **The Material Manager searches by name, `Material/Kind` and the other catalog facets, and
+   form.** A closed enum is a search facet when it is a top-level field of the record; `form` is,
+   and the signal word, inside `registration`, is not. A row shows the signal word's badge. The
+   search narrows products by what the work needs; the signal word is safety information about a
+   product already found.
+2. **The registration validator checks shape; the Manager keeps whole hours.** Labels state
+   re-entry intervals in whole hours (40 CFR 170). `reEntryIntervalHours` is a number inside
+   `registration`, and the Manager accepts blank or positive whole hours, as the Chemical Manager
+   does. Backlog B-35 is removed.
+3. **Stage holds no Chemical tables.** `chemicals` and `job_plan_chemicals` were dropped by hand
+   after genesis; no cleanup remains.
+
 _End of Brief_

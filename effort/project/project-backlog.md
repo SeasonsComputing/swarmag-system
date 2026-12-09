@@ -114,22 +114,6 @@ The facet catalog's namespace ids are the same kind of fixed identity: they are 
 them over and never rotates them. The Seed ID Protocol's assignment order also gains the facet
 catalog: its record, buckets, and facets (`domain-seed-data.md` §3).
 
-### B-35 · The Chemical validator accepts fractional re-entry intervals the schema cannot store
-
-**Observed:** 2026-10-27 · normal
-
-`validateChemicalCreate` checks `reEntryIntervalHours` with `expectPositiveNumber`, so 1.5
-passes, while `chemicals.re_entry_interval_hours` is `INTEGER`. The Chemical Manager accepts only
-blank or positive whole hours (`effort/completed/2026-10/2026-10-21-asset-chemical-managers-brief.md`,
-Amendment 1). Whether the domain means whole hours, and whether zero is valid, is a Foundation
-question for genesis.
-The stage-test-authorization production records this gap without changing the prompt or expanding
-schema generation beyond the three approved test administrator rows.
-
-**Also, 2026-10-23:** nothing in the generation rules drops functions, so a genesis after a
-parameter rename fails (`user_has_access`, `email` to `p_email`, in `43a4780`). `schema.sql` gained
-`DROP FUNCTION IF EXISTS user_has_access(text)` by hand; the genesis rules should produce it.
-
 ### B-55 · `EFFORT.md` has no path from a design that outgrows its feature brief
 
 **Observed:** 2026-11-20 · normal
@@ -455,6 +439,14 @@ copy, are what the warning names; the CLI may drop them.
 
 **Picking this up:** unblocked; `supabase/config.toml`, `edge-sync`, and `architecture-back.md`
 §3.4 and §7.1 together.
+
+### B-63 · Genesis rules do not drop functions
+
+**Observed:** 2026-10-23 · normal
+
+Nothing in the generation rules drops functions, so a genesis after a parameter rename fails
+(`user_has_access`, `email` to `p_email`, in `43a4780`). `schema.sql` carries
+`DROP FUNCTION IF EXISTS user_has_access(text)` by hand; the genesis rules should produce it.
 
 ## Testing
 
