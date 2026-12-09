@@ -19,12 +19,15 @@ CollectionTableProps  Props for the shared Collection presentation.
 ├ headingActions      Optional controls beside the heading.
 ├ renderActions       Optional Actions column content for each Item.
 ├ error               Optional host action failure copy.
+├ emptyAction         Optional action an empty, unnarrowed Collection offers in its message.
 └ variant             Optional light or dark tonal surface; defaults to a raised card.
 CollectionTable       Collection heading, feedback, and table.
 */
 
 import type { Instance } from '@core/std'
 import { createSignal, For, Show } from '@solid-js'
+import { PanelEmpty } from '@ux/shell/panel/panel-empty.tsx'
+import type { PanelEmptyAction } from '@ux/shell/panel/panel-empty.tsx'
 import { PanelHeaderTitle } from '@ux/shell/panel/panel-header-title.tsx'
 import { PanelList } from '@ux/shell/panel/panel-list.tsx'
 import {
@@ -53,6 +56,7 @@ export type CollectionTableProps<T extends Instance> =
     headingActions?: UiComponent
     renderActions?: (item: T) => UiComponent
     error?: string | null
+    emptyAction?: PanelEmptyAction
   }
   & Pick<UiCardProps, 'variant'>
 
@@ -64,13 +68,14 @@ export const CollectionTable = <T extends Instance>(props: CollectionTableProps<
     return error instanceof Error ? error.message : `${props.provider.entityLabel}s failed to load.`
   }
 
-  // Search is disclosed on demand; closing it clears the criteria so no unseen narrowing applies.
-  const [searching, setSearching] = createSignal(false)
+  const [searching, setSearching] = createSignal(props.provider.search?.narrowed() ?? false)
   const toggleSearch = (): void => {
     if (searching()) props.provider.search?.clear()
     setSearching(!searching())
   }
-  const entities = (): string => `${props.provider.entityLabel.toLowerCase()}s`
+  const entities = (): string => `${props.provider.entityLabel}s`
+  // A search that matches nothing is not an empty Collection: only the Collection offers its action.
+  const narrowed = (): boolean => props.provider.search?.narrowed() ?? false
 
   return (
     <PanelList
@@ -129,9 +134,14 @@ export const CollectionTable = <T extends Instance>(props: CollectionTableProps<
                 fallback={
                   <UiTableRow variant='section'>
                     <UiTableCell>
-                      {props.provider.search?.narrowed()
-                        ? `No ${entities()} match this search.`
-                        : `No ${entities()}.`}
+                      <Show
+                        when={!narrowed() && props.emptyAction}
+                        fallback={narrowed()
+                          ? `No ${entities()} match this search.`
+                          : `No ${entities()} yet.`}
+                      >
+                        {action => <PanelEmpty action={action()}>No {entities()} yet.</PanelEmpty>}
+                      </Show>
                     </UiTableCell>
                   </UiTableRow>
                 }

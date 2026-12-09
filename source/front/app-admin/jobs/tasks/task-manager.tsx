@@ -17,15 +17,16 @@ TaskManagerProps  Manager inputs.
 TaskManager  Create, edit, or delete records.
 */
 
-import { listAll } from '@core/stdx'
 import type { Task } from '@domain/abstractions/workflow.ts'
 import { api } from '@front/api/api.ts'
+import { queries } from '@front/api/queries.ts'
 import type { AttachmentSave } from '@front/app/shell/notes/make-attachment-save.ts'
+import { createCollectionSearch } from '@front/app/shell/retrieval/collection-search.tsx'
 import { onCleanup } from '@solid-js'
-import { createQuery } from '@tanstack/solid-query'
 import { PanelRowIdentity } from '@ux/shell/panel/panel-row-identity.tsx'
 import type { AbstractionManagerContract } from '@ux/shell/workbench/abstraction-manager-contract.ts'
 import { AbstractionManager } from '@ux/shell/workbench/abstraction-manager.tsx'
+import type { ManagerDetail } from '@ux/shell/workbench/manager-contract.ts'
 import type { UiComponent } from '@ux/ui'
 import { createTaskSave } from './task-data.ts'
 import { createTaskState } from './task-state.ts'
@@ -42,11 +43,15 @@ export type TaskManagerProps = {
 
 /** Record content stays in its Manager. */
 export const TaskManager = (props: TaskManagerProps): UiComponent => {
-  const query = createQuery(() => ({
-    queryKey: ['tasks'],
-    queryFn: () => Array.fromAsync(listAll(api.Tasks))
-  }))
+  const search = createCollectionSearch({
+    key: ['tasks'],
+    client: api.Tasks,
+    build: ({ term, catalog }) => queries.Tasks.search.build({ search: term, where: catalog }),
+    placeholder: 'Search by label or description',
+    facets: { catalog: true }
+  })
   let save: AttachmentSave<Task, TaskDraft>
+  let copyOf: Task | null = null
   const saved = async (write: Promise<Task>): Promise<Task> => {
     const item = await write
     await props.onSaved?.(item)
@@ -59,14 +64,21 @@ export const TaskManager = (props: TaskManagerProps): UiComponent => {
       label: 'Task',
       render: item => <PanelRowIdentity title={item.label} subtitle={item.description} />
     }],
-    list: () => query.data ?? [],
-    isListLoading: () => query.isPending,
-    listError: () => query.error,
-    refresh: async () => {
-      await query.refetch()
-    },
+    list: search.list,
+    isListLoading: search.isLoading,
+    listError: search.error,
+    refresh: search.refresh,
+    search: search.contract,
     itemLabel: item => item.label,
-    create: draft => saved(save.create(draft)),
+    create: draft =>
+      saved(
+        save.create(draft).then(async created => {
+          if (copyOf) {
+            await api.TaskQuestions.replace(created.id, await api.TaskQuestions.partners(copyOf.id))
+          }
+          return created
+        })
+      ),
     update: (item, draft) => saved(save.update(item, draft)),
     actions: [{
       name: 'delete',
@@ -79,20 +91,28 @@ export const TaskManager = (props: TaskManagerProps): UiComponent => {
       }
     }],
     detail: item => {
-      const editor = createTaskState(item)
-      save = createTaskSave(draft => editor.setState('notes', [...draft.notes]))
-      const lifetime = save
-      onCleanup(() => {
-        void lifetime.discard()
-      })
-      return {
-        steps: [{
-          name: 'detail',
-          title: 'Task details',
-          render: context => <TaskStepDetail editor={editor} attach={lifetime.stage} context={context} />
-        }],
-        draft: editor.draft
-      }
+      copyOf = null
+      return open(item)
+    },
+    copy: source => {
+      copyOf = source
+      return open({ ...source, label: `Copy of ${source.label}`, notes: [] })
+    }
+  }
+  function open(start: Task | null): ManagerDetail<TaskDraft> {
+    const editor = createTaskState(start)
+    save = createTaskSave(draft => editor.setState('notes', [...draft.notes]))
+    const lifetime = save
+    onCleanup(() => {
+      void lifetime.discard()
+    })
+    return {
+      steps: [{
+        name: 'detail',
+        title: 'Task details',
+        render: context => <TaskStepDetail editor={editor} attach={lifetime.stage} context={context} />
+      }],
+      draft: editor.draft
     }
   }
   return <AbstractionManager provider={provider} onCancel={props.onCancel} edit={props.edit} />

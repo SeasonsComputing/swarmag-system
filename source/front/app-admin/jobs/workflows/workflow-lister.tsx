@@ -6,51 +6,58 @@
 
 PURPOSE
 ───────────────────────────────────────────────────────────────────────────────
-The way into the Workflow Builder. Activating a Workflow opens it in the Builder;
-New creates one in the Workflow Manager, then opens it; Delete soft-deletes one
-without opening it.
+The library the Builder's Open shows over the Builder: activating a Workflow
+opens it; New creates one in the Workflow Manager, then opens it; Delete
+soft-deletes one without opening it.
 
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
-WorkflowListerProps  Sheet route props.
-└ onCancel           Close the sheet.
+WorkflowListerProps  Library dialog props.
+├ onCancel           Close the library.
+├ onOpen             Open a Workflow in the Builder.
+└ onDeleted          Notified after a Workflow is deleted.
 WorkflowLister       Workflow library sheet.
 */
 
-import { listAll } from '@core/stdx'
 import type { Workflow } from '@domain/abstractions/workflow.ts'
 import { api } from '@front/api/api.ts'
+import { queries } from '@front/api/queries.ts'
+import { createCollectionSearch } from '@front/app/shell/retrieval/collection-search.tsx'
 import { createSignal, Show } from '@solid-js'
-import { createQuery } from '@tanstack/solid-query'
 import { PanelRowIdentity } from '@ux/shell/panel/panel-row-identity.tsx'
-import { useShellNavigate } from '@ux/shell/runtime/use-shell-navigate.ts'
 import type { CollectionContract } from '@ux/shell/workbench/collection-contract.ts'
 import { Lister } from '@ux/shell/workbench/lister.tsx'
 import { UiActionButton, UiConfirmDialog } from '@ux/ui'
 import type { UiComponent } from '@ux/ui'
 import { WorkflowManager } from './workflow-manager.tsx'
 
-/** Sheet route props. */
-export type WorkflowListerProps = { onCancel: () => void }
+/** Library dialog props. */
+export type WorkflowListerProps = {
+  onCancel: () => void
+  onOpen: (workflow: Workflow) => void
+  onDeleted?: (workflow: Workflow) => void
+}
 
 /** The Workflow library; New swaps the list for a create-only Workflow Manager. */
 export const WorkflowLister = (props: WorkflowListerProps): UiComponent => {
-  const navigate = useShellNavigate()
-  // Shares the Workflow Manager's query, so a create there reaches the list.
-  const query = createQuery(() => ({
-    queryKey: ['workflows'],
-    queryFn: () => Array.fromAsync(listAll(api.Workflows))
-  }))
+  // Shares the Workflow Manager's key, so a create there reaches the list.
+  const search = createCollectionSearch({
+    key: ['workflows'],
+    client: api.Workflows,
+    build: ({ term, catalog }) => queries.Workflows.search.build({ search: term, where: catalog }),
+    placeholder: 'Search by name or description',
+    facets: { catalog: true }
+  })
   const [creating, setCreating] = createSignal(false)
   const [deleting, setDeleting] = createSignal<Workflow>()
   const [failure, setFailure] = createSignal<string>()
-  const build = (workflow: Workflow): Promise<void> => navigate.redirect(`/workflows/${workflow.id}`)
   const remove = async (workflow: Workflow): Promise<void> => {
     setDeleting(undefined)
     setFailure(undefined)
     try {
       await api.Workflows.delete(workflow.id)
-      await query.refetch()
+      await search.refresh()
+      props.onDeleted?.(workflow)
     } catch (error) {
       setFailure(error instanceof Error ? error.message : 'Unable to delete this Workflow.')
     }
@@ -59,12 +66,11 @@ export const WorkflowLister = (props: WorkflowListerProps): UiComponent => {
     formTitle: 'Workflows',
     entityLabel: 'Workflow',
     listColumns: [{ label: 'Workflow', render: item => <PanelRowIdentity title={item.name} /> }],
-    list: () => (query.data ?? []).filter(workflow => workflow.deletedAt === undefined),
-    isListLoading: () => query.isPending,
-    listError: () => failure() ?? query.error,
-    refresh: async () => {
-      await query.refetch()
-    }
+    list: () => search.list().filter(workflow => workflow.deletedAt === undefined),
+    isListLoading: search.isLoading,
+    listError: () => failure() ?? search.error(),
+    refresh: search.refresh,
+    search: search.contract
   }
   return (
     <Show
@@ -74,7 +80,7 @@ export const WorkflowLister = (props: WorkflowListerProps): UiComponent => {
           <Lister
             provider={provider}
             onCancel={props.onCancel}
-            activate={build}
+            activate={props.onOpen}
             actions={
               <UiActionButton
                 density='dense'
@@ -84,6 +90,12 @@ export const WorkflowLister = (props: WorkflowListerProps): UiComponent => {
                 onClick={() => setCreating(true)}
               />
             }
+            emptyAction={{
+              icon: 'plus',
+              label: 'New',
+              onClick: () => setCreating(true),
+              purpose: 'to create the first Workflow.'
+            }}
             rowActions={workflow => (
               <UiActionButton
                 density='dense'
@@ -110,7 +122,11 @@ export const WorkflowLister = (props: WorkflowListerProps): UiComponent => {
         </>
       }
     >
-      <WorkflowManager edit='new' onCancel={() => setCreating(false)} onSaved={build} />
+      <WorkflowManager
+        edit='new'
+        onCancel={() => setCreating(false)}
+        onSaved={workflow => Promise.resolve(props.onOpen(workflow))}
+      />
     </Show>
   )
 }

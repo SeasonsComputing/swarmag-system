@@ -17,8 +17,10 @@ AssetTypeManager  Collection and detail host.
 
 import type { AssetType } from '@domain/abstractions/asset.ts'
 import { api } from '@front/api/api.ts'
+import { queries } from '@front/api/queries.ts'
 import { scopes } from '@front/api/scopes.ts'
 import { StatusBadge } from '@front/app/shell/display/status-badge.tsx'
+import { createCollectionSearch } from '@front/app/shell/retrieval/collection-search.tsx'
 import { ASSET_TYPES_QUERY_KEY, AssetTypesState } from '@front/app/stores/asset-types-state.ts'
 import { useQueryClient } from '@tanstack/solid-query'
 import { PanelRowIdentity } from '@ux/shell/panel/panel-row-identity.tsx'
@@ -41,6 +43,13 @@ export const AssetTypeManager = (props: AssetTypeManagerProps): UiComponent => {
   const scope = scopes.AssetTypes.detail
   const catalog = AssetTypesState
   const queryClient = useQueryClient()
+  const search = createCollectionSearch({
+    key: ASSET_TYPES_QUERY_KEY,
+    client: api.AssetTypes,
+    build: ({ term, catalog }) => queries.AssetTypes.search.build({ search: term, where: catalog }),
+    placeholder: 'Search by label',
+    facets: { catalog: true }
+  })
   const provider: AbstractionManagerContract<AssetType, AssetTypeDraft> = {
     formTitle: 'Asset Type Manager',
     entityLabel: 'Asset Type',
@@ -60,13 +69,14 @@ export const AssetTypeManager = (props: AssetTypeManagerProps): UiComponent => {
         )
       }
     ],
-    list: () => [...catalog.records()],
-    isListLoading: () => !catalog.ready() && !catalog.failed(),
-    listError: catalog.error,
+    list: search.list,
+    isListLoading: search.isLoading,
+    listError: search.error,
     refresh: async () => {
       await catalog.refresh()
       await queryClient.invalidateQueries({ queryKey: ASSET_TYPES_QUERY_KEY })
     },
+    search: search.contract,
     itemLabel: item => item.label,
     create: draft => api.AssetTypes.create(scope.toCreate(draft)),
     update: (item, draft) => api.AssetTypes.update(scope.adapter, scope.toUpdate(item.id, draft)),

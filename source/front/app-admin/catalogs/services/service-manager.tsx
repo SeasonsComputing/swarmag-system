@@ -18,8 +18,11 @@ ServiceManager       Collection and detail host.
 */
 
 import { StringSet } from '@core/std'
+import { SERVICE_CATEGORIES } from '@domain/abstractions/service.ts'
 import { api } from '@front/api/api.ts'
+import { queries } from '@front/api/queries.ts'
 import type { AttachmentSave } from '@front/app/shell/notes/make-attachment-save.ts'
+import { createCollectionSearch, enumIn } from '@front/app/shell/retrieval/collection-search.tsx'
 import { ASSET_TYPES_QUERY_KEY, AssetTypesState } from '@front/app/stores/asset-types-state.ts'
 import { Show } from '@solid-js'
 import { onCleanup } from '@solid-js'
@@ -31,9 +34,9 @@ import { UiText } from '@ux/ui'
 import type { UiComponent } from '@ux/ui'
 import {
   createServiceSave,
-  loadServices,
   resolveServiceAssetTypes,
-  serviceAssetTypeLabels
+  serviceAssetTypeLabels,
+  withAssetTypes
 } from './service-data.ts'
 import { createServiceState, serviceDraft } from './service-state.ts'
 import type { ServiceDraft, ServiceRecord } from './service-state.ts'
@@ -51,14 +54,28 @@ export type ServiceManagerProps = {
 
 /** Compose the Service collection, aggregate drafts, and confirmed soft deletion. */
 export const ServiceManager = (props: ServiceManagerProps): UiComponent => {
-  const query = createQuery(() => ({ queryKey: SERVICES_QUERY_KEY, queryFn: loadServices }))
+  const search = createCollectionSearch({
+    key: SERVICES_QUERY_KEY,
+    client: api.Services,
+    resolve: withAssetTypes,
+    build: ({ term, catalog, enums }) =>
+      queries.Services.search.build({
+        search: term,
+        where: { ...catalog, ...enumIn('category', SERVICE_CATEGORIES, enums) }
+      }),
+    placeholder: 'Search by name or SKU',
+    facets: {
+      catalog: true,
+      enums: [{ field: 'category', label: 'Category', values: SERVICE_CATEGORIES }]
+    }
+  })
   const catalog = AssetTypesState
   const partners = () =>
-    [...new StringSet((query.data ?? []).flatMap(service => service.requiredAssetTypes))].sort()
+    [...new StringSet(search.list().flatMap(service => service.requiredAssetTypes))].sort()
   const references = createQuery(() => ({
     queryKey: [...ASSET_TYPES_QUERY_KEY, 'service-list', partners()],
     queryFn: () => resolveServiceAssetTypes(partners(), catalog.records()),
-    enabled: query.isSuccess && catalog.ready() && partners().length > 0
+    enabled: !search.isLoading() && !search.error() && catalog.ready() && partners().length > 0
   }))
   const referenceFailure = (): boolean => catalog.failed() || references.isError
   // The host calls detail before either save callback; each detail replaces this delegate.
@@ -85,13 +102,12 @@ export const ServiceManager = (props: ServiceManagerProps): UiComponent => {
       },
       { label: 'SKU', align: 'end', render: item => <span>{item.sku}</span> }
     ],
-    list: () => query.data ?? [],
+    list: search.list,
     isListLoading: () =>
-      query.isPending || (!referenceFailure() && partners().length > 0 && !references.isSuccess),
-    listError: () => query.error,
-    refresh: async () => {
-      await query.refetch()
-    },
+      search.isLoading() || (!referenceFailure() && partners().length > 0 && !references.isSuccess),
+    listError: search.error,
+    refresh: search.refresh,
+    search: search.contract,
     itemLabel: item => item.name,
     create: draft => save.create(draft),
     update: (item, draft) => save.update(item, draft),

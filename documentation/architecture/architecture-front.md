@@ -54,16 +54,15 @@ source/
     │   ├── sw.js
     │   ├── vite.config.ts
     │   ├── users/                   — user manager
-    │   ├── customers/
-    │   │   ├── customers/           — customer manager and its steps
-    │   │   └── onboarding/          — guided new customer intake (COW)
     │   ├── catalogs/
     │   │   ├── asset-types/         — asset type manager
     │   │   ├── assets/              — asset manager
     │   │   ├── chemicals/           — chemical manager
+    │   │   ├── customers/           — customer manager and its steps
     │   │   ├── services/            — service manager
     │   │   └── facets/              — facet manager
     │   ├── jobs/
+    │   │   ├── onboarding/          — guided new customer intake (COW)
     │   │   ├── workflows/           — Workflow Template Builder and the workflow manager
     │   │   ├── tasks/               — task manager; the Builder's Task library
     │   │   ├── questions/           — question manager; the Builder's Question library
@@ -651,7 +650,9 @@ root services, `SessionCoordinator`, and `UserProvider`; it renders nothing. `no
 `field-binder/` holds `FieldBinderDialog`, the reader, and `FieldBinderHelm`. `display/` holds
 `Login`, `AboutDialog`, `BrandHero`, and `StatusBadge`. `retrieval/` holds `UrlField`,
 `UserPicker`, the Drill family (`DrillNavigator`, `DrillDialog`, and their `DrillLevel`
-declarations), and `LibraryLevels`, the Library's topic, record, and document levels.
+declarations), `LibraryLevels`, the Library's topic, record, and document levels, and
+`createCollectionSearch`, which reads a Collection's declared query from its term, catalog facets,
+and enum facets and fills `CollectionContract.search` with one field.
 
 `NotesEditor` in `front/app/shell/notes/` is the stock notes Index-Detail pair. It takes
 `notes: () => readonly Note[]`, `onChange: (notes: readonly Note[]) => void`,
@@ -717,7 +718,7 @@ size variant retains its responsive behavior independently of panel-header compo
 
 **Features: `source/front/app-admin/`.**
 
-- `customers/` supplies the Customer steps and nothing about their host.
+- `catalogs/customers/` supplies the Customer steps and nothing about their host.
   - `customer-steps.tsx` exports `customerSteps(state)`: Detail, Contact, Billing, and Sites.
     Billing-address fields and their validation occupy the Billing step.
   - `customer-state.ts` owns the state, `CustomerDraft`, and the `customerDraft(state)`
@@ -727,7 +728,7 @@ size variant retains its responsive behavior independently of panel-header compo
 - `CustomerManager` returns `customerSteps(state)` and the draft projection from `detail`. It
   seeds state from the opened Customer, or blank for New.
 - `OnboardingWizard` is the only composer of Onboarding's sequence. It builds that sequence from
-  `customers/` and from Initial Job Assessment's steps. Its `commit` writes the aggregate once, at
+  `catalogs/customers/` and from Initial Job Assessment's steps. Its `commit` writes the aggregate once, at
   Finish. Its Onboarding steps tree derives from that sequence and is absent below the
   collapse threshold.
 - `UserManager` returns the single `user-step-detail` step; `user-state.ts` owns the state,
@@ -919,7 +920,7 @@ Assessment involves: location capture, photos, risk notes, workflow selection, w
 
 #### 11.2.3 Workflow Editing in Context
 
-Job assessment and job planning may modify job-specific workflow clones. The editor operates on a cloned `Workflow` record (not the canonical template) scoped to the job context. The canonical Workflow Template Builder lives in `source/front/app-admin/jobs/workflows/` and is mounted by app routes where needed.
+Job assessment and job planning may modify job-specific workflow clones. The editor operates on a cloned `Workflow` record (not the canonical template) scoped to the job context. The canonical Workflow Template Builder lives in `source/front/app-admin/jobs/workflows/`. Its page, `/workflows`, starts on the Workflow the user last opened on this device, or a new one; `/workflows/$workflowId` names one, and Open lists the Workflows over the Builder.
 
 Per `domain-model.md §2.5`:
 

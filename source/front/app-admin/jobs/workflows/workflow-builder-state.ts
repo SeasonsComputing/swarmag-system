@@ -190,6 +190,7 @@ export const createWorkflowBuilderState = (): WorkflowBuilderState => {
     }
     setWorkflow(next)
     setSelected({ kind: 'workflow' })
+    await Workflows.remember(id)
   }
   const run = async (action: () => Promise<void>): Promise<void> => {
     if (busy()) return

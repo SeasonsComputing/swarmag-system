@@ -21,13 +21,15 @@ import type { Id } from '@core/std'
 import { listAll } from '@core/stdx'
 import type { Question, Task } from '@domain/abstractions/workflow.ts'
 import { api } from '@front/api/api.ts'
+import { queries } from '@front/api/queries.ts'
 import footerLogo from '@front/app/assets/swarmag-logo-wordmark.png'
 import { NotesEditor } from '@front/app/shell/notes/notes-editor.tsx'
+import { enumIn, SEARCH_PAUSE_MS } from '@front/app/shell/retrieval/collection-search.tsx'
 import { DrillNavigator } from '@front/app/shell/retrieval/drill-navigator.tsx'
 import type { DrillLevel } from '@front/app/shell/retrieval/drill-navigator.tsx'
 import { FacetBadges, FacetsEditor } from '@front/app/shell/retrieval/facets-editor.tsx'
 import { BrandWidget } from '@front/app/widgets/brand-widget.tsx'
-import { createEffect, createSignal, For, on, onMount, Show } from '@solid-js'
+import { createEffect, createSignal, For, on, onCleanup, onMount, Show } from '@solid-js'
 import { createQuery } from '@tanstack/solid-query'
 import { PanelClose } from '@ux/shell/panel/panel-close.tsx'
 import { PanelDetail } from '@ux/shell/panel/panel-detail.tsx'
@@ -57,7 +59,9 @@ import { QuestionLevels, QuestionTypes } from '../questions/question-data.ts'
 import { QuestionManager } from '../questions/question-manager.tsx'
 import { TaskLevels } from '../tasks/task-data.ts'
 import { TaskManager } from '../tasks/task-manager.tsx'
+import { Workflows } from './workflow-api.ts'
 import { createWorkflowBuilderState } from './workflow-builder-state.ts'
+import { WorkflowLister } from './workflow-lister.tsx'
 import { WorkflowManager } from './workflow-manager.tsx'
 
 import './workflow-builder.css'
@@ -80,11 +84,22 @@ export const WorkflowBuilder = (): UiComponent => {
     title,
     position
   } = state
+  const navigate = useShellNavigate()
   // The route names the Workflow; a change of route opens the one it names.
   const workflowId = useShellParam('workflowId')
+  const [listing, setListing] = createSignal(false)
   const openRoute = (): void => {
+    setListing(false)
     const id = workflowId()
     if (isId(id)) void state.openWorkflow(id)
+    else void start()
+  }
+  const start = async (): Promise<void> => {
+    const last = Workflows.last()
+    const live = last !== undefined
+      && await api.Workflows.get(last).then(workflow => workflow.deletedAt === undefined, () => false)
+    if (live) void navigate.redirect(`/workflows/${last}`)
+    else edit('new')
   }
   createEffect(on(workflowId, openRoute))
   const controls = (
@@ -122,7 +137,6 @@ export const WorkflowBuilder = (): UiComponent => {
       />
     </div>
   )
-  const navigate = useShellNavigate()
   // Leaving the open Workflow asks before discarding unsaved structure.
   const [leaving, setLeaving] = createSignal<() => void>()
   const leave = (go: () => void): void => {
@@ -133,7 +147,7 @@ export const WorkflowBuilder = (): UiComponent => {
     commands: {
       '@open-workflow': {
         disabled: () => busy(),
-        execute: () => leave(() => void navigate.redirect('/workflows'))
+        execute: () => leave(() => setListing(true))
       },
       '@new-workflow': {
         disabled: () => busy(),
@@ -471,7 +485,7 @@ export const WorkflowBuilder = (): UiComponent => {
                 <Show when={mode() === 'new'}>
                   <WorkflowManager
                     edit='new'
-                    onCancel={close}
+                    onCancel={() => tree() ? close() : void navigate.redirect('/')}
                     onSaved={workflow => navigate.redirect(`/workflows/${workflow.id}`)}
                   />
                 </Show>
@@ -492,7 +506,11 @@ export const WorkflowBuilder = (): UiComponent => {
                 title='Tasks'
                 search='Label or description'
                 members={tree()?.tasks.map(entry => entry.task) ?? []}
-                library={{ queryKey: 'tasks', load: () => Array.fromAsync(listAll(api.Tasks)) }}
+                library={{
+                  queryKey: 'tasks',
+                  load: term =>
+                    Array.fromAsync(listAll(api.Tasks, queries.Tasks.search.build({ search: term })))
+                }}
                 level={TaskLevels.library}
                 create={(onSaved, onCancel) => (
                   <TaskManager edit='new' onCancel={onCancel} onSaved={onSaved} />
@@ -507,7 +525,17 @@ export const WorkflowBuilder = (): UiComponent => {
                 title='Questions'
                 search='Prompt'
                 members={parent()?.questions ?? []}
-                library={{ queryKey: 'questions', load: () => Array.fromAsync(listAll(api.Questions)) }}
+                library={{
+                  queryKey: 'questions',
+                  load: term =>
+                    Array.fromAsync(listAll(
+                      api.Questions,
+                      queries.Questions.search.build({
+                        search: term,
+                        where: enumIn('type', QuestionTypes.authored, { type: QuestionTypes.authored })
+                      })
+                    ))
+                }}
                 level={QuestionLevels.library}
                 create={(onSaved, onCancel) => (
                   <QuestionManager edit='new' onCancel={onCancel} onSaved={onSaved} />
@@ -518,6 +546,20 @@ export const WorkflowBuilder = (): UiComponent => {
             </Show>
           </>
         )}
+      </Show>
+      <Show when={listing()}>
+        <UiDialog open size='sheet' surface='frameless' dismissible={false} label='Workflows'>
+          <WorkflowLister
+            onCancel={() => setListing(false)}
+            onOpen={workflow =>
+              workflow.id === workflowId()
+                ? setListing(false)
+                : void navigate.redirect(`/workflows/${workflow.id}`)}
+            onDeleted={workflow => {
+              if (workflow.id === workflowId()) void navigate.redirect('/')
+            }}
+          />
+        </UiDialog>
       </Show>
       <Show when={leaving()}>
         {go => (
@@ -549,7 +591,7 @@ const LibraryPicker = <T extends { id: Id }>(props: {
   // What search matches, shown as the input's placeholder.
   search: string
   members: readonly T[]
-  library: { queryKey: string; load: () => Promise<readonly T[]> }
+  library: { queryKey: string; load: (term: string) => Promise<readonly T[]> }
   level: (pick: {
     records: () => readonly T[]
     term: () => string
@@ -567,16 +609,28 @@ const LibraryPicker = <T extends { id: Id }>(props: {
   const [draft, setDraft] = createSignal<readonly T[]>(members)
   const within = (items: readonly T[], item: T): boolean =>
     items.some(candidate => candidate.id === item.id)
-  // The library shares its Manager's query, so an edit there reaches the picker.
-  const library = createQuery(() => ({
-    queryKey: [props.library.queryKey],
-    queryFn: props.library.load
-  }))
   const [term, setTerm] = createSignal('')
+  // The term is sent after a pause in typing.
+  const [sent, setSent] = createSignal('')
+  let pause: ReturnType<typeof setTimeout> | undefined
+  onCleanup(() => clearTimeout(pause))
+  createEffect(on(term, value => {
+    clearTimeout(pause)
+    pause = setTimeout(() => setSent(value.trim()), SEARCH_PAUSE_MS)
+  }, { defer: true }))
+  // Keyed under its Manager's key, so an edit there reaches the picker.
+  const library = createQuery(() => ({
+    queryKey: [props.library.queryKey, 'library', sent()],
+    queryFn: () => props.library.load(sent()),
+    placeholderData: (previous: readonly T[] | undefined) => previous
+  }))
   // Search is disclosed on demand; hiding it clears the term so no unseen filter applies.
   const [searching, setSearching] = createSignal(false)
   const toggleSearch = (): void => {
-    if (searching()) setTerm('')
+    if (searching()) {
+      setTerm('')
+      setSent('')
+    }
     setSearching(!searching())
   }
   const [creating, setCreating] = createSignal(false)
@@ -585,8 +639,8 @@ const LibraryPicker = <T extends { id: Id }>(props: {
     await library.refetch()
   }
   const root = props.level({
-    records: () => library.isSuccess ? library.data : [],
-    term,
+    records: () => library.data ?? [],
+    term: sent,
     checked: item => within(draft(), item),
     toggle: item =>
       setDraft(items =>

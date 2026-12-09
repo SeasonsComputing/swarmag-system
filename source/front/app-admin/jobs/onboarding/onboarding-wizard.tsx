@@ -21,9 +21,9 @@ import { scopes } from '@front/api/scopes.ts'
 import {
   createCustomerState,
   customerDraft
-} from '@front/app-admin/customers/customers/customer-state.ts'
-import type { CustomerDraft } from '@front/app-admin/customers/customers/customer-state.ts'
-import { customerSteps } from '@front/app-admin/customers/customers/customer-steps.tsx'
+} from '@front/app-admin/catalogs/customers/customer-state.ts'
+import type { CustomerDraft } from '@front/app-admin/catalogs/customers/customer-state.ts'
+import { customerSteps } from '@front/app-admin/catalogs/customers/customer-steps.tsx'
 import { makeAttachmentSave } from '@front/app/shell/notes/make-attachment-save.ts'
 import { onCleanup } from '@solid-js'
 import type { WizardContract } from '@ux/shell/workbench/wizard-contract.ts'

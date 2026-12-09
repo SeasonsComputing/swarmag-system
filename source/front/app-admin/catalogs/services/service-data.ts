@@ -12,7 +12,7 @@ them with active choices in label order. Failed reads propagate to the caller.
 
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
-loadServices              Read Services with their complete required asset type ids.
+withAssetTypes            Attach each Service's complete required asset type ids.
 resolveServiceAssetTypes  Resolve every original partner from catalog or get.
 serviceAssetTypeOptions   Active choices plus original partners, sorted by label.
 serviceAssetTypeLabels    Sorted, comma-separated labels for one Service.
@@ -21,9 +21,9 @@ createServiceSave         Build one editor's aggregate save delegate.
 
 import { notValid } from '@core/std'
 import type { Id } from '@core/std'
-import { listAll } from '@core/stdx'
 import type { DraftOf } from '@core/stdx'
 import type { AssetType } from '@domain/abstractions/asset.ts'
+import type { Service } from '@domain/abstractions/service.ts'
 import { api } from '@front/api/api.ts'
 import { scopes } from '@front/api/scopes.ts'
 import { makeAttachmentSave } from '@front/app/shell/notes/make-attachment-save.ts'
@@ -56,8 +56,7 @@ export const createServiceSave = (
 }
 
 /** Load complete memberships before exposing records to the manager. */
-export const loadServices = async (): Promise<ServiceRecord[]> => {
-  const services = await Array.fromAsync(listAll(api.Services))
+export const withAssetTypes = async (services: readonly Service[]): Promise<ServiceRecord[]> => {
   const memberships = await api.ServiceRequiredAssetTypes.partnersOf(services.map(service => service.id))
   return services.map(service => ({
     ...service,

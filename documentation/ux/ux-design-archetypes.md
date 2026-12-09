@@ -221,6 +221,8 @@ These hold for every Collection archetype, at every depth, in every application.
 - **Selection is drawable only under full disclosure.** See §2.1. A selected state plumbed into a selective-disclosure surface is dead markup by construction.
 - **A destructive row action inside an activation target requires confirmation.** The row activates on click, so a delete control inside it is a mis-click hazard and the confirmation absorbs it. This is not conditional on the Item looking empty.
 - **Frame height is fixed, and the body scrolls within it.** A frame that grows with its contents moves the controls beneath it, and a control that moves between visits forces the user to re-find it.
+- **A Collection of labelled Items is searched, and narrowing is query input.** Search opens from the heading and is cleared when it closes, so no unseen narrowing applies. The term and the chosen facets build the Collection's query; they never filter Items already loaded, which would find only the loaded page once a Collection pages. A closed enum on the Items is a facet in its search, met like any other.
+- **An empty Collection offers its action in its message; a search that matches nothing offers none.** No Items yet is a reason to create one; no match is a reason to change the search.
 
 ## 4. Decomposition Archetypes
 
@@ -487,6 +489,7 @@ The machinery this repository already builds for the common cases. Reach for the
 | Gate steps in order, in any workbench            | `createPanelSequence`                                       | Sequence                            |
 | A per-application configurable surface           | dashboard + widget catalog                                  | Chassis-Part                        |
 | Frame a whole page: header, body, footer         | `ShellFrame` on a `Routes.page` route                       | Work Page                           |
+| Search a Collection by term, facets, and enums   | `CollectionContract.search` + `createCollectionSearch`      | Collection                          |
 
 A caller-hosted `Manager` may offer an optional `pick` action whose label belongs to the caller
 (for example, Add). It returns the persisted Item, never an unsaved draft. Existing dirty-exit
@@ -500,6 +503,9 @@ Authenticated pages compose `ShellFrame` for a fixed header and a scrolling body
 follows the content in flow. Dashboard composes it around its rows; independent work pages compose
 their own instance. Brand, intermediate fields, and Helm are explicit header slots. Locally hosted
 Managers leave the owning page mounted. No frame registration or takeover state is involved.
+
+A `Manager` may offer Copy (`copy`): a new Item's Detail seeded from the open one, which Save
+creates and Close discards. Copy is one level deep; the copy shares what the Item references.
 
 `Manager` and `Wizard` host Steps; `Lister` hosts none. _Editor_ is reserved for a reusable form
 kind, such as a notes editor, or a drill-down editor inside a Step.

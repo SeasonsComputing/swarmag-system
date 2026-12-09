@@ -538,6 +538,20 @@ Two decisions follow, each where it is first needed:
 - **The deep clone writes one timestamp form into IndexedDB,** so the in-memory list evaluator
   compares `When` values correctly. Picking this up: roadmap §9 Ops Application.
 
+### B-62 · An adapter over a union types its shared fields per variant
+
+**Observed:** 2026-12-09 · normal
+
+`makeAdapter<Question>` spreads over `Question`'s discriminated union, so `QuestionAdapter.type`
+and `QuestionAdapter.prompt` are each a union of one `FieldAdapter` per variant, though every
+variant stores them in one column. `makeQuery` cannot take such a field: it infers the first
+variant, and `type` accepts only `'internal'`. `queries.Questions.search` works around it with one
+cast, `QuestionTypeField` in `front/api/queries.ts`.
+
+**Picking this up:** additively in `core/std/make-adapter.ts`, under strict scrutiny: a field every
+variant shares is typed `FieldAdapter<Union, K>`, so `makeQuery` takes it directly and the cast
+goes.
+
 ## Customer
 
 ### B-52 · Primary Contact email is optional in the domain but required in the UX
@@ -632,18 +646,6 @@ Questions or copies them, is its own decision.
 
 **Picking this up:** when authors ask for it; the Workflow Manager and the Builder's API in
 `front/app-admin/jobs/workflows/`.
-
-### B-61 · The Builder's pickers filter loaded rows
-
-**Observed:** 2026-12-09 · normal
-
-The Task and Question library pickers match their search against every record already loaded
-(`TaskLevels`, `QuestionLevels`). Once a library pages (P-13), a search finds only the
-loaded page. Collection Search (`effort/active/2026-12-06-collection-search-brief.md`) settles that
-narrowing is query input.
-
-**Picking this up:** after Collection Search; the library levels read a declared query built from
-the term, as `createCollectionSearch` does.
 
 ## UX
 

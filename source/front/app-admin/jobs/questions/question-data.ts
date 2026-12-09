@@ -14,12 +14,14 @@ PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
 QuestionTypes       Question type presentation.
 ├ label(type)       Display label.
-└ color(type)       Badge color.
+├ color(type)       Badge color.
+└ authored          Every type but internal.
 QuestionLevels      Question picker levels.
 └ library           Level of every authored Question; choosing toggles its check.
 createQuestionSave  Build one editor lifetime.
 */
 
+import { QUESTION_TYPES } from '@domain/abstractions/workflow.ts'
 import type { Question, QuestionType } from '@domain/abstractions/workflow.ts'
 import { api } from '@front/api/api.ts'
 import { scopes } from '@front/api/scopes.ts'
@@ -52,7 +54,8 @@ const Colors: Record<QuestionType, UiBadgeColor> = {
 /** Question type presentation shared by the Builder and the Question Manager. */
 export const QuestionTypes = {
   label: (type: QuestionType): string => Labels[type],
-  color: (type: QuestionType): UiBadgeColor => Colors[type]
+  color: (type: QuestionType): UiBadgeColor => Colors[type],
+  authored: QUESTION_TYPES.filter(type => type !== 'internal')
 }
 
 /** Question picker levels. */
@@ -65,24 +68,16 @@ export const QuestionLevels = {
     toggle: (question: Question) => void
     create: () => void
   }): DrillLevel => {
-    const rows = () => {
-      const term = props.term().trim().toLowerCase()
-      return props.records()
-        .filter(question =>
-          question.type !== 'internal'
-          && (!term || [question.prompt].some(text => text?.toLowerCase().includes(term)))
-        )
-        .sort((a, b) => a.prompt.localeCompare(b.prompt))
-        .map(question => ({
-          label: question.prompt,
-          pill: {
-            label: QuestionTypes.label(question.type),
-            color: QuestionTypes.color(question.type)
-          },
-          checked: () => props.checked(question),
-          choose: () => props.toggle(question)
-        }))
-    }
+    const rows = () =>
+      props.records().map(question => ({
+        label: question.prompt,
+        pill: {
+          label: QuestionTypes.label(question.type),
+          color: QuestionTypes.color(question.type)
+        },
+        checked: () => props.checked(question),
+        choose: () => props.toggle(question)
+      }))
     // A search that matches nothing is not an empty library: only the library offers New.
     return {
       column: 'Question',

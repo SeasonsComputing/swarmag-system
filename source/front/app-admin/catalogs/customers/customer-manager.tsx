@@ -56,7 +56,7 @@ export const CustomerManager = (props: CustomerManagerProps): UiComponent => {
     build: ({ term, enums }) =>
       queries.Customers.search.build({
         search: term,
-        where: { status: enumIn(CUSTOMER_STATUSES, enums.status) }
+        where: enumIn('status', CUSTOMER_STATUSES, enums)
       }),
     placeholder: 'Search by name',
     facets: {

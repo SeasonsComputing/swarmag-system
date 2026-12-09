@@ -107,6 +107,7 @@ export const Manager = <T extends Instance, Draft>(
   const [selected, setSelected] = createSignal<T | null>(
     initial === undefined || initial === 'new' ? null : initial
   )
+  const [source, setSource] = createSignal<T | null>(null)
   const [mode, setMode] = createSignal<ManagerMode>(initial ? 'editor' : 'list')
   const [session, setSession] = createSignal<SessionTransitions<Draft> | null>(null)
   const [pendingExit, setPendingExit] = createSignal<(() => void) | null>(null)
@@ -137,9 +138,24 @@ export const Manager = <T extends Instance, Draft>(
   const openEditor = (item: T | null): void => {
     if (savePending() || actionPending()) return
     setEditorFeedback(null)
+    setSource(null)
     setSelected(() => item)
     setMode('editor')
     bumpEditorEpoch(true)
+  }
+
+  const onCopy = (): void => {
+    const item = selected()
+    if (!item) return
+    // The source is set before the epoch advances, which renders the Detail.
+    requestExit(() => {
+      if (savePending() || actionPending()) return
+      setEditorFeedback(null)
+      setSource(() => item)
+      setSelected(null)
+      setMode('editor')
+      bumpEditorEpoch(true)
+    })
   }
 
   /** Opens the selected list item in the editor. */
@@ -151,6 +167,7 @@ export const Manager = <T extends Instance, Draft>(
   /** Reopens a new-item editor after create or destructive action completion. */
   const openFreshNew = (clearFeedback: boolean): void => {
     if (clearFeedback) setEditorFeedback(null)
+    setSource(null)
     setSelected(null)
     setMode('editor')
     bumpEditorEpoch(true)
@@ -347,7 +364,10 @@ export const Manager = <T extends Instance, Draft>(
 
   /** Each open creates one owned state lifetime, shared across its step mounts. */
   const Detail = (): UiComponent => {
-    const detail = props.provider.detail(untrack(selected))
+    const copying = untrack(source)
+    const detail = copying && props.provider.copy
+      ? props.provider.copy(copying)
+      : props.provider.detail(untrack(selected))
     const baseline = copyDraft(detail.draft())
     const sequence = createPanelSequence(() => detail.steps)
     const workbench = createWorkbenchContext(
@@ -381,12 +401,27 @@ export const Manager = <T extends Instance, Draft>(
             kind='detail'
             title={detail.steps.length === 1 ? editorTitle() : sequence.current().title}
             busy={savePending() || actionPending()}
-            actions={() => managerActions()}
+            actions={() => (
+              <>
+                <Show when={props.provider.copy && selected()}>
+                  <UiActionButton
+                    density='dense'
+                    disabled={savePending() || actionPending()}
+                    icon='copy'
+                    label='Copy'
+                    labelMode='visible'
+                    onClick={onCopy}
+                  />
+                </Show>
+                {managerActions()}
+              </>
+            )}
             returnToCollection={props.edit ? undefined : {
               label: `${props.provider.entityLabel}s`,
               onClick: () =>
                 requestExit(() => {
                   setMode('list')
+                  setSource(null)
                   setSelected(null)
                   bumpEditorEpoch(false)
                 })
@@ -428,6 +463,13 @@ export const Manager = <T extends Instance, Draft>(
             provider={props.provider}
             activate={onSelect}
             error={collectionError()}
+            emptyAction={{
+              icon: 'plus',
+              label: 'New',
+              disabled: savePending() || actionPending(),
+              onClick: onNew,
+              purpose: `to create the first ${props.provider.entityLabel}.`
+            }}
             headingActions={
               <>
                 <For each={props.provider.collectionActions}>

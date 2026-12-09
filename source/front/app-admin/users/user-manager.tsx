@@ -16,15 +16,16 @@ UserManagerProps  Props for the User Manager route workbench.
 UserManager       User collection and editor host.
 */
 
-import { listAll } from '@core/stdx'
-import type { User } from '@domain/abstractions/user.ts'
+import { USER_STATUSES } from '@domain/abstractions/user.ts'
+import type { User, UserStatus } from '@domain/abstractions/user.ts'
 import { api } from '@front/api/api.ts'
+import { queries } from '@front/api/queries.ts'
 import { scopes } from '@front/api/scopes.ts'
 import { StatusBadge } from '@front/app/shell/display/status-badge.tsx'
 import { makeAttachmentSave } from '@front/app/shell/notes/make-attachment-save.ts'
 import type { AttachmentSave } from '@front/app/shell/notes/make-attachment-save.ts'
+import { createCollectionSearch, enumIn } from '@front/app/shell/retrieval/collection-search.tsx'
 import { onCleanup } from '@solid-js'
-import { createQuery } from '@tanstack/solid-query'
 import { PanelRowIdentity } from '@ux/shell/panel/panel-row-identity.tsx'
 import type { AbstractionManagerContract } from '@ux/shell/workbench/abstraction-manager-contract.ts'
 import { AbstractionManager } from '@ux/shell/workbench/abstraction-manager.tsx'
@@ -47,11 +48,24 @@ export type UserManagerProps = {
 /** User collection and editor host. */
 export const UserManager = (props: UserManagerProps): UiComponent => {
   const scope = scopes.Users.detail
-  const loadUsers = (): Promise<User[]> => Array.fromAsync(listAll(api.Users))
-  const usersQuery = createQuery(() => ({
-    queryKey: USERS_QUERY_KEY,
-    queryFn: loadUsers
-  }))
+  const search = createCollectionSearch({
+    key: USERS_QUERY_KEY,
+    client: api.Users,
+    build: ({ term, enums }) =>
+      queries.Users.search.build({
+        search: term,
+        where: enumIn('status', USER_STATUSES, enums)
+      }),
+    placeholder: 'Search by name, email, or phone',
+    facets: {
+      enums: [{
+        field: 'status',
+        label: 'Status',
+        values: USER_STATUSES,
+        color: (value: UserStatus) => value === 'active' ? 'green' : 'gray'
+      }]
+    }
+  })
 
   let save: AttachmentSave<User, UserDraft>
   const provider: AbstractionManagerContract<User, UserDraft> = {
@@ -75,13 +89,12 @@ export const UserManager = (props: UserManagerProps): UiComponent => {
         )
       }
     ],
-    list: () => usersQuery.data ?? [],
-    isListLoading: () => usersQuery.isPending,
-    listError: () => usersQuery.error,
+    list: search.list,
+    isListLoading: search.isLoading,
+    listError: search.error,
     itemLabel: user => user.displayName,
-    refresh: async () => {
-      await usersQuery.refetch()
-    },
+    refresh: search.refresh,
+    search: search.contract,
     create: draft => save.create(draft),
     update: (record, draft) => save.update(record, draft),
     actions: [

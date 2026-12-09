@@ -16,16 +16,15 @@ import { api } from '@front/api/api.ts'
 import { AssetTypeManager } from '@front/app-admin/catalogs/asset-types/asset-type-manager.tsx'
 import { AssetManager } from '@front/app-admin/catalogs/assets/asset-manager.tsx'
 import { ChemicalManager } from '@front/app-admin/catalogs/chemicals/chemical-manager.tsx'
+import { CustomerManager } from '@front/app-admin/catalogs/customers/customer-manager.tsx'
 import { FacetManager } from '@front/app-admin/catalogs/facets/facet-manager.tsx'
 import { ServiceManager } from '@front/app-admin/catalogs/services/service-manager.tsx'
-import { CustomerManager } from '@front/app-admin/customers/customers/customer-manager.tsx'
-import { OnboardingWizard } from '@front/app-admin/customers/onboarding/onboarding-wizard.tsx'
 import { FieldBinderManager } from '@front/app-admin/documents/field-binder/field-binder-manager.tsx'
 import { LibraryDialog } from '@front/app-admin/documents/library/library-dialog.tsx'
+import { OnboardingWizard } from '@front/app-admin/jobs/onboarding/onboarding-wizard.tsx'
 import { QuestionManager } from '@front/app-admin/jobs/questions/question-manager.tsx'
 import { TaskManager } from '@front/app-admin/jobs/tasks/task-manager.tsx'
 import { WorkflowBuilder } from '@front/app-admin/jobs/workflows/workflow-builder.tsx'
-import { WorkflowLister } from '@front/app-admin/jobs/workflows/workflow-lister.tsx'
 import { UserManager } from '@front/app-admin/users/user-manager.tsx'
 import { FieldBinderDialog } from '@front/app/shell/field-binder/field-binder-dialog.tsx'
 import { FieldBinderHelm } from '@front/app/shell/field-binder/field-binder-helm.ts'
@@ -103,17 +102,16 @@ void bootstrap(
             label: 'Field Binder',
             surface: 'frameless'
           }),
-          Routes.sheet('/workflows', WorkflowLister, {
-            label: 'Workflows',
-            surface: 'frameless'
-          }),
           Routes.sheet('/library', LibraryDialog, {
             label: 'Library',
             surface: 'frameless'
           })
         ]
       ),
-      makeAuthenticatedShell([Routes.page('/workflows/$workflowId', WorkflowBuilder)])
+      makeAuthenticatedShell([
+        Routes.page('/workflows', WorkflowBuilder),
+        Routes.page('/workflows/$workflowId', WorkflowBuilder)
+      ])
     ],
     SessionCoordinator.serve(FacetsState, AssetTypesState)
   ),

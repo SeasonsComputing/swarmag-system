@@ -327,6 +327,8 @@ across templates and jobs is `effort/discovery/2026-11-20-workflows-jobs-brief.m
   `edit?: T | 'new'`; Questions carry notes, Tasks carry facets, and photo is a Question type;
   junction counts from either end; read-only controls; `app-admin/` grouped by topic under the
   Admin Helm; `PanelEmpty` offers its list's action. Depends on the Facets Editor & Facet Manager.
+- **Template Copy and Workflow Start** — active, `effort/active/2026-12-09-template-copy-brief.md`:
+  Copy in the Task and Question Managers; Workflows opens the last Workflow or a new one.
 
 **Rides along:**
 

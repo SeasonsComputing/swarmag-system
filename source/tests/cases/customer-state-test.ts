@@ -13,7 +13,7 @@ import { toWhen } from '@core/std'
 import {
   createCustomerState,
   customerDraft
-} from '@front/app-admin/customers/customers/customer-state.ts'
+} from '@front/app-admin/catalogs/customers/customer-state.ts'
 import { UserProvider } from '@front/app/shell/startup/user-provider.ts'
 import { assertEquals, assertNotStrictEquals } from '@std/assert'
 import { CustomerSamples } from '@tests/fixtures/customer-samples.ts'

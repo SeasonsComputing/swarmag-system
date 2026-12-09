@@ -43,7 +43,8 @@ ManagerContract            Provider contract for list-and-panel managers.
 ├ update                   Updates an item from the draft.
 ├ actions                  Named item actions.
 ├ collectionActions        Optional actions beside New.
-└ detail                   Opens an item's steps and draft.
+├ detail                   Opens an item's steps and draft.
+└ copy                     Optional new item's steps seeded from an open one.
 */
 
 import type { Instance } from '@core/std'
@@ -90,6 +91,7 @@ export interface ManagerContract<T extends Instance, Draft> extends CollectionCo
   actions: ManagerAction<T>[]
   collectionActions?: ManagerCollectionAction[]
   detail: (item: T | null) => ManagerDetail<Draft>
+  copy?: (item: T) => ManagerDetail<Draft>
 }
 
 /** An action on the whole Collection, presented beside New. */

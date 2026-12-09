@@ -94,6 +94,7 @@
 [data-ui='action-button'] {
   --sa-action-button-icon-size: 1rem;
   --sa-action-button-ring-size: calc(var(--sa-touch-target-sm) - var(--sa-space-sm));
+  --sa-action-button-bar-size: calc(var(--sa-action-button-ring-size) * 0.85);
   align-items: center;
   background: transparent;
   border: none;
@@ -240,7 +241,7 @@
   border-inline-start: var(--sa-border-default);
   content: '';
   margin-inline: var(--sa-space-xx);
-  min-block-size: var(--sa-action-button-ring-size);
+  min-block-size: var(--sa-action-button-bar-size);
 }
 
 [data-ui='action-button'][data-ui-align='start'] [data-ui='action-button-label'] {
@@ -256,7 +257,7 @@
   border-inline-start: var(--sa-border-default);
   content: '';
   margin-inline: var(--sa-space-xx);
-  min-block-size: var(--sa-action-button-ring-size);
+  min-block-size: var(--sa-action-button-bar-size);
 }
 
 [data-ui='action-button']:not([data-ui-state='disabled']):hover [data-ui='action-button-label'],

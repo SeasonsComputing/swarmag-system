@@ -17,12 +17,12 @@ WorkflowManagerProps  Manager inputs.
 WorkflowManager  Create, edit, or delete records.
 */
 
-import { listAll } from '@core/stdx'
 import type { Workflow } from '@domain/abstractions/workflow.ts'
 import { api } from '@front/api/api.ts'
+import { queries } from '@front/api/queries.ts'
 import type { AttachmentSave } from '@front/app/shell/notes/make-attachment-save.ts'
+import { createCollectionSearch } from '@front/app/shell/retrieval/collection-search.tsx'
 import { onCleanup } from '@solid-js'
-import { createQuery } from '@tanstack/solid-query'
 import { PanelRowIdentity } from '@ux/shell/panel/panel-row-identity.tsx'
 import type { AbstractionManagerContract } from '@ux/shell/workbench/abstraction-manager-contract.ts'
 import { AbstractionManager } from '@ux/shell/workbench/abstraction-manager.tsx'
@@ -42,10 +42,13 @@ export type WorkflowManagerProps = {
 
 /** Record content stays in its Manager. */
 export const WorkflowManager = (props: WorkflowManagerProps): UiComponent => {
-  const query = createQuery(() => ({
-    queryKey: ['workflows'],
-    queryFn: () => Array.fromAsync(listAll(api.Workflows))
-  }))
+  const search = createCollectionSearch({
+    key: ['workflows'],
+    client: api.Workflows,
+    build: ({ term, catalog }) => queries.Workflows.search.build({ search: term, where: catalog }),
+    placeholder: 'Search by name or description',
+    facets: { catalog: true }
+  })
   let save: AttachmentSave<Workflow, WorkflowDraft>
   const saved = async (write: Promise<Workflow>): Promise<Workflow> => {
     const item = await write
@@ -56,12 +59,11 @@ export const WorkflowManager = (props: WorkflowManagerProps): UiComponent => {
     formTitle: 'Workflow Manager',
     entityLabel: 'Workflow',
     listColumns: [{ label: 'Workflow', render: item => <PanelRowIdentity title={item.name} /> }],
-    list: () => query.data ?? [],
-    isListLoading: () => query.isPending,
-    listError: () => query.error,
-    refresh: async () => {
-      await query.refetch()
-    },
+    list: search.list,
+    isListLoading: search.isLoading,
+    listError: search.error,
+    refresh: search.refresh,
+    search: search.contract,
     itemLabel: item => item.name,
     create: draft => saved(save.create(draft)),
     update: (item, draft) => saved(save.update(item, draft)),

@@ -18,15 +18,16 @@ QuestionManagerProps  Manager inputs.
 QuestionManager  Create, edit, or delete records.
 */
 
-import { listAll } from '@core/stdx'
-import type { Question } from '@domain/abstractions/workflow.ts'
+import type { Question, QuestionType } from '@domain/abstractions/workflow.ts'
 import { api } from '@front/api/api.ts'
+import { queries } from '@front/api/queries.ts'
 import type { AttachmentSave } from '@front/app/shell/notes/make-attachment-save.ts'
+import { createCollectionSearch, enumIn } from '@front/app/shell/retrieval/collection-search.tsx'
 import { onCleanup } from '@solid-js'
-import { createQuery } from '@tanstack/solid-query'
 import { PanelRowIdentity } from '@ux/shell/panel/panel-row-identity.tsx'
 import type { AbstractionManagerContract } from '@ux/shell/workbench/abstraction-manager-contract.ts'
 import { AbstractionManager } from '@ux/shell/workbench/abstraction-manager.tsx'
+import type { ManagerDetail } from '@ux/shell/workbench/manager-contract.ts'
 import { UiBadge } from '@ux/ui'
 import type { UiComponent } from '@ux/ui'
 import { createQuestionSave, QuestionTypes } from './question-data.ts'
@@ -47,10 +48,22 @@ export type QuestionManagerProps = {
 /** Record content stays in its Manager. */
 export const QuestionManager = (props: QuestionManagerProps): UiComponent => {
   const kind = () => props.questions ?? 'authored'
-  const query = createQuery(() => ({
-    queryKey: ['questions'],
-    queryFn: () => Array.fromAsync(listAll(api.Questions))
-  }))
+  // Authored and internal Questions are kept apart by the query; Type narrows within them.
+  const types = (): readonly QuestionType[] =>
+    kind() === 'internal' ? ['internal'] : QuestionTypes.authored
+  const search = createCollectionSearch({
+    key: ['questions'],
+    client: api.Questions,
+    build: ({ term, enums }) =>
+      queries.Questions.search.build({
+        search: term,
+        where: enumIn('type', types(), { type: enums.type?.length ? enums.type : types() })
+      }),
+    placeholder: 'Search by prompt',
+    facets: {
+      enums: [{ field: 'type', label: 'Type', values: types(), color: QuestionTypes.color }]
+    }
+  })
   let save: AttachmentSave<Question, QuestionDraft>
   const saved = async (write: Promise<Question>): Promise<Question> => {
     const item = await write
@@ -73,13 +86,11 @@ export const QuestionManager = (props: QuestionManagerProps): UiComponent => {
         />
       )
     }],
-    list: () =>
-      (query.data ?? []).filter(item => (item.type === 'internal') === (kind() === 'internal')),
-    isListLoading: () => query.isPending,
-    listError: () => query.error,
-    refresh: async () => {
-      await query.refetch()
-    },
+    list: search.list,
+    isListLoading: search.isLoading,
+    listError: search.error,
+    refresh: search.refresh,
+    search: search.contract,
     itemLabel: item => item.prompt,
     create: draft => saved(save.create(draft)),
     update: (item, draft) => saved(save.update(item, draft)),
@@ -93,28 +104,30 @@ export const QuestionManager = (props: QuestionManagerProps): UiComponent => {
         await props.onSaved?.(item)
       }
     }],
-    detail: item => {
-      const editor = createQuestionState(item, kind() === 'internal' ? 'internal' : undefined)
-      save = createQuestionSave(draft => editor.setState('notes', [...draft.notes]))
-      const lifetime = save
-      onCleanup(() => {
-        void lifetime.discard()
-      })
-      return {
-        steps: [{
-          name: 'detail',
-          title: 'Question details',
-          render: context => (
-            <QuestionStepDetail
-              editor={editor}
-              attach={lifetime.stage}
-              context={context}
-              questions={kind()}
-            />
-          )
-        }],
-        draft: editor.draft
-      }
+    detail: item => open(item),
+    copy: source => open({ ...source, prompt: `Copy of ${source.prompt}`, notes: [] })
+  }
+  function open(start: Question | null): ManagerDetail<QuestionDraft> {
+    const editor = createQuestionState(start, kind() === 'internal' ? 'internal' : undefined)
+    save = createQuestionSave(draft => editor.setState('notes', [...draft.notes]))
+    const lifetime = save
+    onCleanup(() => {
+      void lifetime.discard()
+    })
+    return {
+      steps: [{
+        name: 'detail',
+        title: 'Question details',
+        render: context => (
+          <QuestionStepDetail
+            editor={editor}
+            attach={lifetime.stage}
+            context={context}
+            questions={kind()}
+          />
+        )
+      }],
+      draft: editor.draft
     }
   }
   return <AbstractionManager provider={provider} onCancel={props.onCancel} edit={props.edit} />

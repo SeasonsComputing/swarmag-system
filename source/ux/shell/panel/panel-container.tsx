@@ -9,6 +9,7 @@ PUBLIC
 PanelContainer  Panel-owned workbench geometry and semantic roles.
 */
 
+import { Show } from '@solid-js'
 import type { PanelContainerProps } from './panel-contract.ts'
 
 import './panel-container.css'
@@ -21,7 +22,8 @@ export const PanelContainer = (props: PanelContainerProps) => (
     data-shell-mode={props.mode}
     data-shell-panel='container'
   >
-    {props.aside && <aside data-shell-panel='aside'>{props.aside}</aside>}
+    {/* Show reads props.aside once; each read builds it anew. */}
+    <Show when={props.aside}>{aside => <aside data-shell-panel='aside'>{aside()}</aside>}</Show>
     <main data-shell-panel='main' ref={props.mainRef}>{props.main}</main>
   </div>
 )

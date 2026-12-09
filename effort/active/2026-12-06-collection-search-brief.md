@@ -49,7 +49,8 @@ export type CollectionSearchContract = {
 `CollectionTable` presents it for `Manager` and `Lister` alike, in the shape the Builder's pickers
 established: a labelled dense `magnifying-glass` toggle, **Search**, first among the heading
 actions, discloses the field under the heading and focuses it. Closing Search clears it. An empty
-narrowed list says `No {entity}s match this search.` and offers nothing.
+narrowed list says `No {Entity}s match this search.` and offers nothing; an empty Collection says
+`No {Entity}s yet.` and offers New in its message, through `CollectionTable`'s `emptyAction`.
 
 ### The search field
 
@@ -74,13 +75,13 @@ const search = createCollectionSearch({
       { field: 'usage', label: 'Usage', values: CHEMICAL_USAGES }
     ]
   },
-  build: ({ term, facets, enums }) =>
+  build: ({ term, catalog, enums }) =>
     queries.Chemicals.search.build({
       search: term,
       where: {
-        facets,
-        signalWord: enumIn(CHEMICAL_SIGNAL_WORDS, enums.signalWord),
-        usage: enumIn(CHEMICAL_USAGES, enums.usage)
+        ...catalog,
+        ...enumIn('signalWord', CHEMICAL_SIGNAL_WORDS, enums),
+        ...enumIn('usage', CHEMICAL_USAGES, enums)
       }
     })
 })
@@ -89,7 +90,8 @@ provider = { …, list: search.list, isListLoading: search.isLoading, listError:
   refresh: search.refresh, search: search.contract }
 ```
 
-- **The read:** `listAll(client, built query)` under `[...key, criteria]`; the previous list stays
+- **The read:** `listAll(client, built query)` under `[...key, criteria]`, then the optional
+  `resolve`, with which Services attach their required asset types; the previous list stays
   in place while a new one loads. New, Save, and Delete invalidate under `key`, so the narrowed list
   stays current.
 - **Timing:** the term is sent after a short pause in typing; a facet change at once.
@@ -108,40 +110,43 @@ nothing: `makeQuery` already searches declared text fields and filters a scalar 
 
 ### The Collections
 
-| Manager     | Searches                   | Catalog facets | Enum facets          |
-| ----------- | -------------------------- | -------------- | -------------------- |
-| Users       | display name, email, phone | —              | status               |
-| Customers   | name                       | —              | status               |
-| Asset Types | label                      | ✓              | —                    |
-| Assets      | label                      | —              | status               |
-| Chemicals   | name                       | ✓              | signal word, usage   |
-| Services    | name, SKU                  | ✓              | —                    |
+| Manager     | Searches                   | Catalog facets | Enum facets        |
+| ----------- | -------------------------- | -------------- | ------------------ |
+| Users       | display name, email, phone | —              | status             |
+| Customers   | name                       | —              | status             |
+| Asset Types | label                      | ✓              | —                  |
+| Assets      | label                      | —              | status             |
+| Chemicals   | name                       | ✓              | signal word, usage |
+| Services    | name, SKU                  | ✓              | category           |
+| Workflows   | name, description          | ✓              | —                  |
+| Tasks       | label, description         | ✓              | —                  |
+| Questions   | prompt                     | —              | type               |
 
-Each Manager's enum facets are confirmed by the CA as its search is built.
+The Workflow Lister searches as the Workflow Manager does. The Builder's Task and Question pickers
+read the same declared queries from their term (B-61, resolved). The Question Manager's query keeps
+authored and internal Questions apart; Type narrows within them.
 
 The Asset Type Manager reads its list through its query like the others; `AssetTypesState` keeps
 serving lookups, and a save refreshes both.
 
 ## Governing documents
 
-Amended before dispatch, since documentation leads code:
-
-- **ux-design-archetypes:** §3 Collection Archetypes and §7 Supporting library: a Collection's
-  search, and the search field in the library.
-- **architecture-front:** §10.1.2 lists `collection-search.tsx` in `retrieval/`.
+- **ux-design-archetypes:** §3.5 Collection Invariants holds search as query input and the two
+  empty states; §7 Supporting Library adds the row for `createCollectionSearch`.
+- **architecture-front:** §10.1.2 lists `createCollectionSearch` in `retrieval/`.
 
 ## Production scope
 
 Paths are under `source/`. Produced in two steps: Chemicals and Customers first, for the CA's
 review on screen; then the other four.
 
-| Files                                                 | Work                                     |
-| ----------------------------------------------------- | ---------------------------------------- |
-| `ux/shell/workbench/collection-contract.ts`           | the optional `search` member             |
-| `ux/shell/workbench/collection-table.tsx`, `.css`     | the Search toggle and the disclosed row  |
-| `front/app/shell/retrieval/collection-search.tsx`, `.css` | `createCollectionSearch` and the field |
-| `front/api/queries.ts`                                | a declared query per Collection          |
-| `front/app-admin/` (the six Managers)                 | each provider's search                   |
+| Files                                                     | Work                                    |
+| --------------------------------------------------------- | --------------------------------------- |
+| `ux/shell/workbench/collection-contract.ts`               | the optional `search` member            |
+| `ux/shell/workbench/collection-table.tsx`, `.css`         | the Search toggle and the disclosed row |
+| `front/app/shell/retrieval/collection-search.tsx`, `.css` | `createCollectionSearch` and the field  |
+| `front/api/queries.ts`                                    | a declared query per Collection         |
+| `front/app-admin/` (the nine Managers and the Lister)     | each provider's search                  |
 
 Out of scope:
 
@@ -149,7 +154,6 @@ Out of scope:
   does not serve
 - the Facet Manager: a drill over the catalog, not a `CollectionContract`
 - traversal (sort, paging) and large multi-selects, which stay in P-13
-- the Builder's Task and Question pickers, which filter loaded rows (backlog B-61)
 
 Escalate any change outside this scope.
 

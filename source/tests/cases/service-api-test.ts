@@ -9,6 +9,7 @@ import { Config } from '@core/cfg/config.ts'
 import { Supabase } from '@core/db/supabase.ts'
 import { id, instantiable } from '@core/std'
 import type { Dictionary, Id } from '@core/std'
+import { listAll } from '@core/stdx'
 import type { AssetType } from '@domain/abstractions/asset.ts'
 import { createServiceState, serviceDraft } from '@front/app-admin/catalogs/services/service-state.ts'
 import { assert, assertEquals, assertRejects } from '@std/assert'
@@ -30,11 +31,13 @@ Config.init({
 const { api } = await import('@front/api/api.ts')
 const {
   createServiceSave,
-  loadServices,
   resolveServiceAssetTypes,
   serviceAssetTypeOptions,
-  serviceAssetTypeLabels
+  serviceAssetTypeLabels,
+  withAssetTypes
 } = await import('@front/app-admin/catalogs/services/service-data.ts')
+// The Service Manager's read: the list, then each Service's required asset types.
+const loadServices = async () => withAssetTypes(await Array.fromAsync(listAll(api.Services)))
 
 Deno.test('Service CRUD preserves facets, clears description, and soft deletes', async () => {
   await withTransport(async test => {

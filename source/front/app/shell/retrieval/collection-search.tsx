@@ -24,6 +24,7 @@ CollectionSearchCriteria   What the provider's query is built from.
 CollectionSearchOptions    The read, the query, and the field's options.
 ├ key                      The Manager's query key; the read is keyed under it.
 ├ client                   The list client read through the query.
+├ resolve                  Optional completion of the listed records.
 ├ build                    Build the declared query from the criteria.
 ├ placeholder              What the search matches.
 ├ facets                   Catalog facets and enum groups the search offers.
@@ -31,9 +32,10 @@ CollectionSearchOptions    The read, the query, and the field's options.
 CollectionSearch           The narrowed read and the contract for the host.
 createCollectionSearch     Hold the criteria and read the narrowed list.
 enumIn                     One enum group's chosen values as an in criterion.
+SEARCH_PAUSE_MS            How long a search waits after typing stops.
 */
 
-import type { Instance } from '@core/std'
+import type { Instance, Instantiable } from '@core/std'
 import { listAll } from '@core/stdx'
 import type { CrudListContract, Query, QuerySet } from '@core/stdx'
 import { FacetsState } from '@front/app/stores/facets-state.ts'
@@ -58,28 +60,29 @@ export type EnumFacet<V extends string = string> = {
   field: string
   label: string
   values: readonly V[]
-  // Method syntax keeps a group of narrow values assignable to the provider's list.
+  // Method syntax keeps narrow enum groups assignable.
   color?(value: V): UiBadgeColor
 }
 
-/** What the provider's query is built from; facets is absent when none are chosen. */
+/** What the provider's query is built from. */
 export type CollectionSearchCriteria = {
   term: string
-  facets?: FacetCriterion
+  catalog: { facets?: FacetCriterion }
   enums: Readonly<Record<string, readonly string[]>>
 }
 
 /** The read, the declared query, and the field's options. */
-export type CollectionSearchOptions<T extends Instance> = {
+export type CollectionSearchOptions<R extends Instantiable, T extends Instance = R> = {
   key: readonly unknown[]
-  client: CrudListContract<T>
-  build: (criteria: CollectionSearchCriteria) => Query<T>
+  client: CrudListContract<R>
+  build: (criteria: CollectionSearchCriteria) => Query<R>
+  resolve?: (records: R[]) => Promise<T[]>
   placeholder: string
   facets?: { catalog?: boolean; enums?: readonly EnumFacet[] }
   match?: 'all' | 'any'
 }
 
-/** The narrowed read a provider exposes, and the contract the host discloses. */
+/** The narrowed read and the host's search contract. */
 export type CollectionSearch<T extends Instance> = {
   list: () => T[]
   isLoading: () => boolean
@@ -88,19 +91,23 @@ export type CollectionSearch<T extends Instance> = {
   contract: CollectionSearchContract
 }
 
-// The term waits for a pause in typing; a facet change is sent at once.
-const TERM_PAUSE_MS = 250
+/** How long a search waits after typing stops. */
+export const SEARCH_PAUSE_MS = 250
 
 /** A token names its bucket and facet; its colour names its namespace. */
 const tokenLabel = (path: string): string => FacetsState.lineage(path).slice(1).join(' / ')
 
-/** One enum group's chosen values as an in criterion; absent when none are chosen. */
-export const enumIn = <V extends string>(
+/** One enum group's chosen values as an in criterion keyed by its field. */
+export const enumIn = <K extends string, V extends string>(
+  field: K,
   values: readonly V[],
-  chosen: readonly string[] | undefined
-): { in: QuerySet<V> } | undefined => {
-  const [first, ...rest] = values.filter(value => chosen?.includes(value))
-  return first === undefined ? undefined : { in: [first, ...rest] }
+  enums: Readonly<Record<string, readonly string[]>>
+): { [P in K]?: { in: QuerySet<V> } } => {
+  const [first, ...rest] = values.filter(value => enums[field]?.includes(value))
+  if (first === undefined) return {}
+  const set: QuerySet<V> = [first, ...rest]
+  // A computed key widens to string; the key is the field given.
+  return { [field]: { in: set } } as { [P in K]?: { in: QuerySet<V> } }
 }
 
 /** Add a value to a set, or remove it when present. */
@@ -108,8 +115,8 @@ const toggle = (values: readonly string[], value: string): readonly string[] =>
   values.includes(value) ? values.filter(item => item !== value) : [...values, value]
 
 /** Hold a Collection's criteria and read the list its declared query narrows. */
-export const createCollectionSearch = <T extends Instance>(
-  options: CollectionSearchOptions<T>
+export const createCollectionSearch = <R extends Instantiable, T extends Instance = R>(
+  options: CollectionSearchOptions<R, T>
 ): CollectionSearch<T> => {
   const [text, setText] = createSignal('')
   const [term, setTerm] = createSignal('')
@@ -121,7 +128,7 @@ export const createCollectionSearch = <T extends Instance>(
   const type = (value: string): void => {
     setText(value)
     clearTimeout(pause)
-    pause = setTimeout(() => setTerm(value.trim()), TERM_PAUSE_MS)
+    pause = setTimeout(() => setTerm(value.trim()), SEARCH_PAUSE_MS)
   }
   const criterion = (): FacetCriterion | undefined => {
     const [first, ...rest] = chosen()
@@ -129,13 +136,18 @@ export const createCollectionSearch = <T extends Instance>(
     const set: QuerySet<string> = [first, ...rest]
     return options.match === 'any' ? { hasAny: set } : { hasAll: set }
   }
+  const catalog = (): { facets?: FacetCriterion } => {
+    const facets = criterion()
+    return facets ? { facets } : {}
+  }
   const query = createQuery(() => ({
     queryKey: [...options.key, 'search', term(), chosen(), enums(), options.match ?? 'all'],
-    queryFn: () =>
-      Array.fromAsync(
-        listAll(options.client, options.build({ term: term(), facets: criterion(), enums: enums() }))
-      ),
-    // The previous list stays in place while a narrower or wider one loads.
+    queryFn: async () => {
+      const built = options.build({ term: term(), catalog: catalog(), enums: enums() })
+      const records = await Array.fromAsync(listAll(options.client, built))
+      // Without resolve, T is its default, R.
+      return options.resolve ? options.resolve(records) : records as unknown as T[]
+    },
     placeholderData: (previous: T[] | undefined) => previous
   }))
   const clear = (): void => {
@@ -177,7 +189,7 @@ export const createCollectionSearch = <T extends Instance>(
 /** One enum token: the group's field and one of its values. */
 type EnumToken = { group: EnumFacet; value: string }
 
-/** One field: facet tokens, the term, and Facets when the abstraction offers any. */
+/** Facet tokens, the term, and Facets in one field. */
 const SearchField = (props: {
   placeholder: string
   catalog: boolean
@@ -195,12 +207,13 @@ const SearchField = (props: {
   const remove = (path: string): void => props.setChosen(props.chosen().filter(item => item !== path))
   const toggleEnum = (group: EnumFacet, value: string): void =>
     props.setEnums({ ...props.enums(), [group.field]: toggle(props.enums()[group.field] ?? [], value) })
-  // Enum tokens lead, in group and value order; catalog tokens follow in catalog order.
   const enumTokens = (): EnumToken[] =>
     props.groups.flatMap(group =>
-      group.values.filter(value => props.enums()[group.field]?.includes(value)).map(value => ({ group, value }))
+      group.values.filter(value => props.enums()[group.field]?.includes(value)).map(value => ({
+        group,
+        value
+      }))
     )
-  // Backspace in an empty term removes the last token, as token fields do.
   const keyDown = (event: KeyboardEvent): void => {
     if (event.key !== 'Backspace' || props.text() !== '') return
     const path = FacetsState.order(props.chosen()).at(-1)
@@ -236,7 +249,6 @@ const SearchField = (props: {
         )
     })
     : undefined
-  // The sheet's first level lists the enum groups, then the catalog namespaces.
   const root: DrillLevel = {
     ...catalog,
     column: 'Facet',
@@ -266,7 +278,10 @@ const SearchField = (props: {
       <For each={FacetsState.order(props.chosen())}>
         {path => (
           <span data-app='collection-search-token'>
-            <UiBadge variant='color' color={NAMESPACE_COLOR[FacetsState.lineage(path)[0] ?? ''] ?? 'gray'}>
+            <UiBadge
+              variant='color'
+              color={NAMESPACE_COLOR[FacetsState.lineage(path)[0] ?? ''] ?? 'gray'}
+            >
               {tokenLabel(path)}
             </UiBadge>
             <UiActionButton

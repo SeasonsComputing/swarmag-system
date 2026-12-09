@@ -51,13 +51,13 @@ export const ChemicalManager = (props: ChemicalManagerProps): UiComponent => {
   const search = createCollectionSearch({
     key: CHEMICALS_QUERY_KEY,
     client: api.Chemicals,
-    build: ({ term, facets, enums }) =>
+    build: ({ term, catalog, enums }) =>
       queries.Chemicals.search.build({
         search: term,
         where: {
-          facets,
-          signalWord: enumIn(CHEMICAL_SIGNAL_WORDS, enums.signalWord),
-          usage: enumIn(CHEMICAL_USAGES, enums.usage)
+          ...catalog,
+          ...enumIn('signalWord', CHEMICAL_SIGNAL_WORDS, enums),
+          ...enumIn('usage', CHEMICAL_USAGES, enums)
         }
       }),
     placeholder: 'Search by name',

@@ -16,15 +16,16 @@ AssetManagerProps  Route workbench inputs.
 AssetManager  Collection and detail host.
 */
 
-import { listAll } from '@core/stdx'
+import { ASSET_STATUSES } from '@domain/abstractions/asset.ts'
 import type { Asset, AssetStatus } from '@domain/abstractions/asset.ts'
 import { api } from '@front/api/api.ts'
+import { queries } from '@front/api/queries.ts'
 import { scopes } from '@front/api/scopes.ts'
 import { StatusBadge } from '@front/app/shell/display/status-badge.tsx'
 import { makeAttachmentSave } from '@front/app/shell/notes/make-attachment-save.ts'
 import type { AttachmentSave } from '@front/app/shell/notes/make-attachment-save.ts'
+import { createCollectionSearch, enumIn } from '@front/app/shell/retrieval/collection-search.tsx'
 import { onCleanup } from '@solid-js'
-import { createQuery } from '@tanstack/solid-query'
 import { PanelRowIdentity } from '@ux/shell/panel/panel-row-identity.tsx'
 import type { AbstractionManagerContract } from '@ux/shell/workbench/abstraction-manager-contract.ts'
 import { AbstractionManager } from '@ux/shell/workbench/abstraction-manager.tsx'
@@ -47,10 +48,24 @@ export type AssetManagerProps = {
 /** Compose the Asset collection, detail draft, and confirmed soft deletion. */
 export const AssetManager = (props: AssetManagerProps): UiComponent => {
   const scope = scopes.Assets.detail
-  const query = createQuery(() => ({
-    queryKey: ASSETS_QUERY_KEY,
-    queryFn: () => Array.fromAsync(listAll(api.Assets))
-  }))
+  const search = createCollectionSearch({
+    key: ASSETS_QUERY_KEY,
+    client: api.Assets,
+    build: ({ term, enums }) =>
+      queries.Assets.search.build({
+        search: term,
+        where: enumIn('status', ASSET_STATUSES, enums)
+      }),
+    placeholder: 'Search by label',
+    facets: {
+      enums: [{
+        field: 'status',
+        label: 'Status',
+        values: ASSET_STATUSES,
+        color: (value: AssetStatus) => AssetStatusColors[value]
+      }]
+    }
+  })
   let save: AttachmentSave<Asset, AssetDraft>
   const provider: AbstractionManagerContract<Asset, AssetDraft> = {
     formTitle: 'Asset Manager',
@@ -71,12 +86,11 @@ export const AssetManager = (props: AssetManagerProps): UiComponent => {
         )
       }
     ],
-    list: () => query.data ?? [],
-    isListLoading: () => query.isPending,
-    listError: () => query.error,
-    refresh: async () => {
-      await query.refetch()
-    },
+    list: search.list,
+    isListLoading: search.isLoading,
+    listError: search.error,
+    refresh: search.refresh,
+    search: search.contract,
     itemLabel: item => item.label,
     create: draft => save.create(draft),
     update: (record, draft) => save.update(record, draft),

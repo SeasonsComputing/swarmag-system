@@ -34,21 +34,13 @@ export const TaskLevels = {
     toggle: (task: Task) => void
     create: () => void
   }): DrillLevel => {
-    const rows = () => {
-      const term = props.term().trim().toLowerCase()
-      return props.records()
-        .filter(
-          task => (!term
-            || [task.label, task.description].some(text => text?.toLowerCase().includes(term)))
-        )
-        .sort((a, b) => a.label.localeCompare(b.label))
-        .map(task => ({
-          label: task.label,
-          subtitle: task.description,
-          checked: () => props.checked(task),
-          choose: () => props.toggle(task)
-        }))
-    }
+    const rows = () =>
+      props.records().map(task => ({
+        label: task.label,
+        subtitle: task.description,
+        checked: () => props.checked(task),
+        choose: () => props.toggle(task)
+      }))
     // A search that matches nothing is not an empty library: only the library offers New.
     return {
       column: 'Task',
