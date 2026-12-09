@@ -1,6 +1,10 @@
 # Collection Search — Brief
 
-**Active, not dispatched.** Drafted 2026-12-06 from a CA + AI Architect session recapping the
+**Closed 2026-12-09: shipped in `21876ba` and `09d9a0b` with the closing commit, built in-session,
+verified by the CA on screen.** Every Manager of a labelled abstraction and the Workflow Lister
+searches, and the Builder's pickers read the same declared queries. Deferred: traversal (sort,
+paging) stays in P-13; a set enum such as User roles, which needs `hasAny`, is dropped until a
+Manager asks for it. Drafted 2026-12-06 from a CA + AI Architect session recapping the
 Workflow Template Builder, and rewritten 2026-12-09 from a CA + AI Architect session after the
 Builder's pickers shipped their search. An M-7 enabler: the libraries a Collection presents grow
 past a screen, and the Job Builder (M-8) finds Workflows by their Services' facets. Foundation mode:

@@ -401,20 +401,18 @@ export const Manager = <T extends Instance, Draft>(
             kind='detail'
             title={detail.steps.length === 1 ? editorTitle() : sequence.current().title}
             busy={savePending() || actionPending()}
-            actions={() => (
-              <>
-                <Show when={props.provider.copy && selected()}>
-                  <UiActionButton
-                    density='dense'
-                    disabled={savePending() || actionPending()}
-                    icon='copy'
-                    label='Copy'
-                    labelMode='visible'
-                    onClick={onCopy}
-                  />
-                </Show>
-                {managerActions()}
-              </>
+            actions={() => managerActions()}
+            detailActions={() => (
+              <Show when={props.provider.copy && selected()}>
+                <UiActionButton
+                  density='dense'
+                  disabled={savePending() || actionPending()}
+                  icon='copy'
+                  label='Copy'
+                  labelMode='visible'
+                  onClick={onCopy}
+                />
+              </Show>
             )}
             returnToCollection={props.edit ? undefined : {
               label: `${props.provider.entityLabel}s`,

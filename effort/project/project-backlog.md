@@ -538,20 +538,6 @@ Two decisions follow, each where it is first needed:
 - **The deep clone writes one timestamp form into IndexedDB,** so the in-memory list evaluator
   compares `When` values correctly. Picking this up: roadmap §9 Ops Application.
 
-### B-62 · An adapter over a union types its shared fields per variant
-
-**Observed:** 2026-12-09 · normal
-
-`makeAdapter<Question>` spreads over `Question`'s discriminated union, so `QuestionAdapter.type`
-and `QuestionAdapter.prompt` are each a union of one `FieldAdapter` per variant, though every
-variant stores them in one column. `makeQuery` cannot take such a field: it infers the first
-variant, and `type` accepts only `'internal'`. `queries.Questions.search` works around it with one
-cast, `QuestionTypeField` in `front/api/queries.ts`.
-
-**Picking this up:** additively in `core/std/make-adapter.ts`, under strict scrutiny: a field every
-variant shares is typed `FieldAdapter<Union, K>`, so `makeQuery` takes it directly and the cast
-goes.
-
 ## Customer
 
 ### B-52 · Primary Contact email is optional in the domain but required in the UX

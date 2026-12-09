@@ -283,7 +283,7 @@ with none failed and 3 ignored. Its remaining items are settled in the closed br
 the Field Binder's Ops side and field capture to M-9, the portal's to M-10; the sweep of
 unreferenced documents stays backlog B-42, the document store CLI B-44, and loading text B-48.
 
-## M-7 · Workflow, Task, Question & Service
+## M-7 · Workflow, Task, Question & Service — Closed 2026-12-09
 
 `project-user-stories.md` §3. `Service` shipped with its manager
 (`effort/completed/2026-10/2026-10-28-service-manager-brief.md`). Needs the Workflow Template
@@ -306,10 +306,11 @@ across templates and jobs is `effort/discovery/2026-11-20-workflows-jobs-brief.m
   `effort/completed/2026-12/2026-12-03-multi-select-max-brief.md`: `max` bounds the selection,
   `max={1}` is Kobalte single selection, and a larger `max` disables the unchosen options at the
   limit; the Facet Manager's single-selection lists.
-- **Collection Search** — active, `effort/active/2026-12-06-collection-search-brief.md`: every
-  Collection of labelled records is searched, and one of records with facets is also filtered by
-  them, through a `search` slot on `CollectionContract` filled by `CollectionSearch`. The Builder's
-  Task and Question libraries depend on it.
+- **Collection Search** — closed 2026-12-09, `21876ba` to `09d9a0b`,
+  `effort/completed/2026-12/2026-12-06-collection-search-brief.md`: narrowing is query input; every
+  Manager of a labelled abstraction and the Workflow Lister search through `CollectionContract`'s
+  `search`, filled by `createCollectionSearch` from a declared query of the term, catalog facets,
+  and enum facets; the Builder's pickers read the same queries; an empty Collection offers New.
 
 **Features:**
 
@@ -327,8 +328,10 @@ across templates and jobs is `effort/discovery/2026-11-20-workflows-jobs-brief.m
   `edit?: T | 'new'`; Questions carry notes, Tasks carry facets, and photo is a Question type;
   junction counts from either end; read-only controls; `app-admin/` grouped by topic under the
   Admin Helm; `PanelEmpty` offers its list's action. Depends on the Facets Editor & Facet Manager.
-- **Template Copy and Workflow Start** — active, `effort/active/2026-12-09-template-copy-brief.md`:
-  Copy in the Task and Question Managers; Workflows opens the last Workflow or a new one.
+- **Template Copy and Workflow Start** — closed 2026-12-09, `09d9a0b`,
+  `effort/completed/2026-12/2026-12-09-template-copy-brief.md`: `ManagerContract.copy` and Copy in
+  the Task and Question Managers, a copied Task keeping its Questions; Workflows opens the Builder's
+  page on the last Workflow on this device, or a new one.
 
 **Rides along:**
 

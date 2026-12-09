@@ -17,6 +17,7 @@ ManagerDetailHeaderProps     Extends ManagerHeaderBaseProps.
 ├ title                      Draft or active Step title.
 ├ busy                       Disable navigation during writes.
 ├ actions                    Construct independent controls for each header copy.
+├ detailActions              Optional controls placed before Save.
 ├ returnToCollection         Optional collapsed return.
 ├ save                       Optional single-form commit.
 └ sequence                   Sequence controller, nested return, actions, and commit.
@@ -47,6 +48,7 @@ export type ManagerDetailHeaderProps = ManagerHeaderBaseProps & {
   title: string
   busy: boolean
   actions: () => UiComponent
+  detailActions?: () => UiComponent
   returnToCollection?: Pick<UiActionButtonProps, 'label' | 'onClick'>
   save?: UiActionButtonProps
   sequence?: {
@@ -93,6 +95,7 @@ export const ManagerHeader = (props: ManagerHeaderProps): UiComponent => {
           }
           trailing={
             <UiLayout variant='inline-fit'>
+              {props.detailActions?.()}
               <Show when={props.save}>{action => <UiActionButton {...action()} />}</Show>
               {props.actions()}
             </UiLayout>
@@ -111,6 +114,7 @@ export const ManagerHeader = (props: ManagerHeaderProps): UiComponent => {
           onNext={sequence().onNext}
           firstReturn={collapsed ? props.returnToCollection : undefined}
           commit={sequence().commit}
+          leadingActions={props.detailActions?.()}
           hostActions={props.actions()}
         />
       )}

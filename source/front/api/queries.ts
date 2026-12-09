@@ -20,7 +20,6 @@ queries              Typed list query declarations.
 */
 
 import { makeQuery } from '@core/stdx'
-import type { FieldAdapter } from '@core/stdx'
 import type { Question } from '@domain/abstractions/workflow.ts'
 import { AssetAdapter, AssetTypeAdapter } from '@domain/adapters/asset-adapter.ts'
 import { ChemicalAdapter } from '@domain/adapters/chemical-adapter.ts'
@@ -28,9 +27,6 @@ import { CustomerAdapter } from '@domain/adapters/customer-adapter.ts'
 import { ServiceAdapter } from '@domain/adapters/service-adapter.ts'
 import { UserAdapter } from '@domain/adapters/user-adapter.ts'
 import { QuestionAdapter, TaskAdapter, WorkflowAdapter } from '@domain/adapters/workflow-adapter.ts'
-
-// QuestionAdapter spreads over Question's union; its type column is one column of every member.
-const QuestionTypeField = QuestionAdapter.type as unknown as FieldAdapter<Question, 'type'>
 
 /** Typed list declarations; application code never needs adapter metadata. */
 export const queries = {
@@ -63,8 +59,8 @@ export const queries = {
     })
   },
   Questions: {
-    search: makeQuery({
-      filter: [QuestionTypeField],
+    search: makeQuery<Question, 'type', 'prompt', 'prompt'>({
+      filter: [QuestionAdapter.type],
       search: [QuestionAdapter.prompt],
       order: [QuestionAdapter.prompt]
     })

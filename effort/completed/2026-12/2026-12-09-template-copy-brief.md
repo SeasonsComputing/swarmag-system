@@ -1,6 +1,8 @@
 # Template Copy and Workflow Start — Brief
 
-**Active, built in-session 2026-12-09 for the CA's review on screen.** Drafted 2026-12-09 from a CA +
+**Closed 2026-12-09: shipped in `09d9a0b` with the closing commit, built in-session, verified by
+the CA on screen.** Deferred: Copy in the Workflow Manager is backlog B-60; Copy in the Builder's
+info panel is dropped. Drafted 2026-12-09 from a CA +
 AI Architect session, after the Workflow Template Builder
 (`effort/completed/2026-11/2026-11-15-workflow-builder-brief.md`) was used in practice. An M-7
 feature: two backtracks on decisions that brief recorded. Feature mode, in `ux/shell/workbench/`

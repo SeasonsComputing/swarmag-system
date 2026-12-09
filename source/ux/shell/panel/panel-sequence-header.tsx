@@ -40,6 +40,8 @@ export const PanelSequenceHeader = (props: {
   contextTitle?: string
   /** Workbench-wide controls appended after the active Detail's action. */
   hostActions?: UiComponent
+  /** Detail controls placed before Next or the commit, outside a drill. */
+  leadingActions?: UiComponent
   busy: boolean
   drillReturn: DrillReturnControl | null
   trailingAction?: UiActionButtonProps
@@ -92,6 +94,7 @@ export const PanelSequenceHeader = (props: {
                 <Show when={props.trailingAction}>{action => <UiActionButton {...action()} />}</Show>
               }
             >
+              {props.leadingActions}
               <Show
                 when={props.sequence.isLast()}
                 fallback={
