@@ -282,7 +282,7 @@
   --sa-bg-color-orange: oklch(var(--sa-lch-orange) / 0.16);
   --sa-bg-color-pink: oklch(var(--sa-lch-pink) / 0.16);
   --sa-border-color-gray: oklch(32% 0.026 230 / 0.22);
-  --sa-border-color-yellow: oklch(var(--sa-lch-warning) / 0.36);
+  --sa-border-color-yellow: oklch(80% 0.15 85 / 0.6);
   --sa-border-color-green: oklch(var(--sa-lch-success) / 0.36);
   --sa-border-color-red: oklch(var(--sa-lch-danger) / 0.36);
   --sa-border-color-blue: oklch(var(--sa-lch-info) / 0.36);
