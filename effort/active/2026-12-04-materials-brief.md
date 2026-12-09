@@ -17,10 +17,13 @@ A material is chosen twice (`project-user-stories.md`):
 After that, materials are used: loaded, mixed against the plan, and recorded on the application
 record, which reads the product and its EPA number from the plan (§4.2).
 
+Materials are also the basis of inventory management: stock is counted, stored, and replenished
+by product. Inventory is outside this brief (parking lot P-8), and builds on its `Material`.
+
 ## The model
 
 **Kind, product, stock.** A kind is the class of work (herbicide, seed); a product is what is bought;
-stock is inventory, outside this brief (parking lot P-8).
+stock is what is on hand (the user story).
 
 1. **`Material` replaces `Chemical`.** The catalog dispenses seed, feed, and paint beside
    pesticides; one abstraction carries every product.
@@ -32,11 +35,13 @@ stock is inventory, outside this brief (parking lot P-8).
    and the application record follow from it. A product with none, such as seed, is not a pesticide
    to the system.
 4. **Form is product data.** Liquid or granular decides the spray tank or the hopper, and gallons
-   or pounds on the plan; the system acts on it. The `Material/Form` facets describe Services and
-   Workflows.
+   or pounds on the plan. The `Material/Form` facets describe Services and Workflows.
 5. **Labels and the SDS belong to every product,** not to the registration.
-6. **Assessment records kinds; planning records products.** The plan stores product ids with
-   amounts, as the plan's chemicals do today.
+6. **Assessment records kinds; planning records products.** The rep's kinds are what the planner
+   works from (`project-user-stories.md` §2.2.3, §2.3.2), so each is a record of the assessment,
+   with an optional product. The plan stores product ids with amounts.
+7. **A material records facts for the people who plan the work.** The system does not check one
+   choice against another: a granular product planned with a sprayer is a matter of training.
 
 ## Target design
 
@@ -60,6 +65,13 @@ type MaterialRegistration = {
   reEntryIntervalHours?: number
 }
 
+// domain: assessment, a kind the work needs
+type JobAssessmentMaterial = Instantiable & {
+  assessmentId: AssociationOne<JobAssessment>
+  materialId: AssociationOptional<Material>
+  kind: string // facet-path: a Material/Kind facet
+}
+
 // domain: planning, in place of JobPlanChemical
 type JobPlanMaterial = Instantiable & {
   planId: AssociationOne<JobPlan>
@@ -72,22 +84,28 @@ type JobPlanMaterial = Instantiable & {
 ```
 
 - `ChemicalUsage` is dropped: its values are `Material/Kind` facets.
-- The assessment's kinds are `Material/Kind` facet paths recorded on the assessment, the one place a
-  kind is a decision rather than a filter; an optional product rides with a kind.
+- This brief finishes the materials backend: the domain, the schema, and `front/api` clients for
+  `Material`, `JobAssessmentMaterial`, and `JobPlanMaterial`. The assessment and planning screens
+  are M-8's, and use it.
+- A `JobAssessmentMaterial` is the one place a kind is a decision a later phase reads rather than a
+  filter.
 - The Chemical Manager becomes the Material Manager, its form edits registration as an optional
   group, and its facets through the facets editor (`2026-12-03-facets-editor-manager-brief.md`).
 - The Field Binder and every `Chemical` consumer follow the rename.
-- The facet catalog's `Material/Handling` bucket is retired: restricted use and licensed
-  application are facts of a product's registration.
+- The facet catalog has no `Material/Handling` bucket: restricted use and licensed application are
+  facts of a product's registration.
 - Persistence is greenfield genesis: `chemicals` becomes `materials`, `job_plan_chemicals` becomes
-  `job_plan_materials`. The AI Architect patches `schema.sql`.
+  `job_plan_materials`, and `job_assessment_materials` is new. The AI Architect patches
+  `schema.sql`.
 
 ## Governing documents
 
-When this brief is selected, the AI Architect brings `domain-model.md` §2.1, the data dictionary,
-and `domain-seed-data.md` §3 to this model, and the workflows and jobs discovery
+The AI Architect brings every governing document that names `Chemical` to this model before
+dispatch: the domain model, the data dictionary, `domain-seed-data.md` §3, the domain and UX
+archetypes, and architecture core and front. The workflows and jobs discovery
 (`effort/discovery/2026-11-20-workflows-jobs-brief.md`) reads "chemical types" and "chemicals from
-inventory" as kinds and materials.
+inventory" as kinds and materials, and the materials discovery names where each of its findings
+lands.
 
 ## Open
 
@@ -104,6 +122,12 @@ inventory" as kinds and materials.
   acts on, and a closed set beside the `Material/Kind` facets would be two spellings of one kind.
 - Declaring the `Material/Kind` facets in code from that set was weighed and dropped for the same
   reason.
+- The assessment's kinds as a composition on `JobAssessment` were weighed and dropped: an
+  abstraction is Instantiable, and the planner reads the assessment's kinds.
+- Leaving the assessment's kinds to M-8 was weighed and dropped: finishing the materials backend
+  here means later efforts use it rather than revisit it.
+- Checking a product's form against the planned assets was dropped: the app records and guides,
+  and trained people choose.
 - Stretching `Chemical` with seed and feed usages, and sibling abstractions per material, were
   dropped in discovery.
 
