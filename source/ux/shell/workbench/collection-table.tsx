@@ -24,10 +24,11 @@ CollectionTable       Collection heading, feedback, and table.
 */
 
 import type { Instance } from '@core/std'
-import { For, Show } from '@solid-js'
+import { createSignal, For, Show } from '@solid-js'
 import { PanelHeaderTitle } from '@ux/shell/panel/panel-header-title.tsx'
 import { PanelList } from '@ux/shell/panel/panel-list.tsx'
 import {
+  UiActionButton,
   UiAlert,
   UiLayout,
   UiSpinner,
@@ -63,6 +64,14 @@ export const CollectionTable = <T extends Instance>(props: CollectionTableProps<
     return error instanceof Error ? error.message : `${props.provider.entityLabel}s failed to load.`
   }
 
+  // Search is disclosed on demand; closing it clears the criteria so no unseen narrowing applies.
+  const [searching, setSearching] = createSignal(false)
+  const toggleSearch = (): void => {
+    if (searching()) props.provider.search?.clear()
+    setSearching(!searching())
+  }
+  const entities = (): string => `${props.provider.entityLabel.toLowerCase()}s`
+
   return (
     <PanelList
       variant={props.variant}
@@ -73,9 +82,27 @@ export const CollectionTable = <T extends Instance>(props: CollectionTableProps<
             <PanelHeaderTitle title={`${props.provider.entityLabel}s`} />
           </Show>
         ),
-        trailing: <UiLayout variant='inline-fit'>{props.headingActions}</UiLayout>
+        trailing: (
+          <UiLayout variant='inline-fit'>
+            <Show when={props.provider.search}>
+              <UiActionButton
+                data-shell='collection-search-toggle'
+                aria-pressed={searching()}
+                density='dense'
+                icon='magnifying-glass'
+                label='Search'
+                labelMode='visible'
+                onClick={toggleSearch}
+              />
+            </Show>
+            {props.headingActions}
+          </UiLayout>
+        )
       }}
     >
+      <Show when={searching() && props.provider.search}>
+        {search => <div data-shell='collection-search'>{search().field()}</div>}
+      </Show>
       <Show when={props.error}>
         {message => <UiAlert variant='danger'>{message()}</UiAlert>}
       </Show>
@@ -101,7 +128,11 @@ export const CollectionTable = <T extends Instance>(props: CollectionTableProps<
                 when={props.provider.list().length > 0}
                 fallback={
                   <UiTableRow variant='section'>
-                    <UiTableCell>No {props.provider.entityLabel.toLowerCase()}s.</UiTableCell>
+                    <UiTableCell>
+                      {props.provider.search?.narrowed()
+                        ? `No ${entities()} match this search.`
+                        : `No ${entities()}.`}
+                    </UiTableCell>
                   </UiTableRow>
                 }
               >

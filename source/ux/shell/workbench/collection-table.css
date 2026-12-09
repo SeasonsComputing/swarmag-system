@@ -13,3 +13,14 @@
 [data-shell='collection-table'] [data-ui='table-body'] [data-ui='table-cell'] {
   overflow-wrap: anywhere;
 }
+
+/* The disclosed search sits under the heading, a rhythm step above the table; its other sides
+   clear the field's 4px focus ring, which the scrolling body would clip. */
+[data-shell='collection-search'] {
+  padding-block: var(--sa-space-xs) var(--sa-space-sm);
+  padding-inline: var(--sa-space-xs);
+}
+
+[data-shell='collection-search-toggle'][aria-pressed='true'] {
+  color: var(--sa-toggle-pressed-color-primary);
+}

@@ -633,6 +633,18 @@ Questions or copies them, is its own decision.
 **Picking this up:** when authors ask for it; the Workflow Manager and the Builder's API in
 `front/app-admin/jobs/workflows/`.
 
+### B-61 · The Builder's pickers filter loaded rows
+
+**Observed:** 2026-12-09 · normal
+
+The Task and Question library pickers match their search against every record already loaded
+(`TaskLevels`, `QuestionLevels`). Once a library pages (P-13), a search finds only the
+loaded page. Collection Search (`effort/active/2026-12-06-collection-search-brief.md`) settles that
+narrowing is query input.
+
+**Picking this up:** after Collection Search; the library levels read a declared query built from
+the term, as `createCollectionSearch` does.
+
 ## UX
 
 ### B-30 · There is no Hub widget

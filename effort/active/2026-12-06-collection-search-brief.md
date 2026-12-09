@@ -1,27 +1,28 @@
 # Collection Search — Brief
 
 **Active, not dispatched.** Drafted 2026-12-06 from a CA + AI Architect session recapping the
-Workflow Template Builder. An M-7 enabler: the Builder's Task and Question libraries are Managers
-opened with `pick`, and at the scale the libraries reach they need to be narrowed. Foundation mode:
+Workflow Template Builder, and rewritten 2026-12-09 from a CA + AI Architect session after the
+Builder's pickers shipped their search. An M-7 enabler: the libraries a Collection presents grow
+past a screen, and the Job Builder (M-8) finds Workflows by their Services' facets. Foundation mode:
 it adds an optional member to `CollectionContract` in `ux/shell`, under strict scrutiny. It settles
 the Collection search part of P-13.
 
 ## The model
 
-**Every Collection of labelled records can be searched; one of records with facets can also be
-narrowed by facet.**
+**Narrowing a Collection is query input, never a filter over loaded rows.** A Collection's list is
+the result of the query declared for it; the search term and the chosen facets are criteria of that
+query; paging (P-13) reads the same query a page at a time.
 
 1. **Search is a standard part of a Collection,** not a feature of one surface. Every Manager of a
    labelled abstraction offers it.
-2. **Facets refine a search.** An abstraction that carries facets adds a facet filter beside its
-   search. An abstraction without facets offers search alone.
-3. **The toolkit owns the place; the application owns the control.** `ux/` knows nothing of facets,
-   which are swarmAg's (`front/app/`). `ux/shell` draws a slot above the Collection, and one shared
-   component in `front/app` fills it.
-4. **The provider owns the meaning.** It keeps the search term and the chosen facets, builds its
-   declared query from them, and returns the narrowed list from `list()`. The host gains no query
-   knowledge.
-5. **Additive.** A Collection whose provider leaves the slot unset looks and behaves as it does
+2. **Facets refine a search.** An abstraction that carries facets is also narrowed by them, and a
+   closed enum on its records is a facet in its search, as the user meets it. One with neither
+   offers the term alone.
+3. **The toolkit owns the place; the application owns the control.** `ux/` knows nothing of facets
+   or queries. `ux/shell` discloses a search row; one shared control in `front/app` fills it.
+4. **The provider owns the meaning.** It holds the criteria, builds its declared query from them,
+   and reads the narrowed list. The host gains no query knowledge.
+5. **Additive.** A Collection whose provider leaves `search` unset looks and behaves as it does
    today.
 
 ## Target design
@@ -33,91 +34,114 @@ narrowed by facet.**
 ```ts
 export interface CollectionContract<T extends Instance> {
   …
-  /** Controls that narrow the Collection; the provider owns their state and the narrowed list(). */
-  search?: () => UiComponent
+  /** Narrows list(); the host discloses it behind a Search toggle in the heading. */
+  search?: CollectionSearchContract
+}
+
+/** A Collection's search: the field the host discloses and the criteria it clears. */
+export type CollectionSearchContract = {
+  field: () => UiComponent // drawn under the heading while Search is open
+  narrowed: () => boolean // any criterion applies
+  clear: () => void // closing Search calls it; nothing unseen stays applied
 }
 ```
 
-`Manager` and `Lister` both present a Collection through `CollectionTable`; the slot is drawn above
-the Collection, where the eye already is, the same way in both. `ManagerContract` extends
-`CollectionContract`, so every Manager and Lister may use it.
+`CollectionTable` presents it for `Manager` and `Lister` alike, in the shape the Builder's pickers
+established: a labelled dense `magnifying-glass` toggle, **Search**, first among the heading
+actions, discloses the field under the heading and focuses it. Closing Search clears it. An empty
+narrowed list says `No {entity}s match this search.` and offers nothing.
 
-### CollectionSearch
+### The search field
 
-`CollectionSearch` in `front/app/shell/retrieval/collection-search.tsx`, beside `FacetsEditor`, is
-the one control that fills the slot.
+`collection-search.tsx` in `front/app/shell/retrieval/`, beside `FacetsEditor`, holds the field and
+the state behind it. **One field:** the chosen facets as removable tokens, then the term, then a
+dense labelled `card-stack-plus` control, **Facets**, at its end that opens the facet sheet. The
+sheet lists the provider's enum groups (Signal word, Usage) beside the catalog namespaces; a check
+applies at once, and Close is its only action. A catalog token takes its namespace colour; an enum
+token takes the colour its value shows in the Collection. Removing a token widens the list;
+Backspace in an empty term removes the last token. The placeholder reads `Search by {fields}` and
+shows while the field is empty. Without facets, the field is the term alone.
 
-```tsx
-<CollectionSearch
-  label='Search tasks'
-  term={term}
-  setTerm={setTerm}
-  facets={{ selected, setSelected }} // only where the abstraction has facets
-/>
+```ts
+const search = createCollectionSearch({
+  key: CHEMICALS_QUERY_KEY, // the read is keyed under the Manager's key
+  client: api.Chemicals,
+  placeholder: 'Search by name',
+  facets: {
+    catalog: true,
+    enums: [
+      { field: 'signalWord', label: 'Signal word', values: CHEMICAL_SIGNAL_WORDS, color: … },
+      { field: 'usage', label: 'Usage', values: CHEMICAL_USAGES }
+    ]
+  },
+  build: ({ term, facets, enums }) =>
+    queries.Chemicals.search.build({
+      search: term,
+      where: {
+        facets,
+        signalWord: enumIn(CHEMICAL_SIGNAL_WORDS, enums.signalWord),
+        usage: enumIn(CHEMICAL_USAGES, enums.usage)
+      }
+    })
+})
+
+provider = { …, list: search.list, isListLoading: search.isLoading, listError: search.error,
+  refresh: search.refresh, search: search.contract }
 ```
 
-- **Search:** a `UiField` and `UiInput` labelled by `label`.
-- **Facets:** the chosen facets as badges in their namespace colours, read Bucket / Facet in catalog
-  order as `FacetsEditor` shows them; removing one widens the list. Add Facet chooses from the
-  facet catalog as `FacetsEditor`'s picker does.
-- **Layout:** a `UiLayout` block stack: the search field, then the facets as a `cluster-wrap` row.
-  Without `facets`, the search field alone.
+- **The read:** `listAll(client, built query)` under `[...key, criteria]`; the previous list stays
+  in place while a new one loads. New, Save, and Delete invalidate under `key`, so the narrowed list
+  stays current.
+- **Timing:** the term is sent after a short pause in typing; a facet change at once.
+- **Enums:** the values chosen in one group match any (`in`); the term, the catalog facets, and each
+  enum group all apply.
+- **Match:** `match?: 'all' | 'any'`, default `'all'`, builds `hasAll` or `hasAny` over the chosen
+  catalog facets. Collections take the default; the Job Builder's seeding chooses its own. No control
+  exposes it until a surface needs one.
 
 ### A declared query per Collection
 
-Each provider declares its query in `front/api/queries.ts` with `makeQuery`: `search` over the
-abstraction's label fields, `filter` over `facets` where it has them, and `order` by its label. It
-builds the query from the term and the chosen facets, and reads the narrowed list through
-`listAll`, under the query-key prefix its Manager already uses.
-
-```ts
-const byLabelAndFacets = makeQuery({
-  filter: [ChemicalAdapter.facets],
-  search: [ChemicalAdapter.name],
-  order: [ChemicalAdapter.name]
-})
-```
-
-`core` gains nothing: `makeQuery` already searches declared text fields and filters a scalar
-composition with `hasAny` and `hasAll` (the `core/std/make-query.ts` header).
+Each Collection declares its query in `front/api/queries.ts` with `makeQuery`: `search` over its
+label fields, `filter` over `facets` and its enum fields, and `order` by its label. `core` gains
+nothing: `makeQuery` already searches declared text fields and filters a scalar composition with
+`hasAny` and `hasAll`, and both stores translate them.
 
 ### The Collections
 
-| Manager     | Searches                                    | Facets |
-| ----------- | ------------------------------------------- | ------ |
-| Users       | display name, email, phone (`Users.byRole`) | —      |
-| Customers   | name                                        | —      |
-| Asset Types | label                                       | ✓      |
-| Assets      | label                                       | —      |
-| Chemicals   | name                                        | ✓      |
-| Services    | name, SKU                                   | ✓      |
+| Manager     | Searches                   | Catalog facets | Enum facets          |
+| ----------- | -------------------------- | -------------- | -------------------- |
+| Users       | display name, email, phone | —              | status               |
+| Customers   | name                       | —              | status               |
+| Asset Types | label                      | ✓              | —                    |
+| Assets      | label                      | —              | status               |
+| Chemicals   | name                       | ✓              | signal word, usage   |
+| Services    | name, SKU                  | ✓              | —                    |
 
-The Workflow Template Builder brings Workflows (name, facets), Tasks (label, facets), and
-Questions (prompt) to the same capability; Task facets are their own domain brief.
+Each Manager's enum facets are confirmed by the CA as its search is built.
+
+The Asset Type Manager reads its list through its query like the others; `AssetTypesState` keeps
+serving lookups, and a save refreshes both.
 
 ## Governing documents
 
 Amended before dispatch, since documentation leads code:
 
 - **ux-design-archetypes:** §3 Collection Archetypes and §7 Supporting library: a Collection's
-  search, and `CollectionSearch` in the library.
-- **architecture-front:** §10.1.2 lists `CollectionSearch` in `retrieval/`.
-- **CONVENTIONS §17.3:** `CollectionContract`'s `search` member, if the CA wants it in the
-  construction guide.
+  search, and the search field in the library.
+- **architecture-front:** §10.1.2 lists `collection-search.tsx` in `retrieval/`.
 
 ## Production scope
 
-Paths are under `source/`.
+Paths are under `source/`. Produced in two steps: Chemicals and Customers first, for the CA's
+review on screen; then the other four.
 
-| Files                                             | Work                                                   |
-| ------------------------------------------------- | ------------------------------------------------------ |
-| `ux/shell/workbench/collection-contract.ts`       | the optional `search` member                           |
-| `ux/shell/workbench/` (Manager, Lister, table)    | drawing the slot above the Collection                  |
-| `front/app/shell/retrieval/collection-search.tsx` | `CollectionSearch`                                     |
-| `front/api/queries.ts`                            | a declared query per Collection                        |
-| `front/app-admin/` (the six Managers' folders)    | each provider's search                                 |
-| `front/app-style-guide/`                          | a `CollectionSearch` specimen, with and without facets |
-| `tests/cases/…`                                   | the declared queries: search, facets, both             |
+| Files                                                 | Work                                     |
+| ----------------------------------------------------- | ---------------------------------------- |
+| `ux/shell/workbench/collection-contract.ts`           | the optional `search` member             |
+| `ux/shell/workbench/collection-table.tsx`, `.css`     | the Search toggle and the disclosed row  |
+| `front/app/shell/retrieval/collection-search.tsx`, `.css` | `createCollectionSearch` and the field |
+| `front/api/queries.ts`                                | a declared query per Collection          |
+| `front/app-admin/` (the six Managers)                 | each provider's search                   |
 
 Out of scope:
 
@@ -125,54 +149,57 @@ Out of scope:
   does not serve
 - the Facet Manager: a drill over the catalog, not a `CollectionContract`
 - traversal (sort, paging) and large multi-selects, which stay in P-13
-- Task facets and the Builder's libraries (the Workflow Template Builder and its domain brief)
+- the Builder's Task and Question pickers, which filter loaded rows (backlog B-61)
 
 Escalate any change outside this scope.
 
 ## Acceptance
 
-- Each Manager in the table shows a search above its Collection; typing narrows the list to records
-  whose searched fields contain the term.
-- Asset Types, Chemicals, and Services also narrow by facet; adding a facet narrows, removing one
-  widens.
-- A Manager with an empty search and no facets lists what it lists today.
+- Each Manager in the table shows Search in its heading; opening it shows the field, and typing
+  narrows the list to records whose searched fields contain the term.
+- Each Manager with facets narrows by them, catalog and enum alike; adding a facet narrows,
+  removing one widens.
+- Closing Search lists what the Manager lists today.
 - A Collection whose provider leaves `search` unset is unchanged.
 - New, Save, and Delete keep the narrowed list current.
-- CA verifies on screen in Admin, in both themes, and reviews the style-guide specimen.
+- CA verifies on screen in Admin, in both themes.
 
-Run `deno task check`, `deno task fmt:check`, the permitted unit suite, and STYLE_AUDIT.
+Run `deno task check`, `deno task fmt:check`, and STYLE_AUDIT.
 
 ## Open
 
-1. **Several facets: all or any.** Draft position: all must match (`hasAll`), so each facet added
-   narrows further.
-2. **When the search runs.** Draft position: as the user types, after a short pause, so the list
-   follows the term without a query per keystroke.
-3. **Asset Types read their catalog.** The Asset Type Manager lists `AssetTypesState`, the session
-   catalog, not a query. Draft position: its search reads the declared query like the others, and
-   the catalog keeps serving lookups; a save refreshes both, as it does today.
-4. **The facet picker's host.** `FacetsEditor`'s picker opens through a drill host
-   (`DrillContract`); a Collection has none. Draft position: the picker opens in a popover anchored
-   to Add Facet, reusing the facet navigator's levels.
-5. **An empty result.** Draft position: the shared empty cue (`PanelEmpty`) says no records match,
-   distinct from a Collection with no records.
+None.
 
 ## Records
 
+- **Narrowing is query input.** A filter over loaded rows is wrong once a Collection pages.
 - **Search is standard; facets refine it.** Every labelled abstraction is searched by its label;
   one with facets is also filtered by them.
-- **The toolkit owns the place, the application the control.** `ux/` stays free of facets; one
-  shared component keeps every Collection's search the same.
-- **The provider owns the query.** The host draws the slot and nothing more.
+- **One field, one query.** The term and the facets read as one expression because they are one.
+- **A closed enum is a facet in search.** The user narrows by what the Collection shows; the value
+  stays its field, owned by the domain, with nothing to keep in step.
+- **The toolkit owns the place, the application the control.** `ux/` stays free of facets.
+- **`match` is in the API before the UI.** All by default; a surface that needs any asks for it.
 
 ## Design history
 
 - The slot was first a per-provider render with hand-written controls. One shared component replaced
-  it once every labelled abstraction was to have search, so the controls are not written ten times.
-- The control was first named `CollectionNarrow`, a verb; `CollectionSearch` names what the user
-  meets. "Filter" was set aside because `makeQuery` already uses `filter` for facet criteria and
-  `search` for text.
+  it once every labelled abstraction was to have search.
+- The control was first named `CollectionNarrow`; `CollectionSearch` names what the user meets.
 - Narrowing first served only the Builder's libraries. It became standard when the CA set the rule
   for every abstraction with a label and facets.
+- The slot was first always drawn above the Collection. The Builder's pickers settled a Search
+  toggle that discloses it, and the Collection takes the same shape.
+- Matching the loaded list was proposed, since every Manager loads its whole list today. It holds
+  only until a Collection pages, so the declared query stays.
+- The facets were first a `FacetsEditor` under the term field. Two boxes read as two searches; the
+  facets became tokens in the one field.
+- The facet picker was first a popover, then a sheet with Save. A search writes nothing, so a check
+  applies at once.
+- `FacetsEditor`'s "all must match" was the only rule; `match` lets the Job Builder seed by any.
+- Signal word was weighed as a catalog facet, curated beside the field. The chemical would state it
+  twice with nothing keeping them in step, so enum facets read the field instead.
+- Add Facet was first an unlabelled icon, and the placeholder the bare field name. On screen neither
+  read as search; the control is labelled Facets and the placeholder reads `Search by`.
 
 _End of Brief_

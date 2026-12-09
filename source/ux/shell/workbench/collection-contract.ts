@@ -22,7 +22,12 @@ CollectionContract    Provider contract for a Collection.
 ├ list                Reads the collection.
 ├ isListLoading       Reports collection loading.
 ├ listError           Reports collection load failure.
-└ refresh             Reloads the collection.
+├ refresh             Reloads the collection.
+└ search              Optional search the host discloses.
+CollectionSearchContract  A Collection's search field and criteria.
+├ field               The field drawn while Search is open.
+├ narrowed            Reports whether any criterion applies.
+└ clear               Removes every criterion.
 */
 
 import type { Instance } from '@core/std'
@@ -44,4 +49,16 @@ export interface CollectionContract<T extends Instance> {
   isListLoading: () => boolean
   listError: () => unknown
   refresh: () => void | Promise<void>
+  /** Narrows list(); the host discloses it behind a Search toggle in the heading. */
+  search?: CollectionSearchContract
+}
+
+/** A Collection's search: the provider owns the criteria and the narrowed list(). */
+export type CollectionSearchContract = {
+  /** The field drawn under the heading while Search is open. */
+  field: () => UiComponent
+  /** Whether any criterion narrows the list. */
+  narrowed: () => boolean
+  /** Removes every criterion; closing Search calls it, so nothing unseen stays applied. */
+  clear: () => void
 }

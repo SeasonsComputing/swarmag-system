@@ -18,15 +18,16 @@ CustomerManager       Customer collection and editor host.
 */
 
 import { demandOne } from '@core/std'
-import { listAll } from '@core/stdx'
+import { CUSTOMER_STATUSES } from '@domain/abstractions/customer.ts'
 import type { Customer, CustomerStatus } from '@domain/abstractions/customer.ts'
 import { api } from '@front/api/api.ts'
+import { queries } from '@front/api/queries.ts'
 import { scopes } from '@front/api/scopes.ts'
 import { StatusBadge } from '@front/app/shell/display/status-badge.tsx'
 import { makeAttachmentSave } from '@front/app/shell/notes/make-attachment-save.ts'
 import type { AttachmentSave } from '@front/app/shell/notes/make-attachment-save.ts'
+import { createCollectionSearch, enumIn } from '@front/app/shell/retrieval/collection-search.tsx'
 import { onCleanup } from '@solid-js'
-import { createQuery } from '@tanstack/solid-query'
 import { PanelRowIdentity } from '@ux/shell/panel/panel-row-identity.tsx'
 import type { AbstractionManagerContract } from '@ux/shell/workbench/abstraction-manager-contract.ts'
 import { AbstractionManager } from '@ux/shell/workbench/abstraction-manager.tsx'
@@ -49,11 +50,24 @@ export type CustomerManagerProps = {
 /** Customer collection and editor host. */
 export const CustomerManager = (props: CustomerManagerProps): UiComponent => {
   const scope = scopes.Customers.detail
-  const loadCustomers = (): Promise<Customer[]> => Array.fromAsync(listAll(api.Customers))
-  const customersQuery = createQuery(() => ({
-    queryKey: CUSTOMERS_QUERY_KEY,
-    queryFn: loadCustomers
-  }))
+  const search = createCollectionSearch({
+    key: CUSTOMERS_QUERY_KEY,
+    client: api.Customers,
+    build: ({ term, enums }) =>
+      queries.Customers.search.build({
+        search: term,
+        where: { status: enumIn(CUSTOMER_STATUSES, enums.status) }
+      }),
+    placeholder: 'Search by name',
+    facets: {
+      enums: [{
+        field: 'status',
+        label: 'Status',
+        values: CUSTOMER_STATUSES,
+        color: (value: CustomerStatus) => CustomerStatusColors[value]
+      }]
+    }
+  })
 
   let save: AttachmentSave<Customer, CustomerDraft>
   const provider: AbstractionManagerContract<Customer, CustomerDraft> = {
@@ -77,13 +91,12 @@ export const CustomerManager = (props: CustomerManagerProps): UiComponent => {
         )
       }
     ],
-    list: () => customersQuery.data ?? [],
-    isListLoading: () => customersQuery.isPending,
-    listError: () => customersQuery.error,
+    list: search.list,
+    isListLoading: search.isLoading,
+    listError: search.error,
     itemLabel: customer => customer.name,
-    refresh: async () => {
-      await customersQuery.refetch()
-    },
+    refresh: search.refresh,
+    search: search.contract,
     create: draft => save.create(draft),
     update: (record, draft) => save.update(record, draft),
     actions: [{

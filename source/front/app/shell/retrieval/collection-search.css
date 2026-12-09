@@ -1,0 +1,48 @@
+/*
+╔══════════════════════════════════════════════════════════════════════════════╗
+║ Collection search styles                                                     ║
+║ One field holding facet tokens, the term, and Add Facet.                     ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+*/
+
+/* The field draws the input's box; the input inside it draws none. */
+[data-app='collection-search-field'] {
+  align-items: center;
+  background: var(--sa-input-bg);
+  border: var(--sa-border-input);
+  border-radius: var(--sa-radius-sm);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sa-space-xs);
+  min-height: var(--sa-touch-target-sm);
+  padding-block: calc(var(--sa-space-xs) / 2);
+  padding-inline: var(--sa-space-xs);
+}
+
+[data-app='collection-search-field']:focus-within {
+  background: var(--sa-input-bg-focus);
+  border-color: var(--sa-border-input-focus);
+  box-shadow: var(--sa-focus-ring);
+}
+
+[data-app='collection-search-field'] > :has(> [data-ui='input']) {
+  flex: 1 1 8rem;
+  min-inline-size: 8rem;
+}
+
+[data-app='collection-search-field'] [data-ui='input'],
+[data-app='collection-search-field'] [data-ui='input']:hover,
+[data-app='collection-search-field'] [data-ui='input']:focus-visible {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  inline-size: 100%;
+  min-height: 0;
+  padding-inline: var(--sa-space-xs);
+}
+
+/* A token is its badge with its remove control beside it. */
+[data-app='collection-search-token'] {
+  align-items: center;
+  display: inline-flex;
+}
