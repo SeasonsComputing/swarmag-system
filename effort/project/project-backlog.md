@@ -635,26 +635,6 @@ Questions or copies them, is its own decision.
 
 ## UX
 
-### B-30 · There is no Hub widget
-
-**Observed:** 2026-09-10 · normal
-
-A dashboard widget archetype that groups commands by topic — Users Hub, Customers Hub,
-Equipment & Chemicals Hub, Workflows/Tasks/Questions Hub, Jobs Hub — full disclosure, bespoke
-per-topic content, no fixed visualization (a row of action buttons, a full-bleed artistic
-surface with hotspot triggers, and an inline data table are all legitimate presentations of the
-same archetype). Distinct from `JobHub` (`source/front/app/views/job-views.ts`), an existing,
-shipped data-projection type for the same underlying idea at the data layer, not the widget
-layer.
-
-This is the primary approach, not a coin flip — CA wants it built and proven before falling
-back to the alternative: a hierarchical command panel on the dashboard's left side, which
-stays the named, ready fallback if Hub doesn't earn its keep. Whichever wins, `Job`'s three
-independently-tabled phases (`jobs`/`job_assessments`/`job_plans`/`job_work`) are the clearest
-motivating case — `architecture-front.md` §11.7 already names a "colloquial UX hub:
-`job: [assessment, plan, work]`," so this connects to existing language rather than inventing
-it fresh.
-
 ### B-31 · `app-style-guide` belongs in `ux/`, not `front/`
 
 **Observed:** 2026-09-24 · low

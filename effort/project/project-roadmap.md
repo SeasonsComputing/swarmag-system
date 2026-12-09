@@ -368,14 +368,11 @@ including `JobPlanAssignment.jobWorkflowId` and the open question of clone depth
 second consumer, it moves the Builder and the stack into `ux/shell`.
 
 Rides with it: backlog B-27 "A Customer with Jobs can be deleted" (`normal`) — the first Job that
-references a Customer is where the delete guard lands. Also the **Hub widget** (B-30, `normal`),
-the primary approach for grouping dashboard commands by topic, with a hierarchical left-nav panel
-as the named fallback. Job's three independently-tabled phases are its motivating case, so it is
-built with the first milestone that presents a Job — this one — and reused by §9 and §10.
+references a Customer is where the delete guard lands.
 
 ## M-9 · Ops Application
 
-The `app-ops` app, at minimum a hub widget for the Jobs that are its subject plus the Job Runner.
+The `app-ops` app, at minimum its Helm for the Jobs that are its subject plus the Job Runner.
 It closes when a crew member can open an assigned Job and run it offline.
 
 The first app to need the access model, so it lands here: app entry by role, the capability
@@ -409,7 +406,7 @@ when behind its version, and a crew opens a document offline
 
 ## M-10 · Customer Portal
 
-The `app-customer` app, at minimum a hub widget and a customer job report, plus portal users in
+The `app-customer` app, at minimum its Helm and a customer job report, plus portal users in
 Customer Manager, which carries §1's additional-contact assignment.
 Design outline: `effort/pending/2026-10-08-customer-portal-brief.md`.
 
