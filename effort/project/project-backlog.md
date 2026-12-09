@@ -687,6 +687,20 @@ existing theme blocks; the CA reviews the result on screen.
 
 **Picking this up:** with the Ops app work.
 
+### B-64 · The Facets Editor cannot find a facet by name
+
+**Observed:** 2026-12-09 · normal
+
+The `FacetsEditor` picker drills Namespace, Bucket, then Facet in a secondary window. A person
+who knows a facet's name but not its bucket drills in, scans, and drills out, up to seven clicks.
+The Facets Editor searches where the eye already is: a field beside its badges matches facet names
+across the catalog, each match shows its lineage (`Material / Kind / Herbicide`), so a name in
+more than one bucket stays distinct, and choosing one adds its badge. The drill picker stays for
+browsing.
+
+**Picking this up:** `front/app/shell/retrieval/facets-editor.tsx`, with the Facets Editor's
+consumers: the Service, Workflow, Task, Asset Type, and Material Managers.
+
 ## Document Storage
 
 ### B-42 · Unreferenced documents are never swept
