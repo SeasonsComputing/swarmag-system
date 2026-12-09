@@ -145,4 +145,20 @@ lands.
 3. **Stage holds no Chemical tables.** `chemicals` and `job_plan_chemicals` were dropped by hand
    after genesis; no cleanup remains.
 
+## Amendment — 2026-12-09 — After review of the production
+
+`domain/` reads exactly as genesis would write it from the data dictionary.
+
+1. **The domain validator checks the kind's shape only.** `kind` is a string, validated with
+   `expectNonEmptyString`, optional on update, as every string attribute is. Its `facet-path`
+   format is the seam's to verify, where the kind is chosen; `job-validator.ts` defines no
+   facet-path check and imports no `Registry`.
+2. **`Material` follows the dictionary's order:** its relations, then its state —
+   `registration`, `labels`, `notes`, `name`, `form`, `storageLocation`, `sdsUrl`, `facets` — in
+   the abstraction, the adapter, and both validators.
+3. **`JobAssessmentMaterial` follows `JobAssessment`,** as dictionary §12.4 places it, in the job
+   abstraction, adapter, protocol, and validator modules and in each module's PUBLIC header.
+4. **`isMaterialRegistration` is exported and listed in PUBLIC.** Every object guard is, a
+   `CompositionOptional` member's included (`domain-archetypes.md` §5.5).
+
 _End of Brief_

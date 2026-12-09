@@ -506,7 +506,7 @@ const isUserRole = (v: unknown): v is UserRole => expectConstEnum(v, 'role', USE
 
 ### 5.5 Object Guards
 
-Every object-type abstraction that appears as a `CompositionOne`, `CompositionMany`, or `CompositionPositive` member must have a named, exported type guard in its topic's validator file. Guards must be typed to the specific abstraction — never generic.
+Every object-type abstraction that appears as a `CompositionOne`, `CompositionOptional`, `CompositionMany`, or `CompositionPositive` member must have a named, exported type guard in its topic's validator file. Guards must be typed to the specific abstraction — never generic.
 
 Each structural guard opens with `isDictionary` from `@core/std`, then reads fields from the
 narrowed dictionary without casting it to the abstraction being validated.
