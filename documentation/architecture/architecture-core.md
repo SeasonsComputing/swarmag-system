@@ -6,7 +6,7 @@
 
 The **swarmAg System** is a domain-driven platform for agricultural service operations, built around a composed API namespace pattern. It consists of progressive web applications for administration and field execution, a customer portal, and Supabase Edge Functions for orchestration. Offline execution is enabled via deep cloning to IndexedDB.
 
-The system focuses on two service classes—**Aerial** and **Ground**—and the workflows, assets, and regulated chemicals required to deliver them safely and repeatably.
+The system focuses on two service classes—**Aerial** and **Ground**—and the workflows, assets, and materials required to deliver them safely and repeatably.
 
 Quality is measured against: **safety**, **efficiency**, **repeatability**, and **performance**.
 
@@ -626,8 +626,8 @@ When a Job is ready for field execution, the complete Job aggregate is cloned to
 
 - Job entity
 - JobAssessment (with locations, questions, risks, attachments)
-- JobPlan (with assignments, chemicals, assets, target locations)
-- Related domain data (Users, Workflows, Assets, Chemicals)
+- JobPlan (with assignments, materials, assets, target locations)
+- Related domain data (Users, Workflows, Assets, Materials)
 
 #### 9.1.2 Clone Operation
 
@@ -747,8 +747,8 @@ A record refers to a document in one of two ways, told apart by where the docume
 - **An attachment** is a document swarmAg's users uploaded, owned by the system. It lives in a
   document store, and its record holds its id-form address: `Attachment.documentAddress`. Notes
   carry attachments, and a job's answers carry the crew's photos.
-- **A URL** is an `https://` address of something elsewhere (`Chemical.sdsUrl`,
-  `ChemicalLabel.url`), edited and shown by the URL app control. A link is never an attachment.
+- **A URL** is an `https://` address of something elsewhere (`Material.sdsUrl`,
+  `MaterialLabel.url`), edited and shown by the URL app control. A link is never an attachment.
 - **Nothing is hosted.** Netlify serves static bundles and Supabase serves data, so an upload is
   never a URL. The app shows a document by minting a short-lived link from its identity under the
   viewer's session, and never stores the link. Sharing a document outside the app, with an
@@ -905,13 +905,13 @@ inbox and server. Physical root configuration is owned by the per-target storage
 | Jobs      | Jobs      | the job's id      | JobAssessment (`notes`, `risks`), JobPlan, JobPlanAssignment, the job's Workflow, Task, Answer |
 | Users     | Users     | the user's id     | User                                                                                           |
 | Assets    | Library   | `Assets`          | Asset                                                                                          |
-| Chemicals | Library   | `Chemicals`       | Chemical                                                                                       |
+| Materials | Library   | `Materials`       | Material                                                                                       |
 | Services  | Library   | `Services`        | Service                                                                                        |
 | Workflows | Library   | `Workflows`       | Workflow                                                                                       |
 | Tasks     | Library   | `Tasks`           | Task                                                                                           |
 | Questions | Library   | `Questions`       | Question                                                                                       |
 
-- **Records and the Field Binder.** An asset's or a chemical's attachments are its records: a
+- **Records and the Field Binder.** An asset's or a material's attachments are its records: a
   seller's order, an invoice, a warranty. A document day-to-day onsite operations require (a safety
   data sheet, a label, a usage manual) is the Field Binder's, a copy kept on every Ops device for
   work without signal.

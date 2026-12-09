@@ -362,7 +362,7 @@ A Work Page is a whole page given to one activity. It is a route, not an overlay
 ```
 ┌─ Job report · Smith Ranch ─────────────────────────┐
 │  Assessment   site, hazards, notes                 │
-│  Plan         schedule, crew, assets, chemicals    │
+│  Plan         schedule, crew, assets, materials    │
 │  Work         each workflow's answers, by whom     │
 │  Deviations   notes and photos                     │
 ├────────────────────────────────────────────────────┤

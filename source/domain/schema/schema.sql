@@ -25,10 +25,11 @@ DROP TABLE IF EXISTS task_questions CASCADE;
 DROP TABLE IF EXISTS workflow_tasks CASCADE;
 DROP TABLE IF EXISTS job_work_log_entries CASCADE;
 DROP TABLE IF EXISTS job_work CASCADE;
-DROP TABLE IF EXISTS job_plan_chemicals CASCADE;
+DROP TABLE IF EXISTS job_plan_materials CASCADE;
 DROP TABLE IF EXISTS job_plan_assignments CASCADE;
 DROP TABLE IF EXISTS job_plans CASCADE;
 DROP TABLE IF EXISTS job_workflows CASCADE;
+DROP TABLE IF EXISTS job_assessment_materials CASCADE;
 DROP TABLE IF EXISTS job_assessments CASCADE;
 DROP TABLE IF EXISTS jobs CASCADE;
 DROP TABLE IF EXISTS questions CASCADE;
@@ -37,7 +38,7 @@ DROP TABLE IF EXISTS workflows CASCADE;
 DROP TABLE IF EXISTS services CASCADE;
 DROP TABLE IF EXISTS customer_users CASCADE;
 DROP TABLE IF EXISTS customers CASCADE;
-DROP TABLE IF EXISTS chemicals CASCADE;
+DROP TABLE IF EXISTS materials CASCADE;
 DROP TABLE IF EXISTS assets CASCADE;
 DROP TABLE IF EXISTS asset_types CASCADE;
 DROP TABLE IF EXISTS users CASCADE;
@@ -171,53 +172,45 @@ CREATE INDEX assets_type_id_idx ON assets (type_id);
 CREATE INDEX assets_deleted_at_idx ON assets (deleted_at);
 
 -- ──────────────────────────────────────────────────────────────────────────────────────
--- chemicals
+-- materials
 -- ──────────────────────────────────────────────────────────────────────────────────────
 
-CREATE TABLE chemicals (
+CREATE TABLE materials (
   id UUID PRIMARY KEY,
-  labels JSONB NOT NULL DEFAULT '[]'::jsonb,
-  notes JSONB NOT NULL DEFAULT '[]'::jsonb,
   name TEXT NOT NULL,
-  epa_number TEXT,
-  usage TEXT NOT NULL,
-  signal_word TEXT NOT NULL,
-  restricted_use BOOLEAN NOT NULL,
-  re_entry_interval_hours INTEGER,
-  storage_location TEXT,
-  sds_url TEXT,
+  form TEXT NOT NULL,
   facets JSONB NOT NULL DEFAULT '[]'::jsonb,
+  registration JSONB NOT NULL DEFAULT '[]'::jsonb,
+  labels JSONB NOT NULL DEFAULT '[]'::jsonb,
+  sds_url TEXT,
+  storage_location TEXT,
+  notes JSONB NOT NULL DEFAULT '[]'::jsonb,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   deleted_at TIMESTAMPTZ,
-  CONSTRAINT chemicals_usage_check CHECK (usage IN (
-    'herbicide',
-    'pesticide',
-    'fertilizer',
-    'fungicide',
-    'adjuvant'
-  )),
-  CONSTRAINT chemicals_signal_word_check CHECK (signal_word IN ('none', 'danger', 'warning', 'caution')),
-  CONSTRAINT chemicals_labels_array_check CHECK (jsonb_typeof(labels) = 'array'),
-  CONSTRAINT chemicals_notes_array_check CHECK (jsonb_typeof(notes) = 'array'),
-  CONSTRAINT chemicals_facets_array_check CHECK (jsonb_typeof(facets) = 'array')
+  CONSTRAINT materials_form_check CHECK (form IN ('liquid', 'granular')),
+  CONSTRAINT materials_facets_array_check CHECK (jsonb_typeof(facets) = 'array'),
+  CONSTRAINT materials_registration_array_check CHECK (jsonb_typeof(registration) = 'array'),
+  CONSTRAINT materials_registration_optional_check CHECK (jsonb_array_length(registration) <= 1),
+  CONSTRAINT materials_labels_array_check CHECK (jsonb_typeof(labels) = 'array'),
+  CONSTRAINT materials_notes_array_check CHECK (jsonb_typeof(notes) = 'array')
 );
 
-ALTER TABLE chemicals ENABLE ROW LEVEL SECURITY;
+ALTER TABLE materials ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "chemicals_select_all" ON chemicals
+CREATE POLICY "materials_select_all" ON materials
   FOR SELECT USING (true);
 
-CREATE POLICY "chemicals_insert_all" ON chemicals
+CREATE POLICY "materials_insert_all" ON materials
   FOR INSERT WITH CHECK (true);
 
-CREATE POLICY "chemicals_update_all" ON chemicals
+CREATE POLICY "materials_update_all" ON materials
   FOR UPDATE USING (deleted_at IS NULL) WITH CHECK (true);
 
-CREATE POLICY "chemicals_delete_all" ON chemicals
+CREATE POLICY "materials_delete_all" ON materials
   FOR DELETE USING (deleted_at IS NULL);
 
-CREATE INDEX chemicals_deleted_at_idx ON chemicals (deleted_at);
+CREATE INDEX materials_deleted_at_idx ON materials (deleted_at);
 
 -- ──────────────────────────────────────────────────────────────────────────────────────
 -- customers
@@ -583,6 +576,36 @@ CREATE INDEX job_assessments_assessor_id_idx ON job_assessments (assessor_id);
 
 CREATE INDEX job_assessments_deleted_at_idx ON job_assessments (deleted_at);
 
+CREATE TABLE job_assessment_materials (
+  id UUID PRIMARY KEY,
+  assessment_id UUID NOT NULL REFERENCES job_assessments(id) ON DELETE CASCADE,
+  material_id UUID REFERENCES materials(id) ON DELETE RESTRICT,
+  kind TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  deleted_at TIMESTAMPTZ
+);
+
+ALTER TABLE job_assessment_materials ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "job_assessment_materials_select_all" ON job_assessment_materials
+  FOR SELECT USING (true);
+
+CREATE POLICY "job_assessment_materials_insert_all" ON job_assessment_materials
+  FOR INSERT WITH CHECK (true);
+
+CREATE POLICY "job_assessment_materials_update_all" ON job_assessment_materials
+  FOR UPDATE USING (deleted_at IS NULL) WITH CHECK (true);
+
+CREATE POLICY "job_assessment_materials_delete_all" ON job_assessment_materials
+  FOR DELETE USING (deleted_at IS NULL);
+
+CREATE INDEX job_assessment_materials_assessment_id_idx ON job_assessment_materials (assessment_id);
+
+CREATE INDEX job_assessment_materials_material_id_idx ON job_assessment_materials (material_id);
+
+CREATE INDEX job_assessment_materials_deleted_at_idx ON job_assessment_materials (deleted_at);
+
 CREATE TABLE job_workflows (
   id UUID PRIMARY KEY,
   job_id UUID NOT NULL REFERENCES jobs(id) ON DELETE CASCADE,
@@ -690,10 +713,10 @@ CREATE INDEX job_plan_assignments_crew_member_id_idx ON job_plan_assignments (cr
 
 CREATE INDEX job_plan_assignments_deleted_at_idx ON job_plan_assignments (deleted_at);
 
-CREATE TABLE job_plan_chemicals (
+CREATE TABLE job_plan_materials (
   id UUID PRIMARY KEY,
   plan_id UUID NOT NULL REFERENCES job_plans(id) ON DELETE CASCADE,
-  chemical_id UUID NOT NULL REFERENCES chemicals(id) ON DELETE RESTRICT,
+  material_id UUID NOT NULL REFERENCES materials(id) ON DELETE RESTRICT,
   amount NUMERIC NOT NULL,
   unit TEXT NOT NULL,
   target_area NUMERIC,
@@ -701,29 +724,29 @@ CREATE TABLE job_plan_chemicals (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   deleted_at TIMESTAMPTZ,
-  CONSTRAINT job_plan_chemicals_unit_check CHECK (unit IN ('gallon', 'liter', 'pound', 'kilogram')),
-  CONSTRAINT job_plan_chemicals_target_area_unit_check CHECK (target_area_unit IN ('acre', 'hectare'))
+  CONSTRAINT job_plan_materials_unit_check CHECK (unit IN ('gallon', 'liter', 'pound', 'kilogram')),
+  CONSTRAINT job_plan_materials_target_area_unit_check CHECK (target_area_unit IN ('acre', 'hectare'))
 );
 
-ALTER TABLE job_plan_chemicals ENABLE ROW LEVEL SECURITY;
+ALTER TABLE job_plan_materials ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "job_plan_chemicals_select_all" ON job_plan_chemicals
+CREATE POLICY "job_plan_materials_select_all" ON job_plan_materials
   FOR SELECT USING (true);
 
-CREATE POLICY "job_plan_chemicals_insert_all" ON job_plan_chemicals
+CREATE POLICY "job_plan_materials_insert_all" ON job_plan_materials
   FOR INSERT WITH CHECK (true);
 
-CREATE POLICY "job_plan_chemicals_update_all" ON job_plan_chemicals
+CREATE POLICY "job_plan_materials_update_all" ON job_plan_materials
   FOR UPDATE USING (deleted_at IS NULL) WITH CHECK (true);
 
-CREATE POLICY "job_plan_chemicals_delete_all" ON job_plan_chemicals
+CREATE POLICY "job_plan_materials_delete_all" ON job_plan_materials
   FOR DELETE USING (deleted_at IS NULL);
 
-CREATE INDEX job_plan_chemicals_plan_id_idx ON job_plan_chemicals (plan_id);
+CREATE INDEX job_plan_materials_plan_id_idx ON job_plan_materials (plan_id);
 
-CREATE INDEX job_plan_chemicals_chemical_id_idx ON job_plan_chemicals (chemical_id);
+CREATE INDEX job_plan_materials_material_id_idx ON job_plan_materials (material_id);
 
-CREATE INDEX job_plan_chemicals_deleted_at_idx ON job_plan_chemicals (deleted_at);
+CREATE INDEX job_plan_materials_deleted_at_idx ON job_plan_materials (deleted_at);
 
 CREATE TABLE job_plan_assets (
   plan_id UUID NOT NULL REFERENCES job_plans(id) ON DELETE CASCADE,

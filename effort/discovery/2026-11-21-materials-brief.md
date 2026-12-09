@@ -111,11 +111,12 @@ type JobPlanMaterial = Instantiable & {
 
 ## Lands in
 
-- **A domain production brief** — `Material` in place of `Chemical`; `JobAssessmentMaterial`;
-  `JobPlanMaterial` in place of `JobPlanChemical`; the abstraction, protocols, dictionary, schema,
-  adapter, and validator change together, through genesis.
+- **The materials brief** (`effort/active/2026-12-04-materials-brief.md`) — `Material` in place of
+  `Chemical`; `JobAssessmentMaterial`; `JobPlanMaterial` in place of `JobPlanChemical`; the
+  abstraction, protocols, dictionary, schema, adapter, and validator change together, through
+  genesis. Findings 1–3 and 6 land there.
 - **`domain-model.md` §2.1** — services dispense materials; regulation applies to pesticides; the
-  core abstractions table names `Material`.
+  core abstractions table names `Material`. Findings 1, 2, 4, and 6 land there.
 - **The Chemical Manager and the Field Binder** — through that production, as consumers of
   `Chemical`.
 - **Parking lot P-8** — stock and inventory.
@@ -137,8 +138,10 @@ type JobPlanMaterial = Instantiable & {
 - **Kind, product, stock.** Assessment needs the kind and may name the product; planning needs the
   product; inventory is stock.
 - **The kinds are a closed set.** They carry meaning the system acts on; a catalog the office edits
-  cannot.
-- **`pesticide` is a property of a kind.** Under FIFRA, herbicides and the rest are pesticides; a
+  cannot. _[Superseded by the materials brief: a kind is a `Material/Kind` facet, and compliance
+  follows the product's registration.]_
+- **`pesticide` is a property of a kind.** _[Superseded by the materials brief, for the same
+  reason.]_ Under FIFRA, herbicides and the rest are pesticides; a
   `pesticide` kind beside `herbicide` would overlap it.
 - **Regulation is optional data, not a type.** A seed product has no registration; the compliance
   record comes from the products that do.

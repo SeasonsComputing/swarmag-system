@@ -12,9 +12,9 @@ This document defines the foundational abstractions, contracts, and APIs of the 
 
 A Service is a listed product representing work swarmAg sells, identified by an SKU. Services belong to a Service Category, a class of service swarmAg offers (for example, aerial-drone-services or ground-machinery-services). A Service has a description and defines the kinds of assets required to execute the work (equipment, tools, supplies).
 
-Many services require the use of regulated chemicals. The acquisition, storage, mixing, and application of chemicals must be managed to maintain licensing and regulatory compliance.
+Many services dispense materials: herbicides and other pesticides, fertilizer, seed, feed, and paint. A Material is a product swarmAg buys and applies; its kind (herbicide, seed) is a facet, and its form, liquid or granular, decides the spray tank or the hopper. A pesticide product carries a registration (EPA number, signal word, restricted use, re-entry interval), and the acquisition, storage, mixing, and application of registered products must be managed to maintain licensing and regulatory compliance. Every product may carry labels and a safety data sheet. Materials are also the basis of inventory: stock is counted, stored, and replenished by product.
 
-Services, Workflows, Tasks, Asset Types, and Chemicals carry Facets: curated classifications that narrow a list while a person chooses. The Services selected for a Job filter the Workflow library by their Facets, and people choose the Workflows that define the Job. Tasks are many and shared across Workflows; their Facets find them in the Task library. Facets help choose; the relationships the choice creates are ids.
+Services, Workflows, Tasks, Asset Types, and Materials carry Facets: curated classifications that narrow a list while a person chooses. The Services selected for a Job filter the Workflow library by their Facets, and people choose the Workflows that define the Job. Tasks are many and shared across Workflows; their Facets find them in the Task library. Facets help choose; the relationships the choice creates are ids. A material kind is the one facet that is itself the choice: a Job Assessment records it, and the Job Plan works from it.
 
 ### 2.2 Workflow, Tasks & Questions
 
@@ -36,11 +36,11 @@ A Job represents a work agreement with a customer and serves as the hub of the m
 
 ### 2.4 Job: Assessment, Plan & Log
 
-A Job Assessment evaluates the work to be completed on behalf of a customer. Assessments define the locations involved and gather the information required to determine scope, feasibility, approach, cost and price. Job Assessments scope the Job using Workflow definitions that direct the Job. A Job Assessment must exist before a Job Plan may be created.
+A Job Assessment evaluates the work to be completed on behalf of a customer. Assessments define the locations involved and gather the information required to determine scope, feasibility, approach, cost and price. Job Assessments scope the Job using Workflow definitions that direct the Job. A Job Assessment records the kinds of material the work needs, each optionally with a product. A Job Assessment must exist before a Job Plan may be created.
 
 Multispectral mapping drones, employed during Onsite Assessment, increase precision of Job parameters during assessment and planning. A Job Assessment contains one or more annotations, Notes, which in turn may include Attachments which may include maps or images.
 
-A Job Plan defines how a specific Job will be executed. Plans are created after assessment and translate intent into concrete, job-specific instruction. Job Plans are the primary means by which field crews are informed of the work to be performed and are prepared prior to execution to support guided field operation.
+A Job Plan defines how a specific Job will be executed. Plans are created after assessment and translate intent into concrete, job-specific instruction: a Job Plan assigns the products, of the kinds the assessment recorded, with amounts and target area. Job Plans are the primary means by which field crews are informed of the work to be performed and are prepared prior to execution to support guided field operation.
 
 A Job Work Log memorializes the physical execution of a Job. Logs are append-only and record the Answers to the Questions within the Task checklist. Additionally, the Job Work Log records any metadata about what actually occurred, including telemetry, GPS coordinates, comments, time accrued, and any exceptions or deviations encountered. Logs may also capture notes about the job as a whole.
 
@@ -122,7 +122,7 @@ These abstractions represent the primary concepts of the system and form the cor
 | --------------- | ------------------------------------------------------------------------------------ |
 | `Service`       | Offering provided to customers, defining the kind of work performed                  |
 | `Asset`         | Equipment or resources used to perform services                                      |
-| `Chemical`      | Regulated materials applied as part of certain services                              |
+| `Material`      | Product dispensed as part of a service: pesticide, fertilizer, seed, feed, or paint  |
 | `Workflow`      | Reusable template describing how work is generally performed                         |
 | `Task`          | Reusable named grouping of questions; sequenced within workflows via junction        |
 | `Question`      | Reusable prompt used to gather structured input; sequenced within tasks via junction |
@@ -158,7 +158,8 @@ In addition to the core abstractions, the domain includes supporting structures 
 | Services      | Asset requirements expressed as m:m associations between services and asset types                           |
 | Workflows     | Reusable questions, tasks, and versioned workflows; ordered through TaskQuestion and WorkflowTask junctions |
 | Job Workflows | Basis and modified workflow references per job; order defined by `JobWork.work`                             |
-| Planning      | Associations between plans and assigned users, assets, and chemicals                                        |
+| Assessment    | The material kinds an assessment records, each with an optional product                                     |
+| Planning      | Associations between plans and assigned users, assets, and materials                                        |
 | Customers     | Sites composed into customer accounts; CustomerUser junctions relate accounts to Users                      |
 
 Customers represent accounts. Every Customer carries a required primary contact — a Contact

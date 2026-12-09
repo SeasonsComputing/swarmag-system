@@ -19,11 +19,11 @@ they are built and read?
       Standards change rarely: a regulation changes, or a job teaches something.
    2. **Sales assesses.** On site, the rep selects the workflows the job needs; they guide what the
       rep looks at. The rep also selects the kinds of resources the work needs: asset types and
-      chemical types. Where this job differs (a stock pond on the east pasture), the rep
+      material kinds. Where this job differs (a stock pond on the east pasture), the rep
       specializes the job's workflow, and only this job's.
    3. **Planning assigns resources.** Assessment chose kinds; planning assigns the actual
       resources: each workflow to a crew member in a role, assets of the chosen types, and
-      chemicals from inventory. Assessment selects a seed hopper and a drone; planning assigns
+      materials from inventory. Assessment selects a seed hopper and a drone; planning assigns
       `DJI_LILLY_B123` and `DJI_FROG_A123`. The pilot runs the preflight; the applicator runs
       chemical preparation. The planner may specialize the workflows further.
    4. **The crew runs.** Each crew member runs their own workflows on their device, offline. Every
@@ -99,7 +99,7 @@ scrolling body, and a footer that follows it. `ShellFrame` implements the Work P
   edits only the job's clones and assignments; templates are read-only to it.
 - **Digests.** The dashboard is the business's Digest: widgets for glancing, arranged by
   configuration. A job's report, its chemical application record, and its assessment are Digests of
-  the job: read in full, in order, drawn from the job's assessment, plan, crew, chemicals, and log.
+  the job: read in full, in order, drawn from the job's assessment, plan, crew, materials, and log.
 
 ### Authorization
 

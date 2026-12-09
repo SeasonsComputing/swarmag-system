@@ -22,13 +22,15 @@ The `domain-model.md` and `domain-data-dictionary.md` go hand-in-hand in mapping
 | Assets    | `@domain/abstractions/asset.ts`    | AssetType                |
 |           |                                    | AssetStatus              |
 |           |                                    | Asset                    |
-| Chemicals | `@domain/abstractions/chemical.ts` | ChemicalUsage            |
-|           |                                    | ChemicalLabel            |
-|           |                                    | Chemical                 |
 | Customers | `@domain/abstractions/customer.ts` | Contact                  |
 |           |                                    | CustomerSite             |
 |           |                                    | CustomerUser             |
 |           |                                    | Customer                 |
+| Materials | `@domain/abstractions/material.ts` | MaterialForm             |
+|           |                                    | MaterialSignalWord       |
+|           |                                    | MaterialLabel            |
+|           |                                    | MaterialRegistration     |
+|           |                                    | Material                 |
 | Services  | `@domain/abstractions/service.ts`  | ServiceCategory          |
 |           |                                    | Service                  |
 |           |                                    | ServiceRequiredAssetType |
@@ -49,11 +51,12 @@ The `domain-model.md` and `domain-data-dictionary.md` go hand-in-hand in mapping
 | Jobs      | `@domain/abstractions/job.ts`      | JobStatus                |
 |           |                                    | Job                      |
 |           |                                    | JobAssessment            |
+|           |                                    | JobAssessmentMaterial    |
 |           |                                    | JobWorkflow              |
 |           |                                    | JobPlan                  |
 |           |                                    | JobPlanAssignmentRole    |
 |           |                                    | JobPlanAssignment        |
-|           |                                    | JobPlanChemical          |
+|           |                                    | JobPlanMaterial          |
 |           |                                    | JobPlanAsset             |
 |           |                                    | JobWork                  |
 |           |                                    | JobWorkLogEntry          |
@@ -241,69 +244,11 @@ Attributes: **State**
 | `serialNumber?` | string      |
 | `status`        | AssetStatus |
 
-## 7. Chemicals
-
-Source: `@domain/abstractions/chemical.ts`
-
-### 7.1 ChemicalUsage
-
-Purpose: **Domain usage classification**
-
-Type: **const-enum**
-
-| Values       |
-| ------------ |
-| `herbicide`  |
-| `pesticide`  |
-| `fertilizer` |
-| `fungicide`  |
-| `adjuvant`   |
-
-### 7.2 ChemicalLabel
-
-Purpose: **Label/document pointer**
-
-Type: **object**
-
-Attributes: **State**
-
-| **Attribute**  | **Type** | **Domain**          |
-| -------------- | -------- | ------------------- |
-| `url`          | string   | `url (https, http)` |
-| `description?` | string   |                     |
-
-### 7.3 Chemical
-
-Purpose: **Regulated material record**
-
-Type: **Instantiable**
-
-Attributes: **Relations**
-
-| **Attribute** | **Relation**    | **Abstraction** |
-| ------------- | --------------- | --------------- |
-| `labels`      | CompositionMany | ChemicalLabel   |
-| `notes`       | CompositionMany | Note            |
-
-Attributes: **State**
-
-| **Attribute**           | **Type**                                                                 | **Domain**          |
-| ----------------------- | ------------------------------------------------------------------------ | ------------------- |
-| `name`                  | string                                                                   |                     |
-| `epaNumber?`            | string                                                                   |                     |
-| `usage`                 | ChemicalUsage                                                            |                     |
-| `signalWord`            | `'none'` \| `'danger'` \| `'warning'` \| `'caution'` (default: `'none'`) |                     |
-| `restrictedUse`         | boolean                                                                  |                     |
-| `reEntryIntervalHours?` | number                                                                   |                     |
-| `storageLocation?`      | string                                                                   |                     |
-| `sdsUrl?`               | string                                                                   | `url (https, http)` |
-| `facets`                | CompositionMany\<string\>                                                | `facet-path`        |
-
-## 8. Customers
+## 7. Customers
 
 Source: `@domain/abstractions/customer.ts`
 
-### 8.1 Contact
+### 7.1 Contact
 
 Purpose: **Account reachability data — how to reach the party behind a record; not a person identity**
 
@@ -318,7 +263,7 @@ Attributes: **State**
 | `preferredChannel` | ContactPreferredChannel |            |
 | `email?`           | string                  | `email`    |
 
-### 8.2 CustomerSite
+### 7.2 CustomerSite
 
 Purpose: **Serviceable customer location**
 
@@ -338,7 +283,7 @@ Attributes: **State**
 | `label`       | string   |
 | `acreage?`    | number   |
 
-### 8.3 CustomerUser
+### 7.3 CustomerUser
 
 Purpose: **Pure-key relationship between a customer account and a user contact**
 
@@ -351,7 +296,7 @@ Attributes: **Relations**
 | `customerId`  | AssociationJunction | Customer        |
 | `userId`      | AssociationJunction | User            |
 
-### 8.4 Customer
+### 7.4 Customer
 
 Purpose: **Customer account aggregate with a required primary contact composition; portal access is the CustomerUser junction's concern, wired at activation**
 
@@ -378,6 +323,86 @@ Attributes: **State**
 | `state`       | string                                                             |
 | `postalCode`  | string                                                             |
 | `country`     | string                                                             |
+
+## 8. Materials
+
+Source: `@domain/abstractions/material.ts`
+
+### 8.1 MaterialForm
+
+Purpose: **Physical form of a product; decides the spray tank or the hopper**
+
+Type: **const-enum**
+
+| Values     |
+| ---------- |
+| `liquid`   |
+| `granular` |
+
+### 8.2 MaterialSignalWord
+
+Purpose: **Label signal word of a registered product**
+
+Type: **const-enum**
+
+| Values    |
+| --------- |
+| `none`    |
+| `danger`  |
+| `warning` |
+| `caution` |
+
+### 8.3 MaterialLabel
+
+Purpose: **Label/document pointer**
+
+Type: **object**
+
+Attributes: **State**
+
+| **Attribute**  | **Type** | **Domain**          |
+| -------------- | -------- | ------------------- |
+| `url`          | string   | `url (https, http)` |
+| `description?` | string   |                     |
+
+### 8.4 MaterialRegistration
+
+Purpose: **A pesticide product's registration**
+
+Type: **object**
+
+Attributes: **State**
+
+| **Attribute**           | **Type**           |
+| ----------------------- | ------------------ |
+| `epaNumber`             | string             |
+| `signalWord`            | MaterialSignalWord |
+| `restrictedUse`         | boolean            |
+| `reEntryIntervalHours?` | number             |
+
+### 8.5 Material
+
+Purpose: **Product swarmAg buys and dispenses; its kind is a `Material/Kind` facet**
+
+Type: **Instantiable**
+
+Attributes: **Relations**
+
+| **Attribute**  | **Relation**        | **Abstraction**      |
+| -------------- | ------------------- | -------------------- |
+| `registration` | CompositionOptional | MaterialRegistration |
+| `labels`       | CompositionMany     | MaterialLabel        |
+| `notes`        | CompositionMany     | Note                 |
+
+Attributes: **State**
+
+| **Attribute**      | **Type**                  | **Domain**          |
+| ------------------ | ------------------------- | ------------------- |
+| `name`             | string                    |                     |
+| `form`             | MaterialForm              |                     |
+| `storageLocation?` | string                    |                     |
+| `sdsUrl?`          | string                    | `url (https, http)` |
+| `facets`           | CompositionMany\<string\> | `facet-path`        |
 
 ## 9. Services
 
@@ -763,7 +788,26 @@ Attributes: **Relations**
 | `risks`       | CompositionMany     | Note            |
 | `notes`       | CompositionMany     | Note            |
 
-### 12.4 JobWorkflow
+### 12.4 JobAssessmentMaterial
+
+Purpose: **A material kind the assessed work needs, optionally with a product**
+
+Type: **Instantiable**
+
+Attributes: **Relations**
+
+| **Attribute**  | **Relation**        | **Abstraction** |
+| -------------- | ------------------- | --------------- |
+| `assessmentId` | AssociationOne      | JobAssessment   |
+| `materialId`   | AssociationOptional | Material        |
+
+Attributes: **State**
+
+| **Attribute** | **Type** | **Domain**   |
+| ------------- | -------- | ------------ |
+| `kind`        | string   | `facet-path` |
+
+### 12.5 JobWorkflow
 
 Purpose: **Workflows required of a job; basis workflow may be customized for a job**
 
@@ -777,7 +821,7 @@ Attributes: **Relations**
 | `basisWorkflowId`    | AssociationOne      | Workflow        |
 | `modifiedWorkflowId` | AssociationOptional | Workflow        |
 
-### 12.5 JobPlan
+### 12.6 JobPlan
 
 Purpose: **Planning for a job, based on an assessment**
 
@@ -798,7 +842,7 @@ Attributes: **State**
 | `scheduledStart`   | When     |
 | `durationEstimate` | number   |
 
-### 12.6 JobPlanAssignmentRole
+### 12.7 JobPlanAssignmentRole
 
 Purpose: **Planned function a user performs as a member of a job crew**
 
@@ -813,7 +857,7 @@ Type: **const-enum**
 | `equipment-operator` |
 | `technician`         |
 
-### 12.7 JobPlanAssignment
+### 12.8 JobPlanAssignment
 
 Purpose: **Planned user assignments required for a job**
 
@@ -833,9 +877,9 @@ Attributes: **State**
 | ------------- | --------------------- |
 | `role`        | JobPlanAssignmentRole |
 
-### 12.8 JobPlanChemical
+### 12.9 JobPlanMaterial
 
-Purpose: **Planned chemical usage required for a job**
+Purpose: **Planned product usage required for a job**
 
 Type: **Instantiable**
 
@@ -844,7 +888,7 @@ Attributes: **Relations**
 | **Attribute** | **Relation**   | **Abstraction** |
 | ------------- | -------------- | --------------- |
 | `planId`      | AssociationOne | JobPlan         |
-| `chemicalId`  | AssociationOne | Chemical        |
+| `materialId`  | AssociationOne | Material        |
 
 Attributes: **State**
 
@@ -855,7 +899,7 @@ Attributes: **State**
 | `targetArea?`    | number                                                                     |
 | `targetAreaUnit` | `'acre'` \| `'hectare'` (default: `'acre'`)                                |
 
-### 12.9 JobPlanAsset
+### 12.10 JobPlanAsset
 
 Purpose: **Planned assets required for a job**
 
@@ -868,7 +912,7 @@ Attributes: **Relations**
 | `planId`      | AssociationJunction | JobPlan         |
 | `assetId`     | AssociationJunction | Asset           |
 
-### 12.10 JobWork
+### 12.11 JobWork
 
 Purpose: **Execution record; creation transitions job to executing; `work` is an ordered array of resolved workflow IDs — the immutable execution manifest**
 
@@ -889,7 +933,7 @@ Attributes: **State**
 | `startedAt`    | When                      |
 | `completedAt?` | When                      |
 
-### 12.11 JobWorkLogEntry
+### 12.12 JobWorkLogEntry
 
 Purpose: **Work execution event; append-only log; event details as Answer to Question**
 

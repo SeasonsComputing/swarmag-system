@@ -57,7 +57,7 @@ source/
     │   ├── catalogs/
     │   │   ├── asset-types/         — asset type manager
     │   │   ├── assets/              — asset manager
-    │   │   ├── chemicals/           — chemical manager
+    │   │   ├── materials/           — material manager
     │   │   ├── customers/           — customer manager and its steps
     │   │   ├── services/            — service manager
     │   │   └── facets/              — facet manager
@@ -67,10 +67,10 @@ source/
     │   │   ├── tasks/               — task manager; the Builder's Task library
     │   │   ├── questions/           — question manager; the Builder's Question library
     │   │   ├── assessment/          — guided onsite detailed assessment (maps, photos, workflow mods)
-    │   │   └── planning/            — workflow mods + crew + equipment + chemical assignment
+    │   │   └── planning/            — workflow mods + crew + equipment + material assignment
     │   └── documents/
     │       ├── library/             — Library sheet: document browsing
-    │       └── field-binder/        — Field Binder manager and its library and chemical dialogs
+    │       └── field-binder/        — Field Binder manager and its library and material dialogs
     ├── app-customer/
     │   ├── app.tsx
     │   ├── dashboard-customer.json  — default dashboard layout for app-customer
@@ -202,7 +202,7 @@ All entries in `source/front/api/api.ts`:
 | --------------- | --------------------------------------------------------- |
 | `api.Users`     | User CRUD via Supabase with Auth synchronization via edge |
 | `api.Assets`    | Asset CRUD via Supabase                                   |
-| `api.Chemicals` | Chemical CRUD via Supabase                                |
+| `api.Materials` | Material CRUD via Supabase                                |
 | `api.Customers` | Customer CRUD via Supabase                                |
 | `api.Services`  | Service CRUD via Supabase                                 |
 | `api.Workflows` | Workflow CRUD via Supabase                                |
@@ -320,8 +320,8 @@ its complete local mirror. A shared API binding does not grant a role remote acc
 an editable reader. Remote access is governed by storage policies.
 
 Admin registers `/field-binder-manager` with the stock Manager and one Detail step: on Add, a
-Source toggle (Upload, Library, Chemicals) chooses the document. Library and Chemicals each open
-a `DrillDialog` over their documents. Chemicals walks three numbered steps: select a chemical's
+Source toggle (Upload, Library, Materials) chooses the document. Library and Materials each open
+a `DrillDialog` over their documents. Materials walks three numbered steps: select a material's
 SDS or label link, which becomes the source URL; open it and save the file; upload that file.
 The step shows the document's name and kind and edits its description and source URL. Edit
 renames the document and never replaces it. A row is pending until its document is on the
@@ -337,7 +337,7 @@ these screens or commands.
 
 The Admin Helm toolbar groups commands by what the administrator is doing, left to right from most
 to least used: **Jobs** (Onboarding, Jobs, Assessment, Planning, Workflows), **Catalog**, sorted
-by label (Asset Types, Assets, Chemicals, Customers, Facets, Questions, Services, Tasks, Users),
+by label (Asset Types, Assets, Customers, Facets, Materials, Questions, Services, Tasks, Users),
 **Documents** (Library, Field Binder), **Field Binder** (Open,
 Synchronize), Theme, Background Tasks, and **Administration** (About, Logout). Documents work on the
 server's documents; Field Binder works on this device's copy. Every top-level item opens a popup,
@@ -704,7 +704,7 @@ Existing panels retain the default header and return behavior.
 Workbench steps, the shared panel sequence, the Wizard, the Manager, the Lister, and drill-down
 are built as CONVENTIONS §17 describes; their behavior is in their module headers.
 
-All seven Admin Managers — Users, Customers, Asset Types, Assets, Chemicals, Services, and
+All seven Admin Managers — Users, Customers, Asset Types, Assets, Materials, Services, and
 Field Binder — use panel-owned chrome in frameless workbench hosts. The style-guide Manager
 specimen uses the same host treatment in management and picker modes. Picker callbacks,
 modal dismissal policy, and dirty-exit behavior retain their existing contracts.
@@ -945,11 +945,11 @@ Per `domain-model.md §2.5`:
 | `CustomersWidget`         | landscape | Customer table, action buttons        |
 | `CrewWidget`              | compact   | Active crew, availability             |
 | `AssetStatusWidget`       | compact   | Asset list, status indicators         |
-| `ChemicalInventoryWidget` | landscape | Chemical table, signal word badges    |
+| `MaterialInventoryWidget` | landscape | Material table, signal word badges    |
 | `ServicesWidget`          | compact   | Service catalog summary               |
 | `JobStatusWidget`         | compact   | Pie chart — job status distribution   |
 | `JobTrendWidget`          | landscape | Line chart — job throughput over time |
-| `ChemicalUsageWidget`     | compact   | Pie chart — usage by type             |
+| `MaterialUsageWidget`     | compact   | Pie chart — usage by kind             |
 | `AssetUtilizationWidget`  | compact   | Bar chart — utilization rate          |
 | `WorkflowLibraryWidget`   | landscape | Workflow + task catalog               |
 | `RecentActivityWidget`    | landscape | Append-only activity feed             |
@@ -961,7 +961,7 @@ Per `domain-model.md §2.5`:
 | `JobsActiveStatCard`        | Open/executing job count       | Upcoming Jobs widget |
 | `JobsUpcomingStatCard`      | Planned jobs this week         | Job Calendar         |
 | `AssetsMaintenanceStatCard` | Assets in maintenance/reserved | Asset Status widget  |
-| `ChemicalAlertStatCard`     | Low stock / expiring chemicals | Chemical Inventory   |
+| `MaterialAlertStatCard`     | Low stock / expiring materials | Material Inventory   |
 | `CrewActiveStatCard`        | Active crew today              | Crew widget          |
 | `RevenueStatCard`           | Rolling period revenue         | Job Trend widget     |
 
@@ -975,11 +975,11 @@ Standard domain pages are Managers: a list, then the selected item's steps. Each
 | `/asset-types` | `AssetTypeManager` | Label, active status                          |
 | `/assets`      | `AssetManager`     | Type association, status                      |
 | `/services`    | `ServiceManager`   | Required asset types, facets                  |
-| `/chemicals`   | `ChemicalManager`  | Signal word severity, restricted use, SDS url |
+| `/materials`   | `MaterialManager`  | Signal word severity, restricted use, SDS url |
 
 ### 11.7 Job Runner Interaction Contract (app-ops)
 
-A job's work effort is assessed, planned, and executed in a prescribed order. Canonical model: `Job: [JobAssessment, JobPlan, JobWork]`. Colloquial UX hub: `job: [assessment, plan, work]`. Services that swarmAg offer require the physical labor of several crew members, and sometimes multiple crews. Expensive and dangerous vehicles, equipment, tools, and chemicals are essential to those services. Prescribing the order of work, specifying specific tasks to perform, and ensuring protocols for safety and efficiency are followed, with consistent, repeatable results is the mandate of the swarmAg Operations Mobile Application.
+A job's work effort is assessed, planned, and executed in a prescribed order. Canonical model: `Job: [JobAssessment, JobPlan, JobWork]`. Colloquial UX hub: `job: [assessment, plan, work]`. Services that swarmAg offer require the physical labor of several crew members, and sometimes multiple crews. Expensive and dangerous vehicles, equipment, tools, and materials are essential to those services. Prescribing the order of work, specifying specific tasks to perform, and ensuring protocols for safety and efficiency are followed, with consistent, repeatable results is the mandate of the swarmAg Operations Mobile Application.
 
 To automate and measure as much of the effort as possible a job is subdivided into service workflows. For example, a customer requires pesticide spray service of 2 pastures. swarmAg assigns 2 pilots and 2 drones to the job. Each pilot is assigned job work with several workflows, 3 of those workflows are preflight, chemical-load, and spray. Each of those has steps unique to it. Preflight will check battery capacity for all batteries, connect drone communications, etc. Each of the tasks has a checklist to advise or collect information. Each item in the checklist is just a question. Order is essential of course. You don't want to spray before preflight. You can't connection communications until the drone has power.
 
