@@ -47,16 +47,16 @@
 
 1. **Workflow tailoring** — Add or remove additional workflows/tasks to match site-specific needs or hazards.
 2. **Data capture prep** — Note required artifacts (maps, photos, checklists) to collect during the assessment.
-3. **Resource needs** — The rep selects the asset types and chemical types the work needs: a seed
-   hopper and a drone.
+3. **Resource needs** — The rep selects the asset types and material kinds the work needs, narrowed
+   by the job's Services: seed, a seed hopper, and a drone.
 
 ### 2.3 Job Planning
 
 1. **Scheduling** — The planner sets the job's scheduled start and duration estimate, and
    confirms the date with the customer.
-2. **Equipment and chemicals** — The planner assigns actual assets of the asset types assessment
-   chose (`DJI_LILLY_B123` and `DJI_FROG_A123` for the seed hopper and the drone), and chemicals
-   from inventory, with amounts and target area.
+2. **Equipment and materials** — The planner assigns actual assets of the asset types assessment
+   chose (`DJI_LILLY_B123` and `DJI_FROG_A123` for the seed hopper and the drone), and materials
+   from inventory of the kinds assessment chose, with amounts and target area.
 3. **Workflow specialization** — The planner opens the job in the Job Builder and tailors its
    workflows further: a crew change, a different rig, a hazard learned since assessment. An
    assessment's specialized workflow is the basis for the plan's.
@@ -68,7 +68,7 @@
 ### 2.4 Job Plan Finalization
 
 1. **Plan review** — The planner reads the plan whole, as one document: schedule, crew and their
-   workflows, assets, chemicals, and the assessment's notes.
+   workflows, assets, materials, and the assessment's notes.
 2. **Readiness** — Every workflow has someone assigned, and no planned asset is in maintenance or
    retired.
 3. **Finalize** — The plan is final and the job moves to `preparing`. Changing it from here means
@@ -79,7 +79,7 @@
 1. **Take the job offline** — At base, with coverage, each crew member's device takes the job's
    working set: the job, the plan, their workflows, and the field binder's documents (labels,
    SDS). Nothing in the field needs a connection.
-2. **Load-out** — The crew loads the planned assets and chemicals, following the preparation
+2. **Load-out** — The crew loads the planned assets and materials, following the preparation
    workflows assigned to them.
 
 ### 2.6 Onsite Job Work Preparation
@@ -104,7 +104,7 @@
 
 ### 2.8 Job Work Execution Variance
 
-1. **Deviation** — Something differs from the plan: an obstacle the assessment missed, a chemical
+1. **Deviation** — Something differs from the plan: an obstacle the assessment missed, a material
    running short, a gate locked. The crew records it as notes on the answers it affects; the plan
    itself does not change in the field.
 2. **Stop and resume** — Wind rises past limits mid-job. The crew stops, records why, and resumes
@@ -117,7 +117,7 @@
 1. **Job report** — The office reads the uploaded log as one document: every workflow, every
    answer, who answered, deviations, photos.
 2. **Application record** — The chemical application record is drawn from the applicator's
-   answers and the plan's chemicals: product and EPA number, amount, area, date, applicator,
+   answers and the plan's materials: product and EPA number, amount, area, date, applicator,
    re-entry interval.
 3. **Customer report** — The customer sees their job's report in the portal.
 4. **Lessons** — A question added for one job proves its worth (the pond buffer on a mesquite
