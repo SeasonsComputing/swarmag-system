@@ -461,13 +461,6 @@ export const Manager = <T extends Instance, Draft>(
             provider={props.provider}
             activate={onSelect}
             error={collectionError()}
-            emptyAction={{
-              icon: 'plus',
-              label: 'New',
-              disabled: savePending() || actionPending(),
-              onClick: onNew,
-              purpose: `to create the first ${props.provider.entityLabel}.`
-            }}
             headingActions={
               <>
                 <For each={props.provider.collectionActions}>

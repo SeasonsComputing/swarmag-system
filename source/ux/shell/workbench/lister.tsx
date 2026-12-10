@@ -18,15 +18,13 @@ ListerProps    Props for a standalone Collection sheet.
 ├ provider     Collection projection and loading provider.
 ├ activate     Performs the consumer's Item activation.
 ├ actions      Optional heading actions before Close.
-├ rowActions   Optional actions for each Item.
-└ emptyAction  Optional action an empty Collection offers in its message.
+└ rowActions   Optional actions for each Item.
 Lister         Standalone Collection sheet.
 */
 
 import type { Instance } from '@core/std'
 import { createSignal } from '@solid-js'
 import { PanelClose } from '@ux/shell/panel/panel-close.tsx'
-import type { PanelEmptyAction } from '@ux/shell/panel/panel-empty.tsx'
 import type { UiComponent } from '@ux/ui'
 import type { CollectionContract } from './collection-contract.ts'
 import { CollectionTable } from './collection-table.tsx'
@@ -38,7 +36,6 @@ export type ListerProps<T extends Instance> = {
   activate: (item: T) => void | Promise<void>
   actions?: UiComponent
   rowActions?: (item: T) => UiComponent
-  emptyAction?: PanelEmptyAction
 }
 
 /** Presents a standalone Collection with consumer-owned Item activation. */
@@ -69,7 +66,6 @@ export const Lister = <T extends Instance>(props: ListerProps<T>): UiComponent =
       activate={item => void activate(item)}
       error={error()}
       renderActions={props.rowActions}
-      emptyAction={props.emptyAction}
       headingActions={
         <>
           {props.actions}

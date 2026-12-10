@@ -1,7 +1,8 @@
 # Collection Empty — Brief
 
-**Active.** Drafted 2026-12-09 from a CA + AI Architect session. Strict scrutiny: it changes
-`ux/shell`.
+**Closed 2026-12-09: built in-session with the closing commit, verified by the CA on screen.**
+Nothing was deferred. Drafted 2026-12-09 from a CA + AI Architect session. Strict scrutiny: it
+changes `ux/shell`.
 
 ## The defect
 

@@ -90,12 +90,6 @@ export const WorkflowLister = (props: WorkflowListerProps): UiComponent => {
                 onClick={() => setCreating(true)}
               />
             }
-            emptyAction={{
-              icon: 'plus',
-              label: 'New',
-              onClick: () => setCreating(true),
-              purpose: 'to create the first Workflow.'
-            }}
             rowActions={workflow => (
               <UiActionButton
                 density='dense'

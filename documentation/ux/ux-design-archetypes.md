@@ -222,7 +222,7 @@ These hold for every Collection archetype, at every depth, in every application.
 - **A destructive row action inside an activation target requires confirmation.** The row activates on click, so a delete control inside it is a mis-click hazard and the confirmation absorbs it. This is not conditional on the Item looking empty.
 - **Frame height is fixed, and the body scrolls within it.** A frame that grows with its contents moves the controls beneath it, and a control that moves between visits forces the user to re-find it.
 - **A Collection of labelled Items is searched, and narrowing is query input.** Search opens from the heading and is cleared when it closes, so no unseen narrowing applies. The term and the chosen facets build the Collection's query; they never filter Items already loaded, which would find only the loaded page once a Collection pages. A closed enum on the Items is a facet in its search, met like any other.
-- **An empty Collection offers its action in its message; a search that matches nothing offers none.** No Items yet is a reason to create one; no match is a reason to change the search.
+- **An empty Collection says it has no Items; a search that matches nothing says so.** The two read differently, so the user knows which one they are looking at.
 
 ## 4. Decomposition Archetypes
 
