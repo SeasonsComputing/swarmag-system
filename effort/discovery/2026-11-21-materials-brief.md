@@ -1,6 +1,6 @@
 # Materials — Discovery Brief
 
-**Discovery, open.** Drafted 2026-11-21 from a CA + AI Architect session: seed spraying does not fit
+Drafted 2026-11-21 from a CA + AI Architect session: seed spraying does not fit
 `Chemical`. Strict scrutiny: it changes domain meaning.
 
 ## The question

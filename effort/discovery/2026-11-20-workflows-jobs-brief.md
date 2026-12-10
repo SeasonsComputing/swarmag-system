@@ -1,6 +1,6 @@
 # Workflows and Jobs — Discovery Brief
 
-**Discovery, open.** Drafted 2026-11-20 from a CA + AI Architect session.
+Drafted 2026-11-20 from a CA + AI Architect session.
 
 ## The question
 
