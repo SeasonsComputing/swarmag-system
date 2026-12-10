@@ -1,24 +1,24 @@
 /*
 ╔══════════════════════════════════════════════════════════════════════════════╗
-║ Chemical labels                                                              ║
-║ Edits Chemical label references through the existing drill-down pattern.     ║
+║ Material labels                                                              ║
+║ Edits Material label references through the existing drill-down pattern.     ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
 
 PURPOSE
 ───────────────────────────────────────────────────────────────────────────────
-Edits Chemical label references through the existing drill-down pattern.
+Edits Material label references through the existing drill-down pattern.
 
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
-ChemicalLabelsProps  Controlled labels collection.
+MaterialLabelsProps  Controlled labels collection.
 ├ labels             Current label references.
-├ onChange           Replace labels in the Chemical draft.
+├ onChange           Replace labels in the Material draft.
 └ drill              Existing Step drill host.
-ChemicalLabels       Label collection and nested editor.
+MaterialLabels       Label collection and nested editor.
 */
 
 import { isUrl, toTrimmed } from '@core/std'
-import type { ChemicalLabel } from '@domain/abstractions/chemical.ts'
+import type { MaterialLabel } from '@domain/abstractions/material.ts'
 import { UrlField } from '@front/app/shell/retrieval/url-field.tsx'
 import { createSignal, onCleanup } from '@solid-js'
 import { CollectionPanel } from '@ux/shell/panel/collection-panel.tsx'
@@ -27,16 +27,16 @@ import { copyDraft, isDraftChanged } from '@ux/shell/workbench/workbench-draft.t
 import { UiField, UiLayout, UiTextArea } from '@ux/ui'
 import type { UiComponent } from '@ux/ui'
 
-/** Controlled label references on one Chemical draft. */
-export type ChemicalLabelsProps = {
-  labels: () => readonly ChemicalLabel[]
-  onChange: (labels: readonly ChemicalLabel[]) => void
+/** Controlled label references on one Material draft. */
+export type MaterialLabelsProps = {
+  labels: () => readonly MaterialLabel[]
+  onChange: (labels: readonly MaterialLabel[]) => void
   drill: DrillContract
 }
 
 /** Render labels using the same pending-item and drill pattern as Sites. */
-export const ChemicalLabels = (props: ChemicalLabelsProps): UiComponent => {
-  const [pending, setPending] = createSignal<ChemicalLabel | null>(null)
+export const MaterialLabels = (props: MaterialLabelsProps): UiComponent => {
+  const [pending, setPending] = createSignal<MaterialLabel | null>(null)
   const labels = () => pending() ? [...props.labels(), pending()!] : props.labels()
   return (
     <CollectionPanel
@@ -73,9 +73,9 @@ export const ChemicalLabels = (props: ChemicalLabelsProps): UiComponent => {
 
 /** Inputs for one nested label draft. */
 type LabelPanelProps = {
-  label: ChemicalLabel
+  label: MaterialLabel
   context: DrillPanelContext
-  onSave: (label: ChemicalLabel) => void
+  onSave: (label: MaterialLabel) => void
 }
 
 const LabelPanel = (props: LabelPanelProps): UiComponent => {
@@ -83,7 +83,7 @@ const LabelPanel = (props: LabelPanelProps): UiComponent => {
   const [url, setUrl] = createSignal(original.url)
   const [description, setDescription] = createSignal(original.description ?? '')
   const [attempted, setAttempted] = createSignal(false)
-  const draft = (): ChemicalLabel => ({
+  const draft = (): MaterialLabel => ({
     url: toTrimmed(url()),
     description: toTrimmed(description()) || undefined
   })

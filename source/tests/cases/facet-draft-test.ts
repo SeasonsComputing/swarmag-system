@@ -12,12 +12,12 @@ import {
   assetTypeDraft,
   createAssetTypeState
 } from '@front/app-admin/catalogs/asset-types/asset-type-state.ts'
-import {
-  chemicalDraft,
-  createChemicalState
-} from '@front/app-admin/catalogs/chemicals/chemical-state.ts'
 import { readFacetDraft } from '@front/app-admin/catalogs/facets/facet-draft.ts'
 import type { FacetForm } from '@front/app-admin/catalogs/facets/facet-draft.ts'
+import {
+  createMaterialState,
+  materialDraft
+} from '@front/app-admin/catalogs/materials/material-state.ts'
 import { createServiceState, serviceDraft } from '@front/app-admin/catalogs/services/service-state.ts'
 import { assert, assertEquals, assertNotStrictEquals } from '@std/assert'
 import { AssetSamples } from '@tests/fixtures/asset-samples.ts'
@@ -61,7 +61,7 @@ Deno.test('AssetType facet edits isolate inputs and projections and participate 
   assertEquals(scopes.AssetTypes.detail.toUpdate(source.id, assetTypeDraft(state)).facets, [])
 })
 
-Deno.test('Service and Chemical scopes persist chosen facets and explicitly clear them', () => {
+Deno.test('Service and Material scopes persist chosen facets and explicitly clear them', () => {
   const paths = FacetSamples.aerialSpray.facets
   const service = createServiceState()
   service.setCategory('ground-machinery-services')
@@ -74,14 +74,14 @@ Deno.test('Service and Chemical scopes persist chosen facets and explicitly clea
   const draft = { ...serviceDraft(service), category: 'ground-machinery-services' as const }
   assertEquals(scopes.Services.detail.toCreate(draft).facets, paths)
   assertEquals(scopes.Services.detail.toUpdate(id(), draft).facets, paths)
-  const chemical = createChemicalState()
-  chemical.setFacets([...paths])
-  const projected = chemicalDraft(chemical)
-  assertNotStrictEquals(projected.facets, chemical.facets())
-  assertEquals(chemical.facets(), paths)
-  assertEquals(scopes.Chemicals.detail.toCreate(chemicalDraft(chemical)).facets, paths)
-  chemical.setFacets([])
-  assertEquals(scopes.Chemicals.detail.toUpdate(id(), chemicalDraft(chemical)).facets, [])
+  const material = createMaterialState()
+  material.setFacets([...paths])
+  const projected = materialDraft(material)
+  assertNotStrictEquals(projected.facets, material.facets())
+  assertEquals(material.facets(), paths)
+  assertEquals(scopes.Materials.detail.toCreate(materialDraft(material)).facets, paths)
+  material.setFacets([])
+  assertEquals(scopes.Materials.detail.toUpdate(id(), materialDraft(material)).facets, [])
 })
 
 Deno.test('Facet save projection proves the namespace and bucket and excludes form-only fields', () => {

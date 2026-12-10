@@ -1,10 +1,10 @@
 /*
 ╔══════════════════════════════════════════════════════════════════════════════╗
-║ Chemical Manager page layout.                                                ║
+║ Material Manager page layout.                                                ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
 */
 
-[data-app='chemicals-page'] {
+[data-app='materials-page'] {
   display: flex;
   flex-direction: column;
   min-height: 100%;

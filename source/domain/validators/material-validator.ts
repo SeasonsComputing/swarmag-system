@@ -1,23 +1,25 @@
 /*
 ╔══════════════════════════════════════════════════════════════════════════════╗
-║ Chemical protocol validators                                                 ║
-║ Boundary validation for chemical protocol payloads.                          ║
+║ Material protocol validators                                                 ║
+║ Boundary validation for material protocol payloads.                          ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
 
 PURPOSE
 ───────────────────────────────────────────────────────────────────────────────
-Validates create and update protocol payloads for chemical abstractions.
+Validates create and update protocol payloads for material abstractions.
 
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
-validateChemicalCreate(input)  Validate ChemicalCreate payloads.
-validateChemicalUpdate(input)  Validate ChemicalUpdate payloads.
-isChemicalLabel(v)             Guard for ChemicalLabel object values.
+validateMaterialCreate(input)  Validate MaterialCreate payloads.
+validateMaterialUpdate(input)  Validate MaterialUpdate payloads.
+isMaterialRegistration(value)  Guard for MaterialRegistration object values.
+isMaterialLabel(v)             Guard for MaterialLabel object values.
 */
 
 import {
   expectBoolean,
   expectCompositionMany,
+  expectCompositionOptional,
   expectConstEnum,
   expectId,
   expectNonEmptyString,
@@ -27,50 +29,55 @@ import {
   isNonEmptyString
 } from '@core/std'
 import type { ExpectResult } from '@core/std'
-import { CHEMICAL_SIGNAL_WORDS, CHEMICAL_USAGES } from '@domain/abstractions/chemical.ts'
-import type { ChemicalLabel } from '@domain/abstractions/chemical.ts'
-import type { ChemicalCreate, ChemicalUpdate } from '@domain/protocols/chemical-protocol.ts'
+import { MATERIAL_FORMS, MATERIAL_SIGNAL_WORDS } from '@domain/abstractions/material.ts'
+import type { MaterialLabel, MaterialRegistration } from '@domain/abstractions/material.ts'
+import type { MaterialCreate, MaterialUpdate } from '@domain/protocols/material-protocol.ts'
 import { isNote } from '@domain/validators/common-validator.ts'
 
-/** Validate ChemicalCreate payloads. */
-export const validateChemicalCreate = (input: ChemicalCreate): ExpectResult =>
+/** Validate MaterialCreate payloads. */
+export const validateMaterialCreate = (input: MaterialCreate): ExpectResult =>
   expectValid(
-    expectCompositionMany(input.labels, 'labels', isChemicalLabel),
+    expectCompositionOptional(input.registration, 'registration', isMaterialRegistration),
+    expectCompositionMany(input.labels, 'labels', isMaterialLabel),
     expectCompositionMany(input.notes, 'notes', isNote),
     expectNonEmptyString(input.name, 'name'),
-    expectNonEmptyString(input.epaNumber, 'epaNumber', true),
-    expectConstEnum(input.usage, 'usage', CHEMICAL_USAGES),
-    expectConstEnum(input.signalWord, 'signalWord', CHEMICAL_SIGNAL_WORDS),
-    expectBoolean(input.restrictedUse, 'restrictedUse'),
-    expectPositiveNumber(input.reEntryIntervalHours, 'reEntryIntervalHours', true),
+    expectConstEnum(input.form, 'form', MATERIAL_FORMS),
     expectNonEmptyString(input.storageLocation, 'storageLocation', true),
     expectNonEmptyString(input.sdsUrl, 'sdsUrl', true),
     expectCompositionMany(input.facets, 'facets', isNonEmptyString)
   )
 
-/** Validate ChemicalUpdate payloads. */
-export const validateChemicalUpdate = (input: ChemicalUpdate): ExpectResult =>
+/** Validate MaterialUpdate payloads. */
+export const validateMaterialUpdate = (input: MaterialUpdate): ExpectResult =>
   expectValid(
     expectId(input.id, 'id'),
-    expectCompositionMany(input.labels, 'labels', isChemicalLabel, true),
+    expectCompositionOptional(input.registration, 'registration', isMaterialRegistration, true),
+    expectCompositionMany(input.labels, 'labels', isMaterialLabel, true),
     expectCompositionMany(input.notes, 'notes', isNote, true),
     expectNonEmptyString(input.name, 'name', true),
-    expectNonEmptyString(input.epaNumber, 'epaNumber', true),
-    expectConstEnum(input.usage, 'usage', CHEMICAL_USAGES, true),
-    expectConstEnum(input.signalWord, 'signalWord', CHEMICAL_SIGNAL_WORDS, true),
-    expectBoolean(input.restrictedUse, 'restrictedUse', true),
-    expectPositiveNumber(input.reEntryIntervalHours, 'reEntryIntervalHours', true),
+    expectConstEnum(input.form, 'form', MATERIAL_FORMS, true),
     expectNonEmptyString(input.storageLocation, 'storageLocation', true),
     expectNonEmptyString(input.sdsUrl, 'sdsUrl', true),
     expectCompositionMany(input.facets, 'facets', isNonEmptyString, true)
   )
 
-/** Guard for ChemicalLabel values. */
-export const isChemicalLabel = (v: unknown): v is ChemicalLabel => {
+/** Guard for MaterialLabel values. */
+export const isMaterialLabel = (v: unknown): v is MaterialLabel => {
   if (!isDictionary(v)) return false
   const label = v
   return expectValid(
     expectNonEmptyString(label.url, 'url'),
     expectNonEmptyString(label.description, 'description', true)
+  ) === null
+}
+
+/** Guard for product registration values. */
+export const isMaterialRegistration = (value: unknown): value is MaterialRegistration => {
+  if (!isDictionary(value)) return false
+  return expectValid(
+    expectNonEmptyString(value.epaNumber, 'epaNumber'),
+    expectConstEnum(value.signalWord, 'signalWord', MATERIAL_SIGNAL_WORDS),
+    expectBoolean(value.restrictedUse, 'restrictedUse'),
+    expectPositiveNumber(value.reEntryIntervalHours, 'reEntryIntervalHours', true)
   ) === null
 }

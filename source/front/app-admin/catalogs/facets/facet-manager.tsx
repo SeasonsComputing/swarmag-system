@@ -350,7 +350,7 @@ const CatalogOverview = (): UiComponent => {
   return (
     <UiLayout data-app='facet-overview'>
       <p>
-        Facets classify services, workflows, asset types, and chemicals, so a list narrows while you
+        Facets classify services, workflows, asset types, and materials, so a list narrows while you
         choose.
       </p>
       <UiTable>

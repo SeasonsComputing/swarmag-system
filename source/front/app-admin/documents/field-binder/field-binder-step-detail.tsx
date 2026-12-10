@@ -1,15 +1,15 @@
 /*
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║ Field Binder detail Step                                                     ║
-║ Adds one document by Upload, Library, or Chemicals; edits name, description. ║
+║ Adds one document by Upload, Library, or Materials; edits name, description. ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
 
 PURPOSE
 ───────────────────────────────────────────────────────────────────────────────
 Renders the stock Manager's single Detail Step. On Add, the Source toggle
 chooses how the document arrives, and choosing it starts its upload task; the
-name is the chosen document's, read-only. Chemicals walks three numbered steps:
-select a chemical document, open its link and save the file, upload the file;
+name is the chosen document's, read-only. Materials walks three numbered steps:
+select a material document, open its link and save the file, upload the file;
 each later step reads as a direction until the first is done. On Edit, how the document arrived is
 a read-only line, the source URL stays editable while the document is pending,
 and a delivered document's name is editable, which renames it. There is no
@@ -38,8 +38,8 @@ import { useFormKeyboard } from '@ux/shell/workbench/use-form-keyboard.ts'
 import { useFormValidation } from '@ux/shell/workbench/use-form-validation.ts'
 import { UiField, UiFieldset, UiInput, UiLayout, UiTextArea, UiToggleGroup, UiToggleItem } from '@ux/ui'
 import type { UiComponent } from '@ux/ui'
-import { FieldBinderChemicalDialog } from './field-binder-chemical-dialog.tsx'
 import { FieldBinderLibraryDialog } from './field-binder-library-dialog.tsx'
+import { FieldBinderMaterialDialog } from './field-binder-material-dialog.tsx'
 import type { FieldBinderState } from './field-binder-state.ts'
 
 /** Retained draft and workbench-owned validation/feedback services. */
@@ -52,11 +52,11 @@ export type FieldBinderStepDetailProps = {
 export const FieldBinderStepDetail = (props: FieldBinderStepDetailProps): UiComponent => {
   let form: HTMLFormElement | undefined
   const state = props.state
-  const chemicals = (): boolean => state.adding && state.source() === 'url'
+  const materials = (): boolean => state.adding && state.source() === 'url'
   const urlEditable = (): boolean =>
     state.source() === 'url' && !state.delivered && (!state.adding || state.link() !== '')
   const validation = useFormValidation(() => form, {
-    link: () => chemicals() ? expectNonEmptyString(state.link(), 'Chemical document') : null,
+    link: () => materials() ? expectNonEmptyString(state.link(), 'Material document') : null,
     document: () => state.adding ? expectNonEmptyString(state.name(), 'Document') : null,
     sourceUrl: () =>
       urlEditable() ? expectUrl(state.url().trim(), 'Source URL', ['http', 'https']) : null,
@@ -138,11 +138,11 @@ export const FieldBinderStepDetail = (props: FieldBinderStepDetailProps): UiComp
               >
                 <UiToggleItem value='upload'>Upload</UiToggleItem>
                 <UiToggleItem value='library'>Library</UiToggleItem>
-                <UiToggleItem value='url'>Chemicals</UiToggleItem>
+                <UiToggleItem value='url'>Materials</UiToggleItem>
               </UiToggleGroup>
             </Show>
             <Show when={!state.adding && urlEditable()}>{sourceUrl()}</Show>
-            <Show when={state.adding && !chemicals()}>
+            <Show when={state.adding && !materials()}>
               <Show
                 when={state.source() === 'library'}
                 fallback={
@@ -163,11 +163,11 @@ export const FieldBinderStepDetail = (props: FieldBinderStepDetailProps): UiComp
                 </UiLayout>
               </Show>
             </Show>
-            <Show when={chemicals()}>
+            <Show when={materials()}>
               <UiLayout>
                 <UiLayout gap='tight'>
-                  <h5>Select a chemical document</h5>
-                  <FieldBinderChemicalDialog
+                  <h5>Select a material document</h5>
+                  <FieldBinderMaterialDialog
                     disabled={props.context.busy()}
                     name='link'
                     error={validation.isInvalid('link')}
@@ -181,7 +181,7 @@ export const FieldBinderStepDetail = (props: FieldBinderStepDetailProps): UiComp
                   <h5>Then open the document and save to your device</h5>
                   <Show
                     when={state.link()}
-                    fallback={<p data-app='field-binder-guidance'>{CHEMICAL_FIRST}</p>}
+                    fallback={<p data-app='field-binder-guidance'>{MATERIAL_FIRST}</p>}
                   >
                     <UiLayout gap='tight'>
                       <p data-app='field-binder-guidance'>{state.link()}</p>
@@ -193,7 +193,7 @@ export const FieldBinderStepDetail = (props: FieldBinderStepDetailProps): UiComp
                   <h5>Finally upload that document to remote storage.</h5>
                   <Show
                     when={state.link()}
-                    fallback={<p data-app='field-binder-guidance'>{CHEMICAL_FIRST}</p>}
+                    fallback={<p data-app='field-binder-guidance'>{MATERIAL_FIRST}</p>}
                   >
                     {chooseFile()}
                   </Show>
@@ -240,5 +240,5 @@ export const FieldBinderStepDetail = (props: FieldBinderStepDetailProps): UiComp
   )
 }
 
-/** A Chemicals step's direction until a chemical document is selected. */
-const CHEMICAL_FIRST = 'Select chemical document first.'
+/** A Materials step's direction until a material document is selected. */
+const MATERIAL_FIRST = 'Select material document first.'

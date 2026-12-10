@@ -170,7 +170,7 @@ Deno.test('a chosen file is a staged row at once; Save gives it the placed addre
   assertEquals(target.entry, pending.entry)
   assertEquals(Attachments.Customers.address(owner, placed), placed)
   assertEquals(Attachments.Customers.address(undefined, [noteOf(row)])[0].attachments, [])
-  const library = Attachments.Chemicals.address(undefined, [noteOf(row)])[0].attachments[0]
+  const library = Attachments.Materials.address(undefined, [noteOf(row)])[0].attachments[0]
   assertEquals(DocumentIdentities.from(library.documentAddress).entry, pending.entry)
   Attachments.reset([pending.entry])
   Attachments.Customers.address(owner, [noteOf(row)])
@@ -353,5 +353,5 @@ Deno.test('template topics place into distinct fixed Library buckets without ext
     await Attachments.abandon([staged.entry], true)
   }
   assertEquals(buckets.size, 3)
-  assertEquals(LIBRARY_TOPICS, ['Chemicals', 'Assets', 'Services'])
+  assertEquals(LIBRARY_TOPICS, ['Materials', 'Assets', 'Services'])
 })

@@ -1,6 +1,6 @@
 /*
 ╔══════════════════════════════════════════════════════════════════════════════╗
-║ Chemical detail Step                                                         ║
+║ Material detail Step                                                         ║
 ║ Edits owned fields with host-integrated validation and draft lifetime.       ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
 
@@ -10,21 +10,21 @@ Edits owned fields with host-integrated validation and draft lifetime.
 
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
-ChemicalStepDetailProps  Detail Step inputs.
+MaterialStepDetailProps  Detail Step inputs.
 ├ attach  Stage files within the host editor lifetime.
 ├ state  The retained form draft.
 └ context  Host validation and drill context.
-ChemicalStepDetail  Render the single detail Step.
+MaterialStepDetail  Render the single detail Step.
 */
 
 import { expectNonEmptyString, expectUrl } from '@core/std'
-import { CHEMICAL_SIGNAL_WORDS, CHEMICAL_USAGES } from '@domain/abstractions/chemical.ts'
-import type { ChemicalSignalWord, ChemicalUsage } from '@domain/abstractions/chemical.ts'
 import type { Attachment } from '@domain/abstractions/common.ts'
+import { MATERIAL_FORMS, MATERIAL_SIGNAL_WORDS } from '@domain/abstractions/material.ts'
+import type { MaterialForm, MaterialSignalWord } from '@domain/abstractions/material.ts'
 import { NotesEditor } from '@front/app/shell/notes/notes-editor.tsx'
 import { FacetsEditor } from '@front/app/shell/retrieval/facets-editor.tsx'
 import { UrlField } from '@front/app/shell/retrieval/url-field.tsx'
-import { onCleanup } from '@solid-js'
+import { onCleanup, Show } from '@solid-js'
 import { DrillDown } from '@ux/shell/panel/drill-down.tsx'
 import { PanelSections } from '@ux/shell/panel/panel-sections.tsx'
 import type { PanelStepContext } from '@ux/shell/panel/panel-sequence-contract.ts'
@@ -41,19 +41,19 @@ import {
   UiToggleItem
 } from '@ux/ui'
 import type { UiComponent } from '@ux/ui'
-import { ChemicalLabels } from './chemical-labels.tsx'
-import type { ChemicalState } from './chemical-state.ts'
-import { reEntryIntervalError } from './chemical-state.ts'
+import { MaterialLabels } from './material-labels.tsx'
+import type { MaterialState } from './material-state.ts'
+import { reEntryIntervalError } from './material-state.ts'
 
-/** Inputs for one Chemical detail Step. */
-export type ChemicalStepDetailProps = {
-  state: ChemicalState
+/** Inputs for one Material detail Step. */
+export type MaterialStepDetailProps = {
+  state: MaterialState
   attach: (file: File) => Promise<Attachment>
   context: PanelStepContext
 }
 
 /** Render owned fields and register mounted validation with the host. */
-export const ChemicalStepDetail = (props: ChemicalStepDetailProps): UiComponent => {
+export const MaterialStepDetail = (props: MaterialStepDetailProps): UiComponent => {
   const { state } = props
   let formRef: HTMLFormElement | undefined
   const validation = useFormValidation(() => formRef, {
@@ -63,7 +63,9 @@ export const ChemicalStepDetail = (props: ChemicalStepDetailProps): UiComponent 
         ? null
         : 'Enter valid label URLs.',
     name: () => expectNonEmptyString(state.name(), 'Name'),
-    reEntryIntervalHours: () => reEntryIntervalError(state.reEntryIntervalHours())
+    epaNumber: () => state.registered() ? expectNonEmptyString(state.epaNumber(), 'EPA number') : null,
+    reEntryIntervalHours: () =>
+      state.registered() ? reEntryIntervalError(state.reEntryIntervalHours()) : null
   })
   onCleanup(props.context.registerValidation(() => {
     const nativeValid = formRef?.reportValidity() ?? true
@@ -73,12 +75,12 @@ export const ChemicalStepDetail = (props: ChemicalStepDetailProps): UiComponent 
   useFormKeyboard(() => formRef, field => validation.blurField(field))
   return (
     <DrillDown
-      rootTitle='Chemical details'
+      rootTitle='Material details'
       context={props.context}
       root={drill => (
         <form ref={formRef} onSubmit={event => event.preventDefault()}>
           <PanelSections>
-            <UiFieldset legend='Chemical information'>
+            <UiFieldset legend='Material information'>
               <UiLayout>
                 <UiField for='name' label='Name' required>
                   <UiInput
@@ -93,62 +95,81 @@ export const ChemicalStepDetail = (props: ChemicalStepDetailProps): UiComponent 
                     required
                   />
                 </UiField>
-                <UiField for='epaNumber' label='EPA number'>
-                  <UiInput
-                    name='epaNumber'
-                    value={state.epaNumber()}
-                    onInput={event => {
-                      state.setEpaNumber(event.currentTarget.value)
-                      validation.inputField('epaNumber')
-                    }}
-                    onBlur={() => validation.blurField('epaNumber')}
-                    error={validation.isInvalid('epaNumber')}
-                  />
-                </UiField>
-                <UiField for='usage' label='Usage' required>
+                <UiField for='form' label='Form' required>
                   <UiSingleSelect
-                    name='usage'
-                    value={state.usage()}
-                    options={CHEMICAL_USAGES.map(value => ({ value, label: UiText.label(value) }))}
-                    onChange={value => state.setUsage(value as ChemicalUsage)}
-                  />
-                </UiField>
-                <UiField for='signalWord' label='Signal word' required>
-                  <UiSingleSelect
-                    name='signalWord'
-                    value={state.signalWord()}
-                    options={CHEMICAL_SIGNAL_WORDS.map(value => ({ value, label: UiText.label(value) }))}
-                    onChange={value => state.setSignalWord(value as ChemicalSignalWord)}
+                    name='form'
+                    value={state.form()}
+                    options={MATERIAL_FORMS.map(value => ({ value, label: UiText.label(value) }))}
+                    onChange={value => state.setForm(value as MaterialForm)}
                   />
                 </UiField>
               </UiLayout>
             </UiFieldset>
-            <UiFieldset legend='Handling and reference'>
+            <UiFieldset legend='Pesticide registration'>
               <UiLayout>
-                <UiField variant='caption' label='Restricted use'>
+                <UiField variant='caption' label='Registered product'>
                   <UiToggleGroup
-                    value={state.restrictedUse() ? 'yes' : 'no'}
-                    onChange={value => state.setRestrictedUse(value === 'yes')}
+                    value={state.registered() ? 'yes' : 'no'}
+                    onChange={value => state.setRegistered(value === 'yes')}
                   >
                     <UiToggleItem value='yes'>Yes</UiToggleItem>
                     <UiToggleItem value='no'>No</UiToggleItem>
                   </UiToggleGroup>
                 </UiField>
-                <UiField for='reEntryIntervalHours' label='Re-entry interval (hours)'>
-                  <UiInput
-                    name='reEntryIntervalHours'
-                    type='number'
-                    min='1'
-                    step='1'
-                    value={UiText.from(state.reEntryIntervalHours())}
-                    onChange={event => {
-                      state.setReEntryIntervalHours(UiText.number(event.currentTarget.value))
-                      validation.changeField('reEntryIntervalHours')
-                    }}
-                    onBlur={() => validation.blurField('reEntryIntervalHours')}
-                    error={validation.isInvalid('reEntryIntervalHours')}
-                  />
-                </UiField>
+                <Show when={state.registered()}>
+                  <UiField for='epaNumber' label='EPA number' required>
+                    <UiInput
+                      name='epaNumber'
+                      value={state.epaNumber()}
+                      onInput={event => {
+                        state.setEpaNumber(event.currentTarget.value)
+                        validation.inputField('epaNumber')
+                      }}
+                      onBlur={() => validation.blurField('epaNumber')}
+                      error={validation.isInvalid('epaNumber')}
+                      required
+                    />
+                  </UiField>
+                  <UiField for='signalWord' label='Signal word' required>
+                    <UiSingleSelect
+                      name='signalWord'
+                      value={state.signalWord()}
+                      options={MATERIAL_SIGNAL_WORDS.map(value => ({
+                        value,
+                        label: UiText.label(value)
+                      }))}
+                      onChange={value => state.setSignalWord(value as MaterialSignalWord)}
+                    />
+                  </UiField>
+                  <UiField variant='caption' label='Restricted use'>
+                    <UiToggleGroup
+                      value={state.restrictedUse() ? 'yes' : 'no'}
+                      onChange={value => state.setRestrictedUse(value === 'yes')}
+                    >
+                      <UiToggleItem value='yes'>Yes</UiToggleItem>
+                      <UiToggleItem value='no'>No</UiToggleItem>
+                    </UiToggleGroup>
+                  </UiField>
+                  <UiField for='reEntryIntervalHours' label='Re-entry interval (hours)'>
+                    <UiInput
+                      name='reEntryIntervalHours'
+                      type='number'
+                      min='1'
+                      step='1'
+                      value={UiText.from(state.reEntryIntervalHours())}
+                      onChange={event => {
+                        state.setReEntryIntervalHours(UiText.number(event.currentTarget.value))
+                        validation.changeField('reEntryIntervalHours')
+                      }}
+                      onBlur={() => validation.blurField('reEntryIntervalHours')}
+                      error={validation.isInvalid('reEntryIntervalHours')}
+                    />
+                  </UiField>
+                </Show>
+              </UiLayout>
+            </UiFieldset>
+            <UiFieldset legend='Storage and reference'>
+              <UiLayout>
                 <UiField for='storageLocation' label='Storage location'>
                   <UiInput
                     name='storageLocation'
@@ -175,7 +196,7 @@ export const ChemicalStepDetail = (props: ChemicalStepDetailProps): UiComponent 
                 />
               </UiLayout>
             </UiFieldset>
-            <ChemicalLabels labels={state.labels} onChange={state.setLabels} drill={drill} />
+            <MaterialLabels labels={state.labels} onChange={state.setLabels} drill={drill} />
             <FacetsEditor facets={state.facets} onChange={state.setFacets} drill={drill} />
             <NotesEditor
               attach={props.attach}

@@ -32,7 +32,7 @@ Attachments      Attachment recognition, placement, and references.
 ├ Customers      Place customer and site notes.
 ├ Users          Place user notes.
 ├ Jobs           Place job notes.
-├ Chemicals      Place library chemical notes.
+├ Materials      Place library material notes.
 ├ Assets         Place library asset notes.
 ├ Services       Place library service notes.
 ├ Workflows      Place template Workflow notes.
@@ -53,7 +53,7 @@ import { AttachmentFormats } from './attachment-formats.ts'
 import { readChunks, UploadTask } from './upload-task.ts'
 
 /** The Library namespace's topics. */
-export const LIBRARY_TOPICS = ['Chemicals', 'Assets', 'Services'] as const
+export const LIBRARY_TOPICS = ['Materials', 'Assets', 'Services'] as const
 export type LibraryTopic = (typeof LIBRARY_TOPICS)[number]
 
 // ────────────────────────────────────────────────────────────────────────────
@@ -81,7 +81,7 @@ const Jobs: RegistryDeclaration = immutable({
 const Library: RegistryDeclaration<LibraryTopic | 'Workflows' | 'Tasks' | 'Questions'> = immutable({
   id: toId('019a6000-0000-7000-8000-000000000006'),
   name: 'Library',
-  Chemicals: immutable({ id: toId('019a6000-0000-7000-8000-000000000007'), name: 'Chemicals' }),
+  Materials: immutable({ id: toId('019a6000-0000-7000-8000-000000000007'), name: 'Materials' }),
   Assets: immutable({ id: toId('019a6000-0000-7000-8000-000000000008'), name: 'Assets' }),
   Services: immutable({ id: toId('019a6000-0000-7000-8000-000000000009'), name: 'Services' }),
   Workflows: immutable({ id: toId('019a6000-0000-7000-8000-00000000000a'), name: 'Workflows' }),
@@ -104,7 +104,7 @@ export class Attachments {
   readonly Customers: AttachmentTopic
   readonly Users: AttachmentTopic
   readonly Jobs: AttachmentTopic
-  readonly Chemicals: AttachmentTopic
+  readonly Materials: AttachmentTopic
   readonly Assets: AttachmentTopic
   readonly Services: AttachmentTopic
   readonly Workflows: AttachmentTopic
@@ -121,7 +121,7 @@ export class Attachments {
     this.Customers = topic({ namespace: Customers })
     this.Users = topic({ namespace: Users })
     this.Jobs = topic({ namespace: Jobs })
-    this.Chemicals = topic({ namespace: Library, bucket: Library.Chemicals })
+    this.Materials = topic({ namespace: Library, bucket: Library.Materials })
     this.Assets = topic({ namespace: Library, bucket: Library.Assets })
     this.Services = topic({ namespace: Library, bucket: Library.Services })
     this.Workflows = topic({ namespace: Library, bucket: Library.Workflows })

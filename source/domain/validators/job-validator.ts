@@ -10,22 +10,24 @@ Validates create and update protocol payloads for job abstractions.
 
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
-validateJobCreate(input)                Validate JobCreate payloads.
-validateJobUpdate(input)                Validate JobUpdate payloads.
-validateJobAssessmentCreate(input)      Validate JobAssessmentCreate payloads.
-validateJobAssessmentUpdate(input)      Validate JobAssessmentUpdate payloads.
-validateJobWorkflowCreate(input)        Validate JobWorkflowCreate payloads.
-validateJobWorkflowUpdate(input)        Validate JobWorkflowUpdate payloads.
-validateJobPlanCreate(input)            Validate JobPlanCreate payloads.
-validateJobPlanUpdate(input)            Validate JobPlanUpdate payloads.
-validateJobPlanAssignmentCreate(input)  Validate JobPlanAssignmentCreate payloads.
-validateJobPlanAssignmentUpdate(input)  Validate JobPlanAssignmentUpdate payloads.
-validateJobPlanChemicalCreate(input)    Validate JobPlanChemicalCreate payloads.
-validateJobPlanChemicalUpdate(input)    Validate JobPlanChemicalUpdate payloads.
-validateJobPlanAssetCreate(input)       Validate JobPlanAssetCreate payloads.
-validateJobWorkCreate(input)            Validate JobWorkCreate payloads.
-validateJobWorkUpdate(input)            Validate JobWorkUpdate payloads.
-validateJobWorkLogEntryCreate(input)    Validate JobWorkLogEntryCreate payloads.
+validateJobCreate(input)                    Validate JobCreate payloads.
+validateJobUpdate(input)                    Validate JobUpdate payloads.
+validateJobAssessmentCreate(input)          Validate JobAssessmentCreate payloads.
+validateJobAssessmentUpdate(input)          Validate JobAssessmentUpdate payloads.
+validateJobAssessmentMaterialCreate(input)  Validate JobAssessmentMaterialCreate payloads.
+validateJobAssessmentMaterialUpdate(input)  Validate JobAssessmentMaterialUpdate payloads.
+validateJobWorkflowCreate(input)            Validate JobWorkflowCreate payloads.
+validateJobWorkflowUpdate(input)            Validate JobWorkflowUpdate payloads.
+validateJobPlanCreate(input)                Validate JobPlanCreate payloads.
+validateJobPlanUpdate(input)                Validate JobPlanUpdate payloads.
+validateJobPlanAssignmentCreate(input)      Validate JobPlanAssignmentCreate payloads.
+validateJobPlanAssignmentUpdate(input)      Validate JobPlanAssignmentUpdate payloads.
+validateJobPlanMaterialCreate(input)        Validate JobPlanMaterialCreate payloads.
+validateJobPlanMaterialUpdate(input)        Validate JobPlanMaterialUpdate payloads.
+validateJobPlanAssetCreate(input)           Validate JobPlanAssetCreate payloads.
+validateJobWorkCreate(input)                Validate JobWorkCreate payloads.
+validateJobWorkUpdate(input)                Validate JobWorkUpdate payloads.
+validateJobWorkLogEntryCreate(input)        Validate JobWorkLogEntryCreate payloads.
 */
 
 import {
@@ -34,6 +36,7 @@ import {
   expectCompositionPositive,
   expectConstEnum,
   expectId,
+  expectNonEmptyString,
   expectPositiveNumber,
   expectValid,
   expectWhen,
@@ -42,20 +45,22 @@ import {
 import type { ExpectResult } from '@core/std'
 import {
   JOB_PLAN_ASSIGNMENT_ROLES,
-  JOB_PLAN_CHEMICAL_UNITS,
+  JOB_PLAN_MATERIAL_UNITS,
   JOB_PLAN_TARGET_AREA_UNITS,
   JOB_STATUSES
 } from '@domain/abstractions/job.ts'
 import type {
   JobAssessmentCreate,
+  JobAssessmentMaterialCreate,
+  JobAssessmentMaterialUpdate,
   JobAssessmentUpdate,
   JobCreate,
   JobPlanAssetCreate,
   JobPlanAssignmentCreate,
   JobPlanAssignmentUpdate,
-  JobPlanChemicalCreate,
-  JobPlanChemicalUpdate,
   JobPlanCreate,
+  JobPlanMaterialCreate,
+  JobPlanMaterialUpdate,
   JobPlanUpdate,
   JobUpdate,
   JobWorkCreate,
@@ -107,6 +112,23 @@ export const validateJobAssessmentUpdate = (input: JobAssessmentUpdate): ExpectR
     expectCompositionPositive(input.locations, 'locations', isLocation, true),
     expectCompositionMany(input.risks, 'risks', isNote, true),
     expectCompositionMany(input.notes, 'notes', isNote, true)
+  )
+
+/** Validate JobAssessmentMaterialCreate payloads. */
+export const validateJobAssessmentMaterialCreate = (input: JobAssessmentMaterialCreate): ExpectResult =>
+  expectValid(
+    expectId(input.assessmentId, 'assessmentId'),
+    expectId(input.materialId, 'materialId', true),
+    expectNonEmptyString(input.kind, 'kind')
+  )
+
+/** Validate JobAssessmentMaterialUpdate payloads. */
+export const validateJobAssessmentMaterialUpdate = (input: JobAssessmentMaterialUpdate): ExpectResult =>
+  expectValid(
+    expectId(input.id, 'id'),
+    expectId(input.assessmentId, 'assessmentId', true),
+    expectId(input.materialId, 'materialId', true),
+    expectNonEmptyString(input.kind, 'kind', true)
   )
 
 /** Validate JobWorkflowCreate payloads. */
@@ -170,25 +192,25 @@ export const validateJobPlanAssignmentUpdate = (
     expectConstEnum(input.role, 'role', JOB_PLAN_ASSIGNMENT_ROLES, true)
   )
 
-/** Validate JobPlanChemicalCreate payloads. */
-export const validateJobPlanChemicalCreate = (input: JobPlanChemicalCreate): ExpectResult =>
+/** Validate JobPlanMaterialCreate payloads. */
+export const validateJobPlanMaterialCreate = (input: JobPlanMaterialCreate): ExpectResult =>
   expectValid(
     expectId(input.planId, 'planId'),
-    expectId(input.chemicalId, 'chemicalId'),
+    expectId(input.materialId, 'materialId'),
     expectPositiveNumber(input.amount, 'amount'),
-    expectConstEnum(input.unit, 'unit', JOB_PLAN_CHEMICAL_UNITS),
+    expectConstEnum(input.unit, 'unit', JOB_PLAN_MATERIAL_UNITS),
     expectPositiveNumber(input.targetArea, 'targetArea', true),
     expectConstEnum(input.targetAreaUnit, 'targetAreaUnit', JOB_PLAN_TARGET_AREA_UNITS)
   )
 
-/** Validate JobPlanChemicalUpdate payloads. */
-export const validateJobPlanChemicalUpdate = (input: JobPlanChemicalUpdate): ExpectResult =>
+/** Validate JobPlanMaterialUpdate payloads. */
+export const validateJobPlanMaterialUpdate = (input: JobPlanMaterialUpdate): ExpectResult =>
   expectValid(
     expectId(input.id, 'id'),
     expectId(input.planId, 'planId', true),
-    expectId(input.chemicalId, 'chemicalId', true),
+    expectId(input.materialId, 'materialId', true),
     expectPositiveNumber(input.amount, 'amount', true),
-    expectConstEnum(input.unit, 'unit', JOB_PLAN_CHEMICAL_UNITS, true),
+    expectConstEnum(input.unit, 'unit', JOB_PLAN_MATERIAL_UNITS, true),
     expectPositiveNumber(input.targetArea, 'targetArea', true),
     expectConstEnum(input.targetAreaUnit, 'targetAreaUnit', JOB_PLAN_TARGET_AREA_UNITS, true)
   )

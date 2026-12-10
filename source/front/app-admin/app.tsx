@@ -15,9 +15,9 @@ import { bootstrap } from '@ux/shell/runtime/bootstrap.tsx'
 import { api } from '@front/api/api.ts'
 import { AssetTypeManager } from '@front/app-admin/catalogs/asset-types/asset-type-manager.tsx'
 import { AssetManager } from '@front/app-admin/catalogs/assets/asset-manager.tsx'
-import { ChemicalManager } from '@front/app-admin/catalogs/chemicals/chemical-manager.tsx'
 import { CustomerManager } from '@front/app-admin/catalogs/customers/customer-manager.tsx'
 import { FacetManager } from '@front/app-admin/catalogs/facets/facet-manager.tsx'
+import { MaterialManager } from '@front/app-admin/catalogs/materials/material-manager.tsx'
 import { ServiceManager } from '@front/app-admin/catalogs/services/service-manager.tsx'
 import { FieldBinderManager } from '@front/app-admin/documents/field-binder/field-binder-manager.tsx'
 import { LibraryDialog } from '@front/app-admin/documents/library/library-dialog.tsx'
@@ -82,8 +82,8 @@ void bootstrap(
             label: 'Asset Manager',
             surface: 'frameless'
           }),
-          Routes.workbench('/chemicals', ChemicalManager, {
-            label: 'Chemical Manager',
+          Routes.workbench('/materials', MaterialManager, {
+            label: 'Material Manager',
             surface: 'frameless'
           }),
           Routes.workbench('/services', ServiceManager, {

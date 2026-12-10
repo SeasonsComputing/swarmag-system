@@ -1,22 +1,22 @@
 /*
 ╔══════════════════════════════════════════════════════════════════════════════╗
-║ Chemical protocol types                                                      ║
-║ Boundary payload contracts for chemical topic abstractions.                  ║
+║ Material protocol types                                                      ║
+║ Boundary payload contracts for material topic abstractions.                  ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
 
 PURPOSE
 ───────────────────────────────────────────────────────────────────────────────
-Defines create and update protocol payload shapes for chemical abstractions.
+Defines create and update protocol payload shapes for material abstractions.
 
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
-ChemicalCreate  Create payload for Chemical.
-ChemicalUpdate  Update payload for Chemical.
+MaterialCreate  Create payload for Material.
+MaterialUpdate  Update payload for Material.
 */
 
 import type { CreateFromInstantiable, UpdateFromInstantiable } from '@core/std'
-import type { Chemical } from '@domain/abstractions/chemical.ts'
+import type { Material } from '@domain/abstractions/material.ts'
 
-/* Chemical protocol */
-export type ChemicalCreate = CreateFromInstantiable<Chemical>
-export type ChemicalUpdate = UpdateFromInstantiable<Chemical>
+/* Material protocol */
+export type MaterialCreate = CreateFromInstantiable<Material>
+export type MaterialUpdate = UpdateFromInstantiable<Material>

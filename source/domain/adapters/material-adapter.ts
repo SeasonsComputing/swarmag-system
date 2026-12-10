@@ -1,40 +1,46 @@
 /*
 ╔══════════════════════════════════════════════════════════════════════════════╗
-║ Chemical domain adapters                                                     ║
-║ Dictionary serialization for chemical topic abstractions.                    ║
+║ Material domain adapters                                                     ║
+║ Dictionary serialization for material topic abstractions.                    ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
 
 PURPOSE
 ───────────────────────────────────────────────────────────────────────────────
-Maps storage dictionaries to chemical abstractions and back.
+Maps storage dictionaries to material abstractions and back.
 
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
-ChemicalLabelAdapter  Deserialize/Serialize ChemicalLabel.
-ChemicalAdapter       Deserialize/Serialize Chemical.
+MaterialLabelAdapter         Deserialize/Serialize MaterialLabel.
+MaterialRegistrationAdapter  Deserialize/Serialize MaterialRegistration.
+MaterialAdapter              Deserialize/Serialize Material.
 */
 
 import { InstantiableAdapt, makeAdapter } from '@core/stdx'
-import type { Chemical, ChemicalLabel } from '@domain/abstractions/chemical.ts'
+import type { Material, MaterialLabel, MaterialRegistration } from '@domain/abstractions/material.ts'
 import { NoteAdapter } from '@domain/adapters/common-adapter.ts'
 
-/** Deserialize/Serialize ChemicalLabel. */
-export const ChemicalLabelAdapter = makeAdapter<ChemicalLabel>({
+/** Deserialize/Serialize MaterialLabel. */
+export const MaterialLabelAdapter = makeAdapter<MaterialLabel>({
   url: ['url'],
   description: ['description']
 })
 
-/** Deserialize/Serialize Chemical. */
-export const ChemicalAdapter = makeAdapter<Chemical>({
-  ...InstantiableAdapt,
-  labels: ['labels', ChemicalLabelAdapter],
-  notes: ['notes', NoteAdapter],
-  name: ['name'],
+/** Deserialize/Serialize MaterialRegistration. */
+export const MaterialRegistrationAdapter = makeAdapter<MaterialRegistration>({
   epaNumber: ['epa_number'],
-  usage: ['usage'],
   signalWord: ['signal_word'],
   restrictedUse: ['restricted_use'],
-  reEntryIntervalHours: ['re_entry_interval_hours'],
+  reEntryIntervalHours: ['re_entry_interval_hours']
+})
+
+/** Deserialize/Serialize Material. */
+export const MaterialAdapter = makeAdapter<Material>({
+  ...InstantiableAdapt,
+  registration: ['registration', MaterialRegistrationAdapter],
+  labels: ['labels', MaterialLabelAdapter],
+  notes: ['notes', NoteAdapter],
+  name: ['name'],
+  form: ['form'],
   storageLocation: ['storage_location'],
   sdsUrl: ['sds_url'],
   facets: ['facets']

@@ -1,64 +1,64 @@
 /*
 ╔══════════════════════════════════════════════════════════════════════════════╗
-║ Chemical draft tests                                                         ║
+║ Material draft tests                                                         ║
 ║ Verify draft ownership, normalization, and whole-hour form constraints.      ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
 */
 
 import { id, instantiable, toWhen } from '@core/std'
-import type { Chemical } from '@domain/abstractions/chemical.ts'
 import type { Note } from '@domain/abstractions/common.ts'
+import type { Material } from '@domain/abstractions/material.ts'
 import { scopes } from '@front/api/scopes.ts'
 import {
-  chemicalDraft,
-  createChemicalState,
+  createMaterialState,
+  materialDraft,
   reEntryIntervalError
-} from '@front/app-admin/catalogs/chemicals/chemical-state.ts'
+} from '@front/app-admin/catalogs/materials/material-state.ts'
 import { assert, assertEquals } from '@std/assert'
 
-Deno.test('Chemical scope owns labels and projects edits and clearing atomically', () => {
-  const source = chemical()
-  const state = createChemicalState(source)
-  assertEquals(chemicalDraft(createChemicalState()).labels, [])
-  assertEquals(chemicalDraft(state).labels, source.labels)
+Deno.test('Material scope owns labels and projects edits and clearing atomically', () => {
+  const source = material()
+  const state = createMaterialState(source)
+  assertEquals(materialDraft(createMaterialState()).labels, [])
+  assertEquals(materialDraft(state).labels, source.labels)
   const labels = [{ url: 'http://example.com/new-label.pdf', description: 'New label' }]
   state.setLabels(labels)
   labels[0].description = 'Changed caller'
-  const draft = chemicalDraft(state)
+  const draft = materialDraft(state)
   assertEquals(draft.labels[0].description, 'New label')
-  const patch = scopes.Chemicals.detail.toUpdate(source.id, draft)
+  const patch = scopes.Materials.detail.toUpdate(source.id, draft)
   assertEquals(patch.labels, draft.labels)
-  assertEquals(scopes.Chemicals.detail.adapter.fromDomain(patch).labels, draft.labels)
+  assertEquals(scopes.Materials.detail.adapter.fromDomain(patch).labels, draft.labels)
   state.setLabels([])
-  assertEquals(scopes.Chemicals.detail.toUpdate(source.id, chemicalDraft(state)).labels, [])
+  assertEquals(scopes.Materials.detail.toUpdate(source.id, materialDraft(state)).labels, [])
   assertEquals(source.labels[0].description, 'Original label')
 })
 
-Deno.test('Chemical state isolates source, accepted notes, and projections', () => {
-  const source = chemical()
-  const state = createChemicalState(source)
+Deno.test('Material state isolates source, accepted notes, and projections', () => {
+  const source = material()
+  const state = createMaterialState(source)
   source.notes[0].content = 'Changed source'
   assertEquals(state.notes()[0].content, 'Original note')
   const incoming = [note()]
   state.setNotes(incoming)
   incoming[0].content = 'Changed accepted input'
-  const projected = chemicalDraft(state)
+  const projected = materialDraft(state)
   projected.notes[0].content = 'Changed projection'
   assertEquals(state.notes()[0].content, 'Original note')
 })
 
-Deno.test('Chemical optional clearing preserves false and external reference text semantics', () => {
-  const state = createChemicalState(chemical())
+Deno.test('Material optional clearing preserves false and external reference text semantics', () => {
+  const state = createMaterialState(material())
   state.setRestrictedUse(false)
-  state.setEpaNumber(' ')
   state.setStorageLocation(' ')
   state.setSdsUrl('  external reference  ')
   state.setReEntryIntervalHours(undefined)
-  const patch = scopes.Chemicals.detail.toUpdate(id(), chemicalDraft(state))
-  assertEquals(patch.epaNumber, null)
+  const patch = scopes.Materials.detail.toUpdate(id(), materialDraft(state))
   assertEquals(patch.storageLocation, null)
-  assertEquals(patch.reEntryIntervalHours, null)
-  assertEquals(patch.restrictedUse, false)
+  assertEquals(patch.registration?.[0]?.reEntryIntervalHours, undefined)
+  assertEquals(patch.registration?.[0]?.restrictedUse, false)
+  state.setRegistered(false)
+  assertEquals(scopes.Materials.detail.toUpdate(id(), materialDraft(state)).registration, [])
   assertEquals(patch.sdsUrl, 'external reference')
 })
 
@@ -75,15 +75,17 @@ const note = (): Note => ({
   attachments: []
 })
 
-const chemical = (): Chemical =>
-  instantiable<Chemical>({
-    name: 'Reference chemical',
-    usage: 'herbicide',
+const material = (): Material =>
+  instantiable<Material>({
+    name: 'Reference material',
+    form: 'liquid',
     facets: [],
-    signalWord: 'caution',
-    restrictedUse: true,
-    reEntryIntervalHours: 24,
-    epaNumber: 'ABC',
+    registration: [{
+      signalWord: 'caution',
+      restrictedUse: true,
+      reEntryIntervalHours: 24,
+      epaNumber: 'ABC'
+    }],
     storageLocation: 'Store',
     sdsUrl: 'https://example.com/sds.pdf',
     notes: [note()],

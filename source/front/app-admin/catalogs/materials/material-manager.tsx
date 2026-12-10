@@ -1,6 +1,6 @@
 /*
 ╔══════════════════════════════════════════════════════════════════════════════╗
-║ Chemical manager                                                             ║
+║ Material manager                                                             ║
 ║ Composes stock CRUD, draft projections, and confirmed soft deletion.         ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
 
@@ -10,14 +10,14 @@ Composes stock CRUD, draft projections, and confirmed soft deletion.
 
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
-CHEMICALS_QUERY_KEY  Collection query key.
-ChemicalManagerProps  Route workbench inputs.
+MATERIALS_QUERY_KEY  Collection query key.
+MaterialManagerProps  Route workbench inputs.
 └ onCancel  Return to the dashboard.
-ChemicalManager  Collection and detail host.
+MaterialManager  Collection and detail host.
 */
 
-import { CHEMICAL_SIGNAL_WORDS, CHEMICAL_USAGES } from '@domain/abstractions/chemical.ts'
-import type { Chemical, ChemicalSignalWord } from '@domain/abstractions/chemical.ts'
+import { MATERIAL_FORMS } from '@domain/abstractions/material.ts'
+import type { Material, MaterialSignalWord } from '@domain/abstractions/material.ts'
 import { api } from '@front/api/api.ts'
 import { queries } from '@front/api/queries.ts'
 import { scopes } from '@front/api/scopes.ts'
@@ -31,69 +31,63 @@ import type { AbstractionManagerContract } from '@ux/shell/workbench/abstraction
 import { AbstractionManager } from '@ux/shell/workbench/abstraction-manager.tsx'
 import { UiText } from '@ux/ui'
 import type { UiBadgeColor, UiComponent } from '@ux/ui'
-import { chemicalDraft, createChemicalState } from './chemical-state.ts'
-import type { ChemicalDraft } from './chemical-state.ts'
-import { ChemicalStepDetail } from './chemical-step-detail.tsx'
+import { createMaterialState, materialDraft } from './material-state.ts'
+import type { MaterialDraft } from './material-state.ts'
+import { MaterialStepDetail } from './material-step-detail.tsx'
 
-import './chemical-manager.css'
+import './material-manager.css'
 
-/** Query key for the Chemical collection. */
-export const CHEMICALS_QUERY_KEY = ['chemicals'] as const
+/** Query key for the Material collection. */
+export const MATERIALS_QUERY_KEY = ['materials'] as const
 
 /** Workbench route inputs. */
-export type ChemicalManagerProps = {
+export type MaterialManagerProps = {
   onCancel: () => void
 }
 
-/** Compose the Chemical collection, detail draft, and confirmed soft deletion. */
-export const ChemicalManager = (props: ChemicalManagerProps): UiComponent => {
-  const scope = scopes.Chemicals.detail
+/** Compose the Material collection, detail draft, and confirmed soft deletion. */
+export const MaterialManager = (props: MaterialManagerProps): UiComponent => {
+  const scope = scopes.Materials.detail
   const search = createCollectionSearch({
-    key: CHEMICALS_QUERY_KEY,
-    client: api.Chemicals,
+    key: MATERIALS_QUERY_KEY,
+    client: api.Materials,
     build: ({ term, catalog, enums }) =>
-      queries.Chemicals.search.build({
+      queries.Materials.search.build({
         search: term,
         where: {
           ...catalog,
-          ...enumIn('signalWord', CHEMICAL_SIGNAL_WORDS, enums),
-          ...enumIn('usage', CHEMICAL_USAGES, enums)
+          ...enumIn('form', MATERIAL_FORMS, enums)
         }
       }),
     placeholder: 'Search by name',
     facets: {
       catalog: true,
-      enums: [
-        {
-          field: 'signalWord',
-          label: 'Signal word',
-          values: CHEMICAL_SIGNAL_WORDS,
-          color: (value: ChemicalSignalWord) => ChemicalSignalColors[value]
-        },
-        { field: 'usage', label: 'Usage', values: CHEMICAL_USAGES }
-      ]
+      enums: [{ field: 'form', label: 'Form', values: MATERIAL_FORMS }]
     }
   })
-  let save: AttachmentSave<Chemical, ChemicalDraft>
-  const provider: AbstractionManagerContract<Chemical, ChemicalDraft> = {
-    formTitle: 'Chemical Manager',
-    entityLabel: 'Chemical',
+  let save: AttachmentSave<Material, MaterialDraft>
+  const provider: AbstractionManagerContract<Material, MaterialDraft> = {
+    formTitle: 'Material Manager',
+    entityLabel: 'Material',
     listColumns: [
       {
-        label: 'Chemical',
-        render: item => (
-          <PanelRowIdentity
-            pill={
-              <StatusBadge
-                color={ChemicalSignalColors[item.signalWord]}
-                label={UiText.label(item.signalWord)}
-              />
-            }
-            title={item.name}
-          />
-        )
+        label: 'Material',
+        render: item => {
+          const registration = item.registration[0]
+          return (
+            <PanelRowIdentity
+              pill={registration && (
+                <StatusBadge
+                  color={MaterialSignalColors[registration.signalWord]}
+                  label={UiText.label(registration.signalWord)}
+                />
+              )}
+              title={item.name}
+            />
+          )
+        }
       },
-      { label: 'Usage', render: item => <span>{UiText.label(item.usage)}</span> }
+      { label: 'Form', render: item => <span>{UiText.label(item.form)}</span> }
     ],
     list: search.list,
     isListLoading: search.isLoading,
@@ -108,21 +102,21 @@ export const ChemicalManager = (props: ChemicalManagerProps): UiComponent => {
       label: 'Delete',
       icon: 'trash',
       confirmation: {
-        title: 'Delete chemical?',
-        message: item => `Delete ${item.name}? This removes the chemical from active records.`
+        title: 'Delete material?',
+        message: item => `Delete ${item.name}? This removes the material from active records.`
       },
       handler: async item => {
-        await api.Chemicals.delete(item.id)
+        await api.Materials.delete(item.id)
       }
     }],
     detail: item => {
-      const state = createChemicalState(item)
-      save = makeAttachmentSave<Chemical, ChemicalDraft>({
-        create: draft => api.Chemicals.create(scope.toCreate(draft)),
-        update: (item, draft) => api.Chemicals.update(scope.adapter, scope.toUpdate(item.id, draft)),
+      const state = createMaterialState(item)
+      save = makeAttachmentSave<Material, MaterialDraft>({
+        create: draft => api.Materials.create(scope.toCreate(draft)),
+        update: (item, draft) => api.Materials.update(scope.adapter, scope.toUpdate(item.id, draft)),
         address: (owner, draft) => ({
           ...draft,
-          notes: api.Attachments.Chemicals.address(owner, draft.notes)
+          notes: api.Attachments.Materials.address(owner, draft.notes)
         }),
         reconcile: draft => state.setNotes(draft.notes)
       })
@@ -133,24 +127,24 @@ export const ChemicalManager = (props: ChemicalManagerProps): UiComponent => {
       return {
         steps: [{
           name: 'detail',
-          title: 'Chemical details',
+          title: 'Material details',
           render: context => (
-            <ChemicalStepDetail attach={editorSave.stage} state={state} context={context} />
+            <MaterialStepDetail attach={editorSave.stage} state={state} context={context} />
           )
         }],
-        draft: () => chemicalDraft(state)
+        draft: () => materialDraft(state)
       }
     }
   }
   return (
-    <div data-app='chemicals-page'>
+    <div data-app='materials-page'>
       <AbstractionManager provider={provider} onCancel={props.onCancel} />
     </div>
   )
 }
 
 /** Every signal word has its hazard color: DANGER red, WARNING orange, CAUTION yellow. */
-const ChemicalSignalColors: Record<ChemicalSignalWord, UiBadgeColor> = {
+const MaterialSignalColors: Record<MaterialSignalWord, UiBadgeColor> = {
   none: 'gray',
   danger: 'red',
   warning: 'orange',

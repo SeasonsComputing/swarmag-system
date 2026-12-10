@@ -13,7 +13,7 @@ PUBLIC
 scopes              Declared form write scopes keyed by API topic.
 ├ AssetTypes.detail Label and catalog availability.
 ├ Assets.detail     Identity, type, status, and notes.
-├ Chemicals.detail  Identity, usage, handling, external SDS reference, labels, and notes.
+├ Materials.detail  Identity, form, registration, external SDS reference, labels, and notes.
 ├ Customers.detail  Contact, identity, account manager, address, sites, and notes.
 ├ Workflows.detail Template metadata, facets, and notes.
 ├ Workflows.version The Builder-owned version label.
@@ -29,8 +29,8 @@ import type { Adapter } from '@core/stdx'
 import { makeAdaptedScope, makeScope } from '@core/stdx'
 import type { Question, SelectQuestion } from '@domain/abstractions/workflow.ts'
 import { AssetAdapter, AssetTypeAdapter } from '@domain/adapters/asset-adapter.ts'
-import { ChemicalAdapter } from '@domain/adapters/chemical-adapter.ts'
 import { CustomerAdapter } from '@domain/adapters/customer-adapter.ts'
+import { MaterialAdapter } from '@domain/adapters/material-adapter.ts'
 import { ServiceAdapter } from '@domain/adapters/service-adapter.ts'
 import { UserAdapter } from '@domain/adapters/user-adapter.ts'
 import { QuestionAdapter, TaskAdapter, WorkflowAdapter } from '@domain/adapters/workflow-adapter.ts'
@@ -117,20 +117,17 @@ export const scopes = {
       defaults: {}
     })
   },
-  Chemicals: {
+  Materials: {
     detail: makeAdaptedScope({
       fields: [
-        ChemicalAdapter.name,
-        ChemicalAdapter.epaNumber,
-        ChemicalAdapter.usage,
-        ChemicalAdapter.signalWord,
-        ChemicalAdapter.restrictedUse,
-        ChemicalAdapter.reEntryIntervalHours,
-        ChemicalAdapter.storageLocation,
-        ChemicalAdapter.sdsUrl,
-        ChemicalAdapter.labels,
-        ChemicalAdapter.notes,
-        ChemicalAdapter.facets
+        MaterialAdapter.name,
+        MaterialAdapter.form,
+        MaterialAdapter.registration,
+        MaterialAdapter.storageLocation,
+        MaterialAdapter.sdsUrl,
+        MaterialAdapter.labels,
+        MaterialAdapter.notes,
+        MaterialAdapter.facets
       ],
       defaults: {}
     })

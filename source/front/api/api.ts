@@ -32,7 +32,9 @@ api                          Shared API namespace for UX applications.
 ├ BackgroundTasks            Reactive reports of background work and failures.
 ├ AssetTypes                 Asset type catalog CRUD client.
 ├ Assets                     Asset CRUD client.
-├ Chemicals                  Chemical CRUD client.
+├ JobAssessmentMaterials     Assessment material CRUD client.
+├ JobPlanMaterials           Plan material CRUD client.
+├ Materials                  Material CRUD client.
 ├ Customers                  Customer CRUD client.
 ├ Facets                     Curated Registry catalog operations.
 ├ Questions                  Question CRUD client.
@@ -48,9 +50,10 @@ api                          Shared API namespace for UX applications.
 import { AuthSupabaseClient } from '@core/cli/auth-supabase-client.ts'
 import { makeCrudSupabaseClient, makeJunctionSupabaseClient } from '@core/cli/make-supabase-client.ts'
 import type { Asset, AssetType } from '@domain/abstractions/asset.ts'
-import type { Chemical } from '@domain/abstractions/chemical.ts'
 import type { FacetCatalog } from '@domain/abstractions/common.ts'
 import type { Customer } from '@domain/abstractions/customer.ts'
+import type { JobAssessmentMaterial, JobPlanMaterial } from '@domain/abstractions/job.ts'
+import type { Material } from '@domain/abstractions/material.ts'
 import type { Service, ServiceRequiredAssetType } from '@domain/abstractions/service.ts'
 import type {
   Question,
@@ -60,9 +63,10 @@ import type {
   WorkflowTask
 } from '@domain/abstractions/workflow.ts'
 import { AssetAdapter, AssetTypeAdapter } from '@domain/adapters/asset-adapter.ts'
-import { ChemicalAdapter } from '@domain/adapters/chemical-adapter.ts'
 import { FacetCatalogAdapter } from '@domain/adapters/common-adapter.ts'
 import { CustomerAdapter } from '@domain/adapters/customer-adapter.ts'
+import { JobAssessmentMaterialAdapter, JobPlanMaterialAdapter } from '@domain/adapters/job-adapter.ts'
+import { MaterialAdapter } from '@domain/adapters/material-adapter.ts'
 import { ServiceAdapter, ServiceRequiredAssetTypeAdapter } from '@domain/adapters/service-adapter.ts'
 import {
   QuestionAdapter,
@@ -77,12 +81,18 @@ import {
   validateAssetTypeUpdate,
   validateAssetUpdate
 } from '@domain/validators/asset-validator.ts'
-import { validateChemicalCreate, validateChemicalUpdate } from '@domain/validators/chemical-validator.ts'
 import {
   validateFacetCatalogCreate,
   validateFacetCatalogUpdate
 } from '@domain/validators/common-validator.ts'
 import { validateCustomerCreate, validateCustomerUpdate } from '@domain/validators/customer-validator.ts'
+import {
+  validateJobAssessmentMaterialCreate,
+  validateJobAssessmentMaterialUpdate,
+  validateJobPlanMaterialCreate,
+  validateJobPlanMaterialUpdate
+} from '@domain/validators/job-validator.ts'
+import { validateMaterialCreate, validateMaterialUpdate } from '@domain/validators/material-validator.ts'
 import {
   validateServiceCreate,
   validateServiceRequiredAssetTypeCreate,
@@ -143,12 +153,28 @@ export const api = {
       validateUpdate: validateAssetUpdate
     }
   }),
-  Chemicals: makeCrudSupabaseClient<Chemical>({
-    table: 'chemicals',
-    adapter: ChemicalAdapter,
+  JobAssessmentMaterials: makeCrudSupabaseClient<JobAssessmentMaterial>({
+    table: 'job_assessment_materials',
+    adapter: JobAssessmentMaterialAdapter,
     validator: {
-      validateCreate: validateChemicalCreate,
-      validateUpdate: validateChemicalUpdate
+      validateCreate: validateJobAssessmentMaterialCreate,
+      validateUpdate: validateJobAssessmentMaterialUpdate
+    }
+  }),
+  JobPlanMaterials: makeCrudSupabaseClient<JobPlanMaterial>({
+    table: 'job_plan_materials',
+    adapter: JobPlanMaterialAdapter,
+    validator: {
+      validateCreate: validateJobPlanMaterialCreate,
+      validateUpdate: validateJobPlanMaterialUpdate
+    }
+  }),
+  Materials: makeCrudSupabaseClient<Material>({
+    table: 'materials',
+    adapter: MaterialAdapter,
+    validator: {
+      validateCreate: validateMaterialCreate,
+      validateUpdate: validateMaterialUpdate
     }
   }),
   Customers: makeCrudSupabaseClient<Customer>({

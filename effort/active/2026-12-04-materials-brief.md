@@ -161,4 +161,9 @@ lands.
 4. **`isMaterialRegistration` is exported and listed in PUBLIC.** Every object guard is, a
    `CompositionOptional` member's included (`domain-archetypes.md` §5.5).
 
+## Amendment — 2026-12-09 — After the second review
+
+1. **The Admin Helm's Catalog lists Materials after Facets.** The Catalog is sorted by label
+   (`architecture-front.md` §7.2.4); `dashboard-admin.json` follows.
+
 _End of Brief_

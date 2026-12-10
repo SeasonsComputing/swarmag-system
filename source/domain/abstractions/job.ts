@@ -14,16 +14,17 @@ JOB_STATUSES                Allowed job status values.
 JobStatus                   Job status derived from JOB_STATUSES.
 Job                         Work agreement life-cycle anchor.
 JobAssessment               Pre-planning job assessment abstraction.
+JobAssessmentMaterial       Material kind selected during assessment.
 JobWorkflow                 Workflows required of a job.
 JobPlan                     Planning record for a job.
 JOB_PLAN_ASSIGNMENT_ROLES   Allowed planned crew assignment role values.
 JobPlanAssignmentRole       Planned crew assignment role derived from tuple.
 JobPlanAssignment           Planned user assignment for a job.
-JOB_PLAN_CHEMICAL_UNITS     Allowed units for planned chemical amount.
-JobPlanChemicalUnit         Planned chemical amount unit derived from tuple.
+JOB_PLAN_MATERIAL_UNITS     Allowed units for planned material amount.
+JobPlanMaterialUnit         Planned material amount unit derived from tuple.
 JOB_PLAN_TARGET_AREA_UNITS  Allowed units for planned target area.
 JobPlanTargetAreaUnit       Planned target area unit derived from tuple.
-JobPlanChemical             Planned chemical usage record.
+JobPlanMaterial             Planned material usage record.
 JobPlanAsset                Junction for planned assets on a job plan.
 JobWork                     Execution record for a job.
 JobWorkLogEntry             Append-only execution event.
@@ -42,9 +43,9 @@ import type {
   When
 } from '@core/std'
 import type { Asset } from '@domain/abstractions/asset.ts'
-import type { Chemical } from '@domain/abstractions/chemical.ts'
 import type { Location, Note } from '@domain/abstractions/common.ts'
 import type { Customer } from '@domain/abstractions/customer.ts'
+import type { Material } from '@domain/abstractions/material.ts'
 import type { User } from '@domain/abstractions/user.ts'
 import type { Answer, Workflow } from '@domain/abstractions/workflow.ts'
 
@@ -77,6 +78,13 @@ export type JobAssessment = Instantiable & {
   locations: CompositionPositive<Location>
   risks: CompositionMany<Note>
   notes: CompositionMany<Note>
+}
+
+/** Material kind selected during assessment. */
+export type JobAssessmentMaterial = Instantiable & {
+  assessmentId: AssociationOne<JobAssessment>
+  materialId: AssociationOptional<Material>
+  kind: string
 }
 
 /** Workflows required of a job. */
@@ -114,20 +122,20 @@ export type JobPlanAssignment = Instantiable & {
   role: JobPlanAssignmentRole
 }
 
-/** Allowed units for planned chemical amount. */
-export const JOB_PLAN_CHEMICAL_UNITS = ['gallon', 'liter', 'pound', 'kilogram'] as const
-export type JobPlanChemicalUnit = (typeof JOB_PLAN_CHEMICAL_UNITS)[number]
+/** Allowed units for planned material amount. */
+export const JOB_PLAN_MATERIAL_UNITS = ['gallon', 'liter', 'pound', 'kilogram'] as const
+export type JobPlanMaterialUnit = (typeof JOB_PLAN_MATERIAL_UNITS)[number]
 
 /** Allowed units for planned target area. */
 export const JOB_PLAN_TARGET_AREA_UNITS = ['acre', 'hectare'] as const
 export type JobPlanTargetAreaUnit = (typeof JOB_PLAN_TARGET_AREA_UNITS)[number]
 
-/** Planned chemical usage record. */
-export type JobPlanChemical = Instantiable & {
+/** Planned material usage record. */
+export type JobPlanMaterial = Instantiable & {
   planId: AssociationOne<JobPlan>
-  chemicalId: AssociationOne<Chemical>
+  materialId: AssociationOne<Material>
   amount: number
-  unit: JobPlanChemicalUnit
+  unit: JobPlanMaterialUnit
   targetArea?: number
   targetAreaUnit: JobPlanTargetAreaUnit
 }

@@ -71,7 +71,7 @@ export const LibraryLevels = {
 /** What one record of each Library topic is called, as its column says. */
 const TopicItems: { [Topic in LibraryTopic]: string } = {
   Assets: 'Asset',
-  Chemicals: 'Chemical',
+  Materials: 'Material',
   Services: 'Service'
 }
 
@@ -87,8 +87,8 @@ const loadRecords = async (topic: LibraryTopic): Promise<readonly LibraryRecord[
 /** Each Library topic's records through its own API client. */
 const libraryRecords = async (topic: LibraryTopic): Promise<LibraryRecord[]> => {
   switch (topic) {
-    case 'Chemicals':
-      return (await Array.fromAsync(listAll(api.Chemicals)))
+    case 'Materials':
+      return (await Array.fromAsync(listAll(api.Materials)))
         .map(record => ({ id: record.id, label: record.name, notes: record.notes }))
     case 'Assets':
       return (await Array.fromAsync(listAll(api.Assets)))

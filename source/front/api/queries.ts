@@ -9,7 +9,7 @@ PUBLIC
 queries              Typed list query declarations.
 ├ AssetTypes.search  Asset Types by label and facets.
 ├ Assets.search      Assets by label and status.
-├ Chemicals.search   Chemicals by name, facets, signal word, and usage.
+├ Materials.search   Materials by name, facets, and form.
 ├ Customers.search   Customers by name and status.
 ├ Questions.search   Questions by prompt and type.
 ├ Services.search    Services by name, SKU, facets, and category.
@@ -22,8 +22,8 @@ queries              Typed list query declarations.
 import { makeQuery } from '@core/stdx'
 import type { Question } from '@domain/abstractions/workflow.ts'
 import { AssetAdapter, AssetTypeAdapter } from '@domain/adapters/asset-adapter.ts'
-import { ChemicalAdapter } from '@domain/adapters/chemical-adapter.ts'
 import { CustomerAdapter } from '@domain/adapters/customer-adapter.ts'
+import { MaterialAdapter } from '@domain/adapters/material-adapter.ts'
 import { ServiceAdapter } from '@domain/adapters/service-adapter.ts'
 import { UserAdapter } from '@domain/adapters/user-adapter.ts'
 import { QuestionAdapter, TaskAdapter, WorkflowAdapter } from '@domain/adapters/workflow-adapter.ts'
@@ -44,11 +44,11 @@ export const queries = {
       order: [AssetAdapter.label]
     })
   },
-  Chemicals: {
+  Materials: {
     search: makeQuery({
-      filter: [ChemicalAdapter.facets, ChemicalAdapter.signalWord, ChemicalAdapter.usage],
-      search: [ChemicalAdapter.name],
-      order: [ChemicalAdapter.name]
+      filter: [MaterialAdapter.facets, MaterialAdapter.form],
+      search: [MaterialAdapter.name],
+      order: [MaterialAdapter.name]
     })
   },
   Customers: {

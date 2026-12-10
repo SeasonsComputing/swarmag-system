@@ -10,25 +10,27 @@ Maps storage dictionaries to job abstractions and back.
 
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
-JobAdapter                Deserialize/Serialize Job.
-JobAssessmentAdapter      Deserialize/Serialize JobAssessment.
-JobWorkflowAdapter        Deserialize/Serialize JobWorkflow.
-JobPlanAdapter            Deserialize/Serialize JobPlan.
-JobPlanAssignmentAdapter  Deserialize/Serialize JobPlanAssignment.
-JobPlanChemicalAdapter    Deserialize/Serialize JobPlanChemical.
-JobPlanAssetAdapter       Deserialize/Serialize JobPlanAsset.
-JobWorkAdapter            Deserialize/Serialize JobWork.
-JobWorkLogEntryAdapter    Deserialize/Serialize JobWorkLogEntry.
+JobAdapter                    Deserialize/Serialize Job.
+JobAssessmentAdapter          Deserialize/Serialize JobAssessment.
+JobAssessmentMaterialAdapter  Deserialize/Serialize JobAssessmentMaterial.
+JobWorkflowAdapter            Deserialize/Serialize JobWorkflow.
+JobPlanAdapter                Deserialize/Serialize JobPlan.
+JobPlanAssignmentAdapter      Deserialize/Serialize JobPlanAssignment.
+JobPlanMaterialAdapter        Deserialize/Serialize JobPlanMaterial.
+JobPlanAssetAdapter           Deserialize/Serialize JobPlanAsset.
+JobWorkAdapter                Deserialize/Serialize JobWork.
+JobWorkLogEntryAdapter        Deserialize/Serialize JobWorkLogEntry.
 */
 
 import { InstantiableAdapt, InstantiableOnlyAdapt, makeAdapter } from '@core/stdx'
 import type {
   Job,
   JobAssessment,
+  JobAssessmentMaterial,
   JobPlan,
   JobPlanAsset,
   JobPlanAssignment,
-  JobPlanChemical,
+  JobPlanMaterial,
   JobWork,
   JobWorkflow,
   JobWorkLogEntry
@@ -54,6 +56,14 @@ export const JobAssessmentAdapter = makeAdapter<JobAssessment>({
   locations: ['locations', LocationAdapter],
   risks: ['risks', NoteAdapter],
   notes: ['notes', NoteAdapter]
+})
+
+/** Deserialize/Serialize JobAssessmentMaterial. */
+export const JobAssessmentMaterialAdapter = makeAdapter<JobAssessmentMaterial>({
+  ...InstantiableAdapt,
+  assessmentId: ['assessment_id'],
+  materialId: ['material_id'],
+  kind: ['kind']
 })
 
 /** Deserialize/Serialize JobWorkflow. */
@@ -83,11 +93,11 @@ export const JobPlanAssignmentAdapter = makeAdapter<JobPlanAssignment>({
   role: ['role']
 })
 
-/** Deserialize/Serialize JobPlanChemical. */
-export const JobPlanChemicalAdapter = makeAdapter<JobPlanChemical>({
+/** Deserialize/Serialize JobPlanMaterial. */
+export const JobPlanMaterialAdapter = makeAdapter<JobPlanMaterial>({
   ...InstantiableAdapt,
   planId: ['plan_id'],
-  chemicalId: ['chemical_id'],
+  materialId: ['material_id'],
   amount: ['amount'],
   unit: ['unit'],
   targetArea: ['target_area'],

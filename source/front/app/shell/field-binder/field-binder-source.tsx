@@ -25,7 +25,7 @@ export const FieldBinderSources: {
 } = {
   upload: { label: 'Upload', color: 'blue' },
   library: { label: 'Library', color: 'yellow' },
-  url: { label: 'Chemicals', color: 'purple' }
+  url: { label: 'Materials', color: 'purple' }
 }
 
 /** A source as its pill. */

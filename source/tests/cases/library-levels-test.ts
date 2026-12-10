@@ -9,8 +9,8 @@ import '@tests/config/test-config.ts'
 import { id, instantiable, toWhen } from '@core/std'
 import type { Id } from '@core/std'
 import type { Asset } from '@domain/abstractions/asset.ts'
-import type { Chemical } from '@domain/abstractions/chemical.ts'
 import type { Attachment, Note } from '@domain/abstractions/common.ts'
+import type { Material } from '@domain/abstractions/material.ts'
 import type { Service } from '@domain/abstractions/service.ts'
 import { api } from '@front/api/api.ts'
 import { LIBRARY_TOPICS } from '@front/api/attachments.ts'
@@ -20,7 +20,7 @@ import { assert, assertEquals } from '@std/assert'
 
 Deno.test('Library levels order topics and records, flatten notes, and activate documents', async () => {
   const originalAssets = api.Assets.list
-  const originalChemicals = api.Chemicals.list
+  const originalMaterials = api.Materials.list
   const originalServices = api.Services.list
   const timestamp = toWhen('2026-11-14T12:00:00Z')
   const attachments: Attachment[] = [
@@ -45,12 +45,11 @@ Deno.test('Library levels order topics and records, flatten notes, and activate 
     { content: 'Second', createdAt: timestamp, attachments: [attachments[1]] }
   ]
   const asset = instantiable<Asset>({ type: id(), label: 'Alpha', status: 'active', notes })
-  const chemical = instantiable<Chemical>({
+  const material = instantiable<Material>({
     name: 'Alpha',
-    usage: 'herbicide',
+    form: 'liquid',
     facets: [],
-    signalWord: 'caution',
-    restrictedUse: false,
+    registration: [],
     labels: [],
     notes
   })
@@ -69,9 +68,9 @@ Deno.test('Library levels order topics and records, flatten notes, and activate 
       cursor: null,
       hasMore: false
     })
-  api.Chemicals.list = () =>
+  api.Materials.list = () =>
     Promise.resolve({
-      data: [{ ...chemical, id: id(), name: 'Zulu', notes: [] }, chemical],
+      data: [{ ...material, id: id(), name: 'Zulu', notes: [] }, material],
       cursor: null,
       hasMore: false
     })
@@ -90,7 +89,7 @@ Deno.test('Library levels order topics and records, flatten notes, and activate 
       const level = topic.open()
       const Expected = {
         Assets: { column: 'Asset', id: asset.id },
-        Chemicals: { column: 'Chemical', id: chemical.id },
+        Materials: { column: 'Material', id: material.id },
         Services: { column: 'Service', id: service.id }
       }
       const name = LIBRARY_TOPICS.find(name => name === topic.label)!
@@ -128,7 +127,7 @@ Deno.test('Library levels order topics and records, flatten notes, and activate 
     assertEquals(await assets.open().load(), [])
   } finally {
     api.Assets.list = originalAssets
-    api.Chemicals.list = originalChemicals
+    api.Materials.list = originalMaterials
     api.Services.list = originalServices
   }
 })

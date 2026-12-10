@@ -45,11 +45,6 @@
                     "icon": "cube"
                   },
                   {
-                    "command": "/chemicals",
-                    "label": "Chemicals",
-                    "icon": "opacity"
-                  },
-                  {
                     "command": "/customers",
                     "label": "Customers",
                     "icon": "id-card"
@@ -58,6 +53,11 @@
                     "command": "/facets",
                     "label": "Facets",
                     "icon": "bookmark"
+                  },
+                  {
+                    "command": "/materials",
+                    "label": "Materials",
+                    "icon": "opacity"
                   },
                   {
                     "command": "/questions",

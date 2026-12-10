@@ -10,32 +10,35 @@ Defines create and update protocol payload shapes for job abstractions.
 
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
-JobCreate                 Create payload for Job.
-JobUpdate                 Update payload for Job.
-JobAssessmentCreate       Create payload for JobAssessment.
-JobAssessmentUpdate       Update payload for JobAssessment.
-JobWorkflowCreate         Create payload for JobWorkflow.
-JobWorkflowUpdate         Update payload for JobWorkflow.
-JobPlanCreate             Create payload for JobPlan.
-JobPlanUpdate             Update payload for JobPlan.
-JobPlanAssignmentCreate   Create payload for JobPlanAssignment.
-JobPlanAssignmentUpdate   Update payload for JobPlanAssignment.
-JobPlanChemicalCreate     Create payload for JobPlanChemical.
-JobPlanChemicalUpdate     Update payload for JobPlanChemical.
-JobPlanAssetCreate        Create payload for JobPlanAsset junction.
-JobWorkCreate             Create payload for JobWork.
-JobWorkUpdate             Update payload for JobWork.
-JobWorkLogEntryCreate     Create payload for JobWorkLogEntry.
+JobCreate                    Create payload for Job.
+JobUpdate                    Update payload for Job.
+JobAssessmentCreate          Create payload for JobAssessment.
+JobAssessmentUpdate          Update payload for JobAssessment.
+JobAssessmentMaterialCreate  Create payload for JobAssessmentMaterial.
+JobAssessmentMaterialUpdate  Update payload for JobAssessmentMaterial.
+JobWorkflowCreate            Create payload for JobWorkflow.
+JobWorkflowUpdate            Update payload for JobWorkflow.
+JobPlanCreate                Create payload for JobPlan.
+JobPlanUpdate                Update payload for JobPlan.
+JobPlanAssignmentCreate      Create payload for JobPlanAssignment.
+JobPlanAssignmentUpdate      Update payload for JobPlanAssignment.
+JobPlanMaterialCreate        Create payload for JobPlanMaterial.
+JobPlanMaterialUpdate        Update payload for JobPlanMaterial.
+JobPlanAssetCreate           Create payload for JobPlanAsset junction.
+JobWorkCreate                Create payload for JobWork.
+JobWorkUpdate                Update payload for JobWork.
+JobWorkLogEntryCreate        Create payload for JobWorkLogEntry.
 */
 
 import type { CreateFromInstantiable, UpdateFromInstantiable } from '@core/std'
 import type {
   Job,
   JobAssessment,
+  JobAssessmentMaterial,
   JobPlan,
   JobPlanAsset,
   JobPlanAssignment,
-  JobPlanChemical,
+  JobPlanMaterial,
   JobWork,
   JobWorkflow,
   JobWorkLogEntry
@@ -49,6 +52,10 @@ export type JobUpdate = UpdateFromInstantiable<Job>
 export type JobAssessmentCreate = CreateFromInstantiable<JobAssessment>
 export type JobAssessmentUpdate = UpdateFromInstantiable<JobAssessment>
 
+/* JobAssessmentMaterial protocol */
+export type JobAssessmentMaterialCreate = CreateFromInstantiable<JobAssessmentMaterial>
+export type JobAssessmentMaterialUpdate = UpdateFromInstantiable<JobAssessmentMaterial>
+
 /* JobWorkflow protocol */
 export type JobWorkflowCreate = CreateFromInstantiable<JobWorkflow>
 export type JobWorkflowUpdate = UpdateFromInstantiable<JobWorkflow>
@@ -61,9 +68,9 @@ export type JobPlanUpdate = UpdateFromInstantiable<JobPlan>
 export type JobPlanAssignmentCreate = CreateFromInstantiable<JobPlanAssignment>
 export type JobPlanAssignmentUpdate = UpdateFromInstantiable<JobPlanAssignment>
 
-/* JobPlanChemical protocol */
-export type JobPlanChemicalCreate = CreateFromInstantiable<JobPlanChemical>
-export type JobPlanChemicalUpdate = UpdateFromInstantiable<JobPlanChemical>
+/* JobPlanMaterial protocol */
+export type JobPlanMaterialCreate = CreateFromInstantiable<JobPlanMaterial>
+export type JobPlanMaterialUpdate = UpdateFromInstantiable<JobPlanMaterial>
 
 /* JobPlanAsset protocol */
 export type JobPlanAssetCreate = JobPlanAsset

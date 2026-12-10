@@ -62,7 +62,7 @@ Deno.test('Binder inventory validates membership, references, and schema version
   const library = {
     source: 'library' as const,
     kind: 'photo' as const,
-    record: { topic: 'Chemicals' as const, id: id() }
+    record: { topic: 'Materials' as const, id: id() }
   }
   assertEquals(FieldBinderMetadata.readEntry({ ...Entry, upload: library }).upload, library)
   const minted = id()

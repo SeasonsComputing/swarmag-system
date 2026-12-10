@@ -8,7 +8,7 @@ PURPOSE
 ───────────────────────────────────────────────────────────────────────────────
 Owns one entry's description, how its document arrives, and, on Edit, the
 document's name. The entry id is minted once per editor, including retries. Add
-chooses one document by Upload, Library, or Chemicals, where a chemical
+chooses one document by Upload, Library, or Materials, where a material
 document's link becomes the source URL and the user uploads the file it holds;
 choosing a file starts its upload task, and only the latest choice is kept.
 Save publishes the entry once and waits for no transfer, then releases the
@@ -29,11 +29,11 @@ FieldBinderState    One retained editor lifetime.
 ├ description       Required description reader.
 ├ setDescription    Edit the description.
 ├ source            How Add takes the document.
-├ setSource         Switch Upload, Library, or Chemicals.
+├ setSource         Switch Upload, Library, or Materials.
 ├ url               Source URL reader.
 ├ setUrl            Edit the source URL.
-├ link              The chosen chemical document's name.
-├ chooseLink        Take a chemical document's link as the source URL.
+├ link              The chosen material document's name.
+├ chooseLink        Take a material document's link as the source URL.
 ├ name              The document's name.
 ├ setName           Edit the name of a delivered document.
 ├ kind              The chosen document's kind.
