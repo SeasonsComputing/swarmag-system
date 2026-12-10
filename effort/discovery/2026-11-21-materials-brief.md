@@ -111,7 +111,7 @@ type JobPlanMaterial = Instantiable & {
 
 ## Lands in
 
-- **The materials brief** (`effort/active/2026-12-04-materials-brief.md`) — `Material` in place of
+- **The materials brief** (`effort/completed/2026-12/2026-12-04-materials-brief.md`) — `Material` in place of
   `Chemical`; `JobAssessmentMaterial`; `JobPlanMaterial` in place of `JobPlanChemical`; the
   abstraction, protocols, dictionary, schema, adapter, and validator change together, through
   genesis. Findings 1–3 and 6 land there.

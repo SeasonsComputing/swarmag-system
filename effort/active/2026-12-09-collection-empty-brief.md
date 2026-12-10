@@ -1,7 +1,7 @@
 # Collection Empty — Brief
 
 **Active.** Drafted 2026-12-09 from a CA + AI Architect session, after review of the materials
-production. Taken up after the materials brief (`effort/active/2026-12-04-materials-brief.md`).
+production. Taken up after the materials brief (`effort/completed/2026-12/2026-12-04-materials-brief.md`).
 Strict scrutiny: it changes `ux/shell`.
 
 ## The defect

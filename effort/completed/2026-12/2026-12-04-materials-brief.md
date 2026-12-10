@@ -1,6 +1,9 @@
 # Materials — Brief
 
-**Active.** Chosen 2026-12-09. Drafted 2026-12-04 from a CA + AI Architect session, from the materials discovery
+**Closed 2026-12-09: shipped in `ad8ca59`, its governing documents and schema in `c55d237`, the
+schema proven by stage genesis, verified by the CA on screen.** Both Open items are dropped: the
+model already treats a product with no EPA number as unregistered, and Part 137 certifies the
+operation, not a material. Drafted 2026-12-04 from a CA + AI Architect session, from the materials discovery
 (`effort/discovery/2026-11-21-materials-brief.md`), whose findings and levels it adopts. Foundation:
 it changes domain meaning and persistence. Depends on the facets brief
 (`effort/completed/2026-10/2026-10-06-facets-workflow-seeding-brief.md`).
@@ -108,6 +111,9 @@ inventory" as kinds and materials, and the materials discovery names where each 
 lands.
 
 ## Open
+
+_[Both dropped at closing: the first is settled by the model, the second is outside the system's
+materials.]_
 
 1. **Minimum-risk pesticides.** A FIFRA 25(b) product carries no EPA number, so it has no
    registration and no pesticide record. Whether swarmAg applies any, and whether its state asks
