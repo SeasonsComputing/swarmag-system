@@ -364,8 +364,11 @@ and depends on §7 above for Service/Workflow seeding.
 **Job Builder** — the second Builder Work Page: assessment and planning pick a job's workflows from
 the templates, specialize them by clone, and assign each to a crew member and role
 (`project-user-stories.md` §2.2–2.3). Design: `effort/discovery/2026-11-20-workflows-jobs-brief.md`,
-including `JobPlanAssignment.jobWorkflowId` and the open question of clone depth. As the Builder's
-second consumer, it moves the Builder and the stack into `ux/shell`.
+including `JobPlanAssignment.jobWorkflowId`. As the Builder's
+second consumer, it moves the Builder and the stack into `ux/shell`. Its brief settles the Job
+Builder's entry from the job's Assessment and Plan, whether one Work Page serves both phases, and
+whether the assignment screen, which the planner works by person over one row per workflow, is the
+Job Builder's info panel or the plan's.
 
 Rides with it: backlog B-27 "A Customer with Jobs can be deleted" (`normal`) — the first Job that
 references a Customer is where the delete guard lands.

@@ -1,8 +1,6 @@
 # Workflows and Jobs — Discovery Brief
 
-**Discovery, open.** Drafted 2026-11-20 from a CA + AI Architect session that began on the Workflow
-Builder brief and outgrew it. The stories are `effort/project/project-user-stories.md` §2.3–2.9 and
-§3.
+**Discovery, open.** Drafted 2026-11-20 from a CA + AI Architect session.
 
 ## The question
 
@@ -47,6 +45,13 @@ they are built and read?
    applicator, equipment operator, technician.
 7. **One person holds every office role for now** (CA): administrator, sales, and manager are the
    same person until the business scales.
+8. **Texas requires a record of every application** (4 TAC §7.33): a commercial applicator keeps
+   it two years at the principal place of business. For each pesticide: the product name, EPA
+   registration number, rate per unit, total volume of mix, and the pest. For the application: the
+   date and beginning time, the customer, the location, the site and area treated, wind and
+   temperature, the method or equipment, the aircraft's FAA N-number, and the responsible
+   applicator's name and license number. The records are legible, open to the department's
+   inspection on request, and copied to it when it asks; nothing requires them printed.
 
 ## The model
 
@@ -108,36 +113,11 @@ planning's; running is the assigned crew member's. While one person holds these 
 Page they open decides which they are doing: the Template Builder authors, the Job Builder
 specializes.
 
-## Lands in
-
-- **`ux-design-archetypes.md` §5** — the Work Page family, Digest and Builder. Landed.
-- **The Workflow Template Builder brief** (`effort/completed/2026-11/2026-11-15-workflow-builder-brief.md`,
-  M-7) — templates, the Template Builder, the Managers, the version label.
-- **The roadmap, M-8** — the Job Builder: pick, specialize, assign. Landed. The Template Builder
-  builds the Builder in `front/`; the Job Builder, its second consumer, moves the Builder and the
-  stack into `ux/shell` beside `ShellFrame`.
-- **A domain production brief** — `JobPlanAssignment` gains
-  `jobWorkflowId: AssociationOne<JobWorkflow>`: one assignment per person, per workflow. The
-  abstraction, protocols, dictionary, schema, adapter, and validator change together, through
-  genesis. `domain-model.md` §2.5 states the mechanism: a plan assignment names the Job Workflow
-  its crew member runs.
-- **`architecture-front.md`** — `ShellFrame` implements the Work Page archetype, beside the
-  authenticated work pages; §11.2.3 names the Job Builder as the editor of a job's workflow clones,
-  in place of mounting the canonical builder.
-
-## Open
-
-1. **Clone depth.** Whether a job's clone is deep (new Workflow, Tasks, Questions, and junctions)
-   or partial, with the work a merge of the clone over its basis. Partial-and-merge predates the
-   records; its intent is to be recovered before deciding.
-2. **The Job Builder's entry.** From the job's Assessment and Plan; whether it is one Work Page for
-   both phases.
-3. **Assignment screen.** The planner works by person (a crew member and their workflows); the data
-   is one row per workflow. Whether that screen is the Job Builder's info panel or the plan's.
-4. **Reports.** Whether the report visualization prints or exports, as compliance records usually
-   must.
-
 ## Records
+
+- **A clone is the Workflow and its junctions** (`domain-model.md` §2.5). A Job Workflow's modified
+  Workflow is a new Workflow with new WorkflowTask and TaskQuestion junctions; Tasks and Questions
+  are shared records and are not copied. No record supports a partial clone merged over its basis.
 
 - **Authorization splits the audiences.** Administrators author shared templates; jobs specialize
   by clone. While admin, sales, and manager are one person, the Work Page opened decides which they
@@ -152,7 +132,5 @@ specializes.
   split (administrators author templates, jobs specialize clones) settled it: the entry point
   decides.
 - A deep snapshot of every workflow at `executing` was proposed to keep logs true, and dropped.
-- This brief began as an architecture document, then an active design brief, before discovery
-  became its own namespace (EFFORT 1.6).
 
 _End of Brief_

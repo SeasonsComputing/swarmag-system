@@ -19,13 +19,16 @@ compliance treat it?
 3. **Assessment selects kinds; planning assigns products** (CA): assessment selects the kind of
    material and, optionally, the product; planning assigns the product from inventory, with amounts
    and target area.
-4. **Herbicides, insecticides, fungicides, and algaecides are all pesticides** (FIFRA; to confirm
-   with the state): a pesticide carries an EPA registration number, a signal word, restricted-use
-   status, and a re-entry interval, and applying it requires a licensed applicator; restricted-use
-   products add record keeping.
-5. **The others answer to other rules** (state law; to confirm with the state): fertilizers to
-   state fertilizer laws, seed to federal and state seed laws (the tag's germination and purity),
-   feed to state feed laws, and adjuvants to registration in some states.
+4. **Herbicides, insecticides, fungicides, and algaecides are all pesticides** (FIFRA; in Texas,
+   Agriculture Code §76.001 and §76.041): a pesticide carries an EPA registration number, a signal
+   word, restricted-use status, and a re-entry interval, and applying it requires a licensed
+   applicator; restricted-use products add record keeping.
+5. **The others answer to other rules, none of them the applicator's** (in Texas, Agriculture Code
+   ch. 63 and §76.041): a fertilizer is registered with the Office of the Texas State Chemist by
+   whoever manufactures or distributes it; seed answers to federal and state seed laws (the tag's
+   germination and purity), and feed to state feed laws. Texas defines a pesticide by its purpose
+   and registers no product the EPA exempts, so an adjuvant needs no Texas registration; the states
+   that register adjuvants ask it of the registrant.
 6. **Any product may carry an SDS and labels** (to confirm): fertilizer, paint, and adjuvants carry
    them as pesticides do; product documents are not a pesticide matter.
 7. **FAA Part 137 covers aerial dispensing of pesticides, fertilizer, and seed** (14 CFR Part 137;
@@ -41,7 +44,7 @@ Names are provisional.
 ```
 kind      herbicide · seed · fertilizer · feed · paint   ← the class of work; assessment names it
 product   "Roundup PowerMAX 3" · "Common Bermuda seed"   ← what is bought; planning assigns it
-stock     the drums and bags on the shelf                ← inventory (parking lot P-8)
+stock     the drums and bags on the shelf                ← inventory
 ```
 
 ### Kinds
@@ -109,42 +112,23 @@ type JobPlanMaterial = Instantiable & {
 }
 ```
 
-## Lands in
-
-- **The materials brief** (`effort/completed/2026-12/2026-12-04-materials-brief.md`) — `Material` in place of
-  `Chemical`; `JobAssessmentMaterial`; `JobPlanMaterial` in place of `JobPlanChemical`; the
-  abstraction, protocols, dictionary, schema, adapter, and validator change together, through
-  genesis. Findings 1–3 and 6 land there.
-- **`domain-model.md` §2.1** — services dispense materials; regulation applies to pesticides; the
-  core abstractions table names `Material`. Findings 1, 2, 4, and 6 land there.
-- **The Chemical Manager and the Field Binder** — through that production, as consumers of
-  `Chemical`.
-- **Parking lot P-8** — stock and inventory.
-- **The workflows and jobs discovery brief** (`effort/discovery/2026-11-20-workflows-jobs-brief.md`)
-  — "chemical types" and "chemicals from inventory" read as material kinds and materials.
-
-## Open
-
-1. **The name.** "Material" is provisional; "input", the agricultural term, collides in software.
-2. **Minimum-risk pesticides.** FIFRA 25(b) products carry no EPA number; whether swarmAg applies
-   any, and so whether a pesticide always has a registration.
-3. **State registration.** Whether state registration of adjuvants and fertilizers needs data on
-   the product.
-4. **Part 137.** Whether the operation's certification belongs on the operation, the service, or
-   neither.
-
 ## Records
 
+- **The name is Material.** "Input", the agricultural term, collides in software.
 - **Kind, product, stock.** Assessment needs the kind and may name the product; planning needs the
   product; inventory is stock.
 - **The kinds are a closed set.** They carry meaning the system acts on; a catalog the office edits
-  cannot. _[Superseded by the materials brief: a kind is a `Material/Kind` facet, and compliance
-  follows the product's registration.]_
-- **`pesticide` is a property of a kind.** _[Superseded by the materials brief, for the same
-  reason.]_ Under FIFRA, herbicides and the rest are pesticides; a
-  `pesticide` kind beside `herbicide` would overlap it.
+  cannot. _[Superseded: a kind is a `Material/Kind` facet, and compliance follows the
+  product's registration.]_
+- **`pesticide` is a property of a kind.** _[Superseded, for the same reason.]_ Under FIFRA,
+  herbicides and the rest are pesticides; a `pesticide` kind beside `herbicide` would overlap it.
 - **Regulation is optional data, not a type.** A seed product has no registration; the compliance
   record comes from the products that do.
+- **A product without an EPA number is unregistered.** A FIFRA 25(b) minimum-risk product carries
+  no registration and no pesticide record.
+- **State registration is the registrant's.** Fertilizer and adjuvant registrations put no data on
+  the product (finding 5).
+- **Part 137 certifies the operation,** not a material or a Service (finding 7).
 
 ## Design history
 
