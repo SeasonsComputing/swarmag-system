@@ -67,6 +67,8 @@ Binder (`effort/completed/2026-11/2026-11-04-field-binder-brief.md`), have no st
 the user stories (`EFFORT.md` §3), so bring them current before the next milestone is
 placed from them.
 
+§2 Job Definition is current as of 2026-12-10, from the M-8 design meeting; the rest is not.
+
 ### B-40 · `EFFORT.md` prescribes practices the project does not follow
 
 **Observed:** 2026-11-06 · low
@@ -551,11 +553,7 @@ the current UX change does not alter the domain contract or persisted records.
 
 **Observed:** 2026-09-10 · normal
 
-Customer Onboarding's Finish does not belong at Sites. The intended flow continues into initial
-job assessment — selecting services and applying initial templates — making the three built
-stages (Contact, Customer, Sites) a near-term slice of a four-stage design, not a complete
-surface. The fourth stage's own design (service selection UI, template application mechanism)
-has not started.
+Design record: [Job Assessment — Brief](../active/2026-12-10-job-assessment-brief.md).
 
 ### B-26 · There is no Customer Portal
 

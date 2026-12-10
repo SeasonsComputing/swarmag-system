@@ -905,12 +905,12 @@ All in `source/front/app-ops/job-runner/`. Mobile-only — does not belong in `u
 
 #### 11.2.1 Device Target
 
-| Phase                       | App         | Feature Page     | Primary Device           |
-| --------------------------- | ----------- | ---------------- | ------------------------ |
-| Initial assessment (remote) | `app-admin` | `onboarding`     | Desktop, Tablet          |
-| Onsite assessment           | `app-admin` | `job-assessment` | Tablet (offline-capable) |
-| Job planning                | `app-admin` | `job-planning`   | Desktop, Tablet          |
-| Job runner                  | `app-ops`   | `job-runner`     | Mobile                   |
+| Phase                         | App         | Feature Page     | Primary Device           |
+| ----------------------------- | ----------- | ---------------- | ------------------------ |
+| Initial assessment (in-house) | `app-admin` | `onboarding`     | Desktop, Tablet          |
+| Onsite assessment             | `app-admin` | `job-assessment` | Tablet (offline-capable) |
+| Job planning                  | `app-admin` | `job-planning`   | Desktop, Tablet          |
+| Job runner                    | `app-ops`   | `job-runner`     | Mobile                   |
 
 #### 11.2.2 Specialized UX
 

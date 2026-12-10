@@ -41,6 +41,17 @@ screens stay the same whether the device is connected or not?
 11. **Local data can be cleared** (`CONVENTIONS.md` §13). Safari clears a site's storage after
     seven days without use unless the app is installed; a store that must survive asks for
     persistent storage.
+12. **A Site's precise location is customer data** (CA; `source/domain/abstractions/customer.ts`).
+    A customer has an address; Sites are zero or more. A prospect may give a Site's location at
+    onboarding, more often the address of a gate than the field itself; otherwise onsite assessment
+    captures it. The Sites step records a Site by address or by coordinates from the device's
+    location. Precise Sites are valuable later, for cross-sell and up-sell, so onsite assessment
+    records the Sites it finds, not only the job's.
+13. **The visit settles three things with the customer** (CA): where to spray, where not to spray,
+    and what to spray.
+14. **The existing tools can carry them** (CA). Where not to spray can be a note and a photo,
+    which planning reads in detail; a pinned location marks a point; Sites name the fields; the
+    assessment's material kinds record what to spray.
 
 ## The model
 
@@ -98,14 +109,40 @@ Initial assessment is a set of shared steps. Onboarding adds them after a prospe
 existing customer enters them directly. They select the Services, seed the Workflows, and
 schedule the onsite visit with its assessor.
 
+### Specialization by basis
+
+A job specializes the library without changing it. Workflows, Tasks, and Questions are reusable
+alike, so one rule holds at every level:
+
+- **A template is a record with no basis.** The library lists templates. An author's copy is a
+  new template, with no basis.
+- **A variant names its basis.** When a job changes a Workflow, a Task, or a Question, it derives
+  its own variant, which names the record it came from. A Task changes only by replacing it with
+  its variant; the shared Task is never edited from a job.
+- **New records are templates.** A Task or Question created for a job has no basis, so it is a
+  library record like any other.
+- **A variant belongs to its job by use, not by a reference.** The job records that it uses the
+  variant; the variant records nothing of the job. A job reference would close a variant to reuse:
+  next season's job on the same field can start from it, and a variant that proves itself becomes
+  a template by an author's copy.
+- **Variants are found, not listed.** They stay out of the library, and are reached by job or
+  customer (every variant a customer's jobs have run) and by template (every variant of a
+  Workflow, which is where lessons are learned).
+
+### Zones
+
+Where to spray and where not to spray are zones: a shape on the map and its intent. Zones need the
+map; until then, the existing tools carry them (finding 14).
+
 ## Records
 
 - **One assessment state.** `assessing` covers in-house and onsite assessment.
 - **Connected or offline is per visit,** and the job's screens are independent of storage.
 - **Lock and cache is an optional path.** Onsite, only new things are created, so nothing merges.
-- **New Tasks and Questions created onsite are library records,** shared like any other. A
-  Question added for one job is in the library when the office adds it to the standard
-  Workflow.
+- **New Tasks and Questions are library records;** a changed one is the job's variant, naming its
+  basis. A Question that proves its worth on one job reaches the standard Workflow when the office
+  adds it there.
+- **Onsite assessment records the Sites it finds,** precise locations being customer data.
 - **Initial assessment is shared steps,** used by Onboarding and entered directly for an existing
   customer.
 
@@ -122,5 +159,13 @@ schedule the onsite visit with its assessor.
 - **Separate in-house and onsite states.** Splitting `assessing` was weighed, the onsite state
   holding the lock as `executing` holds execution's. One state is kept for now; the split
   belongs with the lock-and-cache path.
+- **New Tasks and Questions as library records.** Every record created onsite was first taken to
+  be a library record. A changed Task or Question is the job's variant instead; only a record
+  created new, with no basis, is a template.
+- **The basis on the job alone.** The job's record of its Workflow first held the basis. Tasks and
+  Questions have no job record to hold one, so the basis moved to every Workflow, Task, and
+  Question.
+- **A job reference on the variant.** Weighed and dropped: it would close the variant to a repeat
+  job and to becoming a template, and the job already records what it uses.
 
 _End of Brief_

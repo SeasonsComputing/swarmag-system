@@ -355,20 +355,25 @@ Template Builder.
 
 ## M-8 · Job Definition
 
-Admin-side (`project-user-stories.md` §2.1–2.6, 2.9): service selection through assessment,
-planning, finalization, and followup. Backlog: B-25 "Onboarding has no Initial Job Assessment stage"
-(`normal`) covers §2.1 specifically, and completes the Onboarding Wizard (moved from §1). Needs
-`api.Jobs` wired (currently commented out in `api.ts` — not itself a backlog entry, a real gap)
-and depends on §7 above for Service/Workflow seeding.
+Admin-side (`project-user-stories.md` §2.1–2.4): initial and onsite assessment, planning, and
+the plan ready for the crew. Design: `effort/discovery/2026-12-10-job-assessment-brief.md` and
+`effort/discovery/2026-11-20-workflows-jobs-brief.md`. Depends on M-7 for Service and Workflow
+seeding.
 
-**Job Builder** — the second Builder Work Page: assessment and planning pick a job's workflows from
-the templates, specialize them by clone, and assign each to a crew member and role
-(`project-user-stories.md` §2.2–2.3). Design: `effort/discovery/2026-11-20-workflows-jobs-brief.md`,
-including `JobPlanAssignment.jobWorkflowId`. As the Builder's
-second consumer, it moves the Builder and the stack into `ux/shell`. Its brief settles the Job
-Builder's entry from the job's Assessment and Plan, whether one Work Page serves both phases, and
-whether the assignment screen, which the planner works by person over one row per workflow, is the
-Job Builder's info panel or the plan's.
+**Enablers:**
+
+- **Job Domain** — `effort/active/2026-12-10-job-domain-brief.md`: a basis on every Workflow, Task,
+  and Question, a template having none; a job specializes by deriving its own variants; the job's
+  Workflows ordered while it is defined, the manifest frozen when work starts.
+
+**Features:**
+
+- **Job Assessment** — `effort/active/2026-12-10-job-assessment-brief.md`: initial assessment as
+  shared steps, through Onboarding for a prospect (backlog B-25) or directly for an existing
+  customer; onsite assessment recording Sites, where to spray and not, and what; the Job Builder,
+  the second Builder Work Page, moving the Builder and the stack into `ux/shell`; `api.Jobs` wired.
+- **Job Planning** — `effort/active/2026-12-10-job-planning-brief.md`: schedule, assets, materials,
+  and crew assignment; the planner marking the plan ready, moving the job to `preparing`.
 
 Rides with it: backlog B-27 "A Customer with Jobs can be deleted" (`normal`) — the first Job that
 references a Customer is where the delete guard lands.
@@ -382,7 +387,7 @@ The first app to need the access model, so it lands here: app entry by role, the
 module, the `SubjectWidget`, and RLS for the job-reaching tables
 (`effort/pending/2026-10-10-access-model-brief.md`).
 
-**Job Runner** — Ops-side (§2.7–2.8): offline field execution. `architecture-front.md`'s normative tree already
+**Job Runner** — Ops-side (§2.5–2.7): offline field execution. `architecture-front.md`'s normative tree already
 names `job-runner/` as its own directory, distinct from `job-assessment/`/`job-planning/` —
 the architecture anticipated this as a separate concern, not a sub-case of Job Definition.
 

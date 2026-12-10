@@ -36,19 +36,31 @@
 
 ## 2. Job Definition
 
-### 2.1 Preliminary Job Assessment
+### 2.1 Initial Job Assessment
 
-1. **Service selection** — Choose a Service SKU and category (aerial/ground) for the prospect’s need.
-2. **Assessment scheduling** — Schedule an initial onsite assessment window and assign assessor/crew.
-3. **Workflow seeding** — The selected Services' facets filter the Workflow library, and the rep
-   chooses the assessment workflows from the filtered set.
+In-house. A prospect reaches these steps after onboarding's Sites; an existing customer starts here.
+
+1. **Service selection** — Choose a Service SKU and category (aerial/ground) for the customer's need.
+2. **Workflow seeding** — The selected Services' facets filter the Workflow library, and the rep
+   chooses the job's workflows from the filtered set, in order.
+3. **Assessment scheduling** — Schedule the onsite assessment and assign its assessor. The job
+   moves to `assessing`.
 
 ### 2.2 Onsite Job Assessment
 
-1. **Workflow tailoring** — Add or remove additional workflows/tasks to match site-specific needs or hazards.
-2. **Data capture prep** — Note required artifacts (maps, photos, checklists) to collect during the assessment.
+In the field, with the customer: meet at the cattle gate, follow through a pasture of grazing
+cattle past a pond, and reach the fenced hay field the customer calls the south east hay pasture.
+
+1. **Sites** — The assessor records each Site's precise location, from the device, unless the
+   customer gave it at onboarding. Every Site found is recorded, not only the job's: the north
+   pasture is next season's work.
+2. **Where and what** — The assessor settles with the customer where to spray, where not to spray,
+   and what to spray: a note and a photo of the pond to keep clear, a pinned location for the gate.
 3. **Resource needs** — The rep selects the asset types and material kinds the work needs, narrowed
    by the job's Services: seed, a seed hopper, and a drone.
+4. **Workflow tailoring** — Add, remove, or specialize the job's workflows to match the site's
+   needs and hazards. A changed workflow is the job's own variant; the standard one is untouched.
+   Completing the assessment moves the job to `planning`.
 
 ### 2.3 Job Planning
 
@@ -58,51 +70,44 @@
    chose (`DJI_LILLY_B123` and `DJI_FROG_A123` for the seed hopper and the drone), and materials
    from inventory of the kinds assessment chose, with amounts and target area.
 3. **Workflow specialization** — The planner opens the job in the Job Builder and tailors its
-   workflows further: a crew change, a different rig, a hazard learned since assessment. An
-   assessment's specialized workflow is the basis for the plan's.
+   workflows further: a crew change, a different rig, a hazard learned since assessment. The
+   planner works on the same variants assessment made.
 4. **Crew assignment** — The planner assigns each crew member a role (crew lead, pilot, visual
    observer, applicator, equipment operator, technician) and the workflows they run. The pilot
    gets the preflight; the applicator gets chemical preparation. Each person's device later shows
    only their part of the work.
+5. **Ready** — The planner marks the plan ready, and the job moves to `preparing`. Changing it from
+   here means reopening planning, not editing in passing.
 
-### 2.4 Job Plan Finalization
+### 2.4 Job Work Preparation
 
-1. **Plan review** — The planner reads the plan whole, as one document: schedule, crew and their
-   workflows, assets, materials, and the assessment's notes.
-2. **Readiness** — Every workflow has someone assigned, and no planned asset is in maintenance or
-   retired.
-3. **Finalize** — The plan is final and the job moves to `preparing`. Changing it from here means
-   reopening planning, not editing in passing.
+1. **Take the job offline** — In-house, with coverage, each crew member's device syncs the job's
+   working set before leaving: the job, the plan, their workflows, and the field binder's
+   documents (labels, SDS). Nothing in the field needs a connection.
+2. **Load-out** — The synced job carries an inventory of its equipment and supplies, the plan's
+   assets and materials. Load-out is all hands; the crew loads against the inventory, with no
+   guided protocol.
 
-### 2.5 Job Work Preparation
+### 2.5 Onsite Job Work Preparation
 
-1. **Take the job offline** — At base, with coverage, each crew member's device takes the job's
-   working set: the job, the plan, their workflows, and the field binder's documents (labels,
-   SDS). Nothing in the field needs a connection.
-2. **Load-out** — The crew loads the planned assets and materials, following the preparation
-   workflows assigned to them.
-
-### 2.6 Onsite Job Work Preparation
-
-1. **Arrival** — The crew lead confirms the site matches the assessment: boundaries, hazards,
-   access.
+1. **Arrival** — The crew lead starts the work on arrival. The job moves to `executing` and its set
+   of workflows is final. The crew lead confirms the site matches the assessment: boundaries,
+   hazards, access.
 2. **Preflight** — The pilot runs the preflight: obstacles, wind, people in the area. Conditions
    outside limits stop the work before it starts.
 3. **Mixing** — The applicator mixes the chemicals as planned, answering the mixing workflow;
    those answers are the compliance record of what was mixed, how much, and by whom.
 
-### 2.7 Job Work Execution
+### 2.6 Job Work Execution
 
-1. **Start work** — The crew lead starts the work. The job moves to `executing` and its set of
-   workflows is final.
-2. **Run the workflows** — Each crew member works through their own workflows on their device,
+1. **Run the workflows** — Each crew member works through their own workflows on their device,
    offline. Every answer is logged with who gave it and when; telemetry (position, battery, wind)
    is logged alongside.
-3. **Capture** — Photos and notes attach to answers where something is worth showing.
-4. **Complete** — The crew lead completes the work. The log uploads when coverage returns, as a
+2. **Capture** — Photos and notes attach to answers where something is worth showing.
+3. **Complete** — The crew lead completes the work. The log uploads when coverage returns, as a
    one-way append.
 
-### 2.8 Job Work Execution Variance
+### 2.7 Job Work Execution Variance
 
 1. **Deviation** — Something differs from the plan: an obstacle the assessment missed, a material
    running short, a gate locked. The crew records it as notes on the answers it affects; the plan
@@ -112,7 +117,7 @@
 3. **Escalation** — The crew lead calls the office when a deviation needs a decision; a change to
    the plan is a planning step back at base.
 
-### 2.9 Job Followup
+### 2.8 Job Followup
 
 1. **Job report** — The office reads the uploaded log as one document: every workflow, every
    answer, who answered, deviations, photos.
