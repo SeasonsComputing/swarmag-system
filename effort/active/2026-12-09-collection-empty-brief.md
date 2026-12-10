@@ -19,20 +19,26 @@ treated as something a table row could hold.
 
 1. **An empty panel and an empty Collection are different things.** An empty panel has no current
    object: a Detail with nothing open. An empty Collection has no items.
-2. **The shared cue is the Collection's: `CollectionEmpty`.** It joins `CollectionPanel`,
+2. _[Superseded by the amendment "After review of the production": an empty Collection offers no
+   action, and the panel's empty message keeps its name.]_ **The shared cue is the Collection's:
+   `CollectionEmpty`.** It joins `CollectionPanel`,
    `CollectionTable`, and `CollectionContract`. What it says and offers is the Collection
    invariant's (`ux-design-archetypes.md` §3.5): an empty Collection offers its action in its
    message; a search that matches nothing offers none.
-3. **An empty Collection looks the same everywhere.** `CollectionEmpty` takes the place of the
+3. _[Superseded by the amendment "After review of the production": an empty Collection is its
+   table with one row.]_ **An empty Collection looks the same everywhere.** `CollectionEmpty` takes the place of the
    Collection's table in its frame, as `CollectionPanel` shows it today. A table never holds it.
 
 ## Target design
 
-- `ux/shell/panel/panel-empty.{tsx,css}` becomes `collection-empty.{tsx,css}`, beside
+- _[Superseded by the amendment "After review of the production", for this bullet and the three
+  after the next: nothing is renamed, and only `CollectionTable` changes.]_
+  `ux/shell/panel/panel-empty.{tsx,css}` becomes `collection-empty.{tsx,css}`, beside
   `collection-panel.tsx`: `PanelEmpty` becomes `CollectionEmpty`, `PanelEmptyFrame` becomes
   `CollectionEmptyFrame`, `PanelEmptyAction` becomes `CollectionEmptyAction`, and the
   `panel-empty` hook becomes `collection-empty`.
-- `CollectionTable`, which every Manager and the Workflow Lister render, shows `CollectionEmpty` in
+- _[Superseded by the amendment "After review of the production", for this bullet and the next.]_
+  `CollectionTable`, which every Manager and the Workflow Lister render, shows `CollectionEmpty` in
   place of its table when it has no items, with no column header.
 - The drill levels (`drill-level-table.tsx`), which the Builder pickers and the Library use, do
   the same; their empty row goes.
@@ -44,5 +50,18 @@ treated as something a table row could hold.
 The CA checks on screen: an empty Manager, an empty Workflow Lister, a Manager search that
 matches nothing, an empty Builder picker, an empty Library level, and an empty notes, facets, and
 attachments list.
+
+## Amendment — 2026-12-09 — After review of the production
+
+1. **An empty Collection is its table with one row, as it was at `21876ba`.** The table and its
+   header stay; its one row reads `No {entities}.`, or `No {entities} match this search.` when a
+   search narrows it, the entity lowercased. The Collection offers no action in its message. Only
+   `CollectionTable` changes, and `Manager`, `Lister`, and the Workflow Lister stop passing an
+   empty action.
+2. **The panel's empty message is the panel's.** `PanelEmpty` keeps its name and its message,
+   `No notes yet. Press (+) New to create the first note.`; the drill levels, `CollectionPanel`, the
+   facets editor, and the attachment list are unchanged.
+3. **`ux-design-archetypes.md` §3.5 follows:** an empty Collection says it has no items, and a
+   search that matches nothing says so.
 
 _End of Brief_
