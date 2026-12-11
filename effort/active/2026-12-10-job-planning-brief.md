@@ -37,10 +37,19 @@ A job is planned in-house, from its assessment (`project-user-stories.md` §2.3�
 
 ## Target design
 
-- **The plan**: schedule, assets, materials, notes, and the crew's assignments.
-- **The Job Builder**, shared with assessment, for the job's Workflows.
-- **Crew assignment**: one row per Workflow, assigned by person and role.
-- **Ready**: the planner's act, moving the job to `preparing`.
+Planning works on the Job page the Job Assessment brief designs; the status is `planning`.
+
+- **The Job card's run block**: the scheduled start's date and time, and the duration. The
+  assessment's block beside it is read-only.
+- **Assets & Materials**: products and assets, of the kinds and asset types assessment chose,
+  with amounts and target area.
+- **Workflows**: further specialization in the Job Builder, on the same variants.
+- **Crew is the assignment screen.** The planner works by person: each row is a crew member, their
+  role, and the Workflows they run, chosen in its dialog.
+- **The notepad** writes to the plan's notes; the assessment's show read-only in the same list.
+- **Ready**: Mark plan ready, the act on the Job card, moves the job to `preparing`.
+- **Test** comes with the Job Runner (roadmap M-9): from the Job page, the job's Workflows run in
+  memory as the crew will see them, each person's part from the Crew card.
 
 ## Governing documents
 
@@ -52,8 +61,6 @@ architecture-front §11.2.
 
 1. **What marking the plan ready triggers.** Candidates: the plan becomes read-only; crew devices
    can take the job; the crew is told; the customer is told; assets are held; materials are held.
-2. **Where the assignment screen lives.** The planner works by person over one row per Workflow:
-   the Job Builder's info panel, or the plan's own screen.
 
 ## Design history
 
@@ -63,5 +70,7 @@ architecture-front §11.2.
   in-house. A load can serve more than one job, load-out can come the day before, and a scrub after
   it never reaches the site; load-out is also all hands, with no time for a guided protocol. Work
   starts onsite.
+- **Where the assignment screen lives.** The Job Builder's info panel and a screen of the plan's own
+  were weighed; the Crew card is the assignment screen, by person.
 
 _End of Brief_

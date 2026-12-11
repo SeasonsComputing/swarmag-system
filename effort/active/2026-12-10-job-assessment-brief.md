@@ -4,7 +4,7 @@ Drafted 2026-12-10 from a CA + AI Architect session, from the job assessment dis
 (`effort/discovery/2026-12-10-job-assessment-brief.md`) and the workflows and jobs discovery
 (`effort/discovery/2026-11-20-workflows-jobs-brief.md`). Feature. Depends on the Job Domain brief
 (`2026-12-10-job-domain-brief.md`); the Job Planning brief (`2026-12-10-job-planning-brief.md`)
-shares its Job Builder.
+works on the same Job page.
 
 ## The user story
 
@@ -24,57 +24,144 @@ Its gate and its field are new Sites; the pond is a place not to spray.
 
 ## The model
 
-1. **Initial assessment is shared steps.** Onboarding adds them after a prospect's Sites (backlog
-   B-25); an existing customer enters them directly. Scheduling the onsite visit moves the job from
-   `open` to `assessing`.
-2. **Seeding is by facets.** The Services' facets filter the Workflow library, and the rep chooses
+1. **Initial assessment starts from Onboarding or from a new Job.** For a prospect or a new
+   customer, Onboarding continues after Sites into the initial assessment steps (backlog B-25). An
+   existing customer's new job starts on the Job page, whose cards hold the same subjects through
+   the same editors. Scheduling the onsite visit moves the job from `open` to `assessing`.
+2. **One Job page for assessment and planning.** The status decides what the cards fill:
+   assessment fills material kinds and asset types, planning fills products and assets (the
+   materials brief), and the notepad writes to the phase's own record.
+3. **Seeding is by facets.** The Services' facets filter the Workflow library, and the rep chooses
    from the result, in order (the Job Domain brief's sequence).
-3. **The assessor is a person picked** with the User picker, defaulting to the session user
+4. **The assessor is a person picked** with the User picker, defaulting to the session user
    (backlog B-28).
-4. **A Site's precise location is customer data.** A customer has an address; Sites are zero or
+5. **A Site's precise location is customer data.** A customer has an address; Sites are zero or
    more. What the prospect gave at onboarding is kept; otherwise the assessor records the Site
    onsite, by address or by the device's location. Onsite assessment records every Site it finds,
    not only the job's: they serve later work.
-5. **The visit settles where, where not, and what,** with the tools the app has: notes and photos
+6. **The visit settles where, where not, and what,** with the tools the app has: notes and photos
    for where not to spray, pinned locations, the job's Sites, and the assessment's material kinds.
-6. **Specialization is in the Job Builder,** the second Builder Work Page. A change to a template
-   derives the job's variant (the Job Domain brief); the library is never edited from a job.
-7. **Connected first.** The job's screens are independent of storage
-   (the job assessment discovery, The model). Onsite with connectivity, assessment saves as any
-   Admin surface does; the offline path is not this brief's.
-8. **Completing the assessment** moves the job to `planning`. Its actual times are recorded in
-   the field and never backfilled.
+7. **Specialization is in the Job Builder,** the second Builder Work Page, opened from the
+   Workflows card. A change to a template derives the job's variant (the Job Domain brief); the
+   library is never edited from a job.
+8. **Connected first.** The job's screens are independent of storage (the job assessment discovery,
+   The model). Onsite with connectivity, assessment saves as any Admin surface does; the offline
+   path is not this brief's.
+9. **Completing the assessment** moves the job to `planning`. Its actual times are recorded in the
+   field and never backfilled.
 
 ## Target design
 
-- **Initial assessment steps**, shared by the Onboarding Wizard and a direct entry for an existing
-  customer: Services, Workflows, the onsite visit's date and assessor.
-- **Onsite assessment**: the job's Sites, locations, risks, notes with photos, material kinds, and
-  its Workflows in the Job Builder.
-- **The Job Builder** works on the job's Workflows: order, add, remove, and specialize. As the
-  Builder's second consumer, it moves the Builder and the stack into `ux/shell`.
+### Entry and exit
+
+As the Workflow Builder is entered (`effort/completed/2026-11/2026-11-15-workflow-builder-brief.md`,
+amendment "Build, then save"; `effort/completed/2026-12/2026-12-09-template-copy-brief.md`):
+
+- **Jobs** in the Admin Helm opens the Job page on the last Job on this device, or a new one. The
+  page is `/jobs/$jobId`.
+- **Open** lists the Jobs over the Job page; activating one opens it.
+- **New** asks for the customer first, creates the Job as `open`, and opens its page.
+- **Delete** on a row soft-deletes a Job that should not exist. A real job that stops is
+  `cancelled` and keeps its history; backlog B-27 keeps a Customer with Jobs from deletion.
+- Leaving with unsaved changes asks first.
+
+### The page
+
+```
+  open ── assessing ── ●planning ── preparing ── executing ── finalizing ── closed
+┌─ Job ───────────────────────────────────────────┐ ┌─ Notes · planning  ＋ 📷 ┐
+│ ┌ Onsite assessment ┐ ┌ Job run ──────────────┐ │ │ 📌 Keep clear of the     │
+│ │ date · assessor   │ │ date · duration       │ │ │    pond, 50 ft buffer.   │
+│ └───────────────────┘ └───────────────────────┘ │ │ Crew enters by the east  │
+│ Services               [ act for the status ]   │ │ gate.                    │
+└─────────────────────────────────────────────────┘ │ Cattle gate stays closed.│
+┌─ Customer ─────────────┐ ┌─ Crew ───────────────┐ │                          │
+└────────────────────────┘ └──────────────────────┘ │                          │
+┌─ Workflows ────────────┐ ┌─ Assets & Materials ─┐ │                          │
+└────────────────────────┘ └──────────────────────┘ └──────────────────────────┘
+```
+
+- **The status chain** sits in the shell above the cards: the statuses in order, the current one
+  marked. It shows where the job stands and acts on nothing. `cancelled` is not on the chain. It
+  is built as the Job page's own; it moves into `ux/shell` when a second page needs one.
+- **The cards** are a vertical stack: the Job card full width, then two `inline-wrap` pairs,
+  Customer beside Crew, Workflows beside Assets & Materials. On a portrait tablet the pairs wrap
+  to one column: Job, Customer, Crew, Workflows, Assets & Materials.
+- **The notepad** is an aside beside the cards, sticky and in full disclosure, as the Workflow
+  Builder's info panel.
+
+### The cards
+
+The page edits as the Workflow Builder does: a card carries its structure actions, add, move,
+and remove, and opens dialogs to choose what to add and to edit a record's content.
+
+| Card               | On the card       | Its dialogs                                                        |
+| ------------------ | ----------------- | ------------------------------------------------------------------ |
+| Job                | the status's act  | Services (picker); assessor or planner; schedule                   |
+| Customer           | add Site          | the Customer Manager; the Sites step, with location capture        |
+| Crew               | add, remove       | a person (User picker); role and Workflows                         |
+| Workflows          | add, move, remove | the Workflow picker, filtered by the Services' facets; Job Builder |
+| Assets & Materials | add, remove       | kinds and asset types, or products and assets with amounts         |
+
+- **The Job card** holds two date blocks side by side (`inline-wrap`): the onsite assessment's date
+  and time with its assessor, and the job run's date and time with its duration. Its Services
+  are a `cluster-wrap` of badges with add. The act for the current status sits on it: Schedule
+  visit, Complete assessment, Mark plan ready.
+- **The Customer card** shows the customer and their Sites. Sites found onsite are added here,
+  being customer data.
+- **The Workflows card** lists the job's Workflows in sequence, a job's own variant marked as
+  one. Opening a Workflow opens the Job Builder on it.
+- **The Initial assessment steps** in Onboarding are the same editors as the Job card's Services,
+  the Workflows card, and the Job card's onsite assessment block.
+
+### The notepad
+
+- **One list** merges the assessment's notes and, once planning begins, the plan's, newest first,
+  each showing its phase and time. The records stay separate; only the display merges them. New
+  notes go to the current status's record; the assessment's notes are read-only in planning.
+- **Add note and photo** sit in the notepad's header, which names the phase they write to.
+- **Pinned notes** come first, in the order pinned. Pinning moves a note to its record's pinned
+  list; its time stays as written (the Job Domain brief).
+
+### Also
+
 - **`api.Jobs`** is wired.
 - Rides along: backlog B-27, a Customer with Jobs is not deletable.
 
 ## Governing documents
 
 The AI Architect brings each governing document to this model before dispatch: the user stories
-§2.1–2.2, architecture-front §10.1.5 and §11.2, and the UX archetypes where the Job Builder adds a
-second Builder.
+§2.1–2.2, architecture-front §10.1.5 and §11.2, and the UX archetypes where the Job page adds a
+second Builder Work Page.
 
 ## Open
 
 1. **The map and zones.** Onsite assessment and planning are meant to work over a map of the sites,
    from NAIP imagery or a drone survey, with zones for where to spray and where not to. Whether the
    map comes into this milestone.
-2. **The Job Builder's entry, and one Work Page or two.** Whether assessment and planning share one
-   Builder page, and how each enters it from the job.
-3. **The assessment's locations before the visit.** An assessment holds at least one location; in
+2. **The assessment's locations before the visit.** An assessment holds at least one location; in
    house, what is known may be the customer's address alone.
+3. **A date and time control.** `ux/ui` has none, and the Job card's two date blocks need one. It
+   mirrors Kobalte's API (the Kobalte convention); its basis is to be chosen, likely in a brief of
+   its own.
 
 ## Design history
 
 - **The Onboarding Wizard's fourth stage.** Initial assessment was the Wizard's own last stage; it
-  is shared steps, so an existing customer reaches them without onboarding.
+  is shared steps, whose editors the Job page also uses.
+- **An existing customer through the initial assessment steps.** Weighed and corrected: Onboarding
+  is for a prospect or a new customer; an existing customer's new job starts on the Job page.
+- **One Work Page or two.** Assessment and planning were weighed as two pages. One Job page serves
+  both; the status decides what its cards fill.
+- **Three cards across.** Job, Workflows, and Assets & Materials as one row gave each a third of the
+  width; a full-width Job card over 50/50 pairs reads as context over its lists, and collapses well
+  in portrait.
+- **The notepad's sections.** Tabs or an accordion would hide one phase's notes; fixed Assessment
+  and Plan sections put the writing at the bottom while planning. One list, newest first, with the
+  add actions in the header and pinned notes on top, keeps both in view and the writing at the top.
+- **A star on the Note.** A starred flag, and a `Note/Flag` facet on every Note, were weighed for
+  pinning. A second notes list on the assessment and the plan leaves `Note` unchanged.
+- **The status's act in the shell.** The act was weighed beside the status chain; the shell shows
+  the chain alone, and the Job card acts.
 
 _End of Brief_

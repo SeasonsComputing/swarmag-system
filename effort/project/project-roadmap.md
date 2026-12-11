@@ -364,16 +364,21 @@ seeding.
 
 - **Job Domain** — `effort/active/2026-12-10-job-domain-brief.md`: a basis on every Workflow, Task,
   and Question, a template having none; a job specializes by deriving its own variants; the job's
-  Workflows ordered while it is defined, the manifest frozen when work starts.
+  Workflows ordered while it is defined, the manifest frozen when work starts; a Job's Services;
+  pinned notes on the assessment and the plan.
 
 **Features:**
 
-- **Job Assessment** — `effort/active/2026-12-10-job-assessment-brief.md`: initial assessment as
-  shared steps, through Onboarding for a prospect (backlog B-25) or directly for an existing
-  customer; onsite assessment recording Sites, where to spray and not, and what; the Job Builder,
-  the second Builder Work Page, moving the Builder and the stack into `ux/shell`; `api.Jobs` wired.
+- **Job Assessment** — `effort/active/2026-12-10-job-assessment-brief.md`: the Job page, one
+  page for assessment and planning: the status chain above a Job card and its paired cards
+  (Customer, Crew, Workflows, Assets & Materials) beside a notepad; initial assessment through
+  Onboarding for a prospect or a new customer (backlog B-25), an existing customer's new job on
+  the Job page; onsite assessment recording Sites, where to spray and not, and what; the Job
+  Builder, the second Builder Work Page, moving the Builder and the stack into `ux/shell`;
+  `api.Jobs` wired.
 - **Job Planning** — `effort/active/2026-12-10-job-planning-brief.md`: schedule, assets, materials,
-  and crew assignment; the planner marking the plan ready, moving the job to `preparing`.
+  and crew assignment; the Crew card as the assignment screen; the planner marking the plan
+  ready, moving the job to `preparing`.
 
 Rides with it: backlog B-27 "A Customer with Jobs can be deleted" (`normal`) — the first Job that
 references a Customer is where the delete guard lands.

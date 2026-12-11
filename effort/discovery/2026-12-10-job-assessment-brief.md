@@ -105,9 +105,10 @@ changed under the lock.
 
 ### Initial assessment
 
-Initial assessment is a set of shared steps. Onboarding adds them after a prospect's Sites; an
-existing customer enters them directly. They select the Services, seed the Workflows, and
-schedule the onsite visit with its assessor.
+Initial assessment selects the Services, seeds the Workflows, and schedules the onsite visit with
+its assessor. For a prospect or a new customer, Onboarding continues after Sites into its steps. An
+existing customer's new job starts on the Job page, whose parts hold the same subjects through the
+same editors.
 
 ### Specialization by basis
 
@@ -143,8 +144,8 @@ map; until then, the existing tools carry them (finding 14).
   basis. A Question that proves its worth on one job reaches the standard Workflow when the office
   adds it there.
 - **Onsite assessment records the Sites it finds,** precise locations being customer data.
-- **Initial assessment is shared steps,** used by Onboarding and entered directly for an existing
-  customer.
+- **Initial assessment's steps are Onboarding's,** for a prospect or a new customer; an existing
+  customer's new job starts on the Job page, through the same editors.
 
 ## Design history
 
@@ -159,6 +160,9 @@ map; until then, the existing tools carry them (finding 14).
 - **Separate in-house and onsite states.** Splitting `assessing` was weighed, the onsite state
   holding the lock as `executing` holds execution's. One state is kept for now; the split
   belongs with the lock-and-cache path.
+- **An existing customer through the shared steps.** Initial assessment was first taken as shared
+  steps an existing customer entered directly. Onboarding is for a prospect or a new customer; an
+  existing customer's new job starts on the Job page.
 - **New Tasks and Questions as library records.** Every record created onsite was first taken to
   be a library record. A changed Task or Question is the job's variant instead; only a record
   created new, with no basis, is a template.

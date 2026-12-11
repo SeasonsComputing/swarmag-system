@@ -38,7 +38,8 @@
 
 ### 2.1 Initial Job Assessment
 
-In-house. A prospect reaches these steps after onboarding's Sites; an existing customer starts here.
+In-house. A prospect or a new customer reaches these steps after onboarding's Sites; an existing
+customer's new job starts on the Job page, which holds the same choices.
 
 1. **Service selection** — Choose a Service SKU and category (aerial/ground) for the customer's need.
 2. **Workflow seeding** — The selected Services' facets filter the Workflow library, and the rep

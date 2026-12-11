@@ -35,6 +35,11 @@ A job is defined from the library and specialized for its site (`project-user-st
    run. By template: every variant of a Workflow, which is where lessons are learned.
 7. **A job's Workflows are ordered while it is defined,** and the order is frozen when work
    starts: Job Work holds the manifest.
+8. **A Job names its Services.** The Services are where a job starts: their facets seed its
+   Workflows. The domain links no Service to a Job today.
+9. **The assessment and the plan pin notes.** Each holds a second list of notes, the pinned ones.
+   Pinning moves a note between its record's two lists; its time stays as written, and the pinned
+   list's order is the order pinned.
 
 ## Target design
 
@@ -54,6 +59,16 @@ type JobWorkflow = Instantiable & {
   modifiedWorkflowId: AssociationOptional<Workflow>
   sequence: number
 }
+
+// domain: a Service the job is for
+type JobService = {
+  jobId: AssociationJunction<Job>
+  serviceId: AssociationJunction<Service>
+}
+
+// domain: each phase record pins notes
+type JobAssessment = Instantiable & { ...; notes: CompositionMany<Note>; pinnedNotes: CompositionMany<Note> }
+type JobPlan = Instantiable & { ...; notes: CompositionMany<Note>; pinnedNotes: CompositionMany<Note> }
 ```
 
 - **Deriving a variant.** A job's first change to a Workflow derives its variant: a new Workflow
@@ -66,8 +81,11 @@ type JobWorkflow = Instantiable & {
   Builder's pickers show records with no basis.
 - **The manifest.** Starting work resolves each Job Workflow to the Workflow it runs, in
   `sequence`, into `JobWork.work`, which does not change after.
+- **Pinning** never rewrites `createdAt`: it is when the note was written, as field times are
+  never backfilled (`domain-model.md` §2.4).
 - Persistence is greenfield genesis: `workflows`, `tasks`, and `questions` gain a nullable basis,
-  and `job_workflows` gains its sequence. The AI Architect patches `schema.sql`.
+  `job_workflows` gains its sequence, `job_services` is new, and `job_assessments` and `job_plans`
+  gain their pinned notes. The AI Architect patches `schema.sql`.
 
 ## Governing documents
 
@@ -98,5 +116,10 @@ Workflows; and architecture-front §11.2.3.
 - **The order in the manifest alone.** `JobWork.work` held the only order of a job's Workflows,
   so there was none while the job was defined. The Job Workflow's sequence holds it until work
   starts; the manifest is kept.
+
+- **Pinning by a flag on the Note.** A starred field, then a closed `Note/Flag` facet bucket on every
+  Note, were weighed. A second notes list on the records that pin leaves `Note` unchanged.
+- **Pinning by rewriting `createdAt`.** Weighed and dropped: the note's time is when it was written;
+  the pinned list's order is the order pinned.
 
 _End of Brief_
