@@ -32,7 +32,6 @@ export const TaskLevels = {
     term: () => string
     checked: (task: Task) => boolean
     toggle: (task: Task) => void
-    create: () => void
   }): DrillLevel => {
     const rows = () =>
       props.records().map(task => ({
@@ -41,16 +40,10 @@ export const TaskLevels = {
         checked: () => props.checked(task),
         choose: () => props.toggle(task)
       }))
-    // A search that matches nothing is not an empty library: only the library offers New.
     return {
       column: 'Task',
       get empty() {
-        return props.term().trim() ? 'No Tasks match this search.' : 'No Tasks yet.'
-      },
-      get emptyAction() {
-        return props.term().trim()
-          ? undefined
-          : { icon: 'plus', label: 'New', onClick: props.create, purpose: 'to create the first Task.' }
+        return props.term().trim() ? 'No tasks match this search.' : 'No tasks.'
       },
       rows,
       load: () => Promise.resolve(rows())

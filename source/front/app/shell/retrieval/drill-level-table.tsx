@@ -23,8 +23,6 @@ DrillLevelTable  Render rows and open child levels through the supplied host.
 
 import { createEffect, createResource, For, Show, untrack } from '@solid-js'
 import type { DrillContract } from '@ux/shell/panel/drill-contract.ts'
-import { PanelEmpty } from '@ux/shell/panel/panel-empty.tsx'
-import type { PanelEmptyAction } from '@ux/shell/panel/panel-empty.tsx'
 import { PanelRowIdentity } from '@ux/shell/panel/panel-row-identity.tsx'
 import {
   UiActionButton,
@@ -39,6 +37,7 @@ import {
 } from '@ux/ui'
 import type { UiComponent } from '@ux/ui'
 import type { DrillBranch, DrillLevel, DrillRow } from './drill-navigator.tsx'
+
 import './drill-navigator.css'
 
 // ────────────────────────────────────────────────────────────────────────────
@@ -118,10 +117,7 @@ export const DrillLevelTable = (
           <UiTableCell align='end'>{props.level.detail}</UiTableCell>
         </UiTableHeader>
         <UiTableBody>
-          <For
-            each={rows()}
-            fallback={<EmptyRow message={props.level.empty} action={props.level.emptyAction} />}
-          >
+          <For each={rows()} fallback={<EmptyRow message={props.level.empty} />}>
             {row => (
               <UiTableRow
                 data-app='drill-row'
@@ -169,14 +165,9 @@ export const DrillLevelTable = (
   )
 }
 
-/** A read-only row that says a level is empty, offering the level's action when it has one. */
-const EmptyRow = (props: { message: string; action?: PanelEmptyAction }): UiComponent => (
-  <UiTableRow>
-    <UiTableCell>
-      <Show when={props.action} fallback={props.message}>
-        {action => <PanelEmpty action={action()}>{props.message}</PanelEmpty>}
-      </Show>
-    </UiTableCell>
-    <UiTableCell />
+/** A read-only row that says a level is empty. */
+const EmptyRow = (props: { message: string }): UiComponent => (
+  <UiTableRow variant='section'>
+    <UiTableCell>{props.message}</UiTableCell>
   </UiTableRow>
 )

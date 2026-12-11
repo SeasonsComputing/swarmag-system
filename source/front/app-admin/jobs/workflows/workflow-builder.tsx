@@ -59,7 +59,6 @@ import { QuestionLevels, QuestionTypes } from '../questions/question-data.ts'
 import { QuestionManager } from '../questions/question-manager.tsx'
 import { TaskLevels } from '../tasks/task-data.ts'
 import { TaskManager } from '../tasks/task-manager.tsx'
-import { Workflows } from './workflow-api.ts'
 import { createWorkflowBuilderState } from './workflow-builder-state.ts'
 import { WorkflowLister } from './workflow-lister.tsx'
 import { WorkflowManager } from './workflow-manager.tsx'
@@ -92,14 +91,7 @@ export const WorkflowBuilder = (): UiComponent => {
     setListing(false)
     const id = workflowId()
     if (isId(id)) void state.openWorkflow(id)
-    else void start()
-  }
-  const start = async (): Promise<void> => {
-    const last = Workflows.last()
-    const live = last !== undefined
-      && await api.Workflows.get(last).then(workflow => workflow.deletedAt === undefined, () => false)
-    if (live) void navigate.redirect(`/workflows/${last}`)
-    else edit('new')
+    else void navigate.replace('/workflows')
   }
   createEffect(on(workflowId, openRoute))
   const controls = (
@@ -249,10 +241,10 @@ export const WorkflowBuilder = (): UiComponent => {
                     <div data-app='workflow-card-bottom'>
                       <FacetBadges facets={() => current().workflow.facets} />
                       <span data-app='workflow-meta'>
-                        {current().tasks.length} Tasks ·{' '}
-                        {current().tasks.reduce((count, entry) => count + entry.questions.length, 0)}
-                        {' '}
-                        Questions
+                        {counted(current().tasks.length, 'task')} · {counted(
+                          current().tasks.reduce((count, entry) => count + entry.questions.length, 0),
+                          'question'
+                        )}
                       </span>
                     </div>
                   </UiCard>
@@ -284,7 +276,9 @@ export const WorkflowBuilder = (): UiComponent => {
                             onClick={() => select({ kind: 'task', task: entry.task.id })}
                           >
                             <span data-app='workflow-label'>{entry.task.label}</span>
-                            <span data-app='workflow-meta'>{entry.questions.length} questions</span>
+                            <span data-app='workflow-meta'>
+                              {counted(entry.questions.length, 'question')}
+                            </span>
                           </button>
                           <Show when={entry.task.deletedAt}>
                             <UiBadge variant='color' color='gray'>Deleted</UiBadge>
@@ -485,7 +479,7 @@ export const WorkflowBuilder = (): UiComponent => {
                 <Show when={mode() === 'new'}>
                   <WorkflowManager
                     edit='new'
-                    onCancel={() => tree() ? close() : void navigate.redirect('/')}
+                    onCancel={close}
                     onSaved={workflow => navigate.redirect(`/workflows/${workflow.id}`)}
                   />
                 </Show>
@@ -551,12 +545,15 @@ export const WorkflowBuilder = (): UiComponent => {
         <UiDialog open size='sheet' surface='frameless' dismissible={false} label='Workflows'>
           <WorkflowLister
             onCancel={() => setListing(false)}
-            onOpen={workflow =>
-              workflow.id === workflowId()
-                ? setListing(false)
-                : void navigate.redirect(`/workflows/${workflow.id}`)}
+            onOpen={workflow => {
+              if (workflow.id === workflowId()) {
+                setListing(false)
+                return
+              }
+              return navigate.redirect(`/workflows/${workflow.id}`)
+            }}
             onDeleted={workflow => {
-              if (workflow.id === workflowId()) void navigate.redirect('/')
+              if (workflow.id === workflowId()) void navigate.replace('/workflows')
             }}
           />
         </UiDialog>
@@ -580,6 +577,9 @@ export const WorkflowBuilder = (): UiComponent => {
   )
 }
 
+/** A count with its noun, singular for one: `1 task`, `2 tasks`. */
+const counted = (count: number, noun: string): string => `${count} ${noun}${count === 1 ? '' : 's'}`
+
 /**
  * A library picker that edits the stack's members, as the facet picker does: a check means a
  * member, choosing a row toggles it, and Save removes the unchecked and adds the newly checked,
@@ -597,7 +597,6 @@ const LibraryPicker = <T extends { id: Id }>(props: {
     term: () => string
     checked: (item: T) => boolean
     toggle: (item: T) => void
-    create: () => void
   }) => DrillLevel
   // The create-only Manager New shows in the picker's place; its save returns here checked.
   create: (onSaved: (record: T) => Promise<void>, onCancel: () => void) => UiComponent
@@ -647,8 +646,7 @@ const LibraryPicker = <T extends { id: Id }>(props: {
         within(items, item)
           ? items.filter(candidate => candidate.id !== item.id)
           : [...items, item]
-      ),
-    create: () => setCreating(true)
+      )
   })
   const add = (): readonly T[] => draft().filter(item => !within(members, item))
   const remove = (): readonly T[] => members.filter(item => !within(draft(), item))

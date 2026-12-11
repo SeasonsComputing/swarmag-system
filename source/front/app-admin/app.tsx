@@ -25,6 +25,7 @@ import { OnboardingWizard } from '@front/app-admin/jobs/onboarding/onboarding-wi
 import { QuestionManager } from '@front/app-admin/jobs/questions/question-manager.tsx'
 import { TaskManager } from '@front/app-admin/jobs/tasks/task-manager.tsx'
 import { WorkflowBuilder } from '@front/app-admin/jobs/workflows/workflow-builder.tsx'
+import { WorkflowListerSheet } from '@front/app-admin/jobs/workflows/workflow-lister.tsx'
 import { UserManager } from '@front/app-admin/users/user-manager.tsx'
 import { FieldBinderDialog } from '@front/app/shell/field-binder/field-binder-dialog.tsx'
 import { FieldBinderHelm } from '@front/app/shell/field-binder/field-binder-helm.ts'
@@ -105,11 +106,14 @@ void bootstrap(
           Routes.sheet('/library', LibraryDialog, {
             label: 'Library',
             surface: 'frameless'
+          }),
+          Routes.sheet('/workflows', WorkflowListerSheet, {
+            label: 'Workflows',
+            surface: 'frameless'
           })
         ]
       ),
       makeAuthenticatedShell([
-        Routes.page('/workflows', WorkflowBuilder),
         Routes.page('/workflows/$workflowId', WorkflowBuilder)
       ])
     ],

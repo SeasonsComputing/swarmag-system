@@ -6,9 +6,9 @@
 
 PURPOSE
 ───────────────────────────────────────────────────────────────────────────────
-The library the Builder's Open shows over the Builder: activating a Workflow
-opens it; New creates one in the Workflow Manager, then opens it; Delete
-soft-deletes one without opening it.
+The dashboard and Builder share this library. Activating a Workflow opens it.
+New creates one in the Workflow Manager, then opens it. Delete soft-deletes
+one from the list.
 
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
@@ -16,7 +16,8 @@ WorkflowListerProps  Library dialog props.
 ├ onCancel           Close the library.
 ├ onOpen             Open a Workflow in the Builder.
 └ onDeleted          Notified after a Workflow is deleted.
-WorkflowLister       Workflow library sheet.
+WorkflowLister       Workflow library contents.
+WorkflowListerSheet  Dashboard route for the Workflow library.
 */
 
 import type { Workflow } from '@domain/abstractions/workflow.ts'
@@ -25,6 +26,7 @@ import { queries } from '@front/api/queries.ts'
 import { createCollectionSearch } from '@front/app/shell/retrieval/collection-search.tsx'
 import { createSignal, Show } from '@solid-js'
 import { PanelRowIdentity } from '@ux/shell/panel/panel-row-identity.tsx'
+import { useShellNavigate } from '@ux/shell/runtime/use-shell-navigate.ts'
 import type { CollectionContract } from '@ux/shell/workbench/collection-contract.ts'
 import { Lister } from '@ux/shell/workbench/lister.tsx'
 import { UiActionButton, UiConfirmDialog } from '@ux/ui'
@@ -34,7 +36,7 @@ import { WorkflowManager } from './workflow-manager.tsx'
 /** Library dialog props. */
 export type WorkflowListerProps = {
   onCancel: () => void
-  onOpen: (workflow: Workflow) => void
+  onOpen: (workflow: Workflow) => void | Promise<void>
   onDeleted?: (workflow: Workflow) => void
 }
 
@@ -122,5 +124,16 @@ export const WorkflowLister = (props: WorkflowListerProps): UiComponent => {
         onSaved={workflow => Promise.resolve(props.onOpen(workflow))}
       />
     </Show>
+  )
+}
+
+/** Open the Builder from the dashboard's Workflow sheet. */
+export const WorkflowListerSheet = (props: Pick<WorkflowListerProps, 'onCancel'>): UiComponent => {
+  const navigate = useShellNavigate()
+  return (
+    <WorkflowLister
+      onCancel={props.onCancel}
+      onOpen={workflow => navigate.redirect(`/workflows/${workflow.id}`)}
+    />
   )
 }

@@ -30,12 +30,10 @@ BuilderWorkflow  The Workflow being built.
 Workflows        Workflow Builder operations.
 ├ open            Read a Workflow to build.
 ├ tree            Read the complete tree with batched junction access.
-├ raise           Raise the minor after a saved change.
-├ last            The Workflow this user last opened on this device.
-└ remember        Remember the Workflow this user opened on this device.
+└ raise           Raise the minor after a saved change.
 */
 
-import { isId, notValid } from '@core/std'
+import { notValid } from '@core/std'
 import type { Id, Instantiable } from '@core/std'
 import type { ApiOrderedJunctionContract } from '@core/stdx'
 import type { Question, Task, Workflow } from '@domain/abstractions/workflow.ts'
@@ -68,19 +66,7 @@ export type BuilderWorkflow = {
 }
 
 /** Template Builder operations over the composed application API. */
-/** AppState key holding a user's last opened Workflow. */
-const lastWorkflowKey = (user: Id): string => `workflowBuilder.lastWorkflow.${user}`
-
 export const Workflows = {
-  last: (): Id | undefined => {
-    const user = api.SessionState.store.userId
-    const id = user === null ? undefined : api.AppState.store[lastWorkflowKey(user)]
-    return isId(id) ? id : undefined
-  },
-  remember: async (id: Id): Promise<void> => {
-    const user = api.SessionState.store.userId
-    if (user !== null) await api.AppState.set(lastWorkflowKey(user), id)
-  },
   open: async (owner: Id): Promise<BuilderWorkflow> => makeWorkflow(await Workflows.tree(owner)),
   async tree(owner: Id): Promise<WorkflowTree> {
     const workflow = await api.Workflows.get(owner)
