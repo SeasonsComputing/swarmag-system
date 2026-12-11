@@ -391,6 +391,15 @@ module, the `SubjectWidget`, and RLS for the job-reaching tables
 names `job-runner/` as its own directory, distinct from `job-assessment/`/`job-planning/` —
 the architecture anticipated this as a separate concern, not a sub-case of Job Definition.
 
+**Test** — the Job Runner's own components run in memory, so a test cannot drift from the field:
+answers, notes, and progress are local state, nothing is written, and a reset runs it again from
+the first Task. It opens in a phone-sized frame from two places. The Workflow Builder tests one
+Workflow, unsaved structure included: does it read right. The Job page tests the job's Workflows,
+resolved in sequence as starting work resolves them, its own variants in place, and from the Crew
+card each person's part: will the crew's day work. The Builder's comes first. Its first form was
+the Ops app's `WorkflowRunner` over an in-memory sample workflow (`777238a`,
+`project/swarmag-system-ops.md` §4.2), lost in the 2026-03-14 documentation restructure.
+
 **Not a synchronization problem — the architecture already ruled that out.**
 `architecture-core.md` §9 and invariant §11.1.5 already decide this: Job Plan is locked/immutable
 the moment execution starts, `JobWorkLogEntry` is append-only, and log upload is explicitly "not
