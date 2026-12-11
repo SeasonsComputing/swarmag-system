@@ -89,7 +89,7 @@ scrolling body, and a footer that follows it. `ShellFrame` implements the Work P
 | Work Page                 | Kind    | Body                                      |
 | ------------------------- | ------- | ----------------------------------------- |
 | Workflow Template Builder | Builder | stack of Tasks, each a stack of Questions |
-| Job Builder               | Builder | stack of Job Workflows                    |
+| Job Builder               | Builder | the job, as the domain model defines it   |
 | Job report                | Digest  | the job's log, as one document            |
 
 - **Workflow Template Builder.** Administrators author templates. The stack arranges: adding,
@@ -98,10 +98,11 @@ scrolling body, and a footer that follows it. `ShellFrame` implements the Work P
   author and acquire: the Workflow, Task, and Question Managers edit content and clone; as
   libraries they select or create the item a stack adds. They are reached only from the Template
   Builder.
-- **Job Builder.** Assessment and planning build a job's workflows: **pick** the templates the job
-  needs, each becoming a Job Workflow; **specialize** a Job Workflow, its clone opening in the same
-  stack and info panel one level down; **assign** each Job Workflow to a crew member and role. It
-  edits only the job's clones and assignments; templates are read-only to it.
+- **Job Builder.** Assessment and planning build the job, as the domain model defines it: its
+  customer and Sites, Services, Workflows, crew, assets and materials, schedule, and notes. Its
+  Workflows are one part: **pick** the templates the job needs, each copied into the job;
+  **specialize** the job's copy, which opens in the Workflow Builder; **assign** each to a crew
+  member and role. Templates are read-only to it.
 - **Digests.** The dashboard is the business's Digest: widgets for glancing, arranged by
   configuration. A job's report, its chemical application record, and its assessment are Digests of
   the job: read in full, in order, drawn from the job's assessment, plan, crew, materials, and log.
@@ -110,8 +111,8 @@ scrolling body, and a footer that follows it. `ShellFrame` implements the Work P
 
 Authoring templates is an administrator's; specializing and assigning are assessment's and
 planning's; running is the assigned crew member's. While one person holds these roles, the Work
-Page they open decides which they are doing: the Template Builder authors, the Job Builder
-specializes.
+Page they open decides which they are doing: the Template Builder authors templates, the Job
+Builder builds jobs.
 
 ## Records
 

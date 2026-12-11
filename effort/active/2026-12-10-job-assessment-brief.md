@@ -28,7 +28,8 @@ Its gate and its field are new Sites; the pond is a place not to spray.
    customer, Onboarding continues after Sites into the initial assessment steps (backlog B-25). An
    existing customer's new job starts on the Job page, whose cards hold the same subjects through
    the same editors. Scheduling the onsite visit moves the job from `open` to `assessing`.
-2. **One Job page for assessment and planning.** The status decides what the cards fill:
+2. **The Job page is the Job Builder, one page for assessment and planning.** It builds the job as
+   the domain model defines it. The status decides what the cards fill:
    assessment fills material kinds and asset types, planning fills products and assets (the
    materials brief), and the notepad writes to the phase's own record.
 3. **Seeding is by facets.** The Services' facets filter the Workflow library, and the rep chooses
@@ -41,8 +42,8 @@ Its gate and its field are new Sites; the pond is a place not to spray.
    not only the job's: they serve later work.
 6. **The visit settles where, where not, and what,** with the tools the app has: notes and photos
    for where not to spray, pinned locations, the job's Sites, and the assessment's material kinds.
-7. **Specialization is in the Job Builder,** the second Builder Work Page, opened from the
-   Workflows card. The job's Workflows are its own copies of templates (the Job Domain brief); the
+7. **Specialization is in the Workflow Builder,** opened from the Workflows card on the job's
+   copy. The job's Workflows are its own copies of templates (the Job Domain brief); the
    library is never edited from a job.
 8. **Connected first.** The job's screens are independent of storage (the job assessment discovery,
    The model). Onsite with connectivity, assessment saves as any Admin surface does; the offline
@@ -95,13 +96,13 @@ amendment "Build, then save"; `effort/completed/2026-12/2026-12-09-template-copy
 The page edits as the Workflow Builder does: a card carries its structure actions, add, move,
 and remove, and opens dialogs to choose what to add and to edit a record's content.
 
-| Card               | On the card       | Its dialogs                                                        |
-| ------------------ | ----------------- | ------------------------------------------------------------------ |
-| Job                | the status's act  | Services (picker); assessor or planner; schedule                   |
-| Customer           | add Site          | the Customer Manager; the Sites step, with location capture        |
-| Crew               | add, remove       | a person (User picker); role and Workflows                         |
-| Workflows          | add, move, remove | the Workflow picker, filtered by the Services' facets; Job Builder |
-| Assets & Materials | add, remove       | kinds and asset types, or products and assets with amounts         |
+| Card               | On the card       | Its dialogs                                                                 |
+| ------------------ | ----------------- | --------------------------------------------------------------------------- |
+| Job                | the status's act  | Services (picker); assessor or planner; schedule                            |
+| Customer           | add Site          | the Customer Manager; the Sites step, with location capture                 |
+| Crew               | add, remove       | a person (User picker); role and Workflows                                  |
+| Workflows          | add, move, remove | the Workflow picker, filtered by the Services' facets; the Workflow Builder |
+| Assets & Materials | add, remove       | kinds and asset types, or products and assets with amounts                  |
 
 - **The Job card** holds two date blocks side by side (`inline-wrap`): the onsite assessment's date
   and time with its assessor, and the job run's date and time with its duration. Its Services
@@ -110,7 +111,7 @@ and remove, and opens dialogs to choose what to add and to edit a record's conte
 - **The Customer card** shows the customer and their Sites. Sites found onsite are added here,
   being customer data.
 - **The Workflows card** lists the job's Workflows in sequence. Adding one copies its template;
-  opening one opens the Job Builder on it.
+  opening one opens the Workflow Builder on it.
 - **The Initial assessment steps** in Onboarding are the same editors as the Job card's Services,
   the Workflows card, and the Job card's onsite assessment block.
 
@@ -131,8 +132,8 @@ and remove, and opens dialogs to choose what to add and to edit a record's conte
 ## Governing documents
 
 The AI Architect brings each governing document to this model before dispatch: the user stories
-§2.1–2.2, architecture-front §10.1.5 and §11.2, and the UX archetypes where the Job page adds a
-second Builder Work Page.
+§2.1–2.2, architecture-front §10.1.5 and §11.2, and the UX archetypes where the Job page is the Job
+Builder.
 
 ## Open
 

@@ -350,8 +350,8 @@ across templates and jobs is `effort/discovery/2026-11-20-workflows-jobs-brief.m
 Seeding filters the Workflow library by the selected Services' facets, and the rep chooses from the
 result. Design input: `effort/completed/2026-10/2026-10-06-facets-workflow-seeding-brief.md`.
 
-Assessment and planning specialize a job's Workflow clones in the Job Builder (M-8), not in the
-Template Builder.
+Assessment and planning build a job in the Job Builder (M-8); the job's own Workflows are copies of
+templates, specialized in the Workflow Builder.
 
 ## M-8 · Job Definition
 
@@ -369,13 +369,12 @@ seeding.
 
 **Features:**
 
-- **Job Assessment** — `effort/active/2026-12-10-job-assessment-brief.md`: the Job page, one
-  page for assessment and planning: the status chain above a Job card and its paired cards
+- **Job Assessment** — `effort/active/2026-12-10-job-assessment-brief.md`: the Job page, the Job
+  Builder, one page for assessment and planning: the status chain above a Job card and its paired cards
   (Customer, Crew, Workflows, Assets & Materials) beside a notepad; initial assessment through
   Onboarding for a prospect or a new customer (backlog B-25), an existing customer's new job on
-  the Job page; onsite assessment recording Sites, where to spray and not, and what; the Job
-  Builder, the second Builder Work Page, moving the Builder and the stack into `ux/shell`;
-  `api.Jobs` wired.
+  the Job page; onsite assessment recording Sites, where to spray and not, and what; a job's
+  Workflow opening in the Workflow Builder on the job's copy; `api.Jobs` wired.
 - **Job Planning** — `effort/active/2026-12-10-job-planning-brief.md`: schedule, assets, materials,
   and crew assignment; the Crew card as the assignment screen; the planner marking the plan
   ready, moving the job to `preparing`.

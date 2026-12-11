@@ -43,7 +43,7 @@ Planning works on the Job page the Job Assessment brief designs; the status is `
   assessment's block beside it is read-only.
 - **Assets & Materials**: products and assets, of the kinds and asset types assessment chose,
   with amounts and target area.
-- **Workflows**: further specialization in the Job Builder, on the job's own Workflows.
+- **Workflows**: further specialization in the Workflow Builder, on the job's own Workflows.
 - **Crew is the assignment screen.** The planner works by person: each row is a crew member, their
   role, and the Workflows they run, chosen in its dialog.
 - **The notepad** writes to the plan's notes; the assessment's show read-only in the same list.
@@ -70,7 +70,7 @@ architecture-front §11.2.
   in-house. A load can serve more than one job, load-out can come the day before, and a scrub after
   it never reaches the site; load-out is also all hands, with no time for a guided protocol. Work
   starts onsite.
-- **Where the assignment screen lives.** The Job Builder's info panel and a screen of the plan's own
+- **Where the assignment screen lives.** A Builder's info panel and a screen of the plan's own
   were weighed; the Crew card is the assignment screen, by person.
 
 _End of Brief_
