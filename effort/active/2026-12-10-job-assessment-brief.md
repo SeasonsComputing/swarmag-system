@@ -42,7 +42,7 @@ Its gate and its field are new Sites; the pond is a place not to spray.
 6. **The visit settles where, where not, and what,** with the tools the app has: notes and photos
    for where not to spray, pinned locations, the job's Sites, and the assessment's material kinds.
 7. **Specialization is in the Job Builder,** the second Builder Work Page, opened from the
-   Workflows card. A change to a template derives the job's variant (the Job Domain brief); the
+   Workflows card. The job's Workflows are its own copies of templates (the Job Domain brief); the
    library is never edited from a job.
 8. **Connected first.** The job's screens are independent of storage (the job assessment discovery,
    The model). Onsite with connectivity, assessment saves as any Admin surface does; the offline
@@ -109,8 +109,8 @@ and remove, and opens dialogs to choose what to add and to edit a record's conte
   visit, Complete assessment, Mark plan ready.
 - **The Customer card** shows the customer and their Sites. Sites found onsite are added here,
   being customer data.
-- **The Workflows card** lists the job's Workflows in sequence, a job's own variant marked as
-  one. Opening a Workflow opens the Job Builder on it.
+- **The Workflows card** lists the job's Workflows in sequence. Adding one copies its template;
+  opening one opens the Job Builder on it.
 - **The Initial assessment steps** in Onboarding are the same editors as the Job card's Services,
   the Workflows card, and the Job card's onsite assessment block.
 

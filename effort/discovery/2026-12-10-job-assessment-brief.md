@@ -110,25 +110,12 @@ its assessor. For a prospect or a new customer, Onboarding continues after Sites
 existing customer's new job starts on the Job page, whose parts hold the same subjects through the
 same editors.
 
-### Specialization by basis
+### Templates
 
-A job specializes the library without changing it. Workflows, Tasks, and Questions are reusable
-alike, so one rule holds at every level:
-
-- **A template is a record with no basis.** The library lists templates. An author's copy is a
-  new template, with no basis.
-- **A variant names its basis.** When a job changes a Workflow, a Task, or a Question, it derives
-  its own variant, which names the record it came from. A Task changes only by replacing it with
-  its variant; the shared Task is never edited from a job.
-- **New records are templates.** A Task or Question created for a job has no basis, so it is a
-  library record like any other.
-- **A variant belongs to its job by use, not by a reference.** The job records that it uses the
-  variant; the variant records nothing of the job. A job reference would close a variant to reuse:
-  next season's job on the same field can start from it, and a variant that proves itself becomes
-  a template by an author's copy.
-- **Variants are found, not listed.** They stay out of the library, and are reached by job or
-  customer (every variant a customer's jobs have run) and by template (every variant of a
-  Workflow, which is where lessons are learned).
+A job's Workflows are its own. Templates give consistency and repeatability: every job starts its
+preflight from the same checklist, and nobody authors the same Workflow twice. A job starts from
+templates and changes its own Workflows freely, never the library. What jobs changed, against the
+templates they came from, is where lessons are learned.
 
 ### Zones
 
@@ -140,8 +127,8 @@ map; until then, the existing tools carry them (finding 14).
 - **One assessment state.** `assessing` covers in-house and onsite assessment.
 - **Connected or offline is per visit,** and the job's screens are independent of storage.
 - **Lock and cache is an optional path.** Onsite, only new things are created, so nothing merges.
-- **New Tasks and Questions are library records;** a changed one is the job's variant, naming its
-  basis. A Question that proves its worth on one job reaches the standard Workflow when the office
+- **A job's Workflows are its own,** started from templates; the library is never changed from a
+  job. A Question that proves its worth on one job reaches the standard Workflow when the office
   adds it there.
 - **Onsite assessment records the Sites it finds,** precise locations being customer data.
 - **Initial assessment's steps are Onboarding's,** for a prospect or a new customer; an existing
@@ -163,13 +150,9 @@ map; until then, the existing tools carry them (finding 14).
 - **An existing customer through the shared steps.** Initial assessment was first taken as shared
   steps an existing customer entered directly. Onboarding is for a prospect or a new customer; an
   existing customer's new job starts on the Job page.
-- **New Tasks and Questions as library records.** Every record created onsite was first taken to
-  be a library record. A changed Task or Question is the job's variant instead; only a record
-  created new, with no basis, is a template.
-- **The basis on the job alone.** The job's record of its Workflow first held the basis. Tasks and
-  Questions have no job record to hold one, so the basis moved to every Workflow, Task, and
-  Question.
-- **A job reference on the variant.** Weighed and dropped: it would close the variant to a repeat
-  job and to becoming a template, and the job already records what it uses.
+- **Variants derived per change.** A job sharing the library's records and deriving a variant of a
+  Workflow, Task, or Question only where it changed one was weighed. The cascade of variants, the
+  live shared parts, and the filtering it asked for were more than the problem needs; a job's
+  Workflows are its own instead.
 
 _End of Brief_

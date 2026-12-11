@@ -60,7 +60,7 @@ cattle past a pond, and reach the fenced hay field the customer calls the south 
 3. **Resource needs** — The rep selects the asset types and material kinds the work needs, narrowed
    by the job's Services: seed, a seed hopper, and a drone.
 4. **Workflow tailoring** — Add, remove, or specialize the job's workflows to match the site's
-   needs and hazards. A changed workflow is the job's own variant; the standard one is untouched.
+   needs and hazards. The job's workflows are its own; the standard ones are untouched.
    Completing the assessment moves the job to `planning`.
 
 ### 2.3 Job Planning
@@ -72,7 +72,7 @@ cattle past a pond, and reach the fenced hay field the customer calls the south 
    from inventory of the kinds assessment chose, with amounts and target area.
 3. **Workflow specialization** — The planner opens the job in the Job Builder and tailors its
    workflows further: a crew change, a different rig, a hazard learned since assessment. The
-   planner works on the same variants assessment made.
+   planner works on the job's own workflows.
 4. **Crew assignment** — The planner assigns each crew member a role (crew lead, pilot, visual
    observer, applicator, equipment operator, technician) and the workflows they run. The pilot
    gets the preflight; the applicator gets chemical preparation. Each person's device later shows

@@ -362,9 +362,9 @@ seeding.
 
 **Enablers:**
 
-- **Job Domain** — `effort/active/2026-12-10-job-domain-brief.md`: a basis on every Workflow, Task,
-  and Question, a template having none; a job specializes by deriving its own variants; the job's
-  Workflows ordered while it is defined, the manifest frozen when work starts; a Job's Services;
+- **Job Domain** — `effort/active/2026-12-10-job-domain-brief.md`: a job's Workflows are its own:
+  adding a template deep-copies it, each copied Workflow, Task, and Question naming its basis, and
+  the library is the records with none; the job's Workflows ordered while it is defined, the manifest frozen when work starts; a Job's Services;
   pinned notes on the assessment and the plan.
 
 **Features:**
@@ -400,7 +400,7 @@ the architecture anticipated this as a separate concern, not a sub-case of Job D
 answers, notes, and progress are local state, nothing is written, and a reset runs it again from
 the first Task. It opens in a phone-sized frame from two places. The Workflow Builder tests one
 Workflow, unsaved structure included: does it read right. The Job page tests the job's Workflows,
-resolved in sequence as starting work resolves them, its own variants in place, and from the Crew
+in sequence as starting work records them, and from the Crew
 card each person's part: will the crew's day work. The Builder's comes first. Its first form was
 the Ops app's `WorkflowRunner` over an in-memory sample workflow (`777238a`,
 `project/swarmag-system-ops.md` §4.2), lost in the 2026-03-14 documentation restructure.

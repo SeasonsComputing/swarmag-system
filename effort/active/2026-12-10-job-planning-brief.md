@@ -23,8 +23,8 @@ A job is planned in-house, from its assessment (`project-user-stories.md` ยง2.3โ
 
 1. **The planner is a person picked** with the User picker, defaulting to the session user
    (backlog B-28).
-2. **Planning works on the job's own variants.** The job has one variant per changed Workflow;
-   planning edits it, as assessment did. There is no second clone.
+2. **Planning works on the job's own Workflows,** the copies assessment added and changed, as
+   assessment did. There is no second copy.
 3. **Assessment records kinds; planning records products** (the materials brief). The planner
    works from the assessment's kinds.
 4. **Marking the plan ready is an act,** not a phase. It ends planning and moves the job to
@@ -43,7 +43,7 @@ Planning works on the Job page the Job Assessment brief designs; the status is `
   assessment's block beside it is read-only.
 - **Assets & Materials**: products and assets, of the kinds and asset types assessment chose,
   with amounts and target area.
-- **Workflows**: further specialization in the Job Builder, on the same variants.
+- **Workflows**: further specialization in the Job Builder, on the job's own Workflows.
 - **Crew is the assignment screen.** The planner works by person: each row is a crew member, their
   role, and the Workflows they run, chosen in its dialog.
 - **The notepad** writes to the plan's notes; the assessment's show read-only in the same list.
