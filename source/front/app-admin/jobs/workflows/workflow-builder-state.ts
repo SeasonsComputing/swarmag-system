@@ -7,8 +7,9 @@
 PURPOSE
 ───────────────────────────────────────────────────────────────────────────────
 Holds the Workflow being built and the Builder's local UI state (selection,
-open dialog, busy, error). Structure changes are held by the Workflow being
-built until Save. The Builder's route names the Workflow it opens.
+open dialog, busy, error). The record and structure are held by the Workflow
+being built until Save. The Builder's route names the Workflow it opens, or a
+new one held in memory.
 
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
@@ -17,6 +18,8 @@ Selection                   One record occurrence in the displayed tree.
 Editor                      The open dialog.
 WorkflowBuilderState        Reactive state and operations for the Builder.
 ├ tree                        The open Workflow's tree, once loaded.
+├ client                      Writes into the open Workflow held in memory.
+├ stored                      The open Workflow has been created.
 ├ dirty                       The open Workflow has unsaved structure.
 ├ selected                    The selected record occurrence.
 ├ select(selection)           Select a record occurrence.
@@ -32,9 +35,10 @@ WorkflowBuilderState        Reactive state and operations for the Builder.
 ├ position                    Selected record's position label.
 ├ sharedCount                 Owners of the selected Task or Question, once loaded.
 ├ sharedFailed                Reading the shared usage failed.
-├ openWorkflow(id)            Open a Workflow, discarding unsaved structure.
-├ save()                      Save the open Workflow's structure.
-├ saved(record)               Raise the version after a Manager save and take the record.
+├ openWorkflow(id)            Open a Workflow, discarding unsaved changes.
+├ newWorkflow()               Hold a new Workflow in memory, discarding unsaved changes.
+├ save()                      Save the open Workflow's record and structure.
+├ saved(record)               Take a Task or Question a Manager saved; raise a stored version.
 ├ changeTasks(add, remove)    Change the open Workflow's Tasks; added go last.
 ├ changeQuestions(add, remove) Change the selected Task's Questions; added go last.
 ├ taskAction(id, action)      Move or remove a Task.
@@ -46,11 +50,11 @@ import { notValid } from '@core/std'
 import type { Id } from '@core/std'
 import type { Question, Task, Workflow } from '@domain/abstractions/workflow.ts'
 import { api } from '@front/api/api.ts'
-import { createMemo, createSignal } from '@solid-js'
+import { createMemo, createSignal, onCleanup } from '@solid-js'
 import type { Accessor } from '@solid-js'
 import { createQuery, useQueryClient } from '@tanstack/solid-query'
 import { Workflows } from './workflow-api.ts'
-import type { BuilderWorkflow, WorkflowTree } from './workflow-api.ts'
+import type { BuilderWorkflow, WorkflowClient, WorkflowTree } from './workflow-api.ts'
 
 /** Query key prefix for the Builder's server data. */
 export const WORKFLOW_BUILDER_QUERY_KEY = ['workflow-builder'] as const
@@ -64,7 +68,6 @@ export type Selection = { kind: 'workflow' } | { kind: 'task'; task: Id } | {
 
 /** The open dialog; acquisition libraries have a parent Task only for Questions. */
 export type Editor =
-  | 'new'
   | 'workflow'
   | 'task'
   | 'question'
@@ -77,6 +80,8 @@ type TaskEntry = WorkflowTree['tasks'][number]
 /** Reactive state and operations for one Builder instance. */
 export type WorkflowBuilderState = {
   tree: Accessor<WorkflowTree | undefined>
+  client: () => WorkflowClient
+  stored: Accessor<boolean>
   dirty: Accessor<boolean>
   selected: Accessor<Selection>
   select: (selection: Selection) => void
@@ -93,6 +98,7 @@ export type WorkflowBuilderState = {
   sharedCount: Accessor<number | undefined>
   sharedFailed: Accessor<boolean>
   openWorkflow: (id: Id) => Promise<void>
+  newWorkflow: () => void
   save: () => Promise<void>
   saved: (record: Workflow | Task | Question) => Promise<void>
   changeTasks: (add: readonly Task[], remove: readonly Task[]) => Promise<void>
@@ -181,9 +187,16 @@ export const createWorkflowBuilderState = (): WorkflowBuilderState => {
     }
   }
 
+  /** Ends the open Workflow's unsaved attachments before another takes its place. */
+  const replace = (next: BuilderWorkflow | undefined): void => {
+    void workflow()?.discard()
+    setWorkflow(next)
+  }
+  onCleanup(() => void workflow()?.discard())
+
   /** Opens a Workflow to build; a deleted one is not built. */
   const open = async (id: Id): Promise<void> => {
-    setWorkflow(undefined)
+    replace(undefined)
     const next = await Workflows.open(id)
     if (next.tree().workflow.deletedAt !== undefined) {
       return notValid('This Workflow has been deleted.')
@@ -222,6 +235,7 @@ export const createWorkflowBuilderState = (): WorkflowBuilderState => {
       )
     if (!belongs) return
     current.refresh(record)
+    if (!current.stored()) return
     try {
       current.refresh(await Workflows.raise(shown.workflow.id))
     } catch (failure) {
@@ -276,6 +290,8 @@ export const createWorkflowBuilderState = (): WorkflowBuilderState => {
 
   return {
     tree,
+    client: () => building().client,
+    stored: () => workflow()?.stored() ?? false,
     dirty: () => workflow()?.dirty() ?? false,
     selected,
     select: setSelected,
@@ -292,6 +308,11 @@ export const createWorkflowBuilderState = (): WorkflowBuilderState => {
     sharedCount: () => sharedQuery.isSuccess ? sharedQuery.data : undefined,
     sharedFailed: () => sharedQuery.isError,
     openWorkflow: id => run(() => open(id)),
+    newWorkflow: () => {
+      setError('')
+      replace(Workflows.create())
+      setSelected({ kind: 'workflow' })
+    },
     save,
     saved,
     changeTasks,

@@ -721,7 +721,7 @@ externally.
 
 **Confirmation: `UiConfirmDialog`**
 
-The one confirmation dialog: a title, an optional message, Cancel, and one action, at `content`
+The one confirmation dialog: a title, an optional message, Cancel, an optional alternate, and one action, at `content`
 size with the liquid surface selected internally. It renders open; the host shows it while a confirmation is pending and closes it from its
 handlers.
 
@@ -730,12 +730,14 @@ handlers.
 | `title`     | `string`                                             | yes      | —       | The question.                                        |
 | `message`   | `string`                                             | no       | unset   | What confirming does.                                |
 | `action`    | `{ label: string; variant?: 'danger' \| 'primary' }` | yes      | —       | The action button; `variant` defaults to `'danger'`. |
+| `alternate` | `{ label: string; onClick: () => void \| Promise<void> }` | no | unset | A second action, between Cancel and the action. |
 | `onConfirm` | `() => void \| Promise<void>`                        | yes      | —       | Runs the action.                                     |
 | `onCancel`  | `() => void`                                         | yes      | —       | Cancel, Escape, or an outside click.                 |
 
-While a returned promise runs, both buttons are disabled, the action shows loading, and dismissal
-is ignored. A rejection shows its message in a danger `UiAlert`, and the dialog stays open; the
-host closes it when the action succeeds.
+While a returned promise runs, every button is disabled, the running action shows loading, and
+dismissal is ignored. A rejection shows its message in a danger `UiAlert`, and the dialog stays
+open; the host closes it when the action succeeds. The alternate runs the same way: leaving
+unsaved work asks Save, Discard, or Cancel, with Save the action and Discard the alternate.
 
 Emitted attributes: `data-ui='confirm-dialog'`, `data-ui='confirm-dialog-title'`,
 `data-ui='confirm-dialog-message'`.

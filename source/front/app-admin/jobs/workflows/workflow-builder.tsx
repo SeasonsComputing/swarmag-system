@@ -84,16 +84,28 @@ export const WorkflowBuilder = (): UiComponent => {
     position
   } = state
   const navigate = useShellNavigate()
-  // The route names the Workflow; a change of route opens the one it names.
+  // The route names the Workflow, or `new` for one held in memory; a change of route opens it.
+  // A first save routes to the Workflow it created, so the stored Workflow replaces the one held.
   const workflowId = useShellParam('workflowId')
   const [listing, setListing] = createSignal(false)
   const openRoute = (): void => {
     setListing(false)
     const id = workflowId()
-    if (isId(id)) void state.openWorkflow(id)
-    else void navigate.replace('/workflows')
+    if (id === 'new') state.newWorkflow()
+    else if (!isId(id)) void navigate.replace('/workflows')
+    else void state.openWorkflow(id)
   }
   createEffect(on(workflowId, openRoute))
+  const startNew = (): void => {
+    setListing(false)
+    if (workflowId() === 'new') state.newWorkflow()
+    else void navigate.redirect('/workflows/new')
+  }
+  const save = async (): Promise<void> => {
+    await state.save()
+    const id = tree()?.workflow.id
+    if (workflowId() === 'new' && state.stored() && id) void navigate.replace(`/workflows/${id}`)
+  }
   const controls = (
     kind: 'Task' | 'Question',
     id: Id,
@@ -143,11 +155,11 @@ export const WorkflowBuilder = (): UiComponent => {
       },
       '@new-workflow': {
         disabled: () => busy(),
-        execute: () => leave(() => edit('new'))
+        execute: () => leave(startNew)
       },
       '@save-workflow': {
         disabled: () => busy() || !state.dirty(),
-        execute: () => state.save()
+        execute: () => save()
       },
       '@exit': {
         execute: () => leave(() => void navigate.redirect('/'))
@@ -462,29 +474,21 @@ export const WorkflowBuilder = (): UiComponent => {
         {mode => (
           <>
             <Show
-              when={mode() === 'new' || mode() === 'workflow' || mode() === 'task'
-                || mode() === 'question'}
+              when={mode() === 'workflow' || mode() === 'task' || mode() === 'question'}
             >
               <UiDialog
                 open
                 size='sheet'
                 surface='frameless'
                 dismissible={false}
-                label={mode() === 'new' || mode() === 'workflow'
+                label={mode() === 'workflow'
                   ? 'Workflow Manager'
                   : mode() === 'task'
                   ? 'Task Manager'
                   : 'Question Manager'}
               >
-                <Show when={mode() === 'new'}>
-                  <WorkflowManager
-                    edit='new'
-                    onCancel={close}
-                    onSaved={workflow => navigate.redirect(`/workflows/${workflow.id}`)}
-                  />
-                </Show>
                 <Show when={mode() === 'workflow'}>
-                  <WorkflowManager edit={tree()!.workflow} onCancel={close} onSaved={state.saved} />
+                  <WorkflowManager client={state.client()} edit={tree()!.workflow} onCancel={close} />
                 </Show>
                 <Show when={mode() === 'task'}>
                   <TaskManager edit={parent()!.task} onCancel={close} onSaved={state.saved} />
@@ -545,6 +549,7 @@ export const WorkflowBuilder = (): UiComponent => {
         <UiDialog open size='sheet' surface='frameless' dismissible={false} label='Workflows'>
           <WorkflowLister
             onCancel={() => setListing(false)}
+            onNew={startNew}
             onOpen={workflow => {
               if (workflow.id === workflowId()) {
                 setListing(false)
@@ -561,11 +566,22 @@ export const WorkflowBuilder = (): UiComponent => {
       <Show when={leaving()}>
         {go => (
           <UiConfirmDialog
-            title='Discard unsaved changes?'
-            message='Unsaved changes to this Workflow will be discarded.'
-            action={{ label: 'Discard' }}
-            onConfirm={() => {
+            title='Save changes to this Workflow?'
+            message='Discarding leaves this Workflow as it was last saved.'
+            action={{ label: 'Save', variant: 'primary' }}
+            alternate={{
+              label: 'Discard',
+              onClick: () => {
+                const proceed = go()
+                setLeaving(undefined)
+                proceed()
+              }
+            }}
+            onConfirm={async () => {
               const proceed = go()
+              await state.save()
+              // The Builder reports its own failures; the dialog stays open showing it.
+              if (state.dirty()) throw new Error(state.error() || 'Unable to save this Workflow.')
               setLeaving(undefined)
               proceed()
             }}

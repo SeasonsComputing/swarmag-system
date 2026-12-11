@@ -11,9 +11,10 @@ Record management, persisted library selection, and attachment lifetimes.
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
 WorkflowManagerProps  Manager inputs.
+├ client  Where the Manager's writes land: the API, or the Builder's Workflow.
 ├ onCancel  Close the workbench.
 ├ edit  Optional Workflow to edit alone.
-└ onSaved  Notify the Builder after persistence.
+└ onSaved  Notify the Builder after a write.
 WorkflowManager  Create, edit, or delete records.
 */
 
@@ -27,13 +28,15 @@ import { PanelRowIdentity } from '@ux/shell/panel/panel-row-identity.tsx'
 import type { AbstractionManagerContract } from '@ux/shell/workbench/abstraction-manager-contract.ts'
 import { AbstractionManager } from '@ux/shell/workbench/abstraction-manager.tsx'
 import type { UiComponent } from '@ux/ui'
+import type { WorkflowClient } from './workflow-api.ts'
 import { createWorkflowSave } from './workflow-data.ts'
 import { createWorkflowState } from './workflow-state.ts'
 import type { WorkflowDraft } from './workflow-state.ts'
 import { WorkflowStepDetail } from './workflow-step-detail.tsx'
 
-/** Workbench close, optional single-record edit, and Builder save notification. */
+/** The client written through, workbench close, optional single-record edit, and notification. */
 export type WorkflowManagerProps = {
+  client: WorkflowClient
   onCancel: () => void
   /** Edits this Workflow, or a new one, alone without the Collection. */
   edit?: Workflow | 'new'
@@ -79,7 +82,7 @@ export const WorkflowManager = (props: WorkflowManagerProps): UiComponent => {
     }],
     detail: item => {
       const editor = createWorkflowState(item)
-      save = createWorkflowSave(draft => editor.setState('notes', [...draft.notes]))
+      save = createWorkflowSave(props.client, draft => editor.setState('notes', [...draft.notes]))
       const lifetime = save
       onCleanup(() => {
         void lifetime.discard()

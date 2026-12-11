@@ -1,7 +1,7 @@
 /*
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║ Ui confirm dialog                                                            ║
-║ The one confirmation dialog: a question, Cancel, and one action.             ║
+║ The one confirmation dialog: a question, Cancel, and its actions.            ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
 
 PURPOSE
@@ -19,14 +19,16 @@ UiConfirmDialogProps  Question, action, and handlers.
 ├ title               The question; also the dialog's accessible name.
 ├ message             What confirming does.
 ├ action              The action button's label and variant (default danger).
+├ alternate           Optional second action between Cancel and the action.
 ├ onConfirm           Runs the action; a returned promise makes the dialog busy.
 └ onCancel            Cancel, Escape, or an outside click.
 
 SEMANTICS
 ───────────────────────────────────────────────────────────────────────────────
-While a returned promise runs, both buttons are disabled, the action shows
-loading, and dismissal is ignored. A rejection shows its message in a danger
-alert and the dialog stays open; the host closes it when the action succeeds.
+While a returned promise runs, every button is disabled, the running action
+shows loading, and dismissal is ignored. A rejection shows its message in a
+danger alert and the dialog stays open; the host closes it when the action
+succeeds. The alternate runs the same way.
 */
 
 import { createSignal, Show } from '@solid-js'
@@ -41,25 +43,27 @@ export type UiConfirmDialogProps = {
   title: string
   message?: string
   action: { label: string; variant?: 'danger' | 'primary' }
+  alternate?: { label: string; onClick: () => void | Promise<void> }
   onConfirm: () => void | Promise<void>
   onCancel: () => void
 }
 
 /** Confirmation dialog at content size. */
 export const UiConfirmDialog = (props: UiConfirmDialogProps): UiComponent => {
-  const [busy, setBusy] = createSignal(false)
+  const [busy, setBusy] = createSignal<string | null>(null)
   const [error, setError] = createSignal<string | null>(null)
 
-  const confirm = async (): Promise<void> => {
+  /** Runs one of the dialog's actions, owning its busy and error states. */
+  const run = async (label: string, handler: () => void | Promise<void>): Promise<void> => {
     if (busy()) return
-    setBusy(true)
+    setBusy(label)
     setError(null)
     try {
-      await props.onConfirm()
+      await handler()
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : `${props.action.label} failed.`)
+      setError(failure instanceof Error ? failure.message : `${label} failed.`)
     } finally {
-      setBusy(false)
+      setBusy(null)
     }
   }
 
@@ -69,9 +73,9 @@ export const UiConfirmDialog = (props: UiConfirmDialogProps): UiComponent => {
       label={props.title}
       size='content'
       surface='liquid'
-      dismissible={!busy()}
+      dismissible={busy() === null}
       onOpenChange={open => {
-        if (!open && !busy()) props.onCancel()
+        if (!open && busy() === null) props.onCancel()
       }}
     >
       <div data-ui='confirm-dialog'>
@@ -83,11 +87,26 @@ export const UiConfirmDialog = (props: UiConfirmDialogProps): UiComponent => {
           {message => <UiAlert variant='danger'>{message()}</UiAlert>}
         </Show>
         <UiFormActions>
-          <UiButton variant='ghost' disabled={busy()} onClick={props.onCancel}>Cancel</UiButton>
+          <UiButton variant='ghost' disabled={busy() !== null} onClick={props.onCancel}>
+            Cancel
+          </UiButton>
+          <Show when={props.alternate}>
+            {alternate => (
+              <UiButton
+                variant='secondary'
+                disabled={busy() !== null && busy() !== alternate().label}
+                loading={busy() === alternate().label}
+                onClick={() => void run(alternate().label, alternate().onClick)}
+              >
+                {alternate().label}
+              </UiButton>
+            )}
+          </Show>
           <UiButton
             variant={props.action.variant ?? 'danger'}
-            loading={busy()}
-            onClick={() => void confirm()}
+            disabled={busy() !== null && busy() !== props.action.label}
+            loading={busy() === props.action.label}
+            onClick={() => void run(props.action.label, props.onConfirm)}
           >
             {props.action.label}
           </UiButton>

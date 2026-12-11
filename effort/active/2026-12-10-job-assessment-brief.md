@@ -56,14 +56,19 @@ Its gate and its field are new Sites; the pond is a place not to spray.
 ### Entry and exit
 
 As the Workflow Builder is entered (`effort/completed/2026-11/2026-11-15-workflow-builder-brief.md`,
-amendment "Build, then save"; `effort/completed/2026-12/2026-12-09-template-copy-brief.md`):
+amendment "Build, then save"; `24848b7`): Jobs is a collection, entered on its lister; the Job page
+belongs to one Job. The Job page builds the Job in memory, as the Workflow Builder builds a Workflow,
+and Save writes it; navigating never writes a Job.
 
-- **Jobs** in the Admin Helm opens the Job page on the last Job on this device, or a new one. The
-  page is `/jobs/$jobId`.
-- **Open** lists the Jobs over the Job page; activating one opens it.
-- **New** asks for the customer first, creates the Job as `open`, and opens its page.
-- **Delete** on a row soft-deletes a Job that should not exist. A real job that stops is
-  `cancelled` and keeps its history; backlog B-27 keeps a Customer with Jobs from deletion.
+- **Jobs**, an item in the Admin Helm's Jobs menu beside Onboarding and Workflows, opens the Job
+  Lister as a sheet at `/jobs`. Opening a Job enters the Job page at `/jobs/$jobId`.
+- **Open** on the Job page shows the same lister over the page.
+- **New** opens the Job page on an unsaved Job, its customer chosen first. The first Save creates
+  the Job as `open`; leaving before it writes nothing.
+- **The page's dialogs** edit the Job in memory; Save writes their changes with the rest.
+- **Delete** on a row soft-deletes a Job that should not exist; deleting the open Job returns to
+  the lister. A real job that stops is `cancelled` and keeps its history; backlog B-27 keeps a
+  Customer with Jobs from deletion.
 - Leaving with unsaved changes asks first.
 
 ### The page
@@ -164,5 +169,11 @@ Builder.
   pinning. A second notes list on the assessment and the plan leaves `Note` unchanged.
 - **The status's act in the shell.** The act was weighed beside the status chain; the shell shows
   the chain alone, and the Job card acts.
+- **Entering on the last Job, or a new one.** As Workflows once did. With nothing to resume, entry
+  showed New's form, so reaching Open or Delete meant saving a record first: navigating left
+  records nobody meant to create. Workflows moved to its lister in `24848b7`; Jobs enters the same
+  way.
+- **New saving the Job before the page opens.** A Job created to open the page is the same stray
+  record; it also writes around the Job held in memory. New's Job is unsaved until Save.
 
 _End of Brief_

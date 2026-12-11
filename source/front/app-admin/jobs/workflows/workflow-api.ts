@@ -6,9 +6,13 @@
 
 PURPOSE
 ───────────────────────────────────────────────────────────────────────────────
-The Workflow being built. It holds structural changes in memory and writes them
-on save, then raises the minor once. A failed version write leaves the saved
-structure in place and propagates for the Builder to report.
+The Workflow being built. It holds the Workflow record and its structure in
+memory and writes them on save, then raises the minor once. Its client takes the
+writes of the Builder's secondary windows, so they land in memory too, and
+holds their attachments until save places them. A new Workflow exists only in
+memory until its first save creates it; discarding it places nothing. A failed
+version write leaves the saved structure in place and propagates for the
+Builder to report.
 
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
@@ -20,24 +24,30 @@ BuilderStack<T>  One owner's ordered records; changes are held until save.
 ├ add             Insert a live record once at a position, or append.
 ├ move            Move a live record to a position.
 └ remove          Remove the link without deleting the record.
+WorkflowClient   The writes a Workflow editor makes.
 BuilderWorkflow  The Workflow being built.
 ├ tree            What the Builder renders.
+├ client          Writes into the Workflow held in memory.
+├ stored          The Workflow has been created.
+├ discard         End the attachments held for an unsaved change.
 ├ tasks           The Workflow's Task stack.
 ├ questions       A Task's Question stack.
-├ dirty           The structure differs from the one last saved.
+├ dirty           The record or structure differs from the one last saved.
 ├ refresh         Take a record saved elsewhere, keeping unsaved structure.
-└ save            Write the changed stacks, then raise the minor once.
+└ save            Write the record and stacks, place held attachments, raise the minor.
 Workflows        Workflow Builder operations.
 ├ open            Read a Workflow to build.
+├ create          Hold a new Workflow in memory.
 ├ tree            Read the complete tree with batched junction access.
 └ raise           Raise the minor after a saved change.
 */
 
-import { notValid } from '@core/std'
+import { instantiable, notValid } from '@core/std'
 import type { Id, Instantiable } from '@core/std'
-import type { ApiOrderedJunctionContract } from '@core/stdx'
+import type { ApiCrudContract, ApiOrderedJunctionContract } from '@core/stdx'
 import type { Question, Task, Workflow } from '@domain/abstractions/workflow.ts'
 import { api } from '@front/api/api.ts'
+import type { Attachments } from '@front/api/attachments.ts'
 import { scopes } from '@front/api/scopes.ts'
 import { createSignal } from '@solid-js'
 
@@ -55,9 +65,20 @@ export type WorkflowTree = {
   tasks: readonly { task: Task; questions: readonly Question[] }[]
 }
 
-/** The Workflow being built: structure is held in memory until save. */
+/** The attachment lifetime a Workflow editor's writes use. */
+type AttachmentLifetime = Pick<Attachments, 'stage' | 'reset' | 'release' | 'abandon'>
+
+/** The writes a Workflow editor makes: the API's, or the Builder's in memory. */
+export type WorkflowClient =
+  & Pick<ApiCrudContract<Workflow>, 'create' | 'update'>
+  & { attachments: AttachmentLifetime }
+
+/** The Workflow being built: the record and its structure are held in memory until save. */
 export type BuilderWorkflow = {
   tree: () => WorkflowTree
+  client: WorkflowClient
+  stored: () => boolean
+  discard: () => Promise<void>
   tasks: BuilderStack<Task>
   questions: (task: Id) => BuilderStack<Question>
   dirty: () => boolean
@@ -67,7 +88,18 @@ export type BuilderWorkflow = {
 
 /** Template Builder operations over the composed application API. */
 export const Workflows = {
-  open: async (owner: Id): Promise<BuilderWorkflow> => makeWorkflow(await Workflows.tree(owner)),
+  open: async (owner: Id): Promise<BuilderWorkflow> =>
+    makeWorkflow(await Workflows.tree(owner), true),
+  create: (): BuilderWorkflow =>
+    makeWorkflow({
+      workflow: instantiable<Workflow>({
+        name: 'New Workflow',
+        version: '1.0',
+        notes: [],
+        facets: []
+      }),
+      tasks: []
+    }, false),
   async tree(owner: Id): Promise<WorkflowTree> {
     const workflow = await api.Workflows.get(owner)
     const ids = await api.WorkflowTasks.partners(owner)
@@ -138,14 +170,28 @@ const arrange = async (
   }
 }
 
-/** Builds over a read tree; the saved order of each stack is the baseline for dirty and save. */
-const makeWorkflow = (read: WorkflowTree): BuilderWorkflow => {
+/** Applies a scoped update's fields to a record; null clears an attribute. */
+const applied = (record: Workflow, source: { id: Id }): Workflow => {
+  const next: Record<string, unknown> = { ...record }
+  for (const [key, value] of Object.entries(source)) {
+    if (key === 'id') continue
+    if (value === null) delete next[key]
+    else next[key] = value
+  }
+  return next as Workflow
+}
+
+/** Builds over a tree; what was read is the baseline for dirty and save. */
+const makeWorkflow = (read: WorkflowTree, persisted: boolean): BuilderWorkflow => {
   const [tree, setTree] = createSignal(read)
+  const [stored, setStored] = createSignal(persisted)
+  const [savedRecord, setSavedRecord] = createSignal(read.workflow)
   const [savedTasks, setSavedTasks] = createSignal(ids(read.tasks.map(entry => entry.task)))
   const [savedQuestions, setSavedQuestions] = createSignal<ReadonlyMap<Id, readonly Id[]>>(
     new Map(read.tasks.map(entry => [entry.task.id, ids(entry.questions)]))
   )
   const changed = (current: WorkflowTree) => ({
+    record: !stored() || current.workflow !== savedRecord(),
     tasks: !same(ids(current.tasks.map(entry => entry.task)), savedTasks()),
     questions: current.tasks.filter(entry =>
       !same(ids(entry.questions), savedQuestions().get(entry.task.id) ?? [])
@@ -217,9 +263,17 @@ const makeWorkflow = (read: WorkflowTree): BuilderWorkflow => {
       setQuestions(task, entry(task).questions.filter(candidate => candidate.id !== question))
   })
 
+  /** The Workflow saved elsewhere; details held in memory stay, taking only its version. */
+  const taken = (current: Workflow, record: Workflow): Workflow => {
+    const next = current === savedRecord() ? record : { ...current, version: record.version }
+    setSavedRecord(record)
+    return next
+  }
   const refresh = (record: Workflow | Task | Question): void => {
     setTree(current => ({
-      workflow: 'name' in record && record.id === current.workflow.id ? record : current.workflow,
+      workflow: 'name' in record && record.id === current.workflow.id
+        ? taken(current.workflow, record)
+        : current.workflow,
       tasks: current.tasks.map(candidate => ({
         task: 'label' in record && record.id === candidate.task.id ? record : candidate.task,
         questions: candidate.questions.map(question =>
@@ -229,19 +283,60 @@ const makeWorkflow = (read: WorkflowTree): BuilderWorkflow => {
     }))
   }
 
+  // The secondary windows' writes land in the Workflow held in memory.
+  const hold = (workflow: Workflow): Promise<Workflow> => {
+    setTree(current => ({ ...current, workflow }))
+    return Promise.resolve(workflow)
+  }
+  // Documents an editor released into memory; Save places them, and discard ends them.
+  let held: readonly Id[] = []
+  const client: WorkflowClient = {
+    create: input => hold({ ...tree().workflow, ...input }),
+    update: (_scoped, source) => hold(applied(tree().workflow, source)),
+    attachments: {
+      stage: file => api.Attachments.stage(file),
+      reset: documents => api.Attachments.reset(documents),
+      release: documents => {
+        held = [...held, ...documents]
+      },
+      abandon: (documents, discard) => api.Attachments.abandon(documents, discard)
+    }
+  }
+
+  /** Writes the record: a create the first time, then an update of its detail fields. */
+  const write = async (workflow: Workflow): Promise<Workflow> => {
+    const scope = scopes.Workflows.detail
+    if (stored()) return api.Workflows.update(scope.adapter, scope.toUpdate(workflow.id, workflow))
+    return api.Workflows.create(scope.toCreate(workflow))
+  }
+
   return {
     tree,
+    client,
+    stored,
+    async discard() {
+      const ending = held
+      held = []
+      await api.Attachments.abandon(ending, true)
+    },
     tasks,
     questions,
     dirty: () => {
       const pending = changed(tree())
-      return pending.tasks || pending.questions.length > 0
+      return pending.record || pending.tasks || pending.questions.length > 0
     },
     refresh,
     async save() {
+      const pending = changed(tree())
+      if (!pending.record && !pending.tasks && pending.questions.length === 0) return
+      const created = !stored()
+      if (pending.record) {
+        const workflow = await write(tree().workflow)
+        setStored(true)
+        setSavedRecord(workflow)
+        setTree(current => ({ ...current, workflow }))
+      }
       const current = tree()
-      const pending = changed(current)
-      if (!pending.tasks && pending.questions.length === 0) return
       const order = ids(current.tasks.map(candidate => candidate.task))
       if (pending.tasks) await arrange(api.WorkflowTasks, current.workflow.id, order)
       setSavedTasks(order)
@@ -249,6 +344,10 @@ const makeWorkflow = (read: WorkflowTree): BuilderWorkflow => {
         await arrange(api.TaskQuestions, candidate.task.id, ids(candidate.questions))
         setSavedQuestions(saved => new Map([...saved, [candidate.task.id, ids(candidate.questions)]]))
       }
+      api.Attachments.release(held)
+      held = []
+      // A new Workflow starts at its first version; a saved change raises the minor.
+      if (created) return
       refresh(await Workflows.raise(current.workflow.id))
     }
   }
