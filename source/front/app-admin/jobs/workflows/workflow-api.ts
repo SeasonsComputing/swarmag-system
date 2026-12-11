@@ -43,7 +43,7 @@ Workflows        Workflow Builder operations.
 */
 
 import { instantiable, notValid } from '@core/std'
-import type { Id, Instantiable } from '@core/std'
+import type { Dictionary, Id, Instantiable } from '@core/std'
 import type { ApiCrudContract, ApiOrderedJunctionContract } from '@core/stdx'
 import type { Question, Task, Workflow } from '@domain/abstractions/workflow.ts'
 import { api } from '@front/api/api.ts'
@@ -88,8 +88,7 @@ export type BuilderWorkflow = {
 
 /** Template Builder operations over the composed application API. */
 export const Workflows = {
-  open: async (owner: Id): Promise<BuilderWorkflow> =>
-    makeWorkflow(await Workflows.tree(owner), true),
+  open: async (owner: Id): Promise<BuilderWorkflow> => makeWorkflow(await Workflows.tree(owner), true),
   create: (): BuilderWorkflow =>
     makeWorkflow({
       workflow: instantiable<Workflow>({
@@ -172,7 +171,7 @@ const arrange = async (
 
 /** Applies a scoped update's fields to a record; null clears an attribute. */
 const applied = (record: Workflow, source: { id: Id }): Workflow => {
-  const next: Record<string, unknown> = { ...record }
+  const next: Dictionary = { ...record }
   for (const [key, value] of Object.entries(source)) {
     if (key === 'id') continue
     if (value === null) delete next[key]
@@ -304,10 +303,11 @@ const makeWorkflow = (read: WorkflowTree, persisted: boolean): BuilderWorkflow =
   }
 
   /** Writes the record: a create the first time, then an update of its detail fields. */
-  const write = async (workflow: Workflow): Promise<Workflow> => {
+  const write = (workflow: Workflow): Promise<Workflow> => {
     const scope = scopes.Workflows.detail
-    if (stored()) return api.Workflows.update(scope.adapter, scope.toUpdate(workflow.id, workflow))
-    return api.Workflows.create(scope.toCreate(workflow))
+    return stored()
+      ? api.Workflows.update(scope.adapter, scope.toUpdate(workflow.id, workflow))
+      : api.Workflows.create(scope.toCreate(workflow))
   }
 
   return {

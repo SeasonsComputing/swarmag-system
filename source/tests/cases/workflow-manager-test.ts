@@ -80,7 +80,11 @@ Deno.test('Question drafts isolate author notes and Workflow metadata creates st
   try {
     const workflow = createWorkflowState(null)
     workflow.setState('name', '  Inspection  ')
-    const save = createWorkflowSave(() => {})
+    const save = createWorkflowSave({
+      create: input => api.Workflows.create(input),
+      update: (scoped, source) => api.Workflows.update(scoped, source),
+      attachments: api.Attachments
+    }, () => {})
     assertEquals((await save.create(workflow.draft())).name, 'Inspection')
     await save.discard()
   } finally {
