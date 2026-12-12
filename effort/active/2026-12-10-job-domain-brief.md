@@ -128,19 +128,22 @@ type JobPlan = Instantiable & { ...; notes: CompositionMany<Note>; pinnedNotes: 
   `job_workflows` becomes an ordered junction, `job_services` is new, `workflow_tasks` gains a
   nullable crew role, `job_assessments` and `job_plans` gain their pinned
   notes, and `job_assessments.sites` replaces its locations column; `customers.sites` keeps its
-  column. The AI Architect patches `schema.sql` and writes `test-data.sql`, pseudo-real data in
-  this shape, which `deno task db-test-data --target stage` applies after genesis; it is run once
+  column. `schema.sql` is patched, and `test-data.sql` holds pseudo-real data in this shape, which `deno task db-test-data --target stage` applies after genesis; it is run once
   this brief's domain changes are built.
 
 ## Governing documents
 
-The AI Architect brings each governing document to this model before dispatch: the domain model
-§2.2 and §2.5, under strict scrutiny; the data dictionary; `domain-seed-data.md` where it seeds
-Workflows; architecture-front §11.2.3; and the customer code and Sites step, for the rename to `Site`.
+The governing documents are at this model: the domain model (§2, §3.4 Facets, §3 tables), the
+data dictionary, and architecture-front §11.2.2–11.2.3; `domain-seed-data.md` seeds no Workflows
+or Sites and is unchanged. `schema.sql` and `test-data.sql` are in this shape. This brief builds
+the domain to them: `source/domain` (abstractions, protocols, validators, adapters), the API
+clients, and the code that reads what changed, the customer code and the Sites step for the rename
+to `Site`, and the Workflow Builder for `basisId` and the library's no-basis rule.
 
 ## Open
 
-1. **Zones.** Where to spray and where not to, on a job's Site; their shape is to be decided.
+1. **Zones.** Where to spray and where not to, on a job's Site; their shape is to be decided. It
+   does not block this brief: `JobSite` holds the Site alone until zones are settled.
 
 ## Design history
 
