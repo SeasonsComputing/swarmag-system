@@ -1,179 +1,145 @@
 # Job Domain — Brief
 
-Drafted 2026-12-10 from a CA + AI Architect session, from the job assessment discovery
-(`effort/discovery/2026-12-10-job-assessment-brief.md`), whose model of a job's own Workflows it adopts,
-and the workflows and jobs discovery (`effort/discovery/2026-11-20-workflows-jobs-brief.md`).
-Foundation: it changes domain meaning and persistence. The Job Assessment and Job Planning briefs
-(`2026-12-10-job-assessment-brief.md`, `2026-12-10-job-planning-brief.md`) build on it.
+Drafted 2026-12-10, rewritten 2026-12-12, from CA + AI Architect sessions, from the job assessment
+discovery (`effort/discovery/2026-12-10-job-assessment-brief.md`) and the workflows and jobs
+discovery (`effort/discovery/2026-11-20-workflows-jobs-brief.md`). Foundation: it changes domain
+meaning and persistence. Two stages: the back end, then the retrofit of Onboarding and the Customer
+Manager. The Job Assessment and Job Planning briefs build on it.
 
 ## The user story
 
-A job is defined from the library and specialized for its site (`project-user-stories.md` §2):
+A job is defined from the library and specialized for where it works (`project-user-stories.md` §2):
 
-1. **Assessment** (§2.1–2.2) seeds the job's Workflows from the templates its Services' facets
-   select, then tailors them onsite: a pond to keep clear, a gate to note, a question the template
-   lacks.
-2. **Planning** (§2.3) tailors them further and assigns them to the crew.
+1. **Assessment** (§2.1–2.2) seeds the job's Workflows from the templates its Services select, and
+   settles its sites: the gate from the road, the zones to work, and the zones to avoid.
+2. **Planning** (§2.3) tailors the Workflows further and fills the crew roles they name.
 3. **Execution** (§2.5–2.6) runs them as they stood when work started.
 4. **Followup** (§2.8) learns from them: a question added for one job proves its worth and joins
    the standard Workflow.
 
 ## The model
 
-1. **A job's Workflows are its own.** Adding a template to a job deep-copies it: the Workflow, its
-   Tasks, and their Questions. The job changes its copies freely; the library is never changed from
-   a job.
-2. **A copy names its basis.** Each copied Workflow, Task, and Question names the record it was
-   copied from. What jobs changed, against their templates, is where lessons are learned.
-3. **The library is the records with no basis.** An author's copy is a new template: Template Copy
-   sets no basis.
-4. **Refreshing is remove and add again.** A template improved after it was added reaches the job
-   only when the job adds it again, which drops the old copy and what the job changed in it.
-5. **The job holds its Workflows by id, in order.** The order is frozen when work starts: Job Work
-   holds the manifest.
-6. **A Job names its Services.** The Services are where a job starts: their facets seed its
-   Workflows. The domain links no Service to a Job today.
-7. **The assessment and the plan pin notes.** Each holds a second list of notes, the pinned ones.
-   Pinning moves a note between its record's two lists; its time stays as written, and the pinned
-   list's order is the order pinned.
-8. **A new Task or Question is a template first.** One created while specializing a job's Workflow
-   is created in the library, then added to the job as a copy, as any template is. A job holds only
-   copies.
-9. **A Task in a Workflow may name a crew role.** The pilot flies the application; the crew lead
-   walks the site. A Task with no crew role is the whole crew's, so a Workflow with none is shared.
-   The plan says who fills each crew role on the job, and each person's part follows: their crew
-   role's Tasks and the shared ones. The crew role sits on the Task's place in the Workflow, so one
-   Task can be different roles' in different Workflows, and a job's copy can reassign it.
-10. **A job keeps its own copy of each Site it works.** A Site is a place, whether the customer's
-    or a job's. The job's copy holds the place as it was and this job's facts about it; the
-    customer's Sites and the job's do not change each other, and the copy remembers no source. A
-    Site found while building the job is the job's; Add to customer also records it on the
-    customer.
+1. **A job's Workflows are its own.** Adding a template deep-copies it: the Workflow, its Tasks, and
+   their Questions. The job changes its copies freely; the library is never changed from a job.
+2. **A copy names its basis.** What jobs changed, against their templates, is where lessons are
+   learned. The library is the records with no basis; Template Copy sets none.
+3. **Refreshing is remove and add again.**
+4. **A new Task or Question is a template first,** then copied into the job.
+5. **The job holds its Workflows in order;** Job Work's manifest freezes the order when work starts.
+6. **A Job names its Services;** they decide which templates its Workflows start from.
+7. **A Task's place in a Workflow may name a crew role.** A Task with none is the whole crew's. The
+   plan says who fills each crew role; each person's part follows. Marking the plan ready requires
+   every named crew role filled.
+8. **A site is the gate from the road, composed of zones:** the zones the job works and the zones it
+   avoids, whatever the service. The assessment settles the job's sites. Completing the assessment
+   requires a site with a work zone that has its area.
+9. **A Zone is a named area.** Its boundary is a polygon once drawn; until the map comes, its area
+   is entered. With a boundary, the area is derived from it.
+10. **A Location is an address,** never coordinates. The customer has one; a site's gate is one.
+    Coordinates are the polygon's positions.
+11. **The assessment and the plan pin notes,** in a second notes list; a note's time stays as
+    written.
 
-## Target design
+## Stage 1 — the back end
 
 ```ts
-// domain: each copy names the record it was copied from
-type Workflow = Instantiable & {
-  basisId: AssociationOptional<Workflow> // absent on a template
-  ...
+// domain, common.ts
+type Location = {               // an address; all coordinate fields removed
+  line1: string
+  line2?: string
+  city: string
+  state: string
+  postalCode: string
+  country: string
+  description?: string
 }
-type Task = Instantiable & { basisId: AssociationOptional<Task>; ... }
-type BaseQuestion = Instantiable & { basisId: AssociationOptional<Question>; ... }
-
-// domain: the job's Workflows, ordered, as WorkflowTask orders a Workflow's Tasks
-type JobWorkflow = {
-  jobId: AssociationJunction<Job>
-  workflowId: AssociationJunction<Workflow> // the job's copy
-  sequence: number
-}
-
-// domain: a Service the job is for
-type JobService = {
-  jobId: AssociationJunction<Job>
-  serviceId: AssociationJunction<Service>
-}
-
-// domain, common.ts: a place, the customer's or a job's (CustomerSite renamed, moved from customer.ts)
-type Site = {
+type Position = { longitude: number; latitude: number }        // GeoJSON's names and order
+type Polygon = { positions: CompositionPositive<Position> }    // one outer edge, at least 3
+type Zone = {
   label: string
-  location: CompositionOne<Location>
+  boundary: CompositionOptional<Polygon>
   acreage?: number
   notes: CompositionMany<Note>
 }
-type Customer = Instantiable & { ...; sites: CompositionMany<Site> }
-
-// domain: a Site this job works, its own copy, and this job's facts about it
-type JobSite = {
-  site: CompositionOne<Site>
-  // zones: Open
+type Site = {
+  location: CompositionOne<Location> // the gate from the road
+  workZones: CompositionMany<Zone>
+  avoidZones: CompositionMany<Zone>
 }
-// the assessment settles where: its Sites replace its locations
-type JobAssessment = Instantiable & { ...; sites: CompositionMany<JobSite> }
-
-// domain, common.ts: the crew's roles, shared by the plan's assignments and a Workflow's Tasks
 const CREW_ROLES = ['crew-lead', 'pilot', 'visual-observer', 'applicator', 'equipment-operator', 'technician']
-type JobPlanAssignment = Instantiable & { ...; role: CrewRole } // renamed from JOB_PLAN_ASSIGNMENT_ROLES
-type WorkflowTask = {
-  workflowId: AssociationJunction<Workflow>
-  taskId: AssociationJunction<Task>
-  sequence: number
-  role?: CrewRole // absent: the whole crew's
-}
 
-// domain: each phase record pins notes
-type JobAssessment = Instantiable & { ...; notes: CompositionMany<Note>; pinnedNotes: CompositionMany<Note> }
-type JobPlan = Instantiable & { ...; notes: CompositionMany<Note>; pinnedNotes: CompositionMany<Note> }
+// domain, customer.ts: the address is a Location; sites go
+type Customer = Instantiable & { ...; location: CompositionOne<Location> } // replaces line1 … country, and sites
+
+// domain, workflow.ts: each copy names its basis; a Task's place may name a crew role
+type Workflow = Instantiable & { basisId: AssociationOptional<Workflow>; ... }
+type Task = Instantiable & { basisId: AssociationOptional<Task>; ... }
+type BaseQuestion = Instantiable & { basisId: AssociationOptional<Question>; ... }
+type WorkflowTask = { workflowId; taskId; sequence: number; role?: CrewRole }
+
+// domain, job.ts
+type JobService = { jobId: AssociationJunction<Job>; serviceId: AssociationJunction<Service> }
+type JobWorkflow = { jobId: AssociationJunction<Job>; workflowId: AssociationJunction<Workflow>; sequence: number }
+type JobAssessment = Instantiable & { ...; sites: CompositionMany<Site>; pinnedNotes: CompositionMany<Note> } // locations go
+type JobPlan = Instantiable & { ...; pinnedNotes: CompositionMany<Note> }
+type JobPlanAssignment = Instantiable & { ...; role: CrewRole } // JOB_PLAN_ASSIGNMENT_ROLES becomes CREW_ROLES
 ```
 
-- **Adding a Workflow** copies the template's tree client-side, through the same clients, each copy
-  naming its basis, and adds the copy to the job's Workflows at its place. Whatever the job can
-  read, it can copy.
-- **Removing a Workflow** takes it out of the job's Workflows; its copy goes with it.
-- **The library lists templates.** The Workflow Lister, the Task and Question Managers, and the
+- **Persistence is greenfield genesis.** `schema.sql` is patched for the basis columns, the ordered
+  `job_workflows`, `job_services`, `workflow_tasks.role`, and the pinned notes. This stage brings it
+  the rest: `customers` replaces its six address columns and `sites` with `location`, and
+  `job_assessments.sites` holds Sites.
+- **Test data.** `test-data.sql` is in the earlier shape; this stage brings it to this model, its
+  fixed ids and idempotence kept: customers with a Location and no sites, each job's assessment
+  holding its sites, the Hollis Ranch jobs sharing the RR 965 gate with their own zones. It runs
+  after genesis through `deno task db-test-data --target stage`.
+- **Adding a Workflow** copies the template's tree client-side, each copy naming its basis, and
+  adds it to the job's Workflows at its place. **Removing** takes it out; its copy goes with it.
+- **The library lists templates:** the Workflow Lister, the Task and Question Managers, and the
   Builder's pickers show records with no basis.
-- **The manifest.** Starting work records the job's Workflows, in `sequence`, as `JobWork.work`,
-  which does not change after.
-- **A job's Sites are the assessment's.** The assessment settles where, and planning requisitions
-  materials from the area it settled. `JobAssessment.locations`, a `CompositionPositive`, goes;
-  `JobAssessment.sites`, a `CompositionMany`, holds the job's Sites, none required before the
-  visit. Completing the assessment requires one (the Job Assessment brief). Adding a customer's Site copies its value into
-  a new `JobSite`.
-- **Who runs what** follows from the two: a person's part is the Tasks of the crew role their
-  assignment fills, and the Tasks with none. Marking the plan ready requires every crew role a
-  Task names to be filled (the Job Planning brief).
-- **Pinning** never rewrites `createdAt`: it is when the note was written, as field times are
-  never backfilled (`domain-model.md` §2.4).
-- Persistence is greenfield genesis: `workflows`, `tasks`, and `questions` gain a nullable basis,
-  `job_workflows` becomes an ordered junction, `job_services` is new, `workflow_tasks` gains a
-  nullable crew role, `job_assessments` and `job_plans` gain their pinned
-  notes, and `job_assessments.sites` replaces its locations column; `customers.sites` keeps its
-  column. `schema.sql` is patched, and `test-data.sql` holds pseudo-real data in this shape, which `deno task db-test-data --target stage` applies after genesis; it is run once
-  this brief's domain changes are built.
+- **The manifest.** Starting work records the job's Workflows, in `sequence`, as `JobWork.work`.
+- **Area.** Drawing or importing a boundary sets `acreage` from it.
+- **GeoJSON at the seam.** A Polygon goes out as a GeoJSON Polygon of one closed ring; a work zone
+  and the avoid zones inside it go out as one Polygon with holes. Imported holes become avoid zones.
+- **Documents.** The data dictionary and the domain model's wording come to this model: Site,
+  Zone, Polygon, Position in Common; Location as an address; Customer's location; "where to work,
+  where not to, and with what", never "spray", which names one method.
+- Built in `source/domain` (abstractions, protocols, validators, adapters), the API clients, and the
+  code that reads what changed; screens that read a Customer's address or sites follow in Stage 2.
 
-## Governing documents
+## Stage 2 — the retrofit of Onboarding and the Customer Manager
 
-The governing documents are at this model: the domain model (§2, §3.4 Facets, §3 tables), the
-data dictionary, and architecture-front §11.2.2–11.2.3; `domain-seed-data.md` seeds no Workflows
-or Sites and is unchanged. `schema.sql` and `test-data.sql` are in this shape. This brief builds
-the domain to them: `source/domain` (abstractions, protocols, validators, adapters), the API
-clients, and the code that reads what changed, the customer code and the Sites step for the rename
-to `Site`, and the Workflow Builder for `basisId` and the library's no-basis rule.
+- **The customer's address is a Location:** the Customer Manager and Onboarding edit it as one.
+- **The Sites step goes,** from the Customer Manager and Onboarding. A customer has no sites; what a
+  prospect says about a field before the visit is a note, until the assessment settles its sites.
 
 ## Open
 
-1. **Zones.** Where to spray and where not to, on a job's Site; their shape is to be decided. It
-   does not block this brief: `JobSite` holds the Site alone until zones are settled.
+1. **Zones on a map.** Drawing a boundary needs the map (NAIP imagery or a drone survey); until then
+   a zone's area is entered. It does not block this brief.
 
 ## Design history
 
-- **A Job Workflow holding a basis and a modified clone.** The job referenced the template, and a
-  clone once it changed. A job's Workflows are its own copies from the start, so one reference is
-  enough.
-- **Variants derived per change.** A job sharing the library's records and deriving a variant of a
-  Workflow, Task, or Question only where it changed one was weighed. The cascade of variants, the
-  live shared parts, the leftover variants on revert, and the filtering were more than the problem
-  needs.
-- **The job as a diff on its templates.** A job holding its changes as a patch, applied to the
-  templates when work starts, was weighed: it kept templates live until then, at the cost of
-  addressing changes and rebasing them when a template moved. Copying on add is simpler, and
-  refreshing is remove and add again.
-- **The order in the manifest alone.** `JobWork.work` held the only order of a job's Workflows,
-  so there was none while the job was defined. The Job Workflow's sequence holds it until work
-  starts; the manifest is kept.
-- **Pinning by a flag on the Note.** A starred field, then a closed `Note/Flag` facet bucket on every
-  Note, were weighed. A second notes list on the records that pin leaves `Note` unchanged.
-- **Pinning by rewriting `createdAt`.** Weighed and dropped: the note's time is when it was written;
-  the pinned list's order is the order pinned.
-- **The job referring to the customer's Site.** A `JobSite` junction pointing at the customer's
-  Site, which would have needed an id, was weighed: the job's record would follow the customer's
-  changes, and this job's facts about the place had nowhere to live. Copying the Site with a basis,
-  as a Workflow is copied, was weighed and set aside: the rules suit a Workflow's structure and
-  are too heavy for a place. The job keeps a plain copy.
-- **A Task or Question created in a job, the job's alone.** It would have been a record with no
-  basis outside the library, breaking the library's rule. It is a template first, then a copy.
-- **Assignments naming Workflows.** A junction from each assignment to the job's Workflows it
-  runs was settled, then set aside: it said who was on a Workflow but not who answers what, and was
-  kept by hand. A crew role on a Task's place in the Workflow says both, and who runs what follows.
+- **A Job Workflow holding a basis and a modified clone.** One reference is enough when a job's
+  Workflows are its own copies from the start.
+- **Variants derived per change.** A cascade of variants and live shared parts was more than the
+  problem needs.
+- **The job as a diff on its templates.** Copying on add is simpler, and refreshing is remove and add
+  again.
+- **The order in the manifest alone.** The Job Workflow's sequence holds the order until work starts.
+- **Pinning by a flag, or by rewriting `createdAt`.** A second notes list leaves `Note` unchanged; a
+  note's time is when it was written.
+- **Customer sites.** A customer's standing Sites, then the job's copies of them, a `JobSite`
+  wrapper, and a Site composed of a Zone with an access point were weighed. The customer is an
+  address; a site is the job's: the gate from the road, composed of zones to work and to avoid.
+- **A zone's intent as a field.** `spray` or `keep-clear` named one method; two collections, work
+  and avoid, carry the intent for every service.
+- **GeoJSON's shapes as-is.** Positional tuples and nested rings break the composition style; the
+  domain keeps GeoJSON's names and rules in composition shapes, and the wire form at the seam.
+- **Coordinates on Location.** A Location carried an address and coordinates, all optional. It is an
+  address; coordinates are a polygon's positions.
+- **A Task or Question created in a job, the job's alone.** It would break the library's rule.
+- **Assignments naming Workflows.** A junction said who was on a Workflow but not who answers what;
+  a crew role on a Task's place says both.
 
 _End of Brief_
