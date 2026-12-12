@@ -334,7 +334,7 @@ to any current check.
 **A local type structurally shadowing a domain abstraction.** `OnboardingSite` restated
 `CustomerSite` with `Location[]` and `Note[]` in place of `CompositionOne` and
 `CompositionMany`, discarding cardinality — a domain-invariant violation
-(`domain-model.md` §3.9). Mutable arrays are assignable to readonly ones, so the fork
+(`domain-model.md` §3.10). Mutable arrays are assignable to readonly ones, so the fork
 type-checked and all thirteen guards passed. The check is mechanical: compare the
 member-name set of every type declared under `source/front` or `source/back` against the
 exported abstractions in `source/domain`, and fail on an exact match.
