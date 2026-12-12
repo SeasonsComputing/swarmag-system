@@ -916,19 +916,19 @@ All in `source/front/app-ops/job-runner/`. Mobile-only — does not belong in `u
 
 Job assessment and job plan are purpose-built guided flows, not generic admin forms. Both involve structured data capture in semi-field conditions.
 
-Assessment involves: location capture, photos, risk notes, workflow selection, workflow modification. Tablet is a practical requirement for the onsite phase.
+Assessment involves: Site capture, photos, risk notes, workflow selection, and specializing the job's Workflows. Tablet is a practical requirement for the onsite phase.
 
 #### 11.2.3 Workflow Editing in Context
 
-Job assessment and job planning may modify job-specific workflow clones. The editor operates on a cloned `Workflow` record (not the canonical template) scoped to the job context. The canonical Workflow Template Builder lives in `source/front/app-admin/jobs/workflows/`. The dashboard opens the Workflow Lister as a sheet at `/workflows`. Opening a Workflow enters the Builder at `/workflows/$workflowId`; New enters it at `/workflows/new` on a Workflow held in memory, which its first Save creates. Deleting a Workflow leaves the lister open. The Builder’s Open command shows the same lister over the Builder. Deleting the open Workflow returns to the dashboard lister.
+Job assessment and job planning specialize the job's own Workflows, copies of templates, in the same Builder; a template is never edited from a job. The Workflow Template Builder lives in `source/front/app-admin/jobs/workflows/`. The dashboard opens the Workflow Lister as a sheet at `/workflows`. Opening a Workflow enters the Builder at `/workflows/$workflowId`; New enters it at `/workflows/new` on a Workflow held in memory, which its first Save creates. Deleting a Workflow leaves the lister open. The Builder’s Open command shows the same lister over the Builder. Deleting the open Workflow returns to the dashboard lister.
 
 A Builder holds its object in memory, the record and its structure, and its Save is the one write. The object is a client: its secondary windows write through the client they are given, so a Manager placed in the Builder writes into the object held in memory, and the same Manager placed alone writes to the API. The attachments those writes release are held too: Save places them, and discarding ends them unplaced. A new object's id is ephemeral; its first Save creates the record and reloads the stored object, so no ephemeral id outlives it. Navigating never writes a record.
 
 Per `domain-model.md §2.5`:
 
-- Assessment clones the basis workflow → `JobWorkflow.modifiedWorkflowId`
-- Planning may further modify the assessment clone
-- At execution start, the manifest is finalized and immutable
+- Adding a template to a job copies its Workflow, Tasks, and Questions; each copy names its basis
+- Assessment and planning change the job's copies; a template improved later reaches the job only when it is added again
+- At execution start, the manifest, the job's Workflows in order, is finalized and immutable
 
 ### 11.3 Dashboard Components
 
