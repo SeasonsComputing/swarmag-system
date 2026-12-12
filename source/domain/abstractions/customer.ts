@@ -1,17 +1,16 @@
 /*
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║ Customer domain abstractions                                                 ║
-║ Canonical types for customer accounts, sites, and user contacts.             ║
+║ Canonical types for customer accounts and user contacts.                     ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
 
 PURPOSE
 ───────────────────────────────────────────────────────────────────────────────
-Defines customer aggregates with site structures and user contact relationships.
+Defines customer aggregates with address and user contact relationships.
 
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
 Contact            Account reachability data, not a person identity.
-CustomerSite       Serviceable customer location abstraction.
 CustomerUser       Junction between customer accounts and users.
 CUSTOMER_STATUSES  Allowed customer status values.
 CustomerStatus     Customer status derived from CUSTOMER_STATUSES.
@@ -36,14 +35,6 @@ export type Contact = {
   email?: string
 }
 
-/** Serviceable customer location abstraction. */
-export type CustomerSite = {
-  location: CompositionOne<Location>
-  notes: CompositionMany<Note>
-  label: string
-  acreage?: number
-}
-
 /** Junction between customer accounts and users. */
 export type CustomerUser = {
   customerId: AssociationJunction<Customer>
@@ -58,14 +49,8 @@ export type CustomerStatus = (typeof CUSTOMER_STATUSES)[number]
 export type Customer = Instantiable & {
   accountManagerId: AssociationOptional<User>
   primaryContact: CompositionOne<Contact>
-  sites: CompositionMany<CustomerSite>
+  location: CompositionOne<Location>
   notes: CompositionMany<Note>
   name: string
   status: CustomerStatus
-  line1: string
-  line2?: string
-  city: string
-  state: string
-  postalCode: string
-  country: string
 }

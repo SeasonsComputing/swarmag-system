@@ -33,6 +33,7 @@ import { id, toWhen } from '@core/std'
 import type { Answer, Question, Task } from '@domain/abstractions/workflow.ts'
 
 const PreflightInspection: Question = {
+  basisId: undefined,
   id: id(),
   notes: [],
   prompt: 'Has the drone passed the preflight inspection?',
@@ -48,6 +49,7 @@ const PreflightInspection: Question = {
 }
 
 const ChemicalMixRatio: Question = {
+  basisId: undefined,
   id: id(),
   notes: [],
   prompt: 'Recorded mix ratio (oz/gal)',
@@ -58,6 +60,7 @@ const ChemicalMixRatio: Question = {
 }
 
 const PpeVerification: Question = {
+  basisId: undefined,
   id: id(),
   notes: [],
   prompt: 'Select every crew member who completed PPE verification',
@@ -80,6 +83,7 @@ const PhotoInspection: Question = {
 }
 
 const InspectionTask: Task = {
+  basisId: undefined,
   id: id(),
   label: 'Inspect the site',
   notes: PhotoInspection.notes,

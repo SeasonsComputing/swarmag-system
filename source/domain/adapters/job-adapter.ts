@@ -13,6 +13,7 @@ PUBLIC
 JobAdapter                    Deserialize/Serialize Job.
 JobAssessmentAdapter          Deserialize/Serialize JobAssessment.
 JobAssessmentMaterialAdapter  Deserialize/Serialize JobAssessmentMaterial.
+JobServiceAdapter             Deserialize/Serialize JobService.
 JobWorkflowAdapter            Deserialize/Serialize JobWorkflow.
 JobPlanAdapter                Deserialize/Serialize JobPlan.
 JobPlanAssignmentAdapter      Deserialize/Serialize JobPlanAssignment.
@@ -31,11 +32,12 @@ import type {
   JobPlanAsset,
   JobPlanAssignment,
   JobPlanMaterial,
+  JobService,
   JobWork,
   JobWorkflow,
   JobWorkLogEntry
 } from '@domain/abstractions/job.ts'
-import { LocationAdapter, NoteAdapter } from '@domain/adapters/common-adapter.ts'
+import { NoteAdapter, SiteAdapter } from '@domain/adapters/common-adapter.ts'
 import { AnswerAdapter } from '@domain/adapters/workflow-adapter.ts'
 
 /** Deserialize/Serialize Job. */
@@ -53,9 +55,10 @@ export const JobAssessmentAdapter = makeAdapter<JobAssessment>({
   completedAt: ['completed_at'],
   jobId: ['job_id'],
   assessorId: ['assessor_id'],
-  locations: ['locations', LocationAdapter],
+  sites: ['sites', SiteAdapter],
   risks: ['risks', NoteAdapter],
-  notes: ['notes', NoteAdapter]
+  notes: ['notes', NoteAdapter],
+  pinnedNotes: ['pinned_notes', NoteAdapter]
 })
 
 /** Deserialize/Serialize JobAssessmentMaterial. */
@@ -66,12 +69,17 @@ export const JobAssessmentMaterialAdapter = makeAdapter<JobAssessmentMaterial>({
   kind: ['kind']
 })
 
+/** Deserialize/Serialize JobService. */
+export const JobServiceAdapter = makeAdapter<JobService>({
+  jobId: ['job_id'],
+  serviceId: ['service_id']
+})
+
 /** Deserialize/Serialize JobWorkflow. */
 export const JobWorkflowAdapter = makeAdapter<JobWorkflow>({
-  ...InstantiableAdapt,
   jobId: ['job_id'],
-  basisWorkflowId: ['basis_workflow_id'],
-  modifiedWorkflowId: ['modified_workflow_id']
+  workflowId: ['workflow_id'],
+  sequence: ['sequence']
 })
 
 /** Deserialize/Serialize JobPlan. */
@@ -80,6 +88,7 @@ export const JobPlanAdapter = makeAdapter<JobPlan>({
   jobId: ['job_id'],
   plannerId: ['planner_id'],
   notes: ['notes', NoteAdapter],
+  pinnedNotes: ['pinned_notes', NoteAdapter],
   scheduledStart: ['scheduled_start'],
   durationEstimate: ['duration_estimate']
 })

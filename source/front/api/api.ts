@@ -33,6 +33,8 @@ api                          Shared API namespace for UX applications.
 ├ AssetTypes                 Asset type catalog CRUD client.
 ├ Assets                     Asset CRUD client.
 ├ JobAssessmentMaterials     Assessment material CRUD client.
+├ JobServices                Services selected for a job.
+├ JobWorkflows               Ordered Workflow copies for a job.
 ├ JobPlanMaterials           Plan material CRUD client.
 ├ Materials                  Material CRUD client.
 ├ Customers                  Customer CRUD client.
@@ -52,7 +54,12 @@ import { makeCrudSupabaseClient, makeJunctionSupabaseClient } from '@core/cli/ma
 import type { Asset, AssetType } from '@domain/abstractions/asset.ts'
 import type { FacetCatalog } from '@domain/abstractions/common.ts'
 import type { Customer } from '@domain/abstractions/customer.ts'
-import type { JobAssessmentMaterial, JobPlanMaterial } from '@domain/abstractions/job.ts'
+import type {
+  JobAssessmentMaterial,
+  JobPlanMaterial,
+  JobService,
+  JobWorkflow
+} from '@domain/abstractions/job.ts'
 import type { Material } from '@domain/abstractions/material.ts'
 import type { Service, ServiceRequiredAssetType } from '@domain/abstractions/service.ts'
 import type {
@@ -65,7 +72,12 @@ import type {
 import { AssetAdapter, AssetTypeAdapter } from '@domain/adapters/asset-adapter.ts'
 import { FacetCatalogAdapter } from '@domain/adapters/common-adapter.ts'
 import { CustomerAdapter } from '@domain/adapters/customer-adapter.ts'
-import { JobAssessmentMaterialAdapter, JobPlanMaterialAdapter } from '@domain/adapters/job-adapter.ts'
+import {
+  JobAssessmentMaterialAdapter,
+  JobPlanMaterialAdapter,
+  JobServiceAdapter,
+  JobWorkflowAdapter
+} from '@domain/adapters/job-adapter.ts'
 import { MaterialAdapter } from '@domain/adapters/material-adapter.ts'
 import { ServiceAdapter, ServiceRequiredAssetTypeAdapter } from '@domain/adapters/service-adapter.ts'
 import {
@@ -90,7 +102,10 @@ import {
   validateJobAssessmentMaterialCreate,
   validateJobAssessmentMaterialUpdate,
   validateJobPlanMaterialCreate,
-  validateJobPlanMaterialUpdate
+  validateJobPlanMaterialUpdate,
+  validateJobServiceCreate,
+  validateJobWorkflowCreate,
+  validateJobWorkflowUpdate
 } from '@domain/validators/job-validator.ts'
 import { validateMaterialCreate, validateMaterialUpdate } from '@domain/validators/material-validator.ts'
 import {
@@ -160,6 +175,24 @@ export const api = {
       validateCreate: validateJobAssessmentMaterialCreate,
       validateUpdate: validateJobAssessmentMaterialUpdate
     }
+  }),
+  JobServices: makeJunctionSupabaseClient<JobService>({
+    table: 'job_services',
+    adapter: JobServiceAdapter,
+    validator: { validateCreate: validateJobServiceCreate },
+    owner: 'jobId',
+    partner: 'serviceId'
+  }),
+  JobWorkflows: makeJunctionSupabaseClient<JobWorkflow>({
+    table: 'job_workflows',
+    adapter: JobWorkflowAdapter,
+    validator: {
+      validateCreate: validateJobWorkflowCreate,
+      validateUpdate: validateJobWorkflowUpdate
+    },
+    owner: 'jobId',
+    partner: 'workflowId',
+    sequence: 'sequence'
   }),
   JobPlanMaterials: makeCrudSupabaseClient<JobPlanMaterial>({
     table: 'job_plan_materials',

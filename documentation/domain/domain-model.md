@@ -40,7 +40,7 @@ A Job represents a work agreement with a customer and serves as the hub of the m
 
 A Job Assessment evaluates the work to be completed on behalf of a customer. Assessments settle the Sites the Job works and gather the information required to determine scope, feasibility, approach, cost and price. Job Assessments scope the Job using Workflow definitions that direct the Job. A Job Assessment records the kinds of material the work needs, each optionally with a product. A Job Assessment must exist before a Job Plan may be created.
 
-A Site is a place. A Customer has standing Sites; the Job keeps its own copy of each Site it works, as the place was, with what this Job learns about it, where to spray and the area treated. The Customer's Sites and the Job's do not change each other. A Site found while building the Job belongs to the Job, and may also be added to the Customer's Sites. Planning estimates materials from the Sites the assessment settled, so an assessment is complete only when the Job has a Site.
+A Site is where the Job works: the address that gives access to its zones, the areas to work and the areas to avoid, whatever the service. The assessment settles the Job's Sites, where to work, where not to, and with what. An area's size is entered, or measured from its boundary once drawn. Planning estimates materials from those areas, so an assessment is complete only when the Job has a Site with an area to work.
 
 Multispectral mapping drones, employed during Onsite Assessment, increase precision of Job parameters during assessment and planning. A Job Assessment contains one or more annotations, Notes, which in turn may include Attachments which may include maps or images.
 
@@ -156,11 +156,14 @@ none of them.
 
 | Abstraction    | Description                                                                             |
 | -------------- | --------------------------------------------------------------------------------------- |
-| `Location`     | Geographic coordinates with optional address information; composed into its owner       |
+| `Location`     | Address composed into a Customer or Site                                                |
 | `Note`         | Freeform text with author and timestamp; composed into its owner                        |
 | `Attachment`   | Metadata describing an uploaded file or artifact; composed into a Note                  |
 | `FacetCatalog` | Curated classification catalog; one Instantiable record of facets, each a Registry path |
-| `Site`         | A place, a customer's or a job's own copy; composed into its owner                      |
+| `Site`         | Work and avoid zones and the address giving access to them; in a Job Assessment         |
+| `Zone`         | A named area with an optional polygon boundary and acreage                              |
+| `Polygon`      | A single outer boundary composed of at least three positions                            |
+| `Position`     | Longitude and latitude of a polygon vertex                                              |
 | `CrewRole`     | A function a crew member performs; filled by an assignment, named by a Task's place     |
 
 ### 3.8 Supporting domain relationships and junctions
@@ -174,7 +177,7 @@ In addition to the core abstractions, the domain includes supporting structures 
 | Job Workflows | The job's own Workflow copies, ordered; the Services the job is for; frozen as `JobWork.work`               |
 | Assessment    | The material kinds an assessment records, each with an optional product                                     |
 | Planning      | Associations between plans and the crew roles users fill, assets, and materials                             |
-| Customers     | Sites composed into customer accounts, copied into job assessments; CustomerUser junctions relate accounts to Users |
+| Customers     | Each customer account has a Location; CustomerUser junctions relate accounts to Users                       |
 
 Customers represent accounts. Every Customer carries a required primary contact — a Contact
 composition holding account reachability data (how to reach the party behind the account), not a

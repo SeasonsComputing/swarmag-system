@@ -19,25 +19,25 @@ import { assertEquals, assertNotStrictEquals } from '@std/assert'
 import { CustomerSamples } from '@tests/fixtures/customer-samples.ts'
 import { UserSamples } from '@tests/fixtures/user-samples.ts'
 
-Deno.test('Customer draft isolates source sites and every projected nested collection', () => {
+Deno.test('Customer draft isolates the source and projected address', () => {
   const customer = structuredClone(CustomerSamples.blueMesaRanch)
   const state = createCustomerState(customer)
-  const originalCity = customer.sites[0].location[0].city
-  customer.sites[0].location[0].city = 'Source edit'
-  assertEquals(state.sites()[0].location[0].city, originalCity)
+  const originalCity = customer.location[0].city
+  customer.location[0].city = 'Source edit'
+  assertEquals(state.city(), originalCity)
   const projected = customerDraft(state)
-  projected.sites[0].location[0].city = 'Projection edit'
+  projected.location[0].city = 'Projection edit'
   projected.primaryContact[0].displayName = 'Projection contact'
-  assertNotStrictEquals(projected.sites, state.sites())
-  assertEquals(state.sites()[0].location[0].city, originalCity)
-  assertEquals(state.sites().length, 2)
+  assertNotStrictEquals(projected.location, customer.location)
+  assertEquals(state.city(), originalCity)
   assertEquals(state.displayName(), customer.primaryContact[0].displayName)
-  state.updateLocation(0, location => ({ ...location, city: 'Draft edit' }))
-  assertEquals(customer.sites[0].location[0].city, 'Source edit')
-  assertEquals(projected.sites[0].location[0].city, 'Projection edit')
+  state.setCity('Draft edit')
+  assertEquals(customer.location[0].city, 'Source edit')
+  assertEquals(projected.location[0].city, 'Projection edit')
+  assertEquals(customerDraft(state).location[0].city, 'Draft edit')
 })
 
-Deno.test('Customer draft copies accepted notes, added sites, and replaced sites', () => {
+Deno.test('Customer draft copies accepted notes and projected notes', () => {
   const state = createCustomerState()
   const notes = [{
     content: 'Accepted note',
@@ -50,21 +50,6 @@ Deno.test('Customer draft copies accepted notes, added sites, and replaced sites
   const projected = customerDraft(state)
   projected.notes[0].content = 'Projection edit'
   assertEquals(state.notes()[0].content, 'Accepted note')
-  const site = structuredClone(CustomerSamples.blueMesaRanch.sites[0])
-  site.notes = structuredClone(notes)
-  state.addSite(site)
-  site.location[0].city = 'Changed add input'
-  site.notes[0].content = 'Changed add note'
-  assertEquals(
-    state.sites()[0].location[0].city,
-    CustomerSamples.blueMesaRanch.sites[0].location[0].city
-  )
-  assertEquals(state.sites()[0].notes[0].content, 'Source edit')
-  state.setSite(0, site)
-  site.location[0].city = 'Changed replacement input'
-  site.notes[0].content = 'Changed replacement note'
-  assertEquals(state.sites()[0].location[0].city, 'Changed add input')
-  assertEquals(state.sites()[0].notes[0].content, 'Changed add note')
 })
 
 Deno.test('Customer creation defaults once from an eligible prepared User before the baseline', () => {

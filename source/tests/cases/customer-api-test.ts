@@ -38,7 +38,8 @@ const { api } = await import('@front/api/api.ts')
 
 Deno.test('Customer API creates from detail fields and declared defaults', async () => {
   await withCustomer(async customer => {
-    const draft = { ...detailDraft(customer), line2: undefined }
+    const { line2: _line2, ...location } = customer.location[0]
+    const draft = { ...detailDraft(customer), location: [location] }
     const richerDraft = {
       ...draft,
       accountManagerId: customer.accountManagerId,
@@ -60,13 +61,14 @@ Deno.test('Customer API detail scope writes all declared fields in one update', 
       name: 'Updated ranch',
       status: 'inactive' as const,
       primaryContact: [{ ...customer.primaryContact[0], displayName: 'New contact' }],
-      line1: '100 Main Street',
-      line2: 'Unit 4',
-      city: 'Austin',
-      state: 'TX',
-      postalCode: '78701',
-      country: 'US',
-      sites: [{ ...customer.sites[0], label: 'Updated site' }]
+      location: [{
+        line1: '100 Main Street',
+        line2: 'Unit 4',
+        city: 'Austin',
+        state: 'TX',
+        postalCode: '78701',
+        country: 'US'
+      }]
     }
     const updated = await api.Customers.update(Scope.adapter, Scope.toUpdate(customer.id, input))
     assertEquals(detailDraft(updated), input)
@@ -120,15 +122,15 @@ Deno.test('Customer API detail scope clears optional address and contact values'
       Scope.adapter,
       Scope.toUpdate(customer.id, {
         ...detailDraft(customer),
-        line2: undefined,
+        location: [{ ...customer.location[0], line2: undefined }],
         primaryContact: [contact]
       })
     )
-    assertEquals(updated.line2, undefined)
+    assertEquals(updated.location[0].line2, undefined)
     assertEquals(updated.primaryContact[0].email, undefined)
     assertEquals(updated.primaryContact[0].phoneNumber, customer.primaryContact[0].phoneNumber)
     const fetched = await api.Customers.get(customer.id)
-    assertEquals(fetched.line2, undefined)
+    assertEquals(fetched.location[0].line2, undefined)
     assertEquals(fetched.primaryContact[0].email, undefined)
   })
 })
@@ -142,13 +144,7 @@ const detailDraft = (customer: Customer): DraftOf<typeof Scope> => ({
   name: customer.name,
   status: customer.status,
   accountManagerId: customer.accountManagerId,
-  line1: customer.line1,
-  line2: customer.line2,
-  city: customer.city,
-  state: customer.state,
-  postalCode: customer.postalCode,
-  country: customer.country,
-  sites: customer.sites,
+  location: customer.location,
   notes: customer.notes
 })
 
@@ -157,7 +153,7 @@ const detailDraft = (customer: Customer): DraftOf<typeof Scope> => ({
 const withCustomer = async (run: (customer: Customer) => Promise<void>): Promise<void> => {
   const customer: Customer = {
     ...structuredClone(CustomerSamples.blueMesaRanch),
-    line2: 'Suite 2',
+    location: [{ ...CustomerSamples.blueMesaRanch.location[0], line2: 'Suite 2' }],
     notes: [{
       content: 'Account history must survive editing.',
       createdAt: CustomerSamples.blueMesaRanch.createdAt,
@@ -176,7 +172,13 @@ const withCustomer = async (run: (customer: Customer) => Promise<void>): Promise
         if (request.method === 'POST') {
           record = await request.json() as Dictionary
           assertEquals(record.account_manager_id, customer.accountManagerId)
-          assertEquals('line2' in record, false)
+          assertEquals(record.location, [{
+            line1: customer.location[0].line1,
+            city: customer.location[0].city,
+            state: customer.location[0].state,
+            postal_code: customer.location[0].postalCode,
+            country: customer.location[0].country
+          }])
           assertEquals(record.notes, CustomerAdapter.fromDomain(customer).notes)
         } else {
           assertEquals(url.searchParams.get('id'), `eq.${customer.id}`)

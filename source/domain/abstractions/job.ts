@@ -15,10 +15,9 @@ JobStatus                   Job status derived from JOB_STATUSES.
 Job                         Work agreement life-cycle anchor.
 JobAssessment               Pre-planning job assessment abstraction.
 JobAssessmentMaterial       Material kind selected during assessment.
-JobWorkflow                 Workflows required of a job.
+JobService                  Service selected for a job.
+JobWorkflow                 Ordered Workflow copy for a job.
 JobPlan                     Planning record for a job.
-JOB_PLAN_ASSIGNMENT_ROLES   Allowed planned crew assignment role values.
-JobPlanAssignmentRole       Planned crew assignment role derived from tuple.
 JobPlanAssignment           Planned user assignment for a job.
 JOB_PLAN_MATERIAL_UNITS     Allowed units for planned material amount.
 JobPlanMaterialUnit         Planned material amount unit derived from tuple.
@@ -43,9 +42,10 @@ import type {
   When
 } from '@core/std'
 import type { Asset } from '@domain/abstractions/asset.ts'
-import type { Location, Note } from '@domain/abstractions/common.ts'
+import type { CrewRole, Note, Site } from '@domain/abstractions/common.ts'
 import type { Customer } from '@domain/abstractions/customer.ts'
 import type { Material } from '@domain/abstractions/material.ts'
+import type { Service } from '@domain/abstractions/service.ts'
 import type { User } from '@domain/abstractions/user.ts'
 import type { Answer, Workflow } from '@domain/abstractions/workflow.ts'
 
@@ -75,9 +75,10 @@ export type JobAssessment = Instantiable & {
   completedAt?: When
   jobId: AssociationOne<Job>
   assessorId: AssociationOne<User>
-  locations: CompositionPositive<Location>
+  sites: CompositionMany<Site>
   risks: CompositionMany<Note>
   notes: CompositionMany<Note>
+  pinnedNotes: CompositionMany<Note>
 }
 
 /** Material kind selected during assessment. */
@@ -87,11 +88,17 @@ export type JobAssessmentMaterial = Instantiable & {
   kind: string
 }
 
-/** Workflows required of a job. */
-export type JobWorkflow = Instantiable & {
-  jobId: AssociationOne<Job>
-  basisWorkflowId: AssociationOne<Workflow>
-  modifiedWorkflowId: AssociationOptional<Workflow>
+/** Service selected for a job. */
+export type JobService = {
+  jobId: AssociationJunction<Job>
+  serviceId: AssociationJunction<Service>
+}
+
+/** Ordered Workflow copy for a job. */
+export type JobWorkflow = {
+  jobId: AssociationJunction<Job>
+  workflowId: AssociationJunction<Workflow>
+  sequence: number
 }
 
 /** Planning record for a job. */
@@ -99,27 +106,17 @@ export type JobPlan = Instantiable & {
   jobId: AssociationOne<Job>
   plannerId: AssociationOne<User>
   notes: CompositionMany<Note>
+  pinnedNotes: CompositionMany<Note>
   scheduledStart: When
   durationEstimate: number
 }
-
-/** Allowed planned crew assignment role values. */
-export const JOB_PLAN_ASSIGNMENT_ROLES = [
-  'crew-lead',
-  'pilot',
-  'visual-observer',
-  'applicator',
-  'equipment-operator',
-  'technician'
-] as const
-export type JobPlanAssignmentRole = (typeof JOB_PLAN_ASSIGNMENT_ROLES)[number]
 
 /** Planned user assignment for a job. */
 export type JobPlanAssignment = Instantiable & {
   planId: AssociationOne<JobPlan>
   crewMemberId: AssociationOne<User>
   notes: CompositionMany<Note>
-  role: JobPlanAssignmentRole
+  role: CrewRole
 }
 
 /** Allowed units for planned material amount. */

@@ -13,16 +13,17 @@ Shared job assessment and work-log records for tests.
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
 JobSamples  Shared fixture samples.
-├ ranchMappingAssessment  Assessment with two locations.
+├ ranchMappingAssessment  Assessment with a gate and two work zones.
 │ ├ Instantiable           Inherited Instantiable fields.
 │ ├ scheduledAt            Scheduled assessment time.
 │ ├ startedAt              Optional assessment start.
 │ ├ completedAt            Optional assessment completion.
 │ ├ jobId                  Job reference.
 │ ├ assessorId             Assessor reference.
-│ ├ locations              Assessment locations.
+│ ├ sites                  Assessment sites.
 │ ├ risks                  Risk notes.
-│ └ notes                  Note collection.
+│ ├ notes                  Note collection.
+│ └ pinnedNotes            Pinned note collection.
 ├ fieldMetadataLogEntry   Work-log entry with an answer.
 │ ├ InstantiableOnly       Inherited InstantiableOnly fields.
 │ ├ jobId                  Job reference.
@@ -47,17 +48,23 @@ const RanchMappingAssessment: JobAssessment = {
   jobId: JOB_ID,
   assessorId: ASSESSOR_ID,
   scheduledAt: toWhen('2025-01-12T13:30:00Z'),
-  locations: [{
-    latitude: 31.9686,
-    longitude: -99.9018,
-    description: 'North pasture, Blue Mesa Ranch'
-  }, {
-    latitude: 31.9789,
-    longitude: -99.9142,
-    description: 'South mesquite grove, Blue Mesa Ranch'
+  sites: [{
+    location: [{
+      line1: '1200 AgriTech Way',
+      city: 'Lubbock',
+      state: 'TX',
+      postalCode: '79401',
+      country: 'US'
+    }],
+    workZones: [
+      { label: 'North pasture', acreage: 40, boundary: [], notes: [] },
+      { label: 'South mesquite grove', acreage: 12, boundary: [], notes: [] }
+    ],
+    avoidZones: []
   }],
   risks: [],
   notes: [],
+  pinnedNotes: [],
   createdAt: toWhen('2025-01-12T14:00:00Z'),
   updatedAt: toWhen('2025-01-12T14:10:00Z')
 }

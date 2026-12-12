@@ -34,6 +34,7 @@ import { NoteAdapter } from '@domain/adapters/common-adapter.ts'
 /** Deserialize/Serialize Task. */
 export const TaskAdapter = makeAdapter<Task>({
   ...InstantiableAdapt,
+  basisId: ['basis_id'],
   notes: ['notes', NoteAdapter],
   label: ['label'],
   description: ['description'],
@@ -50,6 +51,7 @@ export const TaskQuestionAdapter = makeAdapter<TaskQuestion>({
 /** Deserialize/Serialize Workflow. */
 export const WorkflowAdapter = makeAdapter<Workflow>({
   ...InstantiableAdapt,
+  basisId: ['basis_id'],
   notes: ['notes', NoteAdapter],
   name: ['name'],
   description: ['description'],
@@ -61,7 +63,8 @@ export const WorkflowAdapter = makeAdapter<Workflow>({
 export const WorkflowTaskAdapter = makeAdapter<WorkflowTask>({
   workflowId: ['workflow_id'],
   taskId: ['task_id'],
-  sequence: ['sequence']
+  sequence: ['sequence'],
+  role: ['role']
 })
 
 /** Deserialize/Serialize SelectOption. */
@@ -74,6 +77,7 @@ export const SelectOptionAdapter = makeAdapter<SelectOption>({
 /** Deserialize/Serialize Question. */
 export const QuestionAdapter = makeAdapter<Question>({
   ...InstantiableAdapt,
+  basisId: ['basis_id'],
   notes: ['notes', NoteAdapter],
   type: ['type'],
   prompt: ['prompt'],

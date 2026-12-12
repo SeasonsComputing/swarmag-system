@@ -315,6 +315,7 @@ Deno.test('IndexedDB numeric ranges and numeric cursors page ties in both direct
     jobId: id(),
     plannerId: id(),
     notes: [],
+    pinnedNotes: [],
     durationEstimate,
     scheduledStart: UserSamples.sales.createdAt,
     createdAt: UserSamples.sales.createdAt,

@@ -21,6 +21,9 @@ The `domain-model.md` and `domain-data-dictionary.md` go hand-in-hand in mapping
 |           |                                    | FacetCatalog             |
 |           |                                    | Site                     |
 |           |                                    | CrewRole                 |
+|           |                                    | Position                 |
+|           |                                    | Polygon                  |
+|           |                                    | Zone                     |
 | Assets    | `@domain/abstractions/asset.ts`    | AssetType                |
 |           |                                    | AssetStatus              |
 |           |                                    | Asset                    |
@@ -51,7 +54,6 @@ The `domain-model.md` and `domain-data-dictionary.md` go hand-in-hand in mapping
 |           |                                    | WorkflowTask             |
 | Jobs      | `@domain/abstractions/job.ts`      | JobStatus                |
 |           |                                    | Job                      |
-|           |                                    | JobSite                  |
 |           |                                    | JobAssessment            |
 |           |                                    | JobAssessmentMaterial    |
 |           |                                    | JobService               |
@@ -113,26 +115,21 @@ Source: `@domain/abstractions/common.ts`
 
 ### 5.1 Location
 
-Purpose: **Place carrying coordinate substance (latitude+longitude) or address substance (line1+city), or both; a present coordinate must be paired**
+Purpose: **An customer address or a customer's job site**
 
 Type: **object**
 
 Attributes: **State**
 
-| **Attribute**     | **Type** |
-| ----------------- | -------- |
-| `latitude?`       | number   |
-| `longitude?`      | number   |
-| `altitudeMeters?` | number   |
-| `line1?`          | string   |
-| `line2?`          | string   |
-| `city?`           | string   |
-| `state?`          | string   |
-| `postalCode?`     | string   |
-| `country?`        | string   |
-| `recordedAt?`     | When     |
-| `accuracyMeters?` | number   |
-| `description?`    | string   |
+| **Attribute**  | **Type** |
+| -------------- | -------- |
+| `line1`        | string   |
+| `line2?`       | string   |
+| `city`         | string   |
+| `state`        | string   |
+| `postalCode`   | string   |
+| `country`      | string   |
+| `description?` | string   |
 
 ### 5.2 ContactPreferredChannel
 
@@ -195,23 +192,15 @@ Attributes: **State**
 
 ### 5.6 Site
 
-Purpose: **A place: a customer's standing place, or a job's own copy of one**
+Purpose: **Where a job works: its work and avoid zones and the address giving access to them**
 
 Type: **object**
-
-Attributes: **Relations**
 
 | **Attribute** | **Relation**    | **Abstraction** |
 | ------------- | --------------- | --------------- |
 | `location`    | CompositionOne  | Location        |
-| `notes`       | CompositionMany | Note            |
-
-Attributes: **State**
-
-| **Attribute** | **Type** |
-| ------------- | -------- |
-| `label`       | string   |
-| `acreage?`    | number   |
+| `workZones`   | CompositionMany | Zone            |
+| `avoidZones`  | CompositionMany | Zone            |
 
 ### 5.7 CrewRole
 
@@ -227,6 +216,43 @@ Type: **const-enum**
 | `applicator`         |
 | `equipment-operator` |
 | `technician`         |
+
+### 5.8 Position
+
+Purpose: **Longitude and latitude of a polygon vertex**
+
+Type: **object**
+
+| **Attribute** | **Type** |
+| ------------- | -------- |
+| `longitude`   | number   |
+| `latitude`    | number   |
+
+### 5.9 Polygon
+
+Purpose: **One outer boundary with at least three positions**
+
+Type: **object**
+
+| **Attribute** | **Relation**        | **Abstraction** |
+| ------------- | ------------------- | --------------- |
+| `positions`   | CompositionPositive | Position        |
+
+### 5.10 Zone
+
+Purpose: **Named area with entered acreage until a boundary supplies it**
+
+Type: **object**
+
+| **Attribute** | **Relation**        | **Abstraction** |
+| ------------- | ------------------- | --------------- |
+| `boundary`    | CompositionOptional | Polygon         |
+| `notes`       | CompositionMany     | Note            |
+
+| **Attribute** | **Type** |
+| ------------- | -------- |
+| `label`       | string   |
+| `acreage?`    | number   |
 
 ## 6. Assets
 
@@ -325,7 +351,7 @@ Attributes: **Relations**
 | ------------------ | ------------------- | --------------- |
 | `accountManagerId` | AssociationOptional | User            |
 | `primaryContact`   | CompositionOne      | Contact         |
-| `sites`            | CompositionMany     | Site            |
+| `location`         | CompositionOne      | Location        |
 | `notes`            | CompositionMany     | Note            |
 
 Attributes: **State**
@@ -334,12 +360,6 @@ Attributes: **State**
 | ------------- | ------------------------------------------------------------------ |
 | `name`        | string                                                             |
 | `status`      | `'active'` \| `'inactive'` \| `'prospect'` (default: `'prospect'`) |
-| `line1`       | string                                                             |
-| `line2?`      | string                                                             |
-| `city`        | string                                                             |
-| `state`       | string                                                             |
-| `postalCode`  | string                                                             |
-| `country`     | string                                                             |
 
 ## 8. Materials
 
@@ -706,7 +726,7 @@ Attributes: **State**
 
 ### 11.12 Workflow
 
-Purpose: **Versioned ordered tasks; a template has no basis and is read-only except for administrator role; a job's copy names its basis**
+Purpose: **Versioned ordered tasks; a template has no basis and is authored in Admin; a job's copy names its basis**
 
 Type: **Instantiable**
 
@@ -785,19 +805,7 @@ Attributes: **State**
 | ------------- | --------- |
 | `status`      | JobStatus |
 
-### 12.3 JobSite
-
-Purpose: **A Site the job works: the job's own copy of the place, as it was, with this job's facts about it**
-
-Type: **object**
-
-Attributes: **Relations**
-
-| **Attribute** | **Relation**   | **Abstraction** |
-| ------------- | -------------- | --------------- |
-| `site`        | CompositionOne | Site            |
-
-### 12.4 JobAssessment
+### 12.3 JobAssessment
 
 Purpose: **Pre-planning job assessment; settles the job's Sites, none before the visit**
 
@@ -817,12 +825,12 @@ Attributes: **Relations**
 | ------------- | --------------- | --------------- |
 | `jobId`       | AssociationOne  | Job             |
 | `assessorId`  | AssociationOne  | User            |
-| `sites`       | CompositionMany | JobSite         |
+| `sites`       | CompositionMany | Site            |
 | `risks`       | CompositionMany | Note            |
 | `notes`       | CompositionMany | Note            |
 | `pinnedNotes` | CompositionMany | Note            |
 
-### 12.5 JobAssessmentMaterial
+### 12.4 JobAssessmentMaterial
 
 Purpose: **A material kind the assessed work needs, optionally with a product**
 
@@ -841,7 +849,7 @@ Attributes: **State**
 | ------------- | -------- | ------------ |
 | `kind`        | string   | `facet-path` |
 
-### 12.6 JobService
+### 12.5 JobService
 
 Purpose: **A Service the job is for; its facets seed the job's Workflows**
 
@@ -854,7 +862,7 @@ Attributes: **Relations**
 | `jobId`       | AssociationJunction | Job             |
 | `serviceId`   | AssociationJunction | Service         |
 
-### 12.7 JobWorkflow
+### 12.6 JobWorkflow
 
 Purpose: **The job's own Workflows, each a copy naming its template as basis, in order**
 
@@ -873,7 +881,7 @@ Attributes: **State**
 | ------------- | -------- |
 | `sequence`    | number   |
 
-### 12.8 JobPlan
+### 12.7 JobPlan
 
 Purpose: **Planning for a job, based on an assessment**
 
@@ -895,7 +903,7 @@ Attributes: **State**
 | `scheduledStart`   | When     |
 | `durationEstimate` | number   |
 
-### 12.9 JobPlanAssignment
+### 12.8 JobPlanAssignment
 
 Purpose: **A crew member and the crew role they fill on the job**
 
@@ -915,7 +923,7 @@ Attributes: **State**
 | ------------- | -------- |
 | `role`        | CrewRole |
 
-### 12.10 JobPlanMaterial
+### 12.9 JobPlanMaterial
 
 Purpose: **Planned product usage required for a job**
 
@@ -937,7 +945,7 @@ Attributes: **State**
 | `targetArea?`    | number                                                                     |
 | `targetAreaUnit` | `'acre'` \| `'hectare'` (default: `'acre'`)                                |
 
-### 12.11 JobPlanAsset
+### 12.10 JobPlanAsset
 
 Purpose: **Planned assets required for a job**
 
@@ -950,7 +958,7 @@ Attributes: **Relations**
 | `planId`      | AssociationJunction | JobPlan         |
 | `assetId`     | AssociationJunction | Asset           |
 
-### 12.12 JobWork
+### 12.11 JobWork
 
 Purpose: **Execution record; creation transitions job to executing; `work` is an ordered array of resolved workflow IDs — the immutable execution manifest**
 
@@ -971,7 +979,7 @@ Attributes: **State**
 | `startedAt`    | When                      |
 | `completedAt?` | When                      |
 
-### 12.13 JobWorkLogEntry
+### 12.12 JobWorkLogEntry
 
 Purpose: **Work execution event; append-only log; event details as Answer to Question**
 

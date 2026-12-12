@@ -20,7 +20,7 @@ import {
   toEmail,
   toTrimmed
 } from '@core/std'
-import { isLocation } from '@domain/validators/common-validator.ts'
+import { isLocation, isSite } from '@domain/validators/common-validator.ts'
 import { isContact } from '@domain/validators/customer-validator.ts'
 import { assertEquals, assertNotEquals } from '@std/assert'
 
@@ -93,64 +93,43 @@ Deno.test('toEmail preserves plus-addressing', () => {
   assertEquals(toEmail('A+Tag@X.com'), 'a+tag@x.com')
 })
 
-Deno.test('isLocation accepts coordinate substance alone', () => {
-  assertEquals(isLocation({ latitude: 31.9686, longitude: -99.9018 }), true)
+const Address = {
+  line1: '1200 AgriTech Way',
+  city: 'Lubbock',
+  state: 'TX',
+  postalCode: '79401',
+  country: 'US'
+}
+
+Deno.test('isLocation requires a complete address', () => {
+  assertEquals(isLocation(Address), true)
+  assertEquals(isLocation({ ...Address, line2: 'Unit 4', description: 'Main gate' }), true)
+  assertEquals(isLocation(Object.assign([], Address)), false)
+  assertEquals(isLocation({ latitude: 31.9686, longitude: -99.9018 }), false)
+  assertEquals(isLocation({ ...Address, postalCode: undefined }), false)
+  assertEquals(isLocation({ ...Address, line1: '' }), false)
 })
 
-Deno.test('isLocation rejects arrays carrying otherwise-valid coordinate fields', () => {
-  const location = { latitude: 31.9686, longitude: -99.9018 }
-  assertEquals(isLocation(location), true)
-  assertEquals(isLocation(Object.assign([], location)), false)
-})
-
-Deno.test('isLocation accepts address substance alone', () => {
-  assertEquals(isLocation({ line1: '1200 AgriTech Way', city: 'Lubbock' }), true)
-})
-
-Deno.test('isLocation accepts both substances together', () => {
+Deno.test('isSite accepts manual acreage and requires at least three boundary positions', () => {
+  const zone = { label: 'Pasture', acreage: 5, boundary: [], notes: [] }
+  const site = { location: [Address], workZones: [zone], avoidZones: [] }
+  assertEquals(isSite(site), true)
+  const positions = [
+    { longitude: -98.9, latitude: 30.2 },
+    { longitude: -98.8, latitude: 30.2 },
+    { longitude: -98.9, latitude: 30.3 }
+  ]
   assertEquals(
-    isLocation({
-      latitude: 33.5779,
-      longitude: -101.8552,
-      line1: '1200 AgriTech Way',
-      city: 'Lubbock',
-      state: 'TX',
-      postalCode: '79401',
-      country: 'US'
+    isSite({
+      ...site,
+      workZones: [{ ...zone, boundary: [{ positions }] }]
     }),
     true
   )
-})
-
-Deno.test('isLocation rejects absence of both substances', () => {
-  assertEquals(isLocation({}), false)
-  assertEquals(isLocation({ description: 'somewhere out west' }), false)
-})
-
-Deno.test('isLocation rejects a half coordinate even with address substance', () => {
-  assertEquals(isLocation({ latitude: 31.9686 }), false)
-  assertEquals(isLocation({ longitude: -99.9018 }), false)
-  assertEquals(isLocation({ latitude: 31.9686, line1: '1200 AgriTech Way', city: 'Lubbock' }), false)
-})
-
-Deno.test('isLocation rejects partial address substance', () => {
-  assertEquals(isLocation({ city: 'Lubbock' }), false)
-  assertEquals(isLocation({ line1: '1200 AgriTech Way' }), false)
-})
-
-Deno.test('isLocation rejects empty-string address fields', () => {
-  assertEquals(isLocation({ line1: '', city: 'Lubbock' }), false)
-  assertEquals(isLocation({ latitude: 31.9686, longitude: -99.9018, line1: '' }), false)
-})
-
-Deno.test('isLocation rejects mistyped coordinates', () => {
-  assertEquals(isLocation({ latitude: '31.9686', longitude: -99.9018 }), false)
   assertEquals(
-    isLocation({
-      latitude: '31.9686',
-      longitude: '-99.9018',
-      line1: '1200 AgriTech Way',
-      city: 'Lubbock'
+    isSite({
+      ...site,
+      workZones: [{ ...zone, boundary: [{ positions: positions.slice(0, 2) }] }]
     }),
     false
   )

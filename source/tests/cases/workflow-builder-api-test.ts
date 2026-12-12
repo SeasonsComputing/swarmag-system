@@ -41,7 +41,13 @@ const withTree = async (
     batches: () => number
   }) => Promise<void>
 ): Promise<void> => {
-  const workflow = instantiable<Workflow>({ name: 'Inspection', version: '1.0', notes: [], facets: [] })
+  const workflow = instantiable<Workflow>({
+    basisId: undefined,
+    name: 'Inspection',
+    version: '1.0',
+    notes: [],
+    facets: []
+  })
   const first = { ...WorkflowSamples.inspectionTask, id: id() }
   const second = { ...WorkflowSamples.inspectionTask, id: id(), label: 'Second inspection' }
   const links = new Map<Id, Id[]>([[workflow.id, [first.id]], [first.id, [

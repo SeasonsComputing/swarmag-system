@@ -92,6 +92,7 @@ export const Workflows = {
   create: (): BuilderWorkflow =>
     makeWorkflow({
       workflow: instantiable<Workflow>({
+        basisId: undefined,
         name: 'New Workflow',
         version: '1.0',
         notes: [],

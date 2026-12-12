@@ -47,6 +47,7 @@ export const TaskManager = (props: TaskManagerProps): UiComponent => {
     key: ['tasks'],
     client: api.Tasks,
     build: ({ term, catalog }) => queries.Tasks.search.build({ search: term, where: catalog }),
+    resolve: records => Promise.resolve(records.filter(record => record.basisId === undefined)),
     placeholder: 'Search by label or description',
     facets: { catalog: true }
   })

@@ -719,8 +719,8 @@ size variant retains its responsive behavior independently of panel-header compo
 **Features: `source/front/app-admin/`.**
 
 - `catalogs/customers/` supplies the Customer steps and nothing about their host.
-  - `customer-steps.tsx` exports `customerSteps(state)`: Detail, Contact, Billing, and Sites.
-    Billing-address fields and their validation occupy the Billing step.
+  - `customer-steps.tsx` exports `customerSteps(state)`: Detail, Contact, and Billing.
+    The Customer Location and its address validation occupy the Billing step.
   - `customer-state.ts` owns the state, `CustomerDraft`, and the `customerDraft(state)`
     projection.
   - The Customer steps are a fragment. They know nothing of position, progress, or what
@@ -739,12 +739,12 @@ size variant retains its responsive behavior independently of panel-header compo
   modal and frameless.
 - Steps follow the naming in CONVENTIONS §4.2.
 
-The Customer workbench declares contact, identity, status, account-manager assignment, address,
-sites, and notes in `front/api/scopes.ts` through `makeAdaptedScope`, with `{}` as create defaults.
+The Customer workbench declares contact, identity, status, account-manager assignment, Location,
+and notes in `front/api/scopes.ts` through `makeAdaptedScope`, with `{}` as create defaults.
 `CustomerDraft` in `customer-state.ts` is `DraftOf<typeof scopes.Customers.detail>`; its state and
 projection remain domain-shaped. Customer Manager and Onboarding create through
 `scope.toCreate(draft)`. The Manager updates through
-`api.Customers.update(scope.adapter, scope.toUpdate(id, draft))`; no caller patches `line2` locally.
+`api.Customers.update(scope.adapter, scope.toUpdate(id, draft))`; the Location is saved as a single composition.
 Users declares `scopes.Users.detail` through `makeScope` and writes through the Direct update
 contract.
 

@@ -16,6 +16,7 @@ validateJobAssessmentCreate(input)          Validate JobAssessmentCreate payload
 validateJobAssessmentUpdate(input)          Validate JobAssessmentUpdate payloads.
 validateJobAssessmentMaterialCreate(input)  Validate JobAssessmentMaterialCreate payloads.
 validateJobAssessmentMaterialUpdate(input)  Validate JobAssessmentMaterialUpdate payloads.
+validateJobServiceCreate(input)             Validate JobServiceCreate payloads.
 validateJobWorkflowCreate(input)            Validate JobWorkflowCreate payloads.
 validateJobWorkflowUpdate(input)            Validate JobWorkflowUpdate payloads.
 validateJobPlanCreate(input)                Validate JobPlanCreate payloads.
@@ -43,8 +44,8 @@ import {
   isId
 } from '@core/std'
 import type { ExpectResult } from '@core/std'
+import { CREW_ROLES } from '@domain/abstractions/common.ts'
 import {
-  JOB_PLAN_ASSIGNMENT_ROLES,
   JOB_PLAN_MATERIAL_UNITS,
   JOB_PLAN_TARGET_AREA_UNITS,
   JOB_STATUSES
@@ -62,6 +63,7 @@ import type {
   JobPlanMaterialCreate,
   JobPlanMaterialUpdate,
   JobPlanUpdate,
+  JobServiceCreate,
   JobUpdate,
   JobWorkCreate,
   JobWorkflowCreate,
@@ -69,7 +71,7 @@ import type {
   JobWorkLogEntryCreate,
   JobWorkUpdate
 } from '@domain/protocols/job-protocol.ts'
-import { isLocation, isNote } from '@domain/validators/common-validator.ts'
+import { isNote, isSite } from '@domain/validators/common-validator.ts'
 import { isAnswer } from '@domain/validators/workflow-validator.ts'
 
 /** Validate JobCreate payloads. */
@@ -95,9 +97,10 @@ export const validateJobAssessmentCreate = (input: JobAssessmentCreate): ExpectR
     expectWhen(input.completedAt, 'completedAt', true),
     expectId(input.jobId, 'jobId'),
     expectId(input.assessorId, 'assessorId'),
-    expectCompositionPositive(input.locations, 'locations', isLocation),
+    expectCompositionMany(input.sites, 'sites', isSite),
     expectCompositionMany(input.risks, 'risks', isNote),
-    expectCompositionMany(input.notes, 'notes', isNote)
+    expectCompositionMany(input.notes, 'notes', isNote),
+    expectCompositionMany(input.pinnedNotes, 'pinnedNotes', isNote)
   )
 
 /** Validate JobAssessmentUpdate payloads. */
@@ -109,9 +112,10 @@ export const validateJobAssessmentUpdate = (input: JobAssessmentUpdate): ExpectR
     expectWhen(input.completedAt, 'completedAt', true),
     expectId(input.jobId, 'jobId', true),
     expectId(input.assessorId, 'assessorId', true),
-    expectCompositionPositive(input.locations, 'locations', isLocation, true),
+    expectCompositionMany(input.sites, 'sites', isSite, true),
     expectCompositionMany(input.risks, 'risks', isNote, true),
-    expectCompositionMany(input.notes, 'notes', isNote, true)
+    expectCompositionMany(input.notes, 'notes', isNote, true),
+    expectCompositionMany(input.pinnedNotes, 'pinnedNotes', isNote, true)
   )
 
 /** Validate JobAssessmentMaterialCreate payloads. */
@@ -131,22 +135,26 @@ export const validateJobAssessmentMaterialUpdate = (input: JobAssessmentMaterial
     expectNonEmptyString(input.kind, 'kind', true)
   )
 
+/** Validate JobServiceCreate payloads. */
+export const validateJobServiceCreate = (input: JobServiceCreate): ExpectResult =>
+  expectValid(
+    expectId(input.jobId, 'jobId'),
+    expectId(input.serviceId, 'serviceId')
+  )
+
 /** Validate JobWorkflowCreate payloads. */
 export const validateJobWorkflowCreate = (input: JobWorkflowCreate): ExpectResult =>
   expectValid(
     expectId(input.jobId, 'jobId'),
-    expectId(input.basisWorkflowId, 'basisWorkflowId'),
-    expectId(input.modifiedWorkflowId, 'modifiedWorkflowId', true)
+    expectId(input.workflowId, 'workflowId'),
+    Number.isInteger(input.sequence) && input.sequence >= 0
+      ? null
+      : 'sequence must be a non-negative integer'
   )
 
 /** Validate JobWorkflowUpdate payloads. */
 export const validateJobWorkflowUpdate = (input: JobWorkflowUpdate): ExpectResult =>
-  expectValid(
-    expectId(input.id, 'id'),
-    expectId(input.jobId, 'jobId', true),
-    expectId(input.basisWorkflowId, 'basisWorkflowId', true),
-    expectId(input.modifiedWorkflowId, 'modifiedWorkflowId', true)
-  )
+  validateJobWorkflowCreate(input)
 
 /** Validate JobPlanCreate payloads. */
 export const validateJobPlanCreate = (input: JobPlanCreate): ExpectResult =>
@@ -154,6 +162,7 @@ export const validateJobPlanCreate = (input: JobPlanCreate): ExpectResult =>
     expectId(input.jobId, 'jobId'),
     expectId(input.plannerId, 'plannerId'),
     expectCompositionMany(input.notes, 'notes', isNote),
+    expectCompositionMany(input.pinnedNotes, 'pinnedNotes', isNote),
     expectWhen(input.scheduledStart, 'scheduledStart'),
     expectPositiveNumber(input.durationEstimate, 'durationEstimate')
   )
@@ -165,6 +174,7 @@ export const validateJobPlanUpdate = (input: JobPlanUpdate): ExpectResult =>
     expectId(input.jobId, 'jobId', true),
     expectId(input.plannerId, 'plannerId', true),
     expectCompositionMany(input.notes, 'notes', isNote, true),
+    expectCompositionMany(input.pinnedNotes, 'pinnedNotes', isNote, true),
     expectWhen(input.scheduledStart, 'scheduledStart', true),
     expectPositiveNumber(input.durationEstimate, 'durationEstimate', true)
   )
@@ -177,7 +187,7 @@ export const validateJobPlanAssignmentCreate = (
     expectId(input.planId, 'planId'),
     expectId(input.crewMemberId, 'crewMemberId'),
     expectCompositionMany(input.notes, 'notes', isNote),
-    expectConstEnum(input.role, 'role', JOB_PLAN_ASSIGNMENT_ROLES)
+    expectConstEnum(input.role, 'role', CREW_ROLES)
   )
 
 /** Validate JobPlanAssignmentUpdate payloads. */
@@ -189,7 +199,7 @@ export const validateJobPlanAssignmentUpdate = (
     expectId(input.planId, 'planId', true),
     expectId(input.crewMemberId, 'crewMemberId', true),
     expectCompositionMany(input.notes, 'notes', isNote, true),
-    expectConstEnum(input.role, 'role', JOB_PLAN_ASSIGNMENT_ROLES, true)
+    expectConstEnum(input.role, 'role', CREW_ROLES, true)
   )
 
 /** Validate JobPlanMaterialCreate payloads. */

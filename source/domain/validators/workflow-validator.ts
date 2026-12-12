@@ -39,6 +39,7 @@ import {
   isNullish
 } from '@core/std'
 import type { ExpectResult } from '@core/std'
+import { CREW_ROLES } from '@domain/abstractions/common.ts'
 import type { Answer, SelectOption } from '@domain/abstractions/workflow.ts'
 import { QUESTION_TYPES } from '@domain/abstractions/workflow.ts'
 import type {
@@ -61,6 +62,7 @@ export const validateQuestionCreate = (input: QuestionCreate): ExpectResult => {
   if (typeError) return typeError
 
   const baseError = expectValid(
+    expectId(input.basisId, 'basisId', true),
     expectCompositionMany(input.notes, 'notes', isNote),
     expectNonEmptyString(input.prompt, 'prompt'),
     expectNonEmptyString(input.helpText, 'helpText', true),
@@ -88,6 +90,7 @@ export const validateQuestionUpdate = (input: QuestionUpdate): ExpectResult => {
 
   const baseError = expectValid(
     expectId(input.id, 'id'),
+    expectId(input.basisId, 'basisId', true),
     expectCompositionMany(input.notes, 'notes', isNote, true),
     expectNonEmptyString(input.prompt, 'prompt', true),
     expectNonEmptyString(input.helpText, 'helpText', true),
@@ -112,6 +115,7 @@ export const validateQuestionUpdate = (input: QuestionUpdate): ExpectResult => {
 /** Validate TaskCreate payloads. */
 export const validateTaskCreate = (input: TaskCreate): ExpectResult =>
   expectValid(
+    expectId(input.basisId, 'basisId', true),
     expectCompositionMany(input.notes, 'notes', isNote),
     expectNonEmptyString(input.label, 'label'),
     expectNonEmptyString(input.description, 'description', true),
@@ -122,6 +126,7 @@ export const validateTaskCreate = (input: TaskCreate): ExpectResult =>
 export const validateTaskUpdate = (input: TaskUpdate): ExpectResult =>
   expectValid(
     expectId(input.id, 'id'),
+    expectId(input.basisId, 'basisId', true),
     expectCompositionMany(input.notes, 'notes', isNote, true),
     expectNonEmptyString(input.label, 'label', true),
     expectNonEmptyString(input.description, 'description', true),
@@ -143,6 +148,7 @@ export const validateTaskQuestionUpdate = (input: TaskQuestionUpdate): ExpectRes
 /** Validate WorkflowCreate payloads. */
 export const validateWorkflowCreate = (input: WorkflowCreate): ExpectResult =>
   expectValid(
+    expectId(input.basisId, 'basisId', true),
     expectCompositionMany(input.notes, 'notes', isNote),
     expectNonEmptyString(input.name, 'name'),
     expectNonEmptyString(input.description, 'description', true),
@@ -154,6 +160,7 @@ export const validateWorkflowCreate = (input: WorkflowCreate): ExpectResult =>
 export const validateWorkflowUpdate = (input: WorkflowUpdate): ExpectResult =>
   expectValid(
     expectId(input.id, 'id'),
+    expectId(input.basisId, 'basisId', true),
     expectCompositionMany(input.notes, 'notes', isNote, true),
     expectNonEmptyString(input.name, 'name', true),
     expectNonEmptyString(input.description, 'description', true),
@@ -166,7 +173,8 @@ export const validateWorkflowTaskCreate = (input: WorkflowTaskCreate): ExpectRes
   expectValid(
     expectId(input.workflowId, 'workflowId'),
     expectId(input.taskId, 'taskId'),
-    expectPositiveNumber(input.sequence, 'sequence')
+    expectPositiveNumber(input.sequence, 'sequence'),
+    expectConstEnum(input.role, 'role', CREW_ROLES, true)
   )
 
 /** Validate WorkflowTaskUpdate payloads. */

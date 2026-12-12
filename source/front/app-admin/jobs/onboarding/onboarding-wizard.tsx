@@ -46,16 +46,9 @@ export const OnboardingWizard = (props: OnboardingWizardProps): UiComponent => {
     update: (record, draft) => api.Customers.update(scope.adapter, scope.toUpdate(record.id, draft)),
     address: (owner, draft) => ({
       ...draft,
-      notes: api.Attachments.Customers.address(owner, draft.notes),
-      sites: draft.sites.map(site => ({
-        ...site,
-        notes: api.Attachments.Customers.address(owner, site.notes)
-      }))
+      notes: api.Attachments.Customers.address(owner, draft.notes)
     }),
-    reconcile: draft => {
-      state.setNotes(draft.notes)
-      draft.sites.forEach((site, i) => state.setSite(i, site))
-    }
+    reconcile: draft => state.setNotes(draft.notes)
   })
   onCleanup(() => {
     void save.discard()

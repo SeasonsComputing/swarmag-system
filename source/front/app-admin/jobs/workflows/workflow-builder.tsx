@@ -508,6 +508,7 @@ export const WorkflowBuilder = (): UiComponent => {
                   queryKey: 'tasks',
                   load: term =>
                     Array.fromAsync(listAll(api.Tasks, queries.Tasks.search.build({ search: term })))
+                      .then(records => records.filter(record => record.basisId === undefined))
                 }}
                 level={TaskLevels.library}
                 create={(onSaved, onCancel) => (
@@ -532,7 +533,7 @@ export const WorkflowBuilder = (): UiComponent => {
                         search: term,
                         where: enumIn('type', QuestionTypes.authored, { type: QuestionTypes.authored })
                       })
-                    ))
+                    )).then(records => records.filter(record => record.basisId === undefined))
                 }}
                 level={QuestionLevels.library}
                 create={(onSaved, onCancel) => (

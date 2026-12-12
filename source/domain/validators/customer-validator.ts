@@ -14,7 +14,6 @@ validateCustomerCreate(input)      Validate CustomerCreate payloads.
 validateCustomerUpdate(input)      Validate CustomerUpdate payloads.
 validateCustomerUserCreate(input)  Validate CustomerUserCreate payloads.
 isContact(v)                       Guard for Contact object values.
-isCustomerSite(v)                  Guard for CustomerSite object values.
 */
 
 import {
@@ -23,13 +22,12 @@ import {
   expectConstEnum,
   expectId,
   expectNonEmptyString,
-  expectPositiveNumber,
   expectValid,
   isDictionary
 } from '@core/std'
 import type { ExpectResult } from '@core/std'
 import { CONTACT_PREFERRED_CHANNELS } from '@domain/abstractions/common.ts'
-import type { Contact, CustomerSite } from '@domain/abstractions/customer.ts'
+import type { Contact } from '@domain/abstractions/customer.ts'
 import { CUSTOMER_STATUSES } from '@domain/abstractions/customer.ts'
 import type {
   CustomerCreate,
@@ -43,16 +41,10 @@ export const validateCustomerCreate = (input: CustomerCreate): ExpectResult =>
   expectValid(
     expectId(input.accountManagerId, 'accountManagerId', true),
     expectCompositionOne(input.primaryContact, 'primaryContact', isContact),
-    expectCompositionMany(input.sites, 'sites', isCustomerSite),
+    expectCompositionOne(input.location, 'location', isLocation),
     expectCompositionMany(input.notes, 'notes', isNote),
     expectNonEmptyString(input.name, 'name'),
-    expectConstEnum(input.status, 'status', CUSTOMER_STATUSES),
-    expectNonEmptyString(input.line1, 'line1'),
-    expectNonEmptyString(input.line2, 'line2', true),
-    expectNonEmptyString(input.city, 'city'),
-    expectNonEmptyString(input.state, 'state'),
-    expectNonEmptyString(input.postalCode, 'postalCode'),
-    expectNonEmptyString(input.country, 'country')
+    expectConstEnum(input.status, 'status', CUSTOMER_STATUSES)
   )
 
 /** Validate CustomerUpdate payloads. */
@@ -61,16 +53,10 @@ export const validateCustomerUpdate = (input: CustomerUpdate): ExpectResult =>
     expectId(input.id, 'id'),
     expectId(input.accountManagerId, 'accountManagerId', true),
     expectCompositionOne(input.primaryContact, 'primaryContact', isContact, true),
-    expectCompositionMany(input.sites, 'sites', isCustomerSite, true),
+    expectCompositionOne(input.location, 'location', isLocation, true),
     expectCompositionMany(input.notes, 'notes', isNote, true),
     expectNonEmptyString(input.name, 'name', true),
-    expectConstEnum(input.status, 'status', CUSTOMER_STATUSES, true),
-    expectNonEmptyString(input.line1, 'line1', true),
-    expectNonEmptyString(input.line2, 'line2', true),
-    expectNonEmptyString(input.city, 'city', true),
-    expectNonEmptyString(input.state, 'state', true),
-    expectNonEmptyString(input.postalCode, 'postalCode', true),
-    expectNonEmptyString(input.country, 'country', true)
+    expectConstEnum(input.status, 'status', CUSTOMER_STATUSES, true)
   )
 
 /** Validate CustomerUserCreate payloads. */
@@ -89,17 +75,5 @@ export const isContact = (v: unknown): v is Contact => {
     expectNonEmptyString(contact.phoneNumber, 'phoneNumber'),
     expectConstEnum(contact.preferredChannel, 'preferredChannel', CONTACT_PREFERRED_CHANNELS),
     expectNonEmptyString(contact.email, 'email', true)
-  ) === null
-}
-
-/** Guard for CustomerSite values. */
-export const isCustomerSite = (v: unknown): v is CustomerSite => {
-  if (!isDictionary(v)) return false
-  const site = v
-  return expectValid(
-    expectCompositionOne(site.location, 'location', isLocation),
-    expectCompositionMany(site.notes, 'notes', isNote),
-    expectNonEmptyString(site.label, 'label'),
-    expectPositiveNumber(site.acreage, 'acreage', true)
   ) === null
 }

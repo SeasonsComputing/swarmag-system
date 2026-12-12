@@ -14,7 +14,7 @@ scopes              Declared form write scopes keyed by API topic.
 ├ AssetTypes.detail Label and catalog availability.
 ├ Assets.detail     Identity, type, status, and notes.
 ├ Materials.detail  Identity, form, registration, external SDS reference, labels, and notes.
-├ Customers.detail  Contact, identity, account manager, address, sites, and notes.
+├ Customers.detail  Contact, identity, account manager, address, and notes.
 ├ Workflows.detail Template metadata, facets, and notes.
 ├ Workflows.version The Builder-owned version label.
 ├ Tasks.detail      Task content, facets, and notes.
@@ -24,7 +24,6 @@ scopes              Declared form write scopes keyed by API topic.
 └ Users.detail      Identity, contact preferences, notes, roles, and status.
 */
 
-import type { Dictionary } from '@core/std'
 import type { Adapter } from '@core/stdx'
 import { makeAdaptedScope, makeScope } from '@core/stdx'
 import type { Question, SelectQuestion } from '@domain/abstractions/workflow.ts'
@@ -49,11 +48,11 @@ export const scopes = {
         WorkflowAdapter.facets,
         WorkflowAdapter.notes
       ],
-      defaults: { version: '1.0' }
+      defaults: { basisId: undefined, version: '1.0' }
     }),
     version: makeAdaptedScope({
       fields: [WorkflowAdapter.version],
-      defaults: { name: '', notes: [], facets: [] }
+      defaults: { basisId: undefined, name: '', notes: [], facets: [] }
     })
   },
   Tasks: {
@@ -64,14 +63,14 @@ export const scopes = {
         TaskAdapter.facets,
         TaskAdapter.notes
       ],
-      defaults: {}
+      defaults: { basisId: undefined }
     })
   },
   Questions: {
     detail: makeAdaptedScope<
       Question,
       'type' | 'prompt' | 'helpText' | 'required' | 'notes',
-      Dictionary<never>
+      { basisId: undefined }
     >({
       fields: [
         QuestionAdapter.type,
@@ -80,7 +79,7 @@ export const scopes = {
         QuestionAdapter.required,
         QuestionAdapter.notes
       ],
-      defaults: {}
+      defaults: { basisId: undefined }
     }),
     select: makeAdaptedScope({
       fields: [
@@ -91,7 +90,7 @@ export const scopes = {
         SelectAdapter.notes,
         SelectAdapter.options
       ],
-      defaults: {}
+      defaults: { basisId: undefined }
     })
   },
   AssetTypes: {
@@ -139,13 +138,7 @@ export const scopes = {
         CustomerAdapter.name,
         CustomerAdapter.status,
         CustomerAdapter.accountManagerId,
-        CustomerAdapter.line1,
-        CustomerAdapter.line2,
-        CustomerAdapter.city,
-        CustomerAdapter.state,
-        CustomerAdapter.postalCode,
-        CustomerAdapter.country,
-        CustomerAdapter.sites,
+        CustomerAdapter.location,
         CustomerAdapter.notes
       ],
       defaults: {}

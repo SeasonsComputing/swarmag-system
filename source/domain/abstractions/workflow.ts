@@ -26,19 +26,20 @@ Question                Discriminated union of all question variants.
 Answer                  Captured response to a question.
 Task                    Reusable named grouping of ordered questions.
 TaskQuestion            Junction from task to question with sequence.
-Workflow                Versioned template of ordered tasks.
+Workflow                Versioned grouping of ordered tasks.
 WorkflowTask            Junction from workflow to task with sequence.
 */
 
 import type {
   AssociationJunction,
   AssociationOne,
+  AssociationOptional,
   CompositionMany,
   CompositionPositive,
   Instantiable,
   When
 } from '@core/std'
-import type { Note } from '@domain/abstractions/common.ts'
+import type { CrewRole, Note } from '@domain/abstractions/common.ts'
 
 /** Supported question input modes. */
 export const QUESTION_TYPES = [
@@ -62,6 +63,7 @@ export type SelectQuestionType = (typeof SELECT_QUESTION_TYPES)[number]
 
 /** Common shape shared by all question constituents. */
 export type BaseQuestion = Instantiable & {
+  basisId: AssociationOptional<Question>
   notes: CompositionMany<Note>
   type: QuestionType
   prompt: string
@@ -111,6 +113,7 @@ export type Answer = {
 
 /** Reusable named grouping of ordered questions. */
 export type Task = Instantiable & {
+  basisId: AssociationOptional<Task>
   notes: CompositionMany<Note>
   label: string
   description?: string
@@ -124,8 +127,9 @@ export type TaskQuestion = {
   sequence: number
 }
 
-/** Versioned template of ordered tasks. */
+/** Versioned grouping of ordered tasks. */
 export type Workflow = Instantiable & {
+  basisId: AssociationOptional<Workflow>
   notes: CompositionMany<Note>
   name: string
   description?: string
@@ -138,4 +142,5 @@ export type WorkflowTask = {
   workflowId: AssociationJunction<Workflow>
   taskId: AssociationJunction<Task>
   sequence: number
+  role?: CrewRole
 }

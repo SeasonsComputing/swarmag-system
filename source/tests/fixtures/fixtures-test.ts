@@ -44,13 +44,13 @@ Deno.test('fixture integrity: asset fixtures respect domain constraints', () => 
   }
 })
 
-Deno.test('fixture integrity: job assessment fixture always carries locations and timestamps', () => {
+Deno.test('fixture integrity: job assessment fixture always carries sites and timestamps', () => {
   const { assessment } = JobSamples.all
   assert(isId(assessment.id))
   assert(isId(assessment.jobId))
   assert(isId(assessment.assessorId))
-  assert(Array.isArray(assessment.locations))
-  assert(assessment.locations.length > 0)
+  assert(Array.isArray(assessment.sites))
+  assert(assessment.sites.length > 0)
   assert(isWhen(assessment.createdAt))
   assert(isWhen(assessment.updatedAt))
 })

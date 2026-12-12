@@ -105,7 +105,7 @@ export const createQuestionSave = (
     const { options, ...common } = draft
     if (common.type === 'single-select' || common.type === 'multi-select') {
       const scope = scopes.Questions.select
-      return api.Questions.update(
+      return api.Questions.update<keyof typeof common>(
         scope.adapter,
         scope.toUpdate(item.id, { ...common, type: common.type, options })
       )

@@ -119,16 +119,9 @@ export const CustomerManager = (props: CustomerManagerProps): UiComponent => {
           api.Customers.update(scope.adapter, scope.toUpdate(customer.id, draft)),
         address: (owner, draft) => ({
           ...draft,
-          notes: api.Attachments.Customers.address(owner, draft.notes),
-          sites: draft.sites.map(site => ({
-            ...site,
-            notes: api.Attachments.Customers.address(owner, site.notes)
-          }))
+          notes: api.Attachments.Customers.address(owner, draft.notes)
         }),
-        reconcile: draft => {
-          state.setNotes(draft.notes)
-          draft.sites.forEach((site, index) => state.setSite(index, site))
-        }
+        reconcile: draft => state.setNotes(draft.notes)
       })
       const editorSave = save
       onCleanup(() => {
@@ -145,14 +138,16 @@ export const CustomerManager = (props: CustomerManagerProps): UiComponent => {
 }
 
 // Present the billing address on one line, omitting the optional unit when absent.
-const customerAddress = (customer: Customer): string =>
-  [
-    customer.line1,
-    customer.line2,
-    customer.city,
-    `${customer.state} ${customer.postalCode}`,
-    customer.country
+const customerAddress = (customer: Customer): string => {
+  const location = demandOne(customer.location)
+  return [
+    location.line1,
+    location.line2,
+    location.city,
+    `${location.state} ${location.postalCode}`,
+    location.country
   ].filter(Boolean).join(', ')
+}
 
 /** Every Customer status has its pill color. */
 const CustomerStatusColors: Record<CustomerStatus, UiBadgeColor> = {

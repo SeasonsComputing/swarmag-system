@@ -666,13 +666,13 @@ DDL is derived from domain abstractions per `CONVENTIONS.md` sections 10–11. T
 ### 7.2 Table inventory
 
 **Instantiable** (`id`, `created_at`, `updated_at`, `deleted_at`):
-`facet_catalogs`, `users`, `asset_types`, `assets`, `materials`, `customers`, `services`, `workflows`, `tasks`, `questions`, `jobs`, `job_assessments`, `job_assessment_materials`, `job_workflows`, `job_plans`, `job_plan_assignments`, `job_plan_materials`, `job_work`
+`facet_catalogs`, `users`, `asset_types`, `assets`, `materials`, `customers`, `services`, `workflows`, `tasks`, `questions`, `jobs`, `job_assessments`, `job_assessment_materials`, `job_plans`, `job_plan_assignments`, `job_plan_materials`, `job_work`
 
 **InstantiableOnly** (`id`, `created_at` only):
 `job_work_log_entries`
 
 **Junction** (composite PK, no life-cycle):
-`workflow_tasks`, `task_questions`, `service_required_asset_types`, `job_plan_assets`
+`workflow_tasks`, `task_questions`, `job_services`, `job_workflows`, `service_required_asset_types`, `job_plan_assets`
 
 ### 7.3 Notable table shapes
 
@@ -732,17 +732,14 @@ CREATE TABLE task_questions (
 );
 ```
 
-**`job_workflows`** — no `sequence` column; execution order is resolved at runtime by `JobWork.work`:
+**`job_workflows`** — ordered junction of a job and its own Workflow copies:
 
 ```sql
 CREATE TABLE job_workflows (
-  id                   UUID        PRIMARY KEY,
-  job_id               UUID        NOT NULL REFERENCES jobs(id) ON DELETE CASCADE,
-  basis_workflow_id    UUID        NOT NULL REFERENCES workflows(id) ON DELETE RESTRICT,
-  modified_workflow_id UUID        REFERENCES workflows(id) ON DELETE RESTRICT,
-  created_at           TIMESTAMPTZ NOT NULL DEFAULT now(),
-  updated_at           TIMESTAMPTZ NOT NULL DEFAULT now(),
-  deleted_at           TIMESTAMPTZ
+  job_id      UUID    NOT NULL REFERENCES jobs(id) ON DELETE CASCADE,
+  workflow_id UUID    NOT NULL REFERENCES workflows(id) ON DELETE RESTRICT,
+  sequence    INTEGER NOT NULL,
+  PRIMARY KEY (job_id, workflow_id)
 );
 ```
 

@@ -48,6 +48,7 @@ export const WorkflowLister = (props: WorkflowListerProps): UiComponent => {
     key: ['workflows'],
     client: api.Workflows,
     build: ({ term, catalog }) => queries.Workflows.search.build({ search: term, where: catalog }),
+    resolve: records => Promise.resolve(records.filter(record => record.basisId === undefined)),
     placeholder: 'Search by name or description',
     facets: { catalog: true }
   })

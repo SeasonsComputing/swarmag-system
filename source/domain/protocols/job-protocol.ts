@@ -16,7 +16,8 @@ JobAssessmentCreate          Create payload for JobAssessment.
 JobAssessmentUpdate          Update payload for JobAssessment.
 JobAssessmentMaterialCreate  Create payload for JobAssessmentMaterial.
 JobAssessmentMaterialUpdate  Update payload for JobAssessmentMaterial.
-JobWorkflowCreate            Create payload for JobWorkflow.
+JobServiceCreate             Create payload for JobService junction.
+JobWorkflowCreate            Create payload for JobWorkflow junction.
 JobWorkflowUpdate            Update payload for JobWorkflow.
 JobPlanCreate                Create payload for JobPlan.
 JobPlanUpdate                Update payload for JobPlan.
@@ -39,6 +40,7 @@ import type {
   JobPlanAsset,
   JobPlanAssignment,
   JobPlanMaterial,
+  JobService,
   JobWork,
   JobWorkflow,
   JobWorkLogEntry
@@ -56,9 +58,12 @@ export type JobAssessmentUpdate = UpdateFromInstantiable<JobAssessment>
 export type JobAssessmentMaterialCreate = CreateFromInstantiable<JobAssessmentMaterial>
 export type JobAssessmentMaterialUpdate = UpdateFromInstantiable<JobAssessmentMaterial>
 
+/* JobService protocol */
+export type JobServiceCreate = JobService
+
 /* JobWorkflow protocol */
-export type JobWorkflowCreate = CreateFromInstantiable<JobWorkflow>
-export type JobWorkflowUpdate = UpdateFromInstantiable<JobWorkflow>
+export type JobWorkflowCreate = JobWorkflow
+export type JobWorkflowUpdate = JobWorkflow
 
 /* JobPlan protocol */
 export type JobPlanCreate = CreateFromInstantiable<JobPlan>

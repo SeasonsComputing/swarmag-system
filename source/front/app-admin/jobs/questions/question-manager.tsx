@@ -59,6 +59,7 @@ export const QuestionManager = (props: QuestionManagerProps): UiComponent => {
         search: term,
         where: enumIn('type', types(), { type: enums.type?.length ? enums.type : types() })
       }),
+    resolve: records => Promise.resolve(records.filter(record => record.basisId === undefined)),
     placeholder: 'Search by prompt',
     facets: {
       enums: [{ field: 'type', label: 'Type', values: types(), color: QuestionTypes.color }]

@@ -28,7 +28,7 @@ type SupabaseProjectsResponse = {
 }
 
 const ROOT = Deno.cwd().replaceAll('\\', '/')
-const TEST_DATA_PATH = `${ROOT}/source/domain/schema/test-data.sql`
+const TEST_DATA_PATH = `${ROOT}/source/tests/fixtures/test-data.sql`
 const PROJECT_REF_PATH = `${ROOT}/supabase/.temp/project-ref`
 
 const fail = (message: string): never => {
@@ -70,7 +70,9 @@ const main = async (): Promise<void> => {
   const target = parseTarget()
   const project = await findTargetProject(target)
   const linked = (await Deno.readTextFile(PROJECT_REF_PATH).catch(() => '')).trim()
-  if (linked !== project.ref) fail(`linked Supabase project is ${linked || 'none'}; expected ${project.ref}`)
+  if (linked !== project.ref) {
+    fail(`linked Supabase project is ${linked || 'none'}; expected ${project.ref}`)
+  }
 
   console.log('')
   console.log('DB_TEST_DATA_TARGET')

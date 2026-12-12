@@ -41,13 +41,7 @@ const DETAIL_FIELDS = [
   CustomerAdapter.primaryContact,
   CustomerAdapter.name,
   CustomerAdapter.status,
-  CustomerAdapter.line1,
-  CustomerAdapter.line2,
-  CustomerAdapter.city,
-  CustomerAdapter.state,
-  CustomerAdapter.postalCode,
-  CustomerAdapter.country,
-  CustomerAdapter.sites
+  CustomerAdapter.location
 ] as const
 /** Direct scope over the detail fields. */
 const Scope = makeScope({
@@ -102,12 +96,7 @@ const detailDraft = (): Draft => ({
   primaryContact: CustomerSamples.blueMesaRanch.primaryContact,
   name: CustomerSamples.blueMesaRanch.name,
   status: CustomerSamples.blueMesaRanch.status,
-  line1: CustomerSamples.blueMesaRanch.line1,
-  city: CustomerSamples.blueMesaRanch.city,
-  state: CustomerSamples.blueMesaRanch.state,
-  postalCode: CustomerSamples.blueMesaRanch.postalCode,
-  country: CustomerSamples.blueMesaRanch.country,
-  sites: CustomerSamples.blueMesaRanch.sites
+  location: CustomerSamples.blueMesaRanch.location
 })
 
 Deno.test('makeScope infers the exact draft and create protocol without type arguments', () => {
@@ -146,7 +135,7 @@ Deno.test('makeScope compiler constraints reject missing and overlapping attribu
   const missing: Draft = withoutName
   const defaults = { accountManagerId: undefined, notes: [] }
   const overlap = { ...defaults, name: 'Unowned default' }
-  const undefinedOverlap = { ...defaults, line2: undefined }
+  const undefinedOverlap = { ...defaults, location: undefined }
   const lifecycle = { ...defaults, id: CustomerSamples.blueMesaRanch.id }
   const createdAt = { ...defaults, createdAt: CustomerSamples.blueMesaRanch.createdAt }
   const updatedAt = { ...defaults, updatedAt: CustomerSamples.blueMesaRanch.updatedAt }
@@ -191,35 +180,39 @@ Deno.test('toCreate selects draft fields and preserves defaults against richer v
     unrelated: 'Must not be emitted'
   }
   const created = Scope.toCreate(richerDraft)
-  assertEquals(created, { accountManagerId: undefined, notes: [], ...draft, line2: undefined })
+  assertEquals(created, { accountManagerId: undefined, notes: [], ...draft })
   assertEquals('id' in created, false)
   assertEquals('createdAt' in created, false)
   assertEquals('unrelated' in created, false)
   assertEquals(Object.values(created).some(value => value === null), false)
 })
 
-Deno.test('toUpdate clears omitted and undefined scoped values without leaking other fields', () => {
+Deno.test('toUpdate projects owned fields without leaking other fields', () => {
   const draft = detailDraft()
   const richerDraft = { ...draft, notes: [], id: 'Wrong id', unrelated: 'Must not be emitted' }
-  const omitted = Scope.toUpdate(CustomerSamples.blueMesaRanch.id, richerDraft)
-  const explicit = Scope.toUpdate(CustomerSamples.blueMesaRanch.id, { ...draft, line2: undefined })
-  assertEquals(omitted, { id: CustomerSamples.blueMesaRanch.id, ...draft, line2: null })
-  assertEquals(explicit, omitted)
-  assertEquals('notes' in omitted, false)
-  assertEquals('unrelated' in omitted, false)
-  assertEquals(AdaptedScope.adapter.fromDomain(omitted).line2, null)
+  const update = Scope.toUpdate(CustomerSamples.blueMesaRanch.id, richerDraft)
+  assertEquals(update, { id: CustomerSamples.blueMesaRanch.id, ...draft })
+  assertEquals('notes' in update, false)
+  assertEquals('unrelated' in update, false)
 })
 
 Deno.test('scope projections preserve present values and whole compositions', () => {
-  const draft = { ...detailDraft(), name: '', line2: 'Suite 2', sites: [] }
+  const base = detailDraft()
+  const draft = { ...base, name: '', location: [{ ...base.location[0], line2: 'Suite 2' }] }
   const created = Scope.toCreate(draft)
   const updated = Scope.toUpdate(CustomerSamples.blueMesaRanch.id, draft)
   assertEquals(created.name, '')
   assertEquals(updated.name, '')
-  assertEquals(created.line2, 'Suite 2')
-  assertEquals(updated.line2, 'Suite 2')
-  assertEquals(created.sites, [])
-  assertEquals(updated.sites, [])
+  assertEquals(created.location, draft.location)
+  assertEquals(updated.location, draft.location)
+  assertEquals(AdaptedScope.adapter.fromDomain(updated).location, [{
+    line1: draft.location[0].line1,
+    line2: 'Suite 2',
+    city: draft.location[0].city,
+    state: draft.location[0].state,
+    postal_code: draft.location[0].postalCode,
+    country: draft.location[0].country
+  }])
   assertEquals(created.primaryContact, draft.primaryContact)
   assertEquals(updated.primaryContact, draft.primaryContact)
   assertEquals(AdaptedScope.adapter.fromDomain(updated).primary_contact, [{
