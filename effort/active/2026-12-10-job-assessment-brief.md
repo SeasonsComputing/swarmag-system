@@ -26,9 +26,10 @@ The job's site is the ranch road address; the hay field is its work zone, the po
 
 1. **Initial assessment is a set of steps, in a wizard and a manager,** as the customer steps are.
    For a prospect or a new customer, Onboarding continues after Billing into them (backlog B-25);
-   for an existing customer, New in the Job Lister opens the Initial Assessment Manager on a new
-   job: customer, Services, Workflows, and the onsite visit with its assessor. Its Save creates the
-   job, the visit scheduled, as `assessing`; the Job page then opens on it.
+   on the Job page, the Job card's Initial assessment button opens them in the Initial Assessment
+   Manager: customer, Services, Workflows, and the onsite visit with its assessor. They write into
+   the job held in memory; the page's Save writes it, and scheduling the visit moves it to
+   `assessing`. The button reopens them later to change them.
 2. **The Job page is the Job Builder, one page for assessment and planning.** It builds the job as
    the domain model defines it. The status decides what the cards fill:
    assessment fills material kinds and asset types, planning fills products and assets (the
@@ -71,8 +72,9 @@ and Save writes it; navigating never writes a Job.
 - **Jobs**, an item in the Admin Helm's Jobs menu beside Onboarding and Workflows, opens the Job
   Lister as a sheet at `/jobs`. Opening a Job enters the Job page at `/jobs/$jobId`.
 - **Open** on the Job page shows the same lister over the page.
-- **New** opens the Initial Assessment Manager on a new job (model 1); its Save creates the job,
-  and the Job page opens on it. Cancelling writes nothing.
+- **New** opens the Job page on a new job held in memory, as the Workflow Builder's New does;
+  nothing comes first, and leaving before Save writes nothing. The Job card's Initial assessment
+  button opens its steps (model 1).
 - **The page's dialogs** edit the Job in memory; Save writes their changes with the rest.
 - **Delete** on a row soft-deletes a Job that should not exist; deleting the open Job returns to
   the lister. A real job that stops is `cancelled` and keeps its history; backlog B-27 keeps a
