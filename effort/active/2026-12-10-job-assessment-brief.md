@@ -108,7 +108,7 @@ and remove, and opens dialogs to choose what to add and to edit a record's conte
 | ------------------ | ----------------- | --------------------------------------------------------------------------- |
 | Job                | the status's act  | Services (picker); assessor or planner; schedule                            |
 | Customer           | add, remove Site  | the customer's Sites (picker), or a new Site with Add to customer           |
-| Crew               | add, remove       | a person (User picker); role and Workflows                                  |
+| Crew               | add, remove       | a person (User picker); their crew role                                     |
 | Workflows          | add, move, remove | the Workflow picker, filtered by the Services' facets; the Workflow Builder |
 | Assets & Materials | add, remove       | kinds and asset types, or products and assets with amounts                  |
 

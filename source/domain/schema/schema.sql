@@ -20,6 +20,7 @@ DELETE FROM auth.users;
 DROP FUNCTION IF EXISTS user_has_access(text);
 
 DROP TABLE IF EXISTS job_plan_assets CASCADE;
+DROP TABLE IF EXISTS job_services CASCADE;
 DROP TABLE IF EXISTS service_required_asset_types CASCADE;
 DROP TABLE IF EXISTS task_questions CASCADE;
 DROP TABLE IF EXISTS workflow_tasks CASCADE;
@@ -345,6 +346,7 @@ CREATE INDEX service_required_asset_types_asset_type_id_idx ON service_required_
 
 CREATE TABLE workflows (
   id UUID PRIMARY KEY,
+  basis_id UUID REFERENCES workflows(id) ON DELETE RESTRICT,
   notes JSONB NOT NULL DEFAULT '[]'::jsonb,
   name TEXT NOT NULL,
   description TEXT,
@@ -371,10 +373,13 @@ CREATE POLICY "workflows_update_all" ON workflows
 CREATE POLICY "workflows_delete_all" ON workflows
   FOR DELETE USING (deleted_at IS NULL);
 
+CREATE INDEX workflows_basis_id_idx ON workflows (basis_id);
+
 CREATE INDEX workflows_deleted_at_idx ON workflows (deleted_at);
 
 CREATE TABLE tasks (
   id UUID PRIMARY KEY,
+  basis_id UUID REFERENCES tasks(id) ON DELETE RESTRICT,
   notes JSONB NOT NULL DEFAULT '[]'::jsonb,
   label TEXT NOT NULL,
   description TEXT,
@@ -400,10 +405,13 @@ CREATE POLICY "tasks_update_all" ON tasks
 CREATE POLICY "tasks_delete_all" ON tasks
   FOR DELETE USING (deleted_at IS NULL);
 
+CREATE INDEX tasks_basis_id_idx ON tasks (basis_id);
+
 CREATE INDEX tasks_deleted_at_idx ON tasks (deleted_at);
 
 CREATE TABLE questions (
   id UUID PRIMARY KEY,
+  basis_id UUID REFERENCES questions(id) ON DELETE RESTRICT,
   notes JSONB NOT NULL DEFAULT '[]'::jsonb,
   prompt TEXT NOT NULL,
   type TEXT NOT NULL,
@@ -444,13 +452,26 @@ CREATE POLICY "questions_update_all" ON questions
 CREATE POLICY "questions_delete_all" ON questions
   FOR DELETE USING (deleted_at IS NULL);
 
+CREATE INDEX questions_basis_id_idx ON questions (basis_id);
+
 CREATE INDEX questions_deleted_at_idx ON questions (deleted_at);
 
 CREATE TABLE workflow_tasks (
   workflow_id UUID NOT NULL REFERENCES workflows(id) ON DELETE CASCADE,
   task_id UUID NOT NULL REFERENCES tasks(id) ON DELETE RESTRICT,
   sequence INTEGER NOT NULL,
-  PRIMARY KEY (workflow_id, task_id)
+  role TEXT,
+  PRIMARY KEY (workflow_id, task_id),
+  CONSTRAINT workflow_tasks_role_check CHECK (
+    role IS NULL OR role IN (
+      'crew-lead',
+      'pilot',
+      'visual-observer',
+      'applicator',
+      'equipment-operator',
+      'technician'
+    )
+  )
 );
 
 ALTER TABLE workflow_tasks ENABLE ROW LEVEL SECURITY;
@@ -537,6 +558,27 @@ CREATE INDEX jobs_customer_id_idx ON jobs (customer_id);
 
 CREATE INDEX jobs_deleted_at_idx ON jobs (deleted_at);
 
+CREATE TABLE job_services (
+  job_id UUID NOT NULL REFERENCES jobs(id) ON DELETE CASCADE,
+  service_id UUID NOT NULL REFERENCES services(id) ON DELETE RESTRICT,
+  PRIMARY KEY (job_id, service_id)
+);
+
+ALTER TABLE job_services ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "job_services_select_all" ON job_services
+  FOR SELECT USING (true);
+
+CREATE POLICY "job_services_insert_all" ON job_services
+  FOR INSERT WITH CHECK (true);
+
+CREATE POLICY "job_services_delete_all" ON job_services
+  FOR DELETE USING (true);
+
+CREATE INDEX job_services_job_id_idx ON job_services (job_id);
+
+CREATE INDEX job_services_service_id_idx ON job_services (service_id);
+
 CREATE TABLE job_assessments (
   id UUID PRIMARY KEY,
   job_id UUID NOT NULL REFERENCES jobs(id) ON DELETE CASCADE,
@@ -544,16 +586,17 @@ CREATE TABLE job_assessments (
   scheduled_at TIMESTAMPTZ NOT NULL,
   started_at TIMESTAMPTZ,
   completed_at TIMESTAMPTZ,
-  locations JSONB NOT NULL DEFAULT '[]'::jsonb,
+  sites JSONB NOT NULL DEFAULT '[]'::jsonb,
   risks JSONB NOT NULL DEFAULT '[]'::jsonb,
   notes JSONB NOT NULL DEFAULT '[]'::jsonb,
+  pinned_notes JSONB NOT NULL DEFAULT '[]'::jsonb,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   deleted_at TIMESTAMPTZ,
-  CONSTRAINT job_assessments_locations_array_check CHECK (jsonb_typeof(locations) = 'array'),
-  CONSTRAINT job_assessments_locations_non_empty_check CHECK (jsonb_array_length(locations) > 0),
+  CONSTRAINT job_assessments_sites_array_check CHECK (jsonb_typeof(sites) = 'array'),
   CONSTRAINT job_assessments_risks_array_check CHECK (jsonb_typeof(risks) = 'array'),
-  CONSTRAINT job_assessments_notes_array_check CHECK (jsonb_typeof(notes) = 'array')
+  CONSTRAINT job_assessments_notes_array_check CHECK (jsonb_typeof(notes) = 'array'),
+  CONSTRAINT job_assessments_pinned_notes_array_check CHECK (jsonb_typeof(pinned_notes) = 'array')
 );
 
 ALTER TABLE job_assessments ENABLE ROW LEVEL SECURITY;
@@ -607,13 +650,10 @@ CREATE INDEX job_assessment_materials_material_id_idx ON job_assessment_material
 CREATE INDEX job_assessment_materials_deleted_at_idx ON job_assessment_materials (deleted_at);
 
 CREATE TABLE job_workflows (
-  id UUID PRIMARY KEY,
   job_id UUID NOT NULL REFERENCES jobs(id) ON DELETE CASCADE,
-  basis_workflow_id UUID NOT NULL REFERENCES workflows(id) ON DELETE RESTRICT,
-  modified_workflow_id UUID REFERENCES workflows(id) ON DELETE RESTRICT,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-  deleted_at TIMESTAMPTZ
+  workflow_id UUID NOT NULL REFERENCES workflows(id) ON DELETE RESTRICT,
+  sequence INTEGER NOT NULL,
+  PRIMARY KEY (job_id, workflow_id)
 );
 
 ALTER TABLE job_workflows ENABLE ROW LEVEL SECURITY;
@@ -625,30 +665,28 @@ CREATE POLICY "job_workflows_insert_all" ON job_workflows
   FOR INSERT WITH CHECK (true);
 
 CREATE POLICY "job_workflows_update_all" ON job_workflows
-  FOR UPDATE USING (deleted_at IS NULL) WITH CHECK (true);
+  FOR UPDATE USING (true) WITH CHECK (true);
 
 CREATE POLICY "job_workflows_delete_all" ON job_workflows
-  FOR DELETE USING (deleted_at IS NULL);
+  FOR DELETE USING (true);
 
 CREATE INDEX job_workflows_job_id_idx ON job_workflows (job_id);
 
-CREATE INDEX job_workflows_basis_workflow_id_idx ON job_workflows (basis_workflow_id);
-
-CREATE INDEX job_workflows_modified_workflow_id_idx ON job_workflows (modified_workflow_id);
-
-CREATE INDEX job_workflows_deleted_at_idx ON job_workflows (deleted_at);
+CREATE INDEX job_workflows_workflow_id_idx ON job_workflows (workflow_id);
 
 CREATE TABLE job_plans (
   id UUID PRIMARY KEY,
   job_id UUID NOT NULL REFERENCES jobs(id) ON DELETE CASCADE,
   planner_id UUID NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
   notes JSONB NOT NULL DEFAULT '[]'::jsonb,
+  pinned_notes JSONB NOT NULL DEFAULT '[]'::jsonb,
   scheduled_start TIMESTAMPTZ NOT NULL,
   duration_estimate NUMERIC NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   deleted_at TIMESTAMPTZ,
-  CONSTRAINT job_plans_notes_array_check CHECK (jsonb_typeof(notes) = 'array')
+  CONSTRAINT job_plans_notes_array_check CHECK (jsonb_typeof(notes) = 'array'),
+  CONSTRAINT job_plans_pinned_notes_array_check CHECK (jsonb_typeof(pinned_notes) = 'array')
 );
 
 ALTER TABLE job_plans ENABLE ROW LEVEL SECURITY;

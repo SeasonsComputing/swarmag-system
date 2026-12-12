@@ -28,7 +28,8 @@ A job is planned in-house, from its assessment (`project-user-stories.md` ยง2.3โ
 3. **Assessment records kinds; planning records products** (the materials brief). The planner
    works from the assessment's kinds.
 4. **Marking the plan ready is an act,** not a phase. It ends planning and moves the job to
-   `preparing`; changing the plan after is reopening planning.
+   `preparing`; changing the plan after is reopening planning. It requires every crew role a Task
+   in the job's Workflows names to be filled by an assignment.
 5. **`preparing` is in-house.** Before leaving, each crew device syncs the job: the plan, its
    person's Workflows, and the field binder's documents. The synced job carries an inventory of the
    job's equipment and supplies, the plan's assets and materials, which the crew loads against.
@@ -44,8 +45,8 @@ Planning works on the Job page the Job Assessment brief designs; the status is `
 - **Assets & Materials**: products and assets, of the kinds and asset types assessment chose,
   with amounts and target area.
 - **Workflows**: further specialization in the Workflow Builder, on the job's own Workflows.
-- **Crew is the assignment screen.** The planner works by person: each row is a crew member, their
-  role, and the Workflows they run, chosen in its dialog.
+- **Crew is the assignment screen.** The planner works by person: each row is a crew member and
+  their crew role, chosen in its dialog. Their part of the job's Workflows follows from the role.
 - **The notepad** writes to the plan's notes; the assessment's show read-only in the same list.
 - **Ready**: Mark plan ready, the act on the Job card, moves the job to `preparing`.
 - **Test** comes with the Job Runner (roadmap M-9): from the Job page, the job's Workflows run in

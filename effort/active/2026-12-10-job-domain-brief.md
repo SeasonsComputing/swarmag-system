@@ -39,9 +39,11 @@ A job is defined from the library and specialized for its site (`project-user-st
 8. **A new Task or Question is a template first.** One created while specializing a job's Workflow
    is created in the library, then added to the job as a copy, as any template is. A job holds only
    copies.
-9. **The plan says who runs what.** A crew member's assignment names the job's Workflows that
-   person runs; one Workflow may be run by several, a pilot and a visual observer. Nothing in the
-   job points back at the plan.
+9. **A Task in a Workflow may name a crew role.** The pilot flies the application; the crew lead
+   walks the site. A Task with no crew role is the whole crew's, so a Workflow with none is shared.
+   The plan says who fills each crew role on the job, and each person's part follows: their crew
+   role's Tasks and the shared ones. The crew role sits on the Task's place in the Workflow, so one
+   Task can be different roles' in different Workflows, and a job's copy can reassign it.
 10. **A job keeps its own copy of each Site it works.** A Site is a place, whether the customer's
     or a job's. The job's copy holds the place as it was and this job's facts about it; the
     customer's Sites and the job's do not change each other, and the copy remembers no source. A
@@ -89,10 +91,14 @@ type JobSite = {
 // the assessment settles where: its Sites replace its locations
 type JobAssessment = Instantiable & { ...; sites: CompositionMany<JobSite> }
 
-// domain: the Workflows an assignment runs
-type JobPlanAssignmentWorkflow = {
-  assignmentId: AssociationJunction<JobPlanAssignment>
-  workflowId: AssociationJunction<Workflow> // the job's copy
+// domain: the crew's roles, shared by the plan's assignments and a Workflow's Tasks
+const CREW_ROLES = ['crew-lead', 'pilot', 'visual-observer', 'applicator', 'equipment-operator', 'technician']
+type JobPlanAssignment = Instantiable & { ...; role: CrewRole } // renamed from JOB_PLAN_ASSIGNMENT_ROLES
+type WorkflowTask = {
+  workflowId: AssociationJunction<Workflow>
+  taskId: AssociationJunction<Task>
+  sequence: number
+  role?: CrewRole // absent: the whole crew's
 }
 
 // domain: each phase record pins notes
@@ -113,14 +119,18 @@ type JobPlan = Instantiable & { ...; notes: CompositionMany<Note>; pinnedNotes: 
   `JobAssessment.sites`, a `CompositionMany`, holds the job's Sites, none required before the
   visit. Completing the assessment requires one (the Job Assessment brief). Adding a customer's Site copies its value into
   a new `JobSite`.
-- **Who runs what** is read from the plan: a Workflow's crew is the assignments that name it.
+- **Who runs what** follows from the two: a person's part is the Tasks of the crew role their
+  assignment fills, and the Tasks with none. Marking the plan ready requires every crew role a
+  Task names to be filled (the Job Planning brief).
 - **Pinning** never rewrites `createdAt`: it is when the note was written, as field times are
   never backfilled (`domain-model.md` §2.4).
 - Persistence is greenfield genesis: `workflows`, `tasks`, and `questions` gain a nullable basis,
-  `job_workflows` becomes an ordered junction, `job_services` and
-  `job_plan_assignment_workflows` are new, `job_assessments` and `job_plans` gain their pinned
+  `job_workflows` becomes an ordered junction, `job_services` is new, `workflow_tasks` gains a
+  nullable crew role, `job_assessments` and `job_plans` gain their pinned
   notes, and `job_assessments.sites` replaces its locations column; `customers.sites` keeps its
-  column. The AI Architect patches `schema.sql`.
+  column. The AI Architect patches `schema.sql` and writes `test-data.sql`, pseudo-real data in
+  this shape, which `deno task db-test-data --target stage` applies after genesis; it is run once
+  this brief's domain changes are built.
 
 ## Governing documents
 
@@ -159,5 +169,8 @@ Workflows; architecture-front §11.2.3; and the customer code and Sites step, fo
   are too heavy for a place. The job keeps a plain copy.
 - **A Task or Question created in a job, the job's alone.** It would have been a record with no
   basis outside the library, breaking the library's rule. It is a template first, then a copy.
+- **Assignments naming Workflows.** A junction from each assignment to the job's Workflows it
+  runs was settled, then set aside: it said who was on a Workflow but not who answers what, and was
+  kept by hand. A crew role on a Task's place in the Workflow says both, and who runs what follows.
 
 _End of Brief_

@@ -86,6 +86,7 @@
     "storage-usage": "deno run --allow-read --allow-env --allow-net --allow-run source/devops/scripts/storage-usage.ts",
     "app-deploy-storage-config": "bash source/devops/scripts/app-deploy-storage-config.sh",
     "db-genesis": "deno run --allow-read --allow-run --allow-env source/devops/scripts/db-genesis.ts",
+    "db-test-data": "deno run --allow-read --allow-run source/devops/scripts/db-test-data.ts",
     "db-genesis-verify": "deno run --allow-read --allow-run --allow-env source/devops/scripts/db-genesis-verify.ts",
     "edge-sync": "deno run --allow-read --allow-write --allow-run=git source/devops/scripts/edge-sync.ts",
     // TMPDIR must be a Docker-VM-shared path (Colima shares $HOME, not /var/folders);
