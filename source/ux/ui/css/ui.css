@@ -1573,7 +1573,7 @@
   font-family: var(--sa-ui-font-family);
   font-size: var(--sa-ui-font-size-compact);
   font-weight: var(--sa-ui-font-weight);
-  max-inline-size: 16rem;
+  max-inline-size: calc(100vw - var(--sa-rhythm-pad) * 2);
   padding: var(--sa-space-md);
   z-index: calc(var(--sa-z-overlay) + 1);
 }
