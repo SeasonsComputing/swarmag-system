@@ -19,11 +19,12 @@ The `domain-model.md` and `domain-data-dictionary.md` go hand-in-hand in mapping
 |           |                                    | Attachment               |
 |           |                                    | Note                     |
 |           |                                    | FacetCatalog             |
+|           |                                    | Site                     |
+|           |                                    | CrewRole                 |
 | Assets    | `@domain/abstractions/asset.ts`    | AssetType                |
 |           |                                    | AssetStatus              |
 |           |                                    | Asset                    |
 | Customers | `@domain/abstractions/customer.ts` | Contact                  |
-|           |                                    | CustomerSite             |
 |           |                                    | CustomerUser             |
 |           |                                    | Customer                 |
 | Materials | `@domain/abstractions/material.ts` | MaterialForm             |
@@ -50,11 +51,12 @@ The `domain-model.md` and `domain-data-dictionary.md` go hand-in-hand in mapping
 |           |                                    | WorkflowTask             |
 | Jobs      | `@domain/abstractions/job.ts`      | JobStatus                |
 |           |                                    | Job                      |
+|           |                                    | JobSite                  |
 |           |                                    | JobAssessment            |
 |           |                                    | JobAssessmentMaterial    |
+|           |                                    | JobService               |
 |           |                                    | JobWorkflow              |
 |           |                                    | JobPlan                  |
-|           |                                    | JobPlanAssignmentRole    |
 |           |                                    | JobPlanAssignment        |
 |           |                                    | JobPlanMaterial          |
 |           |                                    | JobPlanAsset             |
@@ -191,6 +193,41 @@ Attributes: **State**
 | ------------- | ------------------------- | ------------ |
 | `facets`      | CompositionMany\<string\> | `facet-path` |
 
+### 5.6 Site
+
+Purpose: **A place: a customer's standing place, or a job's own copy of one**
+
+Type: **object**
+
+Attributes: **Relations**
+
+| **Attribute** | **Relation**    | **Abstraction** |
+| ------------- | --------------- | --------------- |
+| `location`    | CompositionOne  | Location        |
+| `notes`       | CompositionMany | Note            |
+
+Attributes: **State**
+
+| **Attribute** | **Type** |
+| ------------- | -------- |
+| `label`       | string   |
+| `acreage?`    | number   |
+
+### 5.7 CrewRole
+
+Purpose: **A function a crew member performs on a job; filled by a plan's assignment and named by a Task's place in a Workflow**
+
+Type: **const-enum**
+
+| Values               |
+| -------------------- |
+| `crew-lead`          |
+| `pilot`              |
+| `visual-observer`    |
+| `applicator`         |
+| `equipment-operator` |
+| `technician`         |
+
 ## 6. Assets
 
 Source: `@domain/abstractions/asset.ts`
@@ -263,27 +300,7 @@ Attributes: **State**
 | `preferredChannel` | ContactPreferredChannel |            |
 | `email?`           | string                  | `email`    |
 
-### 7.2 CustomerSite
-
-Purpose: **Serviceable customer location**
-
-Type: **object**
-
-Attributes: **Relations**
-
-| **Attribute** | **Relation**    | **Abstraction** |
-| ------------- | --------------- | --------------- |
-| `location`    | CompositionOne  | Location        |
-| `notes`       | CompositionMany | Note            |
-
-Attributes: **State**
-
-| **Attribute** | **Type** |
-| ------------- | -------- |
-| `label`       | string   |
-| `acreage?`    | number   |
-
-### 7.3 CustomerUser
+### 7.2 CustomerUser
 
 Purpose: **Pure-key relationship between a customer account and a user contact**
 
@@ -296,7 +313,7 @@ Attributes: **Relations**
 | `customerId`  | AssociationJunction | Customer        |
 | `userId`      | AssociationJunction | User            |
 
-### 7.4 Customer
+### 7.3 Customer
 
 Purpose: **Customer account aggregate with a required primary contact composition; portal access is the CustomerUser junction's concern, wired at activation**
 
@@ -308,7 +325,7 @@ Attributes: **Relations**
 | ------------------ | ------------------- | --------------- |
 | `accountManagerId` | AssociationOptional | User            |
 | `primaryContact`   | CompositionOne      | Contact         |
-| `sites`            | CompositionMany     | CustomerSite    |
+| `sites`            | CompositionMany     | Site            |
 | `notes`            | CompositionMany     | Note            |
 
 Attributes: **State**
@@ -520,15 +537,16 @@ Type: **const-enum**
 
 ### 11.2 BaseQuestion
 
-Purpose: **Common shape shared by all Question constituents**
+Purpose: **Common shape shared by all Question constituents; a template has no basis, a job's copy names its basis**
 
 Type: **Instantiable**
 
 Attributes: **Relations**
 
-| **Attribute** | **Relation**    | **Abstraction** |
-| ------------- | --------------- | --------------- |
-| `notes`       | CompositionMany | Note            |
+| **Attribute** | **Relation**        | **Abstraction** |
+| ------------- | ------------------- | --------------- |
+| `basisId?`    | AssociationOptional | Question        |
+| `notes`       | CompositionMany     | Note            |
 
 Attributes: **State**
 
@@ -648,15 +666,16 @@ Attributes: **State**
 
 ### 11.10 Task
 
-Purpose: **Reusable named grouping of ordered questions**
+Purpose: **Reusable named grouping of ordered questions; a template has no basis, a job's copy names its basis**
 
 Type: **Instantiable**
 
 Attributes: **Relations**
 
-| **Attribute** | **Relation**    | **Abstraction** |
-| ------------- | --------------- | --------------- |
-| `notes`       | CompositionMany | Note            |
+| **Attribute** | **Relation**        | **Abstraction** |
+| ------------- | ------------------- | --------------- |
+| `basisId?`    | AssociationOptional | Task            |
+| `notes`       | CompositionMany     | Note            |
 
 Attributes: **State**
 
@@ -687,15 +706,16 @@ Attributes: **State**
 
 ### 11.12 Workflow
 
-Purpose: **Versioned template of ordered tasks; read-only except for administrator role**
+Purpose: **Versioned ordered tasks; a template has no basis and is read-only except for administrator role; a job's copy names its basis**
 
 Type: **Instantiable**
 
 Attributes: **Relations**
 
-| **Attribute** | **Relation**    | **Abstraction** |
-| ------------- | --------------- | --------------- |
-| `notes`       | CompositionMany | Note            |
+| **Attribute** | **Relation**        | **Abstraction** |
+| ------------- | ------------------- | --------------- |
+| `basisId?`    | AssociationOptional | Workflow        |
+| `notes`       | CompositionMany     | Note            |
 
 Attributes: **State**
 
@@ -708,7 +728,7 @@ Attributes: **State**
 
 ### 11.13 WorkflowTask
 
-Purpose: **Ordered tasks that define a workflow**
+Purpose: **Ordered tasks that define a workflow; a task naming a crew role is that role's, a task with none the whole crew's**
 
 Type: **Junction**
 
@@ -724,6 +744,7 @@ Attributes: **State**
 | **Attribute** | **Type** |
 | ------------- | -------- |
 | `sequence`    | number   |
+| `role?`       | CrewRole |
 
 ## 12. Jobs
 
@@ -764,9 +785,21 @@ Attributes: **State**
 | ------------- | --------- |
 | `status`      | JobStatus |
 
-### 12.3 JobAssessment
+### 12.3 JobSite
 
-Purpose: **Pre-planning job assessment; requires one or more locations**
+Purpose: **A Site the job works: the job's own copy of the place, as it was, with this job's facts about it**
+
+Type: **object**
+
+Attributes: **Relations**
+
+| **Attribute** | **Relation**   | **Abstraction** |
+| ------------- | -------------- | --------------- |
+| `site`        | CompositionOne | Site            |
+
+### 12.4 JobAssessment
+
+Purpose: **Pre-planning job assessment; settles the job's Sites, none before the visit**
 
 Type: **Instantiable**
 
@@ -780,15 +813,16 @@ Attributes: **State**
 
 Attributes: **Relations**
 
-| **Attribute** | **Relation**        | **Abstraction** |
-| ------------- | ------------------- | --------------- |
-| `jobId`       | AssociationOne      | Job             |
-| `assessorId`  | AssociationOne      | User            |
-| `locations`   | CompositionPositive | Location        |
-| `risks`       | CompositionMany     | Note            |
-| `notes`       | CompositionMany     | Note            |
+| **Attribute** | **Relation**    | **Abstraction** |
+| ------------- | --------------- | --------------- |
+| `jobId`       | AssociationOne  | Job             |
+| `assessorId`  | AssociationOne  | User            |
+| `sites`       | CompositionMany | JobSite         |
+| `risks`       | CompositionMany | Note            |
+| `notes`       | CompositionMany | Note            |
+| `pinnedNotes` | CompositionMany | Note            |
 
-### 12.4 JobAssessmentMaterial
+### 12.5 JobAssessmentMaterial
 
 Purpose: **A material kind the assessed work needs, optionally with a product**
 
@@ -807,21 +841,39 @@ Attributes: **State**
 | ------------- | -------- | ------------ |
 | `kind`        | string   | `facet-path` |
 
-### 12.5 JobWorkflow
+### 12.6 JobService
 
-Purpose: **Workflows required of a job; basis workflow may be customized for a job**
+Purpose: **A Service the job is for; its facets seed the job's Workflows**
 
-Type: **Instantiable**
+Type: **Junction**
 
 Attributes: **Relations**
 
-| **Attribute**        | **Relation**        | **Abstraction** |
-| -------------------- | ------------------- | --------------- |
-| `jobId`              | AssociationOne      | Job             |
-| `basisWorkflowId`    | AssociationOne      | Workflow        |
-| `modifiedWorkflowId` | AssociationOptional | Workflow        |
+| **Attribute** | **Relation**        | **Abstraction** |
+| ------------- | ------------------- | --------------- |
+| `jobId`       | AssociationJunction | Job             |
+| `serviceId`   | AssociationJunction | Service         |
 
-### 12.6 JobPlan
+### 12.7 JobWorkflow
+
+Purpose: **The job's own Workflows, each a copy naming its template as basis, in order**
+
+Type: **Junction**
+
+Attributes: **Relations**
+
+| **Attribute** | **Relation**        | **Abstraction** |
+| ------------- | ------------------- | --------------- |
+| `jobId`       | AssociationJunction | Job             |
+| `workflowId`  | AssociationJunction | Workflow        |
+
+Attributes: **State**
+
+| **Attribute** | **Type** |
+| ------------- | -------- |
+| `sequence`    | number   |
+
+### 12.8 JobPlan
 
 Purpose: **Planning for a job, based on an assessment**
 
@@ -834,6 +886,7 @@ Attributes: **Relations**
 | `jobId`       | AssociationOne  | Job             |
 | `plannerId`   | AssociationOne  | User            |
 | `notes`       | CompositionMany | Note            |
+| `pinnedNotes` | CompositionMany | Note            |
 
 Attributes: **State**
 
@@ -842,24 +895,9 @@ Attributes: **State**
 | `scheduledStart`   | When     |
 | `durationEstimate` | number   |
 
-### 12.7 JobPlanAssignmentRole
+### 12.9 JobPlanAssignment
 
-Purpose: **Planned function a user performs as a member of a job crew**
-
-Type: **const-enum**
-
-| Values               |
-| -------------------- |
-| `crew-lead`          |
-| `pilot`              |
-| `visual-observer`    |
-| `applicator`         |
-| `equipment-operator` |
-| `technician`         |
-
-### 12.8 JobPlanAssignment
-
-Purpose: **Planned user assignments required for a job**
+Purpose: **A crew member and the crew role they fill on the job**
 
 Type: **Instantiable**
 
@@ -873,11 +911,11 @@ Attributes: **Relations**
 
 Attributes: **State**
 
-| **Attribute** | **Type**              |
-| ------------- | --------------------- |
-| `role`        | JobPlanAssignmentRole |
+| **Attribute** | **Type** |
+| ------------- | -------- |
+| `role`        | CrewRole |
 
-### 12.9 JobPlanMaterial
+### 12.10 JobPlanMaterial
 
 Purpose: **Planned product usage required for a job**
 
@@ -899,7 +937,7 @@ Attributes: **State**
 | `targetArea?`    | number                                                                     |
 | `targetAreaUnit` | `'acre'` \| `'hectare'` (default: `'acre'`)                                |
 
-### 12.10 JobPlanAsset
+### 12.11 JobPlanAsset
 
 Purpose: **Planned assets required for a job**
 
@@ -912,7 +950,7 @@ Attributes: **Relations**
 | `planId`      | AssociationJunction | JobPlan         |
 | `assetId`     | AssociationJunction | Asset           |
 
-### 12.11 JobWork
+### 12.12 JobWork
 
 Purpose: **Execution record; creation transitions job to executing; `work` is an ordered array of resolved workflow IDs — the immutable execution manifest**
 
@@ -933,7 +971,7 @@ Attributes: **State**
 | `startedAt`    | When                      |
 | `completedAt?` | When                      |
 
-### 12.12 JobWorkLogEntry
+### 12.13 JobWorkLogEntry
 
 Purpose: **Work execution event; append-only log; event details as Answer to Question**
 

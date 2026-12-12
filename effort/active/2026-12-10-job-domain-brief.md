@@ -74,7 +74,7 @@ type JobService = {
   serviceId: AssociationJunction<Service>
 }
 
-// domain: a place, the customer's or a job's (CustomerSite renamed)
+// domain, common.ts: a place, the customer's or a job's (CustomerSite renamed, moved from customer.ts)
 type Site = {
   label: string
   location: CompositionOne<Location>
@@ -91,7 +91,7 @@ type JobSite = {
 // the assessment settles where: its Sites replace its locations
 type JobAssessment = Instantiable & { ...; sites: CompositionMany<JobSite> }
 
-// domain: the crew's roles, shared by the plan's assignments and a Workflow's Tasks
+// domain, common.ts: the crew's roles, shared by the plan's assignments and a Workflow's Tasks
 const CREW_ROLES = ['crew-lead', 'pilot', 'visual-observer', 'applicator', 'equipment-operator', 'technician']
 type JobPlanAssignment = Instantiable & { ...; role: CrewRole } // renamed from JOB_PLAN_ASSIGNMENT_ROLES
 type WorkflowTask = {
