@@ -13,21 +13,22 @@ A job is assessed in two places (`project-user-stories.md` §2.1–2.2):
 1. **Initial assessment, in-house.** The rep selects the Services the customer needs, seeds the
    job's Workflows from the templates their facets select, and schedules the onsite visit with its
    assessor.
-2. **Onsite assessment, in the field.** The assessor meets the customer at the site, records the
-   Sites found, settles where to spray, where not to, and what, and tailors the job's Workflows to
+2. **Onsite assessment, in the field.** The assessor meets the customer at the site, settles the
+   job's sites, where to work, where not to, and with what, and tailors the job's Workflows to
    what the site shows.
 
 A prospect: onboarding completed, one drone fertilizer application requested for a five-acre hay
 pasture. The assessor meets the prospect at a cattle gate, follows through a pasture of grazing
 cattle past a pond, and reaches the fenced hay field the customer calls the south east hay pasture.
-Its gate and its field are new Sites; the pond is a place not to spray.
+The job's site is the ranch road address; the hay field is its work zone, the pond an avoid zone.
 
 ## The model
 
-1. **Initial assessment starts from Onboarding or from a new Job.** For a prospect or a new
-   customer, Onboarding continues after Sites into the initial assessment steps (backlog B-25). An
-   existing customer's new job starts on the Job page, whose cards hold the same subjects through
-   the same editors. Scheduling the onsite visit moves the job from `open` to `assessing`.
+1. **Initial assessment is a set of steps, in a wizard and a manager,** as the customer steps are.
+   For a prospect or a new customer, Onboarding continues after Billing into them (backlog B-25);
+   for an existing customer, New in the Job Lister opens the Initial Assessment Manager on a new
+   job: customer, Services, Workflows, and the onsite visit with its assessor. Its Save creates the
+   job, the visit scheduled, as `assessing`; the Job page then opens on it.
 2. **The Job page is the Job Builder, one page for assessment and planning.** It builds the job as
    the domain model defines it. The status decides what the cards fill:
    assessment fills material kinds and asset types, planning fills products and assets (the
@@ -36,14 +37,12 @@ Its gate and its field are new Sites; the pond is a place not to spray.
    from the result, in order (the Job Domain brief's sequence).
 4. **The assessor is a person picked** with the User picker, defaulting to the session user
    (backlog B-28).
-5. **A Site's precise location is customer data.** A customer has an address; Sites are zero or
-   more. What the prospect gave at onboarding is kept; otherwise the assessor records the Site
-   onsite, by address or by the device's location. Onsite assessment records every Site it finds,
-   not only the job's: they serve later work. The job keeps its own copy of each Site it works,
-   with this job's facts about it (the Job Domain brief); the customer's Sites and the job's do
-   not change each other.
+5. **The assessment settles the job's sites** (the Job Domain brief). A site is the address giving
+   access to its zones, the zones to work and the zones to avoid; a zone is named, with its area
+   entered and notes. The customer has an address and no sites.
 6. **The visit settles where, where not, and what,** with the tools the app has: notes and photos
-   for where not to spray, pinned locations, the job's Sites, and the assessment's material kinds.
+   for where not to work, pinned notes, the job's sites and zones, and the assessment's material
+   kinds.
 7. **Specialization is in the Workflow Builder,** opened from the Workflows card on the job's
    copy. The job's Workflows are its own copies of templates (the Job Domain brief); the
    library is never edited from a job.
@@ -51,8 +50,14 @@ Its gate and its field are new Sites; the pond is a place not to spray.
    The model). Onsite with connectivity, assessment saves as any Admin surface does; the offline
    path is not this brief's.
 9. **Completing the assessment** moves the job to `planning`. Its actual times are recorded in the
-   field and never backfilled. It requires at least one Site with its area, so planning can
-   estimate materials; the assessment holds none before the visit.
+   field and never backfilled. It requires a site with a work zone that has its area, so planning
+   can estimate materials; the assessment holds none before the visit.
+10. **The Job page holds the job in memory,** as the Workflow Builder holds its Workflow
+    (architecture-front §11.2.3): a `JobDefinition` is the job, its assessment, its plan, and its
+    Workflow copies; it is the client its dialogs write through, and its Save is the one write.
+11. **Adding a Workflow** deep-copies the template, its Tasks, and their Questions into the
+    `JobDefinition`, each copy naming its basis, at its place in the job's order; Save writes them.
+    **Removing** drops the copy. **Refreshing** is removing and adding again.
 
 ## Target design
 
@@ -66,8 +71,8 @@ and Save writes it; navigating never writes a Job.
 - **Jobs**, an item in the Admin Helm's Jobs menu beside Onboarding and Workflows, opens the Job
   Lister as a sheet at `/jobs`. Opening a Job enters the Job page at `/jobs/$jobId`.
 - **Open** on the Job page shows the same lister over the page.
-- **New** opens the Job page on an unsaved Job, its customer chosen first. The first Save creates
-  the Job as `open`; leaving before it writes nothing.
+- **New** opens the Initial Assessment Manager on a new job (model 1); its Save creates the job,
+  and the Job page opens on it. Cancelling writes nothing.
 - **The page's dialogs** edit the Job in memory; Save writes their changes with the rest.
 - **Delete** on a row soft-deletes a Job that should not exist; deleting the open Job returns to
   the lister. A real job that stops is `cancelled` and keeps its history; backlog B-27 keeps a
@@ -107,7 +112,7 @@ and remove, and opens dialogs to choose what to add and to edit a record's conte
 | Card               | On the card       | Its dialogs                                                                 |
 | ------------------ | ----------------- | --------------------------------------------------------------------------- |
 | Job                | the status's act  | Services (picker); assessor or planner; schedule                            |
-| Customer           | add, remove Site  | the customer's Sites (picker), or a new Site with Add to customer           |
+| Customer           | add, remove site  | the Customer Manager; a site's address and its work and avoid zones         |
 | Crew               | add, remove       | a person (User picker); their crew role                                     |
 | Workflows          | add, move, remove | the Workflow picker, filtered by the Services' facets; the Workflow Builder |
 | Assets & Materials | add, remove       | kinds and asset types, or products and assets with amounts                  |
@@ -116,9 +121,8 @@ and remove, and opens dialogs to choose what to add and to edit a record's conte
   and time with its assessor, and the job run's date and time with its duration. Its Services
   are a `cluster-wrap` of badges with add. The act for the current status sits on it: Schedule
   visit, Complete assessment, Mark plan ready.
-- **The Customer card** shows the customer and the job's Sites. Adding one copies a customer's
-  Site into the job; New records a Site on the job, and its Add to customer option records it on
-  the customer too.
+- **The Customer card** shows the customer and the assessment's sites. A site's dialog edits its
+  address and its zones: each zone's label, area, and notes, in the work or the avoid list.
 - **The Workflows card** lists the job's Workflows in sequence. Adding one copies its template;
   opening one opens the Workflow Builder on it.
 - **The Initial assessment steps** in Onboarding are the same editors as the Job card's Services,
@@ -146,10 +150,7 @@ Builder.
 
 ## Open
 
-1. **The map and zones.** Onsite assessment and planning are meant to work over a map of the sites,
-   from NAIP imagery or a drone survey, with zones for where to spray and where not to. Whether the
-   map comes into this milestone.
-2. **A date and time control.** `ux/ui` has none, and the Job card's two date blocks need one. It
+1. **A date and time control.** `ux/ui` has none, and the Job card's two date blocks need one. It
    mirrors Kobalte's API (the Kobalte convention); its basis is to be chosen, likely in a brief of
    its own.
 
@@ -177,8 +178,9 @@ Builder.
   way.
 - **New saving the Job before the page opens.** A Job created to open the page is the same stray
   record; it also writes around the Job held in memory. New's Job is unsaved until Save.
-- **The assessment's locations.** An assessment held its own locations, at least one. The job's
-  Sites replace them, each the job's copy of a place, so what is known in house is the customer's
-  Sites, copied when added.
+- **The assessment's locations, then customer Sites.** Locations, then customer Sites copied into
+  the job, were weighed. The job's sites are its own, each an address with work and avoid zones.
+- **A map before zones.** Zones were held for a map; a zone is a named area whose area is entered,
+  and a boundary drawn on a map is an enhancement, not a prerequisite.
 
 _End of Brief_
