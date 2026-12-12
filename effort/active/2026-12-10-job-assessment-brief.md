@@ -39,7 +39,9 @@ Its gate and its field are new Sites; the pond is a place not to spray.
 5. **A Site's precise location is customer data.** A customer has an address; Sites are zero or
    more. What the prospect gave at onboarding is kept; otherwise the assessor records the Site
    onsite, by address or by the device's location. Onsite assessment records every Site it finds,
-   not only the job's: they serve later work.
+   not only the job's: they serve later work. The job keeps its own copy of each Site it works,
+   with this job's facts about it (the Job Domain brief); the customer's Sites and the job's do
+   not change each other.
 6. **The visit settles where, where not, and what,** with the tools the app has: notes and photos
    for where not to spray, pinned locations, the job's Sites, and the assessment's material kinds.
 7. **Specialization is in the Workflow Builder,** opened from the Workflows card on the job's
@@ -104,7 +106,7 @@ and remove, and opens dialogs to choose what to add and to edit a record's conte
 | Card               | On the card       | Its dialogs                                                                 |
 | ------------------ | ----------------- | --------------------------------------------------------------------------- |
 | Job                | the status's act  | Services (picker); assessor or planner; schedule                            |
-| Customer           | add Site          | the Customer Manager; the Sites step, with location capture                 |
+| Customer           | add, remove Site  | the customer's Sites (picker), or a new Site with Add to customer           |
 | Crew               | add, remove       | a person (User picker); role and Workflows                                  |
 | Workflows          | add, move, remove | the Workflow picker, filtered by the Services' facets; the Workflow Builder |
 | Assets & Materials | add, remove       | kinds and asset types, or products and assets with amounts                  |
@@ -113,8 +115,9 @@ and remove, and opens dialogs to choose what to add and to edit a record's conte
   and time with its assessor, and the job run's date and time with its duration. Its Services
   are a `cluster-wrap` of badges with add. The act for the current status sits on it: Schedule
   visit, Complete assessment, Mark plan ready.
-- **The Customer card** shows the customer and their Sites. Sites found onsite are added here,
-  being customer data.
+- **The Customer card** shows the customer and the job's Sites. Adding one copies a customer's
+  Site into the job; New records a Site on the job, and its Add to customer option records it on
+  the customer too.
 - **The Workflows card** lists the job's Workflows in sequence. Adding one copies its template;
   opening one opens the Workflow Builder on it.
 - **The Initial assessment steps** in Onboarding are the same editors as the Job card's Services,
@@ -145,9 +148,7 @@ Builder.
 1. **The map and zones.** Onsite assessment and planning are meant to work over a map of the sites,
    from NAIP imagery or a drone survey, with zones for where to spray and where not to. Whether the
    map comes into this milestone.
-2. **The assessment's locations before the visit.** An assessment holds at least one location; in
-   house, what is known may be the customer's address alone.
-3. **A date and time control.** `ux/ui` has none, and the Job card's two date blocks need one. It
+2. **A date and time control.** `ux/ui` has none, and the Job card's two date blocks need one. It
    mirrors Kobalte's API (the Kobalte convention); its basis is to be chosen, likely in a brief of
    its own.
 
@@ -175,5 +176,8 @@ Builder.
   way.
 - **New saving the Job before the page opens.** A Job created to open the page is the same stray
   record; it also writes around the Job held in memory. New's Job is unsaved until Save.
+- **The assessment's locations.** An assessment held its own locations, at least one. The job's
+  Sites replace them, each the job's copy of a place, so what is known in house is the customer's
+  Sites, copied when added.
 
 _End of Brief_

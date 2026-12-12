@@ -117,6 +117,20 @@ preflight from the same checklist, and nobody authors the same Workflow twice. A
 templates and changes its own Workflows freely, never the library. What jobs changed, against the
 templates they came from, is where lessons are learned.
 
+### What a job keeps
+
+A job holds each thing it uses by what should happen when the original changes. The customer is
+the customer: the job follows it, and a corrected phone number reaches every job. A Site is a
+place, and the job keeps its own copy of the place as it was, with this job's facts about it:
+where to spray, the area treated. The customer's later changes to the Site do not reach the job,
+and the job's changes do not reach the customer. A Site found while building the job is the
+job's, and can be added to the customer's Sites too (finding 12).
+
+Workflows are copied too, but a Workflow has structure a job changes, its Tasks and Questions in
+order, so each copy remembers the template it came from; that is what lets lessons be learned. A
+place has nothing to learn from, so a Site's copy remembers nothing. Copying with a memory of the
+template carries rules, and is kept for what needs them.
+
 ### Zones
 
 Where to spray and where not to spray are zones: a shape on the map and its intent. Zones need the
@@ -131,6 +145,9 @@ map; until then, the existing tools carry them (finding 14).
   job. A Question that proves its worth on one job reaches the standard Workflow when the office
   adds it there.
 - **Onsite assessment records the Sites it finds,** precise locations being customer data.
+- **A job keeps its own copy of each Site it works,** with this job's facts about it; the
+  customer's Sites and the job's do not change each other. A Site is a place, whether the
+  customer's or a job's.
 - **Initial assessment's steps are Onboarding's,** for a prospect or a new customer; an existing
   customer's new job starts on the Job page, through the same editors.
 
@@ -154,5 +171,9 @@ map; until then, the existing tools carry them (finding 14).
   Workflow, Task, or Question only where it changed one was weighed. The cascade of variants, the
   live shared parts, and the filtering it asked for were more than the problem needs; a job's
   Workflows are its own instead.
+- **The job referring to the customer's Sites.** The job pointing at the customer's Site would
+  change the job's record whenever the customer's Site changed, and leave this job's facts about
+  the place nowhere to live. Copying the Site as a template is copied, remembering its source,
+  was weighed: the rules suit a Workflow's structure, and are too heavy for a place.
 
 _End of Brief_

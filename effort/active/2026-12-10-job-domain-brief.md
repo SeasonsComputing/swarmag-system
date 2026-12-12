@@ -36,6 +36,17 @@ A job is defined from the library and specialized for its site (`project-user-st
 7. **The assessment and the plan pin notes.** Each holds a second list of notes, the pinned ones.
    Pinning moves a note between its record's two lists; its time stays as written, and the pinned
    list's order is the order pinned.
+8. **A new Task or Question is a template first.** One created while specializing a job's Workflow
+   is created in the library, then added to the job as a copy, as any template is. A job holds only
+   copies.
+9. **The plan says who runs what.** A crew member's assignment names the job's Workflows that
+   person runs; one Workflow may be run by several, a pilot and a visual observer. Nothing in the
+   job points back at the plan.
+10. **A job keeps its own copy of each Site it works.** A Site is a place, whether the customer's
+    or a job's. The job's copy holds the place as it was and this job's facts about it; the
+    customer's Sites and the job's do not change each other, and the copy remembers no source. A
+    Site found while building the job is the job's; Add to customer also records it on the
+    customer.
 
 ## Target design
 
@@ -61,6 +72,27 @@ type JobService = {
   serviceId: AssociationJunction<Service>
 }
 
+// domain: a place, the customer's or a job's (CustomerSite renamed)
+type Site = {
+  label: string
+  location: CompositionOne<Location>
+  acreage?: number
+  notes: CompositionMany<Note>
+}
+type Customer = Instantiable & { ...; sites: CompositionMany<Site> }
+
+// domain: a Site this job works, its own copy, and this job's facts about it
+type JobSite = {
+  site: CompositionOne<Site>
+  // zones: Open
+}
+
+// domain: the Workflows an assignment runs
+type JobPlanAssignmentWorkflow = {
+  assignmentId: AssociationJunction<JobPlanAssignment>
+  workflowId: AssociationJunction<Workflow> // the job's copy
+}
+
 // domain: each phase record pins notes
 type JobAssessment = Instantiable & { ...; notes: CompositionMany<Note>; pinnedNotes: CompositionMany<Note> }
 type JobPlan = Instantiable & { ...; notes: CompositionMany<Note>; pinnedNotes: CompositionMany<Note> }
@@ -74,26 +106,28 @@ type JobPlan = Instantiable & { ...; notes: CompositionMany<Note>; pinnedNotes: 
   Builder's pickers show records with no basis.
 - **The manifest.** Starting work records the job's Workflows, in `sequence`, as `JobWork.work`,
   which does not change after.
+- **A job's Sites replace the assessment's locations.** `JobAssessment.locations` goes; each
+  location becomes a `JobSite`. Adding a customer's Site copies its value into a new `JobSite`.
+- **Who runs what** is read from the plan: a Workflow's crew is the assignments that name it.
 - **Pinning** never rewrites `createdAt`: it is when the note was written, as field times are
   never backfilled (`domain-model.md` §2.4).
 - Persistence is greenfield genesis: `workflows`, `tasks`, and `questions` gain a nullable basis,
-  `job_workflows` becomes an ordered junction, `job_services` is new, and `job_assessments` and `job_plans`
-  gain their pinned notes. The AI Architect patches `schema.sql`.
+  `job_workflows` becomes an ordered junction, `job_services` and
+  `job_plan_assignment_workflows` are new, `job_assessments` and `job_plans` gain their pinned
+  notes, and the job's Sites are a composition column where `JobSite` lives; `customers.sites`
+  keeps its column. The AI Architect patches `schema.sql`.
 
 ## Governing documents
 
 The AI Architect brings each governing document to this model before dispatch: the domain model
 §2.2 and §2.5, under strict scrutiny; the data dictionary; `domain-seed-data.md` where it seeds
-Workflows; and architecture-front §11.2.3.
+Workflows; architecture-front §11.2.3; and the customer code and Sites step, for the rename to `Site`.
 
 ## Open
 
-1. **Who runs what.** The plan owns it: each assignment, a person and a role, names the job's
-   Workflows that person runs, pointing back at the job's Workflows, never the reverse. Whether
-   that is a junction under the plan.
-2. **A record created new within a job's Workflow.** A Task or Question created while specializing
-   a job has no basis, so by the library's rule it is a template. Whether it joins the library or
-   stays the job's own.
+1. **Where `JobSite` lives.** On the assessment, which settles where and today holds the locations,
+   keeping the Job thin; or on the Job.
+2. **Zones.** Where to spray and where not to, on a job's Site; their shape is to be decided.
 
 ## Design history
 
@@ -115,5 +149,12 @@ Workflows; and architecture-front §11.2.3.
   Note, were weighed. A second notes list on the records that pin leaves `Note` unchanged.
 - **Pinning by rewriting `createdAt`.** Weighed and dropped: the note's time is when it was written;
   the pinned list's order is the order pinned.
+- **The job referring to the customer's Site.** A `JobSite` junction pointing at the customer's
+  Site, which would have needed an id, was weighed: the job's record would follow the customer's
+  changes, and this job's facts about the place had nowhere to live. Copying the Site with a basis,
+  as a Workflow is copied, was weighed and set aside: the rules suit a Workflow's structure and
+  are too heavy for a place. The job keeps a plain copy.
+- **A Task or Question created in a job, the job's alone.** It would have been a record with no
+  basis outside the library, breaking the library's rule. It is a template first, then a copy.
 
 _End of Brief_
