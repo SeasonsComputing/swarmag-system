@@ -93,7 +93,7 @@ type JobPlanAssignment = Instantiable & { ...; role: CrewRole } // JOB_PLAN_ASSI
   fixed ids and idempotence kept: customers with a Location and no sites, each job's assessment
   holding its sites, the Hollis Ranch jobs sharing the RR 965 gate with their own zones. It runs
   after genesis through `deno task db-test-data --target stage`.
-- **Adding a Workflow** copies the template's tree client-side, each copy naming its basis, and
+- ~~**Adding a Workflow**~~ (struck, Amendment 2) copies the template's tree client-side, each copy naming its basis, and
   adds it to the job's Workflows at its place. **Removing** takes it out; its copy goes with it.
 - **The library lists templates:** the Workflow Lister, the Task and Question Managers, and the
   Builder's pickers show records with no basis.
@@ -112,6 +112,17 @@ type JobPlanAssignment = Instantiable & { ...; role: CrewRole } // JOB_PLAN_ASSI
 - **The customer's address is a Location:** the Customer Manager and Onboarding edit it as one.
 - **The Sites step goes,** from the Customer Manager and Onboarding. A customer has no sites; what a
   prospect says about a field before the visit is a note, until the assessment settles its sites.
+
+## Amendment — ACE review (2026-12-12)
+
+1. **Template authority.** Anyone with access to Admin may create a template, a new Task or
+   Question included. Access control is not built; it is backlog, and this brief adds none.
+2. **Adding and removing a job's Workflows** are not this brief's: the domain holds the basis, the
+   ordered junction, and the manifest; how the Job page copies and writes them is the Job Assessment
+   brief's. The two Stage 1 bullets on adding and removing are struck.
+3. **This model supersedes** the governing text it changes; Stage 1 brings the domain model and the
+   data dictionary to it. Fixtures change with it: `test-data.sql` is rebuilt to this model.
+4. **The stages** land in order; nothing between them needs to stay usable.
 
 ## Open
 
