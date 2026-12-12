@@ -51,7 +51,8 @@ Its gate and its field are new Sites; the pond is a place not to spray.
    The model). Onsite with connectivity, assessment saves as any Admin surface does; the offline
    path is not this brief's.
 9. **Completing the assessment** moves the job to `planning`. Its actual times are recorded in the
-   field and never backfilled.
+   field and never backfilled. It requires at least one Site with its area, so planning can
+   estimate materials; the assessment holds none before the visit.
 
 ## Target design
 

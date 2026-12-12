@@ -86,6 +86,8 @@ type JobSite = {
   site: CompositionOne<Site>
   // zones: Open
 }
+// the assessment settles where: its Sites replace its locations
+type JobAssessment = Instantiable & { ...; sites: CompositionMany<JobSite> }
 
 // domain: the Workflows an assignment runs
 type JobPlanAssignmentWorkflow = {
@@ -106,16 +108,19 @@ type JobPlan = Instantiable & { ...; notes: CompositionMany<Note>; pinnedNotes: 
   Builder's pickers show records with no basis.
 - **The manifest.** Starting work records the job's Workflows, in `sequence`, as `JobWork.work`,
   which does not change after.
-- **A job's Sites replace the assessment's locations.** `JobAssessment.locations` goes; each
-  location becomes a `JobSite`. Adding a customer's Site copies its value into a new `JobSite`.
+- **A job's Sites are the assessment's.** The assessment settles where, and planning requisitions
+  materials from the area it settled. `JobAssessment.locations`, a `CompositionPositive`, goes;
+  `JobAssessment.sites`, a `CompositionMany`, holds the job's Sites, none required before the
+  visit. Completing the assessment requires one (the Job Assessment brief). Adding a customer's Site copies its value into
+  a new `JobSite`.
 - **Who runs what** is read from the plan: a Workflow's crew is the assignments that name it.
 - **Pinning** never rewrites `createdAt`: it is when the note was written, as field times are
   never backfilled (`domain-model.md` §2.4).
 - Persistence is greenfield genesis: `workflows`, `tasks`, and `questions` gain a nullable basis,
   `job_workflows` becomes an ordered junction, `job_services` and
   `job_plan_assignment_workflows` are new, `job_assessments` and `job_plans` gain their pinned
-  notes, and the job's Sites are a composition column where `JobSite` lives; `customers.sites`
-  keeps its column. The AI Architect patches `schema.sql`.
+  notes, and `job_assessments.sites` replaces its locations column; `customers.sites` keeps its
+  column. The AI Architect patches `schema.sql`.
 
 ## Governing documents
 
@@ -125,9 +130,7 @@ Workflows; architecture-front §11.2.3; and the customer code and Sites step, fo
 
 ## Open
 
-1. **Where `JobSite` lives.** On the assessment, which settles where and today holds the locations,
-   keeping the Job thin; or on the Job.
-2. **Zones.** Where to spray and where not to, on a job's Site; their shape is to be decided.
+1. **Zones.** Where to spray and where not to, on a job's Site; their shape is to be decided.
 
 ## Design history
 
