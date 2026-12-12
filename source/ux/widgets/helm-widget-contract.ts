@@ -9,7 +9,8 @@ PURPOSE
 Applications supply command execution/disabled predicates and reactive status
 readers; settings supply data only. A toolbar holds commands, actions, and
 menus, in order; an action shows its icon, then its label. A menu has a label,
-an icon, and one level of commands and status lines; menus do not nest. The
+an icon, and one level of commands and status lines; menus do not nest. Its
+columns are single by default; double fills the left column first. The
 container decides presentation, so no item carries a label mode. Routes start
 with /; application commands are adorned with @. Reserved @theme and @tasks
 cannot be bound, and @tasks is valid only in the toolbar. Bound commands own
@@ -23,7 +24,7 @@ HelmToolbar         The Helm's items, in order.
 HelmToolbarItem     A toolbar command, action, or menu.
 HelmCommand         Command, label, and icon.
 HelmAction          Labelled toolbar action: action, label, and icon.
-HelmMenu            Label/icon with one level of menu items.
+HelmMenu            Label/icon, optional columns, and one level of menu items.
 HelmMenuItem        A menu command or status line.
 HelmStatus          Status binding name.
 readHelmToolbar     Validate settings toolbar against supplied bindings.
@@ -57,7 +58,12 @@ export type HelmCommand = { command: string; label: string; icon: string }
 export type HelmAction = { action: string; label: string; icon: string }
 
 /** Icon trigger for a titled popover of one level of items. */
-export type HelmMenu = { label: string; icon: string; items: readonly HelmMenuItem[] }
+export type HelmMenu = {
+  label: string
+  icon: string
+  columns?: 'single' | 'double'
+  items: readonly HelmMenuItem[]
+}
 
 /** One menu item: a command or a status line. */
 export type HelmMenuItem = HelmCommand | HelmStatus
@@ -106,16 +112,21 @@ const HELM_COMMAND_KEYS: readonly string[] = ['command', 'label', 'icon']
 const HELM_ACTION_KEYS: readonly string[] = ['action', 'label', 'icon']
 
 /** The fields a menu record may carry. */
-const HELM_MENU_KEYS: readonly string[] = ['label', 'icon', 'items']
+const HELM_MENU_KEYS: readonly string[] = ['label', 'icon', 'columns', 'items']
 
 /** Parse one menu; its items are commands and status lines, never menus. */
 const readHelmMenu = (record: Dictionary, field: string, bindings: HelmBindings): HelmMenu => {
   for (const key of Object.keys(record)) {
     if (!HELM_MENU_KEYS.includes(key)) notValid(`${field} menu cannot have ${key}`)
   }
+  const columns = record.columns
+  if (columns !== undefined && columns !== 'single' && columns !== 'double') {
+    return notValid(`${field}.columns must be 'single' or 'double'`)
+  }
   return {
     label: readHelmString(record.label, `${field}.label`),
     icon: readHelmString(record.icon, `${field}.icon`),
+    ...(columns === undefined ? {} : { columns }),
     items: readHelmItems(record.items, `${field}.items`).map((child, index): HelmMenuItem => {
       const childField = `${field}.items[${index}]`
       const entry = readHelmDictionary(child, childField)

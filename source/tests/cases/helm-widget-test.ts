@@ -37,6 +37,10 @@ Deno.test('Helm accepts current dashboards with their app bindings', async () =>
 Deno.test('Helm accepts routes, menus, Tasks, and bound commands and status', () => {
   assertEquals<unknown>(readHelmToolbar(toolbar(Route), {}), toolbar(Route))
   assertEquals<unknown>(readHelmToolbar(toolbar(Tasks, Menu), Commands), toolbar(Tasks, Menu))
+  for (const columns of ['single', 'double']) {
+    const configured = toolbar({ ...Menu, columns })
+    assertEquals<unknown>(readHelmToolbar(configured, Commands), configured)
+  }
   assertEquals(readHelmToolbar(toolbar({ ...Route, command: '@sync' }), Commands).items.length, 1)
 })
 
@@ -50,8 +54,11 @@ Deno.test('Helm rejects label modes, misplaced items, nested menus, and absent b
     toolbar({ ...Route, command: '' }),
     toolbar({ ...Route, command: '@missing' }),
     toolbar({ ...Route, labelMode: 'hidden' }),
+    toolbar({ ...Route, columns: 'double' }),
     toolbar({ ...Route, lable: 'Binder' }),
     toolbar({ ...Menu, labelMode: 'hidden' }),
+    toolbar({ ...Menu, columns: 2 }),
+    toolbar({ ...Menu, columns: '2' }),
     toolbar({ ...Menu, command: '/binder' }),
     toolbar({ ...Menu, status: 'ready' }),
     toolbar({ ...Menu, items: [] }),

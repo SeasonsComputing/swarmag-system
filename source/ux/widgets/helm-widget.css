@@ -26,6 +26,17 @@
   min-inline-size: 12rem;
 }
 
+[data-widget='helm-menu'][data-widget-columns='double'] {
+  min-inline-size: 16.8rem;
+}
+
+[data-widget='helm-menu'][data-widget-columns='double'] > [data-widget='helm-menu-list'] {
+  align-items: start;
+  grid-template-columns: repeat(2, minmax(max-content, 1fr));
+  inline-size: 100%;
+  gap: var(--sa-space-xl);
+}
+
 [data-widget='helm-menu'] > [data-widget='helm-menu-title'] {
   color: var(--sa-text-primary);
   font-weight: var(--sa-ui-font-weight-strong);

@@ -38,16 +38,18 @@ import type {
   HelmAction,
   HelmBindings,
   HelmCommand,
+  HelmMenu,
   HelmMenuItem,
   HelmToolbarItem
 } from './helm-widget-contract.ts'
 
 import './helm-widget.css'
 
-/** What a menu popover shows: its trigger glyph, its disabled state, its items, and its status. */
+/** Presentation and content of a menu popover. */
 type HelmMenuSpec = {
   icon: string
   disabled: () => boolean
+  columns?: HelmMenu['columns']
   content: () => UiComponent
   status?: () => UiComponent
 }
@@ -135,6 +137,20 @@ export const makeHelmWidget = (bindings: HelmBindings): WidgetComponent =>
       />
     )
   }
+  const menuCommands = (items: readonly HelmMenuItem[], columns?: HelmMenu['columns']): UiComponent => {
+    const commands = items.filter(item => !('status' in item))
+    if (columns !== 'double') return <For each={commands}>{menuItem}</For>
+    const midpoint = Math.ceil(commands.length / 2)
+    return (
+      <For each={[commands.slice(0, midpoint), commands.slice(midpoint)]}>
+        {column => (
+          <UiLayout variant='block-fit' gap='tight'>
+            <For each={column}>{menuItem}</For>
+          </UiLayout>
+        )}
+      </For>
+    )
+  }
   const menu = (surface: HelmToolbarItem, spec: HelmMenuSpec): UiComponent => (
     <UiPopover
       surface='liquid'
@@ -150,7 +166,7 @@ export const makeHelmWidget = (bindings: HelmBindings): WidgetComponent =>
       open={open() === surface}
       onOpenChange={value => changeOpen(surface, value)}
     >
-      <UiLayout variant='block-fit' data-widget='helm-menu'>
+      <UiLayout variant='block-fit' data-widget='helm-menu' data-widget-columns={spec.columns}>
         <span data-widget='helm-menu-title'>{surface.label}</span>
         <UiLayout variant='block-fit' gap='tight' data-widget='helm-menu-list'>
           {spec.content()}
@@ -169,11 +185,8 @@ export const makeHelmWidget = (bindings: HelmBindings): WidgetComponent =>
               ? menu(item, {
                 icon: item.icon,
                 disabled: () => false,
-                content: () => (
-                  <For each={item.items.filter(child => !('status' in child))}>
-                    {child => menuItem(child)}
-                  </For>
-                ),
+                columns: item.columns,
+                content: () => menuCommands(item.items, item.columns),
                 status: () => (
                   <For each={item.items.filter(child => 'status' in child)}>
                     {child => menuItem(child)}

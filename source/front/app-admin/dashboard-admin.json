@@ -33,6 +33,7 @@
               {
                 "label": "Catalog",
                 "icon": "cube",
+                "columns": "double",
                 "items": [
                   {
                     "command": "/asset-types",
