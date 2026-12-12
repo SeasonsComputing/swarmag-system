@@ -123,6 +123,11 @@ type JobPlanAssignment = Instantiable & { ...; role: CrewRole } // JOB_PLAN_ASSI
 3. **This model supersedes** the governing text it changes; Stage 1 brings the domain model and the
    data dictionary to it. Fixtures change with it: `test-data.sql` is rebuilt to this model.
 4. **The stages** land in order; nothing between them needs to stay usable.
+5. **`source/domain` holds shapes only** (abstractions, protocols, validators, adapters),
+   regenerable from genesis. Completing the assessment and marking the plan ready are acts, checked
+   in the Job Assessment and Job Planning briefs; building the manifest is starting work, the Job
+   Runner's (roadmap M-9). GeoJSON conversion and boundary-derived acreage wait for the map (Open
+   1): the rule stands, no code is written for it here.
 
 ## Open
 
