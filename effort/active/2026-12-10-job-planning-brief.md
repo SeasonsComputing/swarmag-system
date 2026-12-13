@@ -2,7 +2,7 @@
 
 Drafted 2026-12-10 from a CA + AI Architect session, from the workflows and jobs discovery
 (`effort/discovery/2026-11-20-workflows-jobs-brief.md`). Feature. Depends on the Job Domain brief
-(`2026-12-10-job-domain-brief.md`) and follows the Job Assessment brief
+(`effort/completed/2026-12/2026-12-10-job-domain-brief.md`) and follows the Job Assessment brief
 (`2026-12-10-job-assessment-brief.md`), whose Job Builder it shares. It uses the materials backend
 (`effort/completed/2026-12/2026-12-04-materials-brief.md`).
 

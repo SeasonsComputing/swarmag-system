@@ -362,7 +362,8 @@ seeding.
 
 **Enablers:**
 
-- **Job Domain** — `effort/active/2026-12-10-job-domain-brief.md`: a job's Workflows are its own:
+- **Job Domain** — closed 2026-12-13, `c0ffc85`,
+  `effort/completed/2026-12/2026-12-10-job-domain-brief.md`: a job's Workflows are its own:
   adding a template deep-copies it, each copied Workflow, Task, and Question naming its basis, and
   the library is the records with none; the job's Workflows ordered while it is defined, the manifest frozen when work starts; a Job's Services;
   pinned notes on the assessment and the plan.

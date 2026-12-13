@@ -1,5 +1,8 @@
 # Job Domain — Brief
 
+**Closed 2026-12-13: shipped in `c0ffc85`, both stages, checks green, stage genesis run,
+verified by the CA.** Deferred: zones on a map is parking-lot P-17.
+
 Drafted 2026-12-10, rewritten 2026-12-12, from CA + AI Architect sessions, from the job assessment
 discovery (`effort/discovery/2026-12-10-job-assessment-brief.md`) and the workflows and jobs
 discovery (`effort/discovery/2026-11-20-workflows-jobs-brief.md`). Foundation: it changes domain
@@ -133,6 +136,7 @@ type JobPlanAssignment = Instantiable & { ...; role: CrewRole } // JOB_PLAN_ASSI
 
 1. **Zones on a map.** Drawing a boundary needs the map (NAIP imagery or a drone survey); until then
    a zone's area is entered. It does not block this brief.
+   Settled at close: parked as P-17 (`project-parking-lot.md`).
 
 ## Design history
 

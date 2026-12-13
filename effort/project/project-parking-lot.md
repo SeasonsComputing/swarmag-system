@@ -438,4 +438,23 @@ must first prove themselves in seeding.
 **Picking this up:** After the Job Builder, as its own design conversation: what a section is, how
 a facet query reads, and whether the dashboard and report share one configuration.
 
+## P-17 · How should a zone's boundary be drawn on a map?
+
+**Parked:** 2026-12-13 — at the close of the Job Domain brief
+(`effort/completed/2026-12/2026-12-10-job-domain-brief.md`), its Open 1.
+
+**What it is:** A Zone carries an optional boundary, a Polygon of Positions, beside its acreage.
+Drawing the boundary over imagery would measure the acreage and show the crew where to work and
+where not to. The imagery is NAIP aerial photography or a multispectral drone survey
+(`architecture-core.md` §10.5 Survey Maps).
+
+**Why parked:** The map is an enhancement, not a prerequisite. A zone is a named area whose acreage
+is entered, and the Job Domain and Job Assessment work without a map. The imagery source, the map
+control, and the GeoJSON conversion at the seam are undecided.
+
+**Picking this up:** When survey maps are built, or when entered acreage proves too coarse for
+planning materials. Choose the imagery source, then the map control behind a `ux/ui` primitive,
+then deriving acreage from the boundary; the Job Domain brief's Amendment 5 set GeoJSON conversion
+and boundary-derived acreage aside for the map.
+
 _End of Feature Parking Lot Document_
