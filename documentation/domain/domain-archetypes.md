@@ -129,19 +129,14 @@ export type TaskQuestion = {
 Plain shape with no life-cycle base. Used for embedded subordinates and value objects.
 
 ```typescript
-/** Geographic position plus optional address metadata. */
+/** Postal address. */
 export type Location = {
-  latitude: number
-  longitude: number
-  altitudeMeters?: number
-  line1?: string
+  line1: string
   line2?: string
-  city?: string
-  state?: string
-  postalCode?: string
-  country?: string
-  recordedAt?: When
-  accuracyMeters?: number
+  city: string
+  state: string
+  postalCode: string
+  country: string
   description?: string
 }
 ```

@@ -625,7 +625,7 @@ When a Job is ready for field execution, the complete Job aggregate is cloned to
 #### 9.1.1 What Gets Cloned
 
 - Job entity
-- JobAssessment (with locations, questions, risks, attachments)
+- JobAssessment (with its Sites, risks, notes, and attachments)
 - JobPlan (with assignments, materials, assets, target locations)
 - Related domain data (Users, Workflows, Assets, Materials)
 
@@ -881,7 +881,7 @@ inbox and server. Physical root configuration is owned by the per-target storage
   validates the accepted kind, and supplies the content type stored through Uploads. Its returned
   Attachment carries the filename, kind, content type, chosen-file timestamp, and id-form address.
 - **A topic per type that carries notes** creates its bucket and places staged documents
-  through Uploads. A composition without an id (a `Note`, a `CustomerSite`, an `Answer`) uses its
+  through Uploads. A composition without an id (a `Note`, a `Zone`, an `Answer`) uses its
   owning record's bucket. Names are labels at every level, for people and the CLI.
 - **Attachment Save writes placed addresses once.** Choosing a file adds its row at once and starts
   its upload task. On an update, or in a Library topic, Save writes the record with the placed
@@ -899,17 +899,17 @@ inbox and server. Physical root configuration is owned by the per-target storage
   namespace prefix. Company-wide documents, maintained in Admin and read by staff roles, share the
   `Library` namespace with a fixed logical bucket per topic; customer access follows server policy.
 
-| Topic     | Namespace | Bucket            | Notes on                                                                                       |
-| --------- | --------- | ----------------- | ---------------------------------------------------------------------------------------------- |
-| Customers | Customers | the customer's id | Customer, CustomerSite                                                                         |
-| Jobs      | Jobs      | the job's id      | JobAssessment (`notes`, `risks`), JobPlan, JobPlanAssignment, the job's Workflow, Task, Answer |
-| Users     | Users     | the user's id     | User                                                                                           |
-| Assets    | Library   | `Assets`          | Asset                                                                                          |
-| Materials | Library   | `Materials`       | Material                                                                                       |
-| Services  | Library   | `Services`        | Service                                                                                        |
-| Workflows | Library   | `Workflows`       | Workflow                                                                                       |
-| Tasks     | Library   | `Tasks`           | Task                                                                                           |
-| Questions | Library   | `Questions`       | Question                                                                                       |
+| Topic     | Namespace | Bucket            | Notes on                                                                                                      |
+| --------- | --------- | ----------------- | ------------------------------------------------------------------------------------------------------------- |
+| Customers | Customers | the customer's id | Customer                                                                                                      |
+| Jobs      | Jobs      | the job's id      | JobAssessment (`notes`, `risks`), a Site's Zone, JobPlan, JobPlanAssignment, the job's Workflow, Task, Answer |
+| Users     | Users     | the user's id     | User                                                                                                          |
+| Assets    | Library   | `Assets`          | Asset                                                                                                         |
+| Materials | Library   | `Materials`       | Material                                                                                                      |
+| Services  | Library   | `Services`        | Service                                                                                                       |
+| Workflows | Library   | `Workflows`       | Workflow                                                                                                      |
+| Tasks     | Library   | `Tasks`           | Task                                                                                                          |
+| Questions | Library   | `Questions`       | Question                                                                                                      |
 
 - **Records and the Field Binder.** An asset's or a material's attachments are its records: a
   seller's order, an invoice, a warranty. A document day-to-day onsite operations require (a safety

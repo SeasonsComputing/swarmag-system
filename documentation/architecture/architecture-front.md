@@ -755,7 +755,7 @@ and confirmed soft Delete through the existing Customer API.
 - A Jobs dependency guard is deferred to Job Definition.
 - Lists load all visible rows through keyset pages of up to 100, as User Manager does.
 - `scopes.Customers.detail` in `front/api/scopes.ts` covers primary contact,
-  identity, status, account-manager assignment, billing address, sites, and account notes.
+  identity, status, account-manager assignment, Location, and account notes.
 - Clearing an optional stored address field uses the existing explicit-null update protocol.
 
 `UserPicker` in `front/app/shell/retrieval/user-picker.tsx` receives a non-empty roles tuple, the stored
@@ -774,8 +774,7 @@ only when creating a draft. Existing Customers retain their stored value, includ
 Selecting None sets the draft assignment to `undefined`; the update projection writes `null`.
 The default is established before discard baselines, and None survives step remounts.
 
-Onboarding inherits the four Customer steps and account-note editing, retaining its create-only
-workflow and single commit at Finish.
+Onboarding inherits the three Customer steps and account-note editing, retaining its create-only workflow and single commit at Finish.
 
 ### 10.2 Build Composition
 
