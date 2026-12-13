@@ -32,7 +32,6 @@ import type { PanelStepContext } from '@ux/shell/panel/panel-sequence-contract.t
 import { useFormKeyboard } from '@ux/shell/workbench/use-form-keyboard.ts'
 import { useFormValidation } from '@ux/shell/workbench/use-form-validation.ts'
 import {
-  UiCheckbox,
   UiCollectionCursor,
   UiField,
   UiFieldset,
@@ -160,12 +159,16 @@ export const QuestionStepDetail = (props: QuestionStepDetailProps): UiComponent 
                                 setState('options', index, 'label', event.currentTarget.value)}
                             />
                           </UiField>
-                          <UiCheckbox
-                            checked={option.requiresNote ?? false}
-                            onChange={value => setState('options', index, 'requiresNote', value)}
-                          >
-                            Requires note
-                          </UiCheckbox>
+                          <UiField variant='caption' label='Requires note'>
+                            <UiToggleGroup<'no' | 'yes'>
+                              value={option.requiresNote ? 'yes' : 'no'}
+                              onChange={value =>
+                                setState('options', index, 'requiresNote', value === 'yes')}
+                            >
+                              <UiToggleItem value='no'>No</UiToggleItem>
+                              <UiToggleItem value='yes'>Yes</UiToggleItem>
+                            </UiToggleGroup>
+                          </UiField>
                         </UiLayout>
                       )}
                     />
