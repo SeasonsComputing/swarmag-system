@@ -177,10 +177,10 @@ All cross-boundary imports use Deno import maps with path aliases defined in `de
     // ────────────────────────────────────────────────────────────────────────────
 
     "@kobalte/core": "npm:@kobalte/core@0.13.11",
-    "fake-indexeddb": "npm:fake-indexeddb@6.2.5",
+    "fake-indexeddb": "npm:fake-indexeddb@6.2.9",
     "@std/assert": "jsr:@std/assert@1.0.19",
-    "@std/walk": "jsr:@std/fs@1.0.19/walk",
-    "@supabase/client": "https://esm.sh/@supabase/supabase-js@2.108.1",
+    "@std/walk": "jsr:@std/fs@1.0.24/walk",
+    "@supabase/client": "https://esm.sh/@supabase/supabase-js@2.120.0",
     "@idb": "npm:idb@^8.0.0",
     "@solid-js": "npm:solid-js@1.9.12",
     "@solid-js/jsx-runtime": "npm:solid-js@1.9.12/jsx-runtime",
@@ -189,7 +189,7 @@ All cross-boundary imports use Deno import maps with path aliases defined in `de
     "@tanstack/solid-query": "npm:@tanstack/solid-query@5.100.14",
     "@tanstack/solid-router": "npm:@tanstack/solid-router@1.168.6",
     "@chart-js": "npm:chart.js@^4.4.0",
-    "vite": "npm:vite@8.0.3",
+    "vite": "npm:vite@8.4.2",
     "vite-plugin-solid": "npm:vite-plugin-solid@2.11.11"
   }
 }
