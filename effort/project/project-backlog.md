@@ -623,6 +623,17 @@ Questions or copies them, is its own decision.
 **Picking this up:** when authors ask for it; the Workflow Manager and the Builder's API in
 `front/app-admin/jobs/workflows/`.
 
+### B-65 · Marking a plan ready changes only the job's status
+
+**Observed:** 2026-12-13 · normal
+
+Marking the plan ready moves the job to `preparing` and does nothing else
+([Job Planning — Brief](../active/2026-12-10-job-planning-brief.md)). Candidates for what it
+triggers: the plan becomes read-only; crew devices can take the job; the crew is told; the
+customer is told; assets are held; materials are held.
+
+**Picking this up:** with roadmap M-9 Ops Application, where crew devices first take a job.
+
 ## UX
 
 ### B-31 · `app-style-guide` belongs in `ux/`, not `front/`

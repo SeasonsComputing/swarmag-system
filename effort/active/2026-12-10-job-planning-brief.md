@@ -60,8 +60,8 @@ architecture-front §11.2.
 
 ## Open
 
-1. **What marking the plan ready triggers.** Candidates: the plan becomes read-only; crew devices
-   can take the job; the crew is told; the customer is told; assets are held; materials are held.
+1. **What marking the plan ready triggers.** Settled (CA, 2026-12-13): it moves the job to
+   `preparing` and nothing else; the candidates are backlog B-65.
 
 ## Design history
 
