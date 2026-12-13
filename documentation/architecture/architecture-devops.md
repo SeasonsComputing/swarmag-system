@@ -877,6 +877,8 @@ loader is added. Client mode for these CLI tests must be `edge`; the stage entry
 other mode before the Supabase singleton is created, preventing browser persistence and token refresh.
 The shared `test-config.ts` remains service-key-free for tests that need only API bootstrap.
 
+Stage tests are ignored unless `RUN_STAGE_TESTS=1`, so `deno task test` runs without stage access.
+
 Setup uses the service client only for `auth.admin.generateLink` for the fixed test identity, then
 redeems the returned sign-in token with `verifyOtp` into the public client used by `api`. It asserts the
 redeemed session user ID equals the seeded administrator ID before running test calls. Generate-link
@@ -892,15 +894,15 @@ dynamically after stage configuration completes its asynchronous bootstrap. Run 
 with the environment above:
 
 ```bash
-deno test --allow-env --allow-net --allow-read source/tests/cases/workflow-api-test.ts
+RUN_STAGE_TESTS=1 deno test --allow-env --allow-net --allow-read source/tests/cases/workflow-api-test.ts
 ```
 
 `users-api-test.ts` signs in through the shared session fixture before live CRUD calls.
-`session-coordinator-test.ts` needs no session: it stubs API members and retains the shared
-bootstrap import. The CA can run the two tests after genesis with the required environment set:
+`session-coordinator-test.ts` needs no session and no stage environment: it stubs API members, retains the shared
+bootstrap import, and runs in the ordinary suite. The CA can run the two tests after genesis with the required environment set:
 
 ```bash
-deno test --allow-env --allow-net --allow-read \
+RUN_STAGE_TESTS=1 deno test --allow-env --allow-net --allow-read \
   source/tests/cases/users-api-test.ts \
   source/tests/cases/session-coordinator-test.ts
 ```

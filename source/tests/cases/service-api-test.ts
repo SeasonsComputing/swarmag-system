@@ -39,8 +39,8 @@ const {
 // The Service Manager's read: the list, then each Service's required asset types.
 const loadServices = async () => withAssetTypes(await Array.fromAsync(listAll(api.Services)))
 
-Deno.test('Service CRUD preserves facets, clears description, and soft deletes', async () => {
-  await withTransport(async test => {
+Deno.test('Service CRUD writes facets, clears description, and soft deletes', async () => {
+  await withTransport(async () => {
     const state = createServiceState()
     state.setName('  Aerial work  ')
     state.setSku('  AIR-1  ')
@@ -51,7 +51,7 @@ Deno.test('Service CRUD preserves facets, clears description, and soft deletes',
     assertEquals(saved.sku, 'AIR-1')
     assertEquals(saved.description, 'Description')
     assertEquals(saved.facets, [])
-    test.tables.services[0].facets = ['work:aerial']
+    state.setFacets(['work:aerial'])
     state.setDescription(' ')
     const updated = await createServiceSave().update(saved, serviceDraft(state))
     assertEquals(updated.description, undefined)

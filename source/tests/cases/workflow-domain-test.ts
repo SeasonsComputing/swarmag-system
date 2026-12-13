@@ -5,6 +5,7 @@
 ╚══════════════════════════════════════════════════════════════════════════════╝
 */
 
+import type { Question, Task } from '@domain/abstractions/workflow.ts'
 import { AnswerAdapter, QuestionAdapter, TaskAdapter } from '@domain/adapters/workflow-adapter.ts'
 import {
   isAnswer,
@@ -21,8 +22,15 @@ Deno.test('question author notes and task facets validate and round-trip through
   const task = WorkflowSamples.inspectionTask
   assertEquals(validateQuestionCreate(question), null)
   assertEquals(validateTaskCreate(task), null)
-  assertEquals(QuestionAdapter.toDomain(QuestionAdapter.fromDomain(question)), question)
-  assertEquals(TaskAdapter.toDomain(TaskAdapter.fromDomain(task)), task)
+  // A template has no basis: storage holds no basis_id, so the read-back record has no basisId key
+  const { basisId: _questionBasis, ...questionStored } = question
+  const { basisId: _taskBasis, ...taskStored } = task
+  const storedQuestion = QuestionAdapter.toDomain(QuestionAdapter.fromDomain(question))
+  const storedTask = TaskAdapter.toDomain(TaskAdapter.fromDomain(task))
+  assertEquals(storedQuestion.basisId, undefined)
+  assertEquals(storedTask.basisId, undefined)
+  assertEquals(storedQuestion, questionStored as Question)
+  assertEquals(storedTask, taskStored as Task)
   assertEquals(validateQuestionUpdate({ id: question.id, notes: question.notes }), null)
   assertEquals(validateTaskUpdate({ id: task.id, facets: task.facets }), null)
   assertEquals(validateQuestionUpdate({ id: question.id }), null)
