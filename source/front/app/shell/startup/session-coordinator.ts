@@ -21,7 +21,7 @@ SessionCoordinator  Configure and run application session preparation.
 
 import type { Session } from '@core/stdx'
 import { api } from '@front/api/api.ts'
-import { batch, onCleanup } from '@solid-js'
+import { onCleanup } from '@solid-js'
 import type {
   SessionCoordinatorContract,
   SessionServiceContract
@@ -54,12 +54,10 @@ class AppSessionCoordinator implements SessionCoordinatorContract {
   clear(): void {
     this.#generation++
     this.#preparing = false
-    batch(() => {
-      for (const service of this.#services) service.clear()
-      api.BackgroundTasks.clearAll()
-      UserProvider.clear()
-      api.SessionState.clear()
-    })
+    for (const service of this.#services) service.clear()
+    api.BackgroundTasks.clearAll()
+    UserProvider.clear()
+    api.SessionState.clear()
   }
 
   /** Resolve the initial session unless auth events or cleanup supersede it. */
@@ -76,10 +74,8 @@ class AppSessionCoordinator implements SessionCoordinatorContract {
       return
     }
 
-    batch(() => {
-      if (api.SessionState.store.userId !== session.userId) this.clear()
-      api.SessionState.setAuth(session.userId)
-    })
+    if (api.SessionState.store.userId !== session.userId) this.clear()
+    api.SessionState.setAuth(session.userId)
     if (this.#preparing || UserProvider.id() === session.userId) return
 
     this.#preparing = true
@@ -103,10 +99,8 @@ class AppSessionCoordinator implements SessionCoordinatorContract {
       api.SessionState.setReady(UserProvider)
     } catch (error) {
       if (owner === this.#generation) {
-        batch(() => {
-          for (const service of this.#services) service.clear()
-          UserProvider.clear()
-        })
+        for (const service of this.#services) service.clear()
+        UserProvider.clear()
       }
       throw error
     } finally {

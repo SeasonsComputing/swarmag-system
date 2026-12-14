@@ -5,16 +5,16 @@
 ╚══════════════════════════════════════════════════════════════════════════════╝
 */
 
+import solidPlugin from '@solidjs/vite-plugin'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
-import solidPlugin from 'vite-plugin-solid'
 
 const root = resolve(fileURLToPath(new URL('.', import.meta.url)), '../../..')
 
 export default defineConfig({
   plugins: [solidPlugin()],
-  cacheDir: resolve(root, 'build/cache/app-customer-vite'),
+  cacheDir: resolve(root, 'node_modules/.vite/app-customer'),
   optimizeDeps: {
     noDiscovery: true
   },
@@ -31,9 +31,6 @@ export default defineConfig({
       { find: /^@ux\/ui$/, replacement: resolve(root, 'source/ux/ui/components/ui.ts') },
       { find: /^@ux\/css$/, replacement: resolve(root, 'source/ux/ui/css/css.tsx') },
       { find: /^@solid-js$/, replacement: 'solid-js' },
-      { find: /^@solid-js\/jsx-runtime$/, replacement: 'solid-js/jsx-runtime' },
-      { find: /^@solid-js\/store$/, replacement: 'solid-js/store' },
-      { find: /^@solid-js\/web$/, replacement: 'solid-js/web' },
       { find: /^@chart-js$/, replacement: 'chart.js' },
       { find: /^@supabase\/client$/, replacement: '@supabase/supabase-js' },
       { find: /^@idb$/, replacement: 'idb' },

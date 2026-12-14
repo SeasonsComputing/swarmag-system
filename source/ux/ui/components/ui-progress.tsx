@@ -25,7 +25,6 @@ UiProgressProps  Progress control props; extends UiComponentProps.
 */
 
 import { Progress } from '@kobalte/core/progress'
-import { splitProps } from '@solid-js'
 import { controlState } from './ui-helpers.ts'
 import type { UiComponent, UiComponentProps } from './ui-helpers.ts'
 
@@ -47,29 +46,19 @@ export type UiProgressProps = UiComponentProps & {
 
 /** Progress control with declared states. */
 export const UiProgress = (props: UiProgressProps): UiComponent => {
-  const [local] = splitProps(props, [
-    'children',
-    'label',
-    'value',
-    'minValue',
-    'maxValue',
-    'error',
-    'loading',
-    'disabled'
-  ])
   return (
     <Progress
       data-ui='progress'
-      data-ui-state={controlState(local)}
-      aria-label={local.label}
-      value={local.value}
-      minValue={local.minValue}
-      maxValue={local.maxValue}
+      data-ui-state={controlState(props)}
+      aria-label={props.label}
+      value={props.value ?? 0}
+      minValue={props.minValue ?? 0}
+      maxValue={props.maxValue ?? 100}
     >
       <Progress.Track data-ui='progress-track'>
         <Progress.Fill data-ui='progress-fill' />
       </Progress.Track>
-      {local.children}
+      {props.children}
     </Progress>
   )
 }

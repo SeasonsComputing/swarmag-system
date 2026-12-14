@@ -55,7 +55,7 @@ import { IndexedDb } from '@core/db/indexeddb.ts'
 import { djb2hash, id, isDictionary, toId } from '@core/std'
 import type { Dictionary, Instance } from '@core/std'
 import { ApiError, apiError } from '@core/stdx'
-import { createStore, produce } from '@solid-js/store'
+import { createStore } from '@solid-js'
 import type {
   DashboardRowHeader,
   DashboardSettings,
@@ -153,7 +153,7 @@ async function dashboardInit(seed: DashboardStateSeed): Promise<void> {
       record = { ...readDashboardStoreView(seed), seedHash: fingerprint }
       await db.put(DASHBOARD_STORE, record)
     }
-    setDashboardStore(record)
+    setDashboardStore(() => record)
   } catch (error) {
     if (apiError(error)) Config.fail((error as ApiError).message)
     else Config.fail(`Dashboard init failed: ${IndexedDb.errorToStatus(error)}`)
@@ -179,73 +179,65 @@ const dashboardWidgets: DashboardWidgetsContract = {
       throw new ApiError('Dashboard row not found', 404)
     }
     const storeWidget: DashboardStoreWidget = { id: id(), ...widget }
-    setDashboardStore(
-      produce(store => {
-        const widgets = rowId
-          ? store.rows.find(row => row.id === rowId)?.widgets
-          : store.header.widgets
-        if (!widgets) return
+    setDashboardStore(store => {
+      const widgets = rowId
+        ? store.rows.find(row => row.id === rowId)?.widgets
+        : store.header.widgets
+      if (!widgets) return
 
-        widgets.push(storeWidget)
-      })
-    )
+      widgets.push(storeWidget)
+    })
     await dashboardSave()
     return storeWidget
   },
 
   /** Persist widget updates and keep store in sync. */
   update: async (rowId: string | null, widget: DashboardStoreWidget): Promise<void> => {
-    setDashboardStore(
-      produce(store => {
-        const widgets = rowId
-          ? store.rows.find(row => row.id === rowId)?.widgets
-          : store.header.widgets
-        if (!widgets) return
+    setDashboardStore(store => {
+      const widgets = rowId
+        ? store.rows.find(row => row.id === rowId)?.widgets
+        : store.header.widgets
+      if (!widgets) return
 
-        const index = widgets.findIndex(item => item.id === widget.id)
-        if (index < 0) widgets.push(widget)
-        else widgets[index] = widget
-      })
-    )
+      const index = widgets.findIndex(item => item.id === widget.id)
+      if (index < 0) widgets.push(widget)
+      else widgets[index] = widget
+    })
     await dashboardSave()
   },
 
   /** Delete widget from store and persistence layer. */
   remove: async (rowId: string | null, id: string): Promise<void> => {
-    setDashboardStore(
-      produce(store => {
-        const widgets = rowId
-          ? store.rows.find(row => row.id === rowId)?.widgets
-          : store.header.widgets
-        if (!widgets) return
+    setDashboardStore(store => {
+      const widgets = rowId
+        ? store.rows.find(row => row.id === rowId)?.widgets
+        : store.header.widgets
+      if (!widgets) return
 
-        const index = widgets.findIndex(widget => widget.id === id)
-        if (index < 0) return
-        widgets.splice(index, 1)
-      })
-    )
+      const index = widgets.findIndex(widget => widget.id === id)
+      if (index < 0) return
+      widgets.splice(index, 1)
+    })
     await dashboardSave()
   },
 
   /** Reorder widgets by swapping positional/sort fields. */
   move: async (rowId: string | null, id: string, direction: MoveDirection): Promise<void> => {
-    setDashboardStore(
-      produce(store => {
-        const widgets = rowId
-          ? store.rows.find(row => row.id === rowId)?.widgets
-          : store.header.widgets
-        if (!widgets) return
+    setDashboardStore(store => {
+      const widgets = rowId
+        ? store.rows.find(row => row.id === rowId)?.widgets
+        : store.header.widgets
+      if (!widgets) return
 
-        const index = widgets.findIndex(widget => widget.id === id)
-        if (index < 0) return
+      const index = widgets.findIndex(widget => widget.id === id)
+      if (index < 0) return
 
-        const target = direction === 'backward' ? index - 1 : index + 1
-        if (target < 0 || target >= widgets.length) return
+      const target = direction === 'backward' ? index - 1 : index + 1
+      if (target < 0 || target >= widgets.length) return
 
-        const [current] = widgets.splice(index, 1)
-        widgets.splice(target, 0, current)
-      })
-    )
+      const [current] = widgets.splice(index, 1)
+      widgets.splice(target, 0, current)
+    })
     await dashboardSave()
   }
 }
@@ -264,38 +256,35 @@ const dashboardRows: DashboardRowsContract = {
   /** Create and persist a dashboard row, then append to local store. */
   add: async (row: DashboardRowHeader): Promise<DashboardStoreRow> => {
     const storeRow: DashboardStoreRow = { id: id(), ...row, widgets: [] }
-    setDashboardStore('rows', produce(rows => rows.push(storeRow)))
+    setDashboardStore(store => {
+      store.rows.push(storeRow)
+    })
     await dashboardSave()
     return storeRow
   },
 
   /** Remove row from store and persistence; rely on cascading widget cleanup. */
   remove: async (id: string): Promise<void> => {
-    setDashboardStore(
-      'rows',
-      produce(rows => {
-        const index = rows.findIndex(row => row.id === id)
-        if (index < 0) return
-        rows.splice(index, 1)
-      })
-    )
+    setDashboardStore(store => {
+      const index = store.rows.findIndex(row => row.id === id)
+      if (index < 0) return
+      store.rows.splice(index, 1)
+    })
     await dashboardSave()
   },
 
   /** Reorder rows by swapping positional/sort fields and persisting changes. */
   move: async (id: string, dir: MoveDirection): Promise<void> => {
-    setDashboardStore(
-      produce(store => {
-        const index = store.rows.findIndex(row => row.id === id)
-        if (index < 0) return
+    setDashboardStore(store => {
+      const index = store.rows.findIndex(row => row.id === id)
+      if (index < 0) return
 
-        const target = dir === 'backward' ? index - 1 : index + 1
-        if (target < 0 || target >= store.rows.length) return
+      const target = dir === 'backward' ? index - 1 : index + 1
+      if (target < 0 || target >= store.rows.length) return
 
-        const [current] = store.rows.splice(index, 1)
-        store.rows.splice(target, 0, current)
-      })
-    )
+      const [current] = store.rows.splice(index, 1)
+      store.rows.splice(target, 0, current)
+    })
     await dashboardSave()
   }
 }

@@ -15,7 +15,7 @@ PUBLIC
 compileApplicationRoutes  Compile an application declaration into a route tree.
 */
 
-import { onMount } from '@solid-js'
+import { onSettled } from '@solid-js'
 import { type AnyRoute, createRootRoute, createRoute } from '@tanstack/solid-router'
 import { UiDialog } from '@ux/ui'
 import { ShellRedirect } from './shell-navigate.tsx'
@@ -119,7 +119,7 @@ const ShellOverlayRoute = (props: {
 /** Headless route component that runs a transition before navigating to its destination. */
 const ShellTransitionRoute = (props: { transition: ShellTransition }) => {
   const navigate = useShellNavigate()
-  onMount(() => void runShellTransition(props.transition, navigate))
+  onSettled(() => void runShellTransition(props.transition, navigate))
   return null
 }
 

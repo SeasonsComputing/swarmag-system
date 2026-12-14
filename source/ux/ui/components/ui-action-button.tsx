@@ -39,7 +39,8 @@ UiActionButtonProps      Action button control props; extends filtered button at
 */
 
 import { Button } from '@kobalte/core/button'
-import { type JSX, splitProps } from '@solid-js'
+import { omit } from '@solid-js'
+import type { JSX } from '@solidjs/web'
 import { controlState, type UiComponent } from './ui-helpers.ts'
 import { UiIcon } from './ui-icon.tsx'
 
@@ -62,6 +63,10 @@ export type UiActionButtonAlign = 'start' | 'end'
 export type UiActionButtonProps =
   & Omit<
     JSX.ButtonHTMLAttributes<HTMLButtonElement>,
+    | 'disabled'
+    | 'tabindex'
+    | 'type'
+    | 'aria-pressed'
     | 'children'
     | 'class'
     | 'classList'
@@ -78,9 +83,12 @@ export type UiActionButtonProps =
   >
   & {
     align?: UiActionButtonAlign
+    'aria-pressed'?: boolean | 'true' | 'false' | 'mixed'
     disabled?: boolean
     decoration?: UiActionButtonDecoration
     density?: UiActionButtonDensity
+    tabIndex?: number | string
+    type?: 'button' | 'reset' | 'menu' | 'submit'
     error?: boolean
     icon: string
     label: string
@@ -102,9 +110,12 @@ export type UiActionButtonProps =
 
 /** Compact icon button with hover/focus label affordance. */
 export const UiActionButton = (props: UiActionButtonProps): UiComponent => {
-  const [local, others] = splitProps(props, [
+  const others = omit(
+    props,
     'align',
     'disabled',
+    'tabIndex',
+    'aria-pressed',
     'decoration',
     'density',
     'error',
@@ -123,27 +134,30 @@ export const UiActionButton = (props: UiActionButtonProps): UiComponent => {
     'data-ui-label-mode',
     'data-ui-state',
     'data-ui-variant'
-  ])
-  const isDisabled = () => local.disabled || local.loading
+  )
+  const isDisabled = () => props.disabled || props.loading
   return (
     <Button
       {...others}
-      aria-label={local.label}
+      aria-label={props.label}
       data-ui='action-button'
-      data-ui-align={local.align ?? 'end'}
-      data-ui-decoration={local.decoration}
-      data-ui-density={local.density ?? 'standard'}
-      data-ui-label-mode={local.labelMode ?? 'hidden'}
-      data-ui-state={controlState(local)}
-      data-ui-variant={local.variant}
+      data-ui-align={props.align ?? 'end'}
+      data-ui-decoration={props.decoration}
+      data-ui-density={props.density ?? 'standard'}
+      data-ui-label-mode={props.labelMode ?? 'hidden'}
+      data-ui-state={controlState(props)}
+      data-ui-variant={props.variant}
       disabled={isDisabled()}
-      tabIndex={isDisabled() ? -1 : others.tabIndex}
+      tabindex={isDisabled() ? -1 : props.tabIndex}
       type={others.type ?? 'button'}
+      aria-pressed={typeof props['aria-pressed'] === 'boolean'
+        ? props['aria-pressed'] ? 'true' : 'false'
+        : props['aria-pressed']}
     >
       <span aria-hidden='true' data-ui='action-button-frame'>
-        <UiIcon name={local.icon} />
+        <UiIcon name={props.icon} />
       </span>
-      <span aria-hidden='true' data-ui='action-button-label'>{local.label}</span>
+      <span aria-hidden='true' data-ui='action-button-label'>{props.label}</span>
     </Button>
   )
 }

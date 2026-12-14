@@ -21,7 +21,7 @@ ServiceAssetTypes       Inline membership control and catalog feedback.
 import type { Id } from '@core/std'
 import { ASSET_TYPES_QUERY_KEY, AssetTypesState } from '@front/app/stores/asset-types-state.ts'
 import { Show } from '@solid-js'
-import { createQuery } from '@tanstack/solid-query'
+import { useQuery } from '@tanstack/solid-query'
 import { UiAlert, UiLayout, UiMultiSelect } from '@ux/ui'
 import type { UiComponent } from '@ux/ui'
 import { resolveServiceAssetTypes, serviceAssetTypeOptions } from './service-data.ts'
@@ -36,14 +36,14 @@ export type ServiceAssetTypesProps = {
 /** Resolve original references and offer stable, label-sorted choices. */
 export const ServiceAssetTypes = (props: ServiceAssetTypesProps): UiComponent => {
   const catalog = AssetTypesState
-  const stored = createQuery(() => ({
+  const stored = useQuery(() => ({
     queryKey: [...ASSET_TYPES_QUERY_KEY, 'service-stored', props.stored],
     queryFn: () => resolveServiceAssetTypes(props.stored, catalog.records()),
     enabled: catalog.ready()
   }))
   const failed = (): boolean => catalog.failed() || stored.isError
   const loading = (): boolean => !failed() && (!catalog.ready() || stored.isPending)
-  const options = () => serviceAssetTypeOptions(catalog.records(), stored.data ?? [])
+  const options = () => serviceAssetTypeOptions(catalog.records(), stored.isSuccess ? stored.data : [])
   return (
     <UiLayout>
       <UiMultiSelect

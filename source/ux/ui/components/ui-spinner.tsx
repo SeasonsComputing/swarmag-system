@@ -20,7 +20,8 @@ UiSpinnerProps   Spinner control props; extends UiComponentProps and filtered di
 └ disabled       Disables interaction.
 */
 
-import { type JSX, splitProps } from '@solid-js'
+import { omit } from '@solid-js'
+import type { JSX } from '@solidjs/web'
 import { controlState } from './ui-helpers.ts'
 import type { UiComponent, UiComponentProps } from './ui-helpers.ts'
 
@@ -51,7 +52,8 @@ export type UiSpinnerProps =
 
 /** Spinner control with declared states. */
 export const UiSpinner = (props: UiSpinnerProps): UiComponent => {
-  const [local, others] = splitProps(props, [
+  const others = omit(
+    props,
     'error',
     'loading',
     'disabled',
@@ -61,6 +63,6 @@ export const UiSpinner = (props: UiSpinnerProps): UiComponent => {
     'role',
     'data-ui',
     'data-ui-state'
-  ])
-  return <div {...others} role='status' data-ui='spinner' data-ui-state={controlState(local)} />
+  )
+  return <div {...others} role='status' data-ui='spinner' data-ui-state={controlState(props)} />
 }

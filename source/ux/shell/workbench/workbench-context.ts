@@ -50,10 +50,12 @@ export const createWorkbenchContext = (
   busy: () => boolean
 ): WorkbenchContext => {
   const checks = new Set<() => boolean>()
-  const [drillReturn, setDrillReturn] = createSignal<DrillReturnControl | null>(null)
+  const [drillReturn, setDrillReturn] = createSignal<DrillReturnControl | null>(null, {
+    ownedWrite: true
+  })
   const [trailingAction, setTrailingAction] = createSignal<
     (() => UiActionButtonProps | undefined) | null
-  >(null)
+  >(null, { ownedWrite: true })
   onCleanup(() => checks.clear())
   const context: PanelStepContext = {
     registerValidation: sequence.registerValidation,

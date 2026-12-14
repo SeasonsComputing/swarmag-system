@@ -37,7 +37,7 @@ import type {
   AccordionRootProps,
   AccordionTriggerProps
 } from '@kobalte/core/accordion'
-import { type Component, splitProps } from '@solid-js'
+import { type Component } from '@solid-js'
 import { controlState } from './ui-helpers.ts'
 import type { UiComponent, UiComponentProps, WithDataUi } from './ui-helpers.ts'
 
@@ -88,53 +88,38 @@ const AccordionContent = Accordion.Content as Component<WithDataUi<AccordionCont
 
 /** Accordion root with declared states. */
 export const UiAccordion = (props: UiAccordionProps): UiComponent => {
-  const [local] = splitProps(props, [
-    'children',
-    'error',
-    'loading',
-    'multiple',
-    'value',
-    'defaultValue',
-    'onValueChange'
-  ])
   return (
     <AccordionRoot
       data-ui='accordion'
-      data-ui-state={controlState(local)}
-      multiple={local.multiple}
-      value={local.value}
-      defaultValue={local.defaultValue}
-      onChange={local.onValueChange}
+      data-ui-state={controlState(props)}
+      multiple={props.multiple}
+      value={props.value}
+      defaultValue={props.defaultValue}
+      onChange={props.onValueChange}
     >
-      {local.children}
+      {props.children}
     </AccordionRoot>
   )
 }
 
 /** Accordion item control for UiAccordion. */
 export const UiAccordionItem = (props: UiAccordionItemProps): UiComponent => {
-  const [local] = splitProps(props, [
-    'children',
-    'value',
-    'disabled'
-  ])
   return (
-    <Accordion.Item data-ui='accordion-item' value={local.value} disabled={local.disabled}>
-      {local.children}
+    <Accordion.Item data-ui='accordion-item' value={props.value} disabled={props.disabled}>
+      {props.children}
     </Accordion.Item>
   )
 }
 
 /** Accordion trigger control for UiAccordionItem. */
 export const UiAccordionTrigger = (props: UiAccordionTriggerProps): UiComponent => {
-  const [local] = splitProps(props, ['children'])
   return (
     <Accordion.Header>
       <AccordionTrigger
         data-ui='accordion-trigger'
         onClick={e => e.currentTarget.focus()}
       >
-        {local.children}
+        {props.children}
       </AccordionTrigger>
     </Accordion.Header>
   )
@@ -142,6 +127,5 @@ export const UiAccordionTrigger = (props: UiAccordionTriggerProps): UiComponent 
 
 /** Accordion content control for UiAccordionItem. */
 export const UiAccordionContent = (props: UiAccordionContentProps): UiComponent => {
-  const [local] = splitProps(props, ['children'])
-  return <AccordionContent data-ui='accordion-content'>{local.children}</AccordionContent>
+  return <AccordionContent data-ui='accordion-content'>{props.children}</AccordionContent>
 }

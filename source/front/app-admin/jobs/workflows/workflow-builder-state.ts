@@ -52,7 +52,7 @@ import type { Question, Task, Workflow } from '@domain/abstractions/workflow.ts'
 import { api } from '@front/api/api.ts'
 import { createMemo, createSignal, onCleanup } from '@solid-js'
 import type { Accessor } from '@solid-js'
-import { createQuery, useQueryClient } from '@tanstack/solid-query'
+import { useQuery, useQueryClient } from '@tanstack/solid-query'
 import { Workflows } from './workflow-api.ts'
 import type { BuilderWorkflow, WorkflowClient, WorkflowTree } from './workflow-api.ts'
 
@@ -160,7 +160,7 @@ export const createWorkflowBuilderState = (): WorkflowBuilderState => {
     if (selection.kind === 'workflow' || !tree()) return undefined
     return selection.kind === 'task' ? selection.task : selection.question
   }
-  const sharedQuery = createQuery(() => {
+  const sharedQuery = useQuery(() => {
     const kind = selected().kind
     const owner = sharedOwner()
     return {

@@ -22,7 +22,8 @@ UiCardProps           Card control props; extends UiComponentProps and filtered 
 └ variant             Light or dark tonal surface treatment.
 */
 
-import { type JSX, splitProps } from '@solid-js'
+import { omit } from '@solid-js'
+import type { JSX } from '@solidjs/web'
 import type { UiComponent, UiComponentProps } from './ui-helpers.ts'
 
 /** Card decoration values declared by the design language. */
@@ -62,7 +63,8 @@ export type UiCardProps =
 
 /** Card control. */
 export const UiCard = (props: UiCardProps): UiComponent => {
-  const [local, others] = splitProps(props, [
+  const others = omit(
+    props,
     'decoration',
     'elevation',
     'variant',
@@ -73,14 +75,14 @@ export const UiCard = (props: UiCardProps): UiComponent => {
     'data-ui-decoration',
     'data-ui-elevation',
     'data-ui-variant'
-  ])
+  )
   return (
     <div
       {...others}
       data-ui='card'
-      data-ui-variant={local.variant}
-      data-ui-decoration={local.decoration === 'gradient' ? 'gradient' : undefined}
-      data-ui-elevation={local.elevation && local.elevation !== 'none' ? local.elevation : undefined}
+      data-ui-variant={props.variant}
+      data-ui-decoration={props.decoration === 'gradient' ? 'gradient' : undefined}
+      data-ui-elevation={props.elevation && props.elevation !== 'none' ? props.elevation : undefined}
     />
   )
 }

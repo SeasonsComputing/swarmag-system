@@ -20,13 +20,20 @@ UiInputProps     Input control props; extends filtered input attributes.
 */
 
 import { TextField, type TextFieldInputProps } from '@kobalte/core/text-field'
-import { type JSX, splitProps } from '@solid-js'
+import { omit } from '@solid-js'
+import type { JSX } from '@solidjs/web'
 import { controlState, type UiComponent } from './ui-helpers.ts'
 
 /** Input control props. */
 export type UiInputProps =
   & Omit<
     JSX.InputHTMLAttributes<HTMLInputElement>,
+    | 'id'
+    | 'name'
+    | 'disabled'
+    | 'required'
+    | 'readonly'
+    | 'inputmode'
     | 'class'
     | 'classList'
     | 'style'
@@ -34,6 +41,12 @@ export type UiInputProps =
     | 'data-ui-state'
   >
   & {
+    inputMode?: JSX.InputHTMLAttributes<HTMLInputElement>['inputmode']
+    id?: string
+    name?: string
+    disabled?: boolean
+    required?: boolean
+    readOnly?: boolean
     error?: boolean
     loading?: boolean
     class?: never
@@ -45,28 +58,31 @@ export type UiInputProps =
 
 /** Text input control with declared states. */
 export const UiInput = (props: UiInputProps): UiComponent => {
-  const [local, others] = splitProps(props, [
+  const others = omit(
+    props,
     'error',
     'loading',
     'disabled',
     'id',
     'name',
     'required',
-    'readOnly'
-  ])
+    'readOnly',
+    'inputMode'
+  )
   return (
     <TextField
-      name={local.name}
-      required={local.required}
-      disabled={local.disabled || local.loading}
-      readOnly={local.readOnly}
-      validationState={local.error ? 'invalid' : undefined}
+      name={props.name}
+      required={props.required}
+      disabled={props.disabled || props.loading}
+      readOnly={props.readOnly}
+      validationState={props.error ? 'invalid' : undefined}
     >
       <TextField.Input
-        id={local.id ?? local.name}
+        id={props.id ?? props.name}
         {...others as TextFieldInputProps}
+        inputmode={props.inputMode}
         data-ui='input'
-        data-ui-state={controlState(local) as string | undefined}
+        data-ui-state={controlState(props) as string | undefined}
       />
     </TextField>
   )

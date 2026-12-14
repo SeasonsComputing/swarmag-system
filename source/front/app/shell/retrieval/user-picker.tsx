@@ -24,7 +24,7 @@ import type { User, UserRole } from '@domain/abstractions/user.ts'
 import { api } from '@front/api/api.ts'
 import { queries } from '@front/api/queries.ts'
 import { Show } from '@solid-js'
-import { createQuery } from '@tanstack/solid-query'
+import { useQuery } from '@tanstack/solid-query'
 import { UiAlert, UiLayout, UiSingleSelect } from '@ux/ui'
 import type { UiComponent, UiOption } from '@ux/ui'
 
@@ -42,7 +42,7 @@ export type UserPickerProps = {
 
 /** Select an eligible User, restore the stored reference, or explicitly choose None. */
 export const UserPicker = (props: UserPickerProps): UiComponent => {
-  const eligible = createQuery(() => ({
+  const eligible = useQuery(() => ({
     queryKey: [...USER_PICKER_QUERY_KEY, 'eligible', props.listedRoles],
     queryFn: () =>
       Array.fromAsync(listAll(
@@ -53,17 +53,17 @@ export const UserPicker = (props: UserPickerProps): UiComponent => {
       ))
   }))
   const needsStored = (): boolean =>
-    props.storedId !== undefined && eligible.data !== undefined
+    props.storedId !== undefined && eligible.isSuccess
     && !eligible.data.some(user => user.id === props.storedId)
-  const stored = createQuery(() => ({
+  const stored = useQuery(() => ({
     queryKey: [...USER_PICKER_QUERY_KEY, 'stored', props.storedId],
     queryFn: () => api.Users.get(props.storedId!),
     enabled: needsStored()
   }))
   const options = (): UiOption[] => {
-    const eligibleUsers = eligible.data ?? []
+    const eligibleUsers = eligible.isSuccess ? eligible.data : []
     const users: User[] = [...eligibleUsers]
-    if (needsStored() && stored.data) users.push(stored.data)
+    if (needsStored() && stored.isSuccess) users.push(stored.data)
     users.sort((a, b) => a.displayName.localeCompare(b.displayName, 'en-US') || a.id.localeCompare(b.id))
     return [
       { value: NONE_VALUE, label: 'None' },

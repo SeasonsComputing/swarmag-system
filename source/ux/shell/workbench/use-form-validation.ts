@@ -29,7 +29,7 @@ useFormValidation(formRef, rules) Wire the timing state machine.
 */
 
 import type { Dictionary, ExpectResult } from '@core/std'
-import { createSignal, onCleanup, onMount } from '@solid-js'
+import { createSignal, onSettled } from '@solid-js'
 
 // ────────────────────────────────────────────────────────────────────────────
 // FORM VALIDATION
@@ -79,23 +79,23 @@ export const useFormValidation = (
     return invalid.length === 0
   }
 
-  onMount(() => {
+  onSettled(() => {
     const form = formRef()
     if (!form) return
     const onInvalid = (): void => {
       validateForm()
     }
     form.addEventListener('invalid', onInvalid, true)
-    onCleanup(() => form.removeEventListener('invalid', onInvalid, true))
+    return () => form.removeEventListener('invalid', onInvalid, true)
   })
 
   return {
     isInvalid: (field: string): boolean => errors()[field] === true,
     blurField: validateField,
     inputField: (field: string): void => {
-      if (errors()[field]) validateField(field)
+      if (errors()[field]) queueMicrotask(() => validateField(field))
     },
-    changeField: validateField,
+    changeField: field => queueMicrotask(() => validateField(field)),
     validateForm,
     reset: (): void => {
       setErrors({})

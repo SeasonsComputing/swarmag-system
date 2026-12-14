@@ -24,7 +24,8 @@ UiBadgeProps       Badge control props; extends UiComponentProps and filtered sp
 └ disabled         Disables interaction.
 */
 
-import { type JSX, splitProps } from '@solid-js'
+import { omit } from '@solid-js'
+import type { JSX } from '@solidjs/web'
 import { controlState } from './ui-helpers.ts'
 import type { UiComponent, UiComponentProps } from './ui-helpers.ts'
 
@@ -68,7 +69,8 @@ export type UiBadgeProps =
 
 /** Badge control with declared states. */
 export const UiBadge = (props: UiBadgeProps): UiComponent => {
-  const [local, others] = splitProps(props, [
+  const others = omit(
+    props,
     'variant',
     'color',
     'error',
@@ -81,14 +83,14 @@ export const UiBadge = (props: UiBadgeProps): UiComponent => {
     'data-ui-variant',
     'data-ui-color',
     'data-ui-state'
-  ])
+  )
   return (
     <span
       {...others}
       data-ui='badge'
-      data-ui-variant={local.variant}
-      data-ui-color={local.variant === 'color' ? local.color : undefined}
-      data-ui-state={controlState(local)}
+      data-ui-variant={props.variant}
+      data-ui-color={props.variant === 'color' ? props.color : undefined}
+      data-ui-state={controlState(props)}
     />
   )
 }

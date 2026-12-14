@@ -23,7 +23,8 @@ UiToggleProps     Toggle control props; extends UiComponentProps and filtered bu
 */
 
 import { ToggleButton } from '@kobalte/core/toggle-button'
-import { type JSX, splitProps } from '@solid-js'
+import { omit } from '@solid-js'
+import type { JSX } from '@solidjs/web'
 import { controlState } from './ui-helpers.ts'
 import type { UiComponent, UiComponentProps } from './ui-helpers.ts'
 
@@ -32,6 +33,7 @@ export type UiToggleProps =
   & UiComponentProps
   & Omit<
     JSX.ButtonHTMLAttributes<HTMLButtonElement>,
+    | 'disabled'
     | 'children'
     | 'class'
     | 'classList'
@@ -40,6 +42,7 @@ export type UiToggleProps =
     | 'data-ui-state'
   >
   & {
+    disabled?: boolean
     error?: boolean
     loading?: boolean
     pressed?: boolean
@@ -55,7 +58,8 @@ export type UiToggleProps =
 /** Toggle control with declared states. */
 export const UiToggle = (props: UiToggleProps): UiComponent => {
   let toggleElement!: HTMLButtonElement
-  const [local, others] = splitProps(props, [
+  const others = omit(
+    props,
     'error',
     'loading',
     'disabled',
@@ -63,20 +67,20 @@ export const UiToggle = (props: UiToggleProps): UiComponent => {
     'defaultPressed',
     'onChange',
     'onClick'
-  ])
+  )
   return (
     <ToggleButton
       {...others}
       ref={toggleElement}
       data-ui='toggle'
-      data-ui-state={controlState(local)}
-      disabled={local.disabled || local.loading}
-      pressed={local.pressed}
-      defaultPressed={local.defaultPressed}
-      onChange={local.onChange}
+      data-ui-state={controlState(props)}
+      disabled={props.disabled || props.loading}
+      pressed={props.pressed}
+      defaultPressed={props.defaultPressed}
+      onChange={props.onChange}
       onClick={event => {
         toggleElement.focus()
-        if (typeof local.onClick === 'function') local.onClick(event)
+        if (typeof props.onClick === 'function') props.onClick(event)
       }}
     />
   )

@@ -20,13 +20,19 @@ UiTextAreaProps  Text area control props; extends filtered textarea attributes.
 */
 
 import { TextField, type TextFieldTextAreaProps } from '@kobalte/core/text-field'
-import { type JSX, splitProps } from '@solid-js'
+import { omit } from '@solid-js'
+import type { JSX } from '@solidjs/web'
 import { controlState, type UiComponent } from './ui-helpers.ts'
 
 /** Text area control props. */
 export type UiTextAreaProps =
   & Omit<
     JSX.TextareaHTMLAttributes<HTMLTextAreaElement>,
+    | 'id'
+    | 'name'
+    | 'disabled'
+    | 'required'
+    | 'readonly'
     | 'class'
     | 'classList'
     | 'style'
@@ -34,6 +40,11 @@ export type UiTextAreaProps =
     | 'data-ui-state'
   >
   & {
+    id?: string
+    name?: string
+    disabled?: boolean
+    required?: boolean
+    readOnly?: boolean
     error?: boolean
     loading?: boolean
     class?: never
@@ -45,7 +56,8 @@ export type UiTextAreaProps =
 
 /** Multiline input control with declared states. */
 export const UiTextArea = (props: UiTextAreaProps): UiComponent => {
-  const [local, others] = splitProps(props, [
+  const others = omit(
+    props,
     'error',
     'loading',
     'disabled',
@@ -54,21 +66,21 @@ export const UiTextArea = (props: UiTextAreaProps): UiComponent => {
     'rows',
     'required',
     'readOnly'
-  ])
+  )
   return (
     <TextField
-      name={local.name}
-      required={local.required}
-      disabled={local.disabled || local.loading}
-      readOnly={local.readOnly}
-      validationState={local.error ? 'invalid' : undefined}
+      name={props.name}
+      required={props.required}
+      disabled={props.disabled || props.loading}
+      readOnly={props.readOnly}
+      validationState={props.error ? 'invalid' : undefined}
     >
       <TextField.TextArea
-        id={local.id ?? local.name}
-        rows={local.rows}
+        id={props.id ?? props.name}
+        rows={props.rows}
         {...others as TextFieldTextAreaProps}
         data-ui='textarea'
-        data-ui-state={controlState(local) as string | undefined}
+        data-ui-state={controlState(props) as string | undefined}
       />
     </TextField>
   )

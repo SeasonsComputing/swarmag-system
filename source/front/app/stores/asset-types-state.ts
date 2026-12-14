@@ -29,7 +29,7 @@ AssetTypesState          Shared asset type catalog service.
 import { listAll } from '@core/stdx'
 import type { AssetType } from '@domain/abstractions/asset.ts'
 import { api } from '@front/api/api.ts'
-import { createStore } from '@solid-js/store'
+import { createStore } from '@solid-js'
 import type { SessionServiceContract } from '@ux/shell/runtime/session-contracts.ts'
 
 /** Prefix for queries that resolve stored references. */
@@ -67,7 +67,9 @@ const initAssetTypes = (): Promise<void> => loadAssetTypes()
 /** Clear the session snapshot and invalidate any current load. */
 const clearAssetTypes = (): void => {
   generation++
-  setAssetTypesStore({ records: undefined, error: undefined })
+  setAssetTypesStore(draft => {
+    Object.assign(draft, { records: undefined, error: undefined })
+  })
 }
 
 /** Whether the catalog has loaded. */
@@ -111,9 +113,17 @@ const loadAssetTypes = async (): Promise<void> => {
   const owner = generation
   try {
     const records = await Array.fromAsync(listAll(api.AssetTypes))
-    if (owner === generation) setAssetTypesStore({ records, error: undefined })
+    if (owner === generation) {
+      setAssetTypesStore(draft => {
+        Object.assign(draft, { records, error: undefined })
+      })
+    }
   } catch (error) {
-    if (owner === generation) setAssetTypesStore({ error })
+    if (owner === generation) {
+      setAssetTypesStore(draft => {
+        Object.assign(draft, { error })
+      })
+    }
     throw error
   }
 }

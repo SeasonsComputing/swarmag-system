@@ -21,7 +21,7 @@ DrillLevelTable  Render rows and open child levels through the supplied host.
 └ onOpen         Optional in-panel branch navigation instead of a new panel.
 */
 
-import { createEffect, createResource, For, Show, untrack } from '@solid-js'
+import { createEffect, createMemo, For, Loading, Show } from '@solid-js'
 import type { DrillContract } from '@ux/shell/panel/drill-contract.ts'
 import { PanelRowIdentity } from '@ux/shell/panel/panel-row-identity.tsx'
 import {
@@ -59,20 +59,13 @@ export const DrillLevelTable = (
 ): UiComponent => {
   // A level opened from a row arrives loaded, so the drill's entry motion plays on its rows,
   // not on a spinner. The root, or a level whose load failed, loads here.
-  createEffect(() => {
-    if (props.active()) {
-      untrack(() => {
-        props.onActive?.(props.level)
-        props.level.enter?.()
-      })
+  createEffect(props.active, active => {
+    if (active) {
+      props.onActive?.(props.level)
+      props.level.enter?.()
     }
   })
-  const [loaded] = createResource(
-    () => (props.preloaded === undefined && !props.level.rows ? props.level : false),
-    level => level.load()
-  )
-  const rows = (): readonly DrillRow[] | undefined => props.level.rows?.() ?? props.preloaded ?? loaded()
-  const loading = (): boolean => !props.level.rows && props.preloaded === undefined && loaded.loading
+  const rows = createMemo(() => props.level.rows?.() ?? props.preloaded ?? props.level.load())
   const descend = async (row: DrillBranch): Promise<void> => {
     if (props.onOpen) {
       props.onOpen(row)
@@ -110,7 +103,7 @@ export const DrillLevelTable = (
     })
   }
   return (
-    <Show when={!loading()} fallback={<UiSpinner aria-label={`Loading ${props.level.column}`} />}>
+    <Loading fallback={<UiSpinner aria-label={`Loading ${props.level.column}`} />}>
       <UiTable>
         <UiTableHeader>
           <UiTableCell>{props.level.column}</UiTableCell>
@@ -161,7 +154,7 @@ export const DrillLevelTable = (
           </For>
         </UiTableBody>
       </UiTable>
-    </Show>
+    </Loading>
   )
 }
 

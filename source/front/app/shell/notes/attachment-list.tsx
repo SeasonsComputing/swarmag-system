@@ -27,7 +27,7 @@ import { notValid } from '@core/std'
 import type { Attachment, AttachmentKind } from '@domain/abstractions/common.ts'
 import { api } from '@front/api/api.ts'
 import { AttachmentFormats } from '@front/api/attachment-formats.ts'
-import { createResource, createSignal, For, Show } from '@solid-js'
+import { createMemo, createSignal, Errored, For, Loading, Show } from '@solid-js'
 import { PanelEmpty, PanelEmptyFrame } from '@ux/shell/panel/panel-empty.tsx'
 import {
   UiActionButton,
@@ -285,14 +285,15 @@ export const AttachmentList = (props: AttachmentListProps): UiComponent => {
 
 /** Store metadata supplies size without adding fields to Attachment. */
 const AttachmentSize = (props: { attachment: Attachment }): UiComponent => {
-  const [size] = createResource(
-    () => props.attachment.documentAddress,
-    () => api.Attachments.size(props.attachment)
-  )
+  const size = createMemo(() => api.Attachments.size(props.attachment))
   return (
-    <span data-app='attachment-size' title={size.error ? 'Unable to read document size' : undefined}>
-      {size.error ? 'Unavailable' : size.loading ? '' : UiText.size(size()!)}
-    </span>
+    <Errored
+      fallback={<span data-app='attachment-size' title='Unable to read document size'>Unavailable</span>}
+    >
+      <Loading fallback={<span data-app='attachment-size' />}>
+        <span data-app='attachment-size'>{UiText.size(size())}</span>
+      </Loading>
+    </Errored>
   )
 }
 

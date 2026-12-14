@@ -27,7 +27,6 @@ UiPopoverProps    Popover control props; extends UiComponentProps.
 */
 
 import { Popover } from '@kobalte/core/popover'
-import { splitProps } from '@solid-js'
 import { UiActionButton } from './ui-action-button.tsx'
 import type { UiActionButtonProps } from './ui-action-button.tsx'
 import { controlState } from './ui-helpers.ts'
@@ -59,32 +58,21 @@ export type UiPopoverProps = UiComponentProps & {
 
 /** Popover control with declared states. */
 export const UiPopover = (props: UiPopoverProps): UiComponent => {
-  const [local] = splitProps(props, [
-    'children',
-    'trigger',
-    'surface',
-    'open',
-    'defaultOpen',
-    'error',
-    'loading',
-    'disabled',
-    'onOpenChange'
-  ])
   return (
-    <Popover open={local.open} defaultOpen={local.defaultOpen} onOpenChange={local.onOpenChange}>
+    <Popover open={props.open} defaultOpen={props.defaultOpen} onOpenChange={props.onOpenChange}>
       <Popover.Trigger
         as={UiActionButton}
-        {...local.trigger}
-        disabled={local.disabled}
-        loading={local.loading}
+        {...props.trigger}
+        disabled={props.disabled}
+        loading={props.loading}
       />
       <Popover.Portal>
         <Popover.Content
           data-ui='popover'
-          data-ui-variant={local.surface}
-          data-ui-state={controlState(local)}
+          data-ui-variant={props.surface}
+          data-ui-state={controlState(props)}
         >
-          {local.children}
+          {props.children}
         </Popover.Content>
       </Popover.Portal>
     </Popover>

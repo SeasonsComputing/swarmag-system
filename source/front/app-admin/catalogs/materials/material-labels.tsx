@@ -36,7 +36,7 @@ export type MaterialLabelsProps = {
 
 /** Render labels using the same pending-item and drill pattern as Sites. */
 export const MaterialLabels = (props: MaterialLabelsProps): UiComponent => {
-  const [pending, setPending] = createSignal<MaterialLabel | null>(null)
+  const [pending, setPending] = createSignal<MaterialLabel | null>(null, { ownedWrite: true })
   const labels = () => pending() ? [...props.labels(), pending()!] : props.labels()
   return (
     <CollectionPanel

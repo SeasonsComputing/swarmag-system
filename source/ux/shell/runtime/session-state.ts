@@ -31,7 +31,7 @@ SessionState - Provider for SessionStateContract
 */
 
 import type { Id } from '@core/std'
-import { createStore } from '@solid-js/store'
+import { createStore } from '@solid-js'
 import type { SessionUserContract } from './session-contracts.ts'
 
 /** Auth and session state shared across all UX applications. */
@@ -64,24 +64,31 @@ const [sessionStore, setSessionStore] = createStore<SessionStore>({
 
 /** Mark session active from the authenticated userId; clears the loading flag. */
 const setSessionAuth = (userId: Id): void =>
-  setSessionStore({
-    userId,
-    isAuthenticated: true,
-    isLoading: false
+  setSessionStore(draft => {
+    Object.assign(draft, {
+      userId,
+      isAuthenticated: true,
+      isLoading: false
+    })
   })
 
 /** Clear all session state on sign-out or unauthenticated boot completion. */
 const clearSession = (): void =>
-  setSessionStore({
-    userId: null,
-    isAuthenticated: false,
-    isLoading: false,
-    isDataReady: false,
-    user: null
+  setSessionStore(draft => {
+    Object.assign(draft, {
+      userId: null,
+      isAuthenticated: false,
+      isLoading: false,
+      isDataReady: false,
+      user: null
+    })
   })
 
 /** Hold the prepared application user and mark session data ready. */
-const setDataReady = (user: SessionUserContract): void => setSessionStore({ user, isDataReady: true })
+const setDataReady = (user: SessionUserContract): void =>
+  setSessionStore(draft => {
+    Object.assign(draft, { user, isDataReady: true })
+  })
 
 /** Signed in and prepared: authenticated content may render. */
 const isSessionPrepared = (): boolean =>

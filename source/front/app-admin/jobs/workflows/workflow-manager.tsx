@@ -83,7 +83,10 @@ export const WorkflowManager = (props: WorkflowManagerProps): UiComponent => {
     }],
     detail: item => {
       const editor = createWorkflowState(item)
-      save = createWorkflowSave(props.client, draft => editor.setState('notes', [...draft.notes]))
+      save = createWorkflowSave(props.client, draft =>
+        editor.setState(draftState => {
+          draftState.notes = [...draft.notes]
+        }))
       const lifetime = save
       onCleanup(() => {
         void lifetime.discard()

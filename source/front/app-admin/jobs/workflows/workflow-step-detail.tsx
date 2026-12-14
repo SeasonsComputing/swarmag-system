@@ -63,7 +63,9 @@ export const WorkflowStepDetail = (props: WorkflowStepDetailProps): UiComponent 
                     required
                     error={validation.isInvalid('name')}
                     onInput={event => {
-                      setState('name', event.currentTarget.value)
+                      setState(draftState => {
+                        draftState.name = event.currentTarget.value
+                      })
                       validation.inputField('name')
                     }}
                     onBlur={() => validation.blurField('name')}
@@ -73,19 +75,28 @@ export const WorkflowStepDetail = (props: WorkflowStepDetailProps): UiComponent 
                   <UiTextArea
                     name='workflow-description'
                     value={state.description ?? ''}
-                    onInput={event => setState('description', event.currentTarget.value)}
+                    onInput={event =>
+                      setState(draftState => {
+                        draftState.description = event.currentTarget.value
+                      })}
                   />
                 </UiField>
               </UiLayout>
             </UiFieldset>
             <FacetsEditor
               facets={() => state.facets}
-              onChange={value => setState('facets', [...value])}
+              onChange={value =>
+                setState(draftState => {
+                  draftState.facets = [...value]
+                })}
               drill={drill}
             />
             <NotesEditor
               notes={() => state.notes}
-              onChange={value => setState('notes', [...value])}
+              onChange={value =>
+                setState(draftState => {
+                  draftState.notes = [...value]
+                })}
               drill={drill}
               attach={props.attach}
             />

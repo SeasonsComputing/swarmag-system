@@ -115,12 +115,16 @@ export const DrillDown = (props: DrillDownProps): UiComponent => {
     pathSegment = title
   ): void => {
     const parent = frame()
-    runWithOwner(owner, () =>
+    const child = runWithOwner(owner, () =>
       createRoot(dispose => {
-        const [isOpen, setOpen] = createSignal(true)
+        const [isOpen, setOpen] = createSignal(true, { ownedWrite: true })
         onCleanup(() => setOpen(false))
-        const [save, setSave] = createSignal<(() => UiActionButtonProps | undefined) | null>(null)
-        const [header, setHeader] = createSignal<(() => DrillReturnControl | null) | null>(null)
+        const [save, setSave] = createSignal<(() => UiActionButtonProps | undefined) | null>(null, {
+          ownedWrite: true
+        })
+        const [header, setHeader] = createSignal<(() => DrillReturnControl | null) | null>(null, {
+          ownedWrite: true
+        })
         const current: DrillFrame = {
           title,
           path: [...parent.path, pathSegment],
@@ -164,9 +168,10 @@ export const DrillDown = (props: DrillDownProps): UiComponent => {
           }
         }
         current.panel = panel(context)
-        setDirection('descend')
-        setFrame(current)
+        return current
       }))
+    setDirection('descend')
+    setFrame(child)
   }
   const drill: DrillContract = { open }
   rootFrame.panel = props.root(drill)
@@ -180,8 +185,10 @@ export const DrillDown = (props: DrillDownProps): UiComponent => {
         returnToIndex: requestReturn
       }
       : null)
+    return { control, save: current.save() }
+  }, ({ control, save }) => {
     props.context?.registerDrillReturn(control)
-    props.context?.registerTrailingAction?.(current.save())
+    props.context?.registerTrailingAction?.(save)
   })
   onCleanup(() => {
     let current = frame()

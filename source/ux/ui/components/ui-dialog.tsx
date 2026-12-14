@@ -31,7 +31,6 @@ UiDialogProps     Dialog control props; extends UiComponentProps.
 */
 
 import { Dialog } from '@kobalte/core/dialog'
-import { splitProps } from '@solid-js'
 import { UiButton } from './ui-button.tsx'
 import type { UiButtonVariant } from './ui-button.tsx'
 import { controlState } from './ui-helpers.ts'
@@ -66,54 +65,39 @@ export type UiDialogProps = UiComponentProps & {
 
 /** Dialog control with declared states. */
 export const UiDialog = (props: UiDialogProps): UiComponent => {
-  const [local] = splitProps(props, [
-    'children',
-    'label',
-    'trigger',
-    'triggerVariant',
-    'surface',
-    'size',
-    'open',
-    'defaultOpen',
-    'dismissible',
-    'error',
-    'loading',
-    'disabled',
-    'onOpenChange'
-  ])
   return (
     <Dialog
-      open={local.open}
-      defaultOpen={local.defaultOpen}
-      onOpenChange={local.onOpenChange}
+      open={props.open}
+      defaultOpen={props.defaultOpen}
+      onOpenChange={props.onOpenChange}
       modal
       preventScroll
     >
-      {local.trigger && (
+      {props.trigger && (
         <Dialog.Trigger
           as={UiButton}
-          disabled={local.disabled || local.loading}
-          variant={local.triggerVariant ?? 'secondary'}
+          disabled={props.disabled || props.loading}
+          variant={props.triggerVariant ?? 'secondary'}
         >
-          {local.trigger}
+          {props.trigger}
         </Dialog.Trigger>
       )}
       <Dialog.Portal>
         <Dialog.Overlay data-ui='dialog-overlay' />
         <Dialog.Content
-          aria-label={local.label}
+          aria-label={props.label}
           data-ui='dialog'
-          data-ui-variant={local.surface}
-          data-ui-size={local.size ?? 'panel'}
-          data-ui-state={controlState(local)}
+          data-ui-variant={props.surface}
+          data-ui-size={props.size ?? 'panel'}
+          data-ui-state={controlState(props)}
           onEscapeKeyDown={event => {
-            if (local.dismissible === false) event.preventDefault()
+            if (props.dismissible === false) event.preventDefault()
           }}
           onInteractOutside={event => {
-            if (local.dismissible === false) event.preventDefault()
+            if (props.dismissible === false) event.preventDefault()
           }}
         >
-          {local.children}
+          {props.children}
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog>

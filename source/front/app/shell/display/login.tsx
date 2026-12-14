@@ -19,7 +19,7 @@ Login Passwordless OTP login component.
 */
 
 import { api } from '@front/api/api.ts'
-import { createSignal, onMount, Show } from '@solid-js'
+import { createSignal, onSettled, Show } from '@solid-js'
 import { ConfigTable } from '@ux/shell/runtime/config-table.tsx'
 import { getShellMetadata } from '@ux/shell/runtime/shell-metadata.ts'
 import type { ShellMetadata } from '@ux/shell/runtime/shell-metadata.ts'
@@ -55,7 +55,7 @@ const LoginClient = (props: LoginClientProps) => {
   const [error, setError] = createSignal<string | null>(null)
   const [pending, setPending] = createSignal(false)
 
-  onMount(() => focusLoginInput('email'))
+  onSettled(() => focusLoginInput('email'))
 
   /** Keep login visible while auth is unresolved or unauthenticated. */
   const loginRequired = () => session.isLoading || !session.isAuthenticated
@@ -197,7 +197,7 @@ const LoginClient = (props: LoginClientProps) => {
 
               {/* ERROR: display error message if present */}
               <div
-                aria-hidden={error() === null}
+                aria-hidden={error() === null ? 'true' : 'false'}
                 data-app='login-feedback'
                 data-app-state={error() === null ? 'hidden' : 'visible'}
               >

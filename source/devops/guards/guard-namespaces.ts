@@ -45,6 +45,7 @@ const FORBIDDEN_UI_IMPORTS = [
 
 const ALLOWED_UI_PREFIXES = [
   '@solid-js',
+  '@solidjs/web',
   '@kobalte/',
   '@chart-js',
   '@core/std',

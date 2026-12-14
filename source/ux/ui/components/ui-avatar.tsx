@@ -20,7 +20,8 @@ UiAvatarProps    Avatar control props; extends UiComponentProps and filtered spa
 └ disabled       Disables interaction.
 */
 
-import { type JSX, splitProps } from '@solid-js'
+import { omit } from '@solid-js'
+import type { JSX } from '@solidjs/web'
 import { controlState } from './ui-helpers.ts'
 import type { UiComponent, UiComponentProps } from './ui-helpers.ts'
 
@@ -49,7 +50,8 @@ export type UiAvatarProps =
 
 /** Avatar control with declared states. */
 export const UiAvatar = (props: UiAvatarProps): UiComponent => {
-  const [local, others] = splitProps(props, [
+  const others = omit(
+    props,
     'error',
     'loading',
     'disabled',
@@ -58,6 +60,6 @@ export const UiAvatar = (props: UiAvatarProps): UiComponent => {
     'style',
     'data-ui',
     'data-ui-state'
-  ])
-  return <span {...others} data-ui='avatar' data-ui-state={controlState(local)} />
+  )
+  return <span {...others} data-ui='avatar' data-ui-state={controlState(props)} />
 }

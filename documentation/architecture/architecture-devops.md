@@ -912,6 +912,14 @@ production. Soft-deleted test rows may remain; the next authorized genesis reset
 no additional isolation mechanism or alternate test backend. Stage-only seed exclusion for a
 future production environment remains P-11.
 
+### 12.5 Local Browser Scenarios
+
+Run `deno task test:browser:install` when setting up a workstation or updating Playwright.
+`deno task test` discovers the browser scenarios alongside the Deno contract and state tests.
+The tests start the real Admin Vite entry point on loopback, use a fresh Chromium context, and
+intercept Supabase requests with the in-memory test backend. The browser has no access to stage
+credentials or data. The scenarios verify accessible controls and observed behavior.
+
 ## 13. Supabase Auth Configuration
 
 ### 13.1 Ownership

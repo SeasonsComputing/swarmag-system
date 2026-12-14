@@ -78,12 +78,12 @@ export function UiCollectionCursor<T>(props: UiCollectionCursorProps<T>): UiComp
   /** Cursor item. */
   const currentItem = (): T | undefined => props.items[cursor()]
 
-  createEffect(() => {
-    if (props.readOnly) {
-      const last = Math.max(0, count() - 1)
-      setCursor(index => Math.min(index, last))
+  createEffect(
+    () => props.readOnly ? Math.max(0, count() - 1) : undefined,
+    last => {
+      if (last !== undefined) setCursor(index => Math.min(index, last))
     }
-  })
+  )
 
   /** Delete confirmation copy for the current item, when one is selected. */
   const currentDeleteCopy = () => {

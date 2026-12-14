@@ -23,7 +23,7 @@ AppState         - Singleton API for reading and writing persisted app state val
 import { Preferences } from '@core/cli/preferences.ts'
 import { toId } from '@core/std'
 import type { StringDictionary } from '@core/std'
-import { createStore } from '@solid-js/store'
+import { createStore } from '@solid-js'
 
 /** Per application preferences state. */
 export type AppStateStore = StringDictionary
@@ -48,17 +48,20 @@ const appStatePrefs = new Preferences(APP_STATE_STORE, APP_STATE_ID)
 
 /** Load application state from preferences into store */
 async function initAppState(): Promise<void> {
-  setAppStateStore(await appStatePrefs.state())
+  const preferences = await appStatePrefs.state()
+  setAppStateStore(() => preferences)
 }
 
 /** Set preference and persist */
 async function setAppStatePreference(key: string, value: string): Promise<void> {
-  setAppStateStore(key, value)
+  setAppStateStore(draft => {
+    draft[key] = value
+  })
   await appStatePrefs.set(key, value)
 }
 
 /** Reset cache */
-const clearAppState = (): void => setAppStateStore({})
+const clearAppState = (): void => setAppStateStore(() => ({}))
 
 /** AppState store singleton */
 export const AppState: AppStateContract = {

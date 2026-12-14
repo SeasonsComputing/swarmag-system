@@ -19,7 +19,7 @@ FieldBinderDialog       View-only local document Lister.
 
 import { api } from '@front/api/api.ts'
 import type { FieldBinderEntry } from '@front/api/field-binder-inventory.ts'
-import { onMount } from '@solid-js'
+import { createEffect } from '@solid-js'
 import { PanelRowIdentity } from '@ux/shell/panel/panel-row-identity.tsx'
 import type { CollectionContract } from '@ux/shell/workbench/collection-contract.ts'
 import { Lister } from '@ux/shell/workbench/lister.tsx'
@@ -33,7 +33,7 @@ export type FieldBinderDialogProps = { onCancel: () => void }
 /** Project the last complete local snapshot independently of remote availability. */
 export const FieldBinderDialog = (props: FieldBinderDialogProps): UiComponent => {
   const binder = api.FieldBinder
-  onMount(() => {
+  createEffect(() => undefined, () => {
     void binder.load().catch(error => {
       queueMicrotask(() => {
         throw error

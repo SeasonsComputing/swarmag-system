@@ -43,7 +43,7 @@ import type {
   TabsRootProps,
   TabsTriggerProps
 } from '@kobalte/core/tabs'
-import { createContext, onCleanup, onMount, splitProps, useContext } from '@solid-js'
+import { createContext, onSettled, useContext } from '@solid-js'
 import type { Accessor, Component } from '@solid-js'
 import { controlState } from './ui-helpers.ts'
 import type { UiComponent, UiComponentProps, WithDataUi } from './ui-helpers.ts'
@@ -127,37 +127,26 @@ const AUTOMATIC_ACTIVATION_KEYS = [
 export const UiTabs = <Value extends string = string>(
   props: UiTabsProps<Value>
 ): UiComponent => {
-  const [local] = splitProps(props, [
-    'children',
-    'disabled',
-    'error',
-    'loading',
-    'value',
-    'defaultValue',
-    'activationMode',
-    'onChange'
-  ])
-  const activationMode = (): UiTabsActivationMode => local.activationMode ?? 'manual'
+  const activationMode = (): UiTabsActivationMode => props.activationMode ?? 'manual'
   return (
-    <UiTabsContext.Provider value={{ activationMode }}>
+    <UiTabsContext value={{ activationMode }}>
       <TabsRoot
         data-ui='tabs'
-        data-ui-state={controlState(local)}
-        disabled={local.disabled}
-        value={local.value}
-        defaultValue={local.defaultValue}
+        data-ui-state={controlState(props)}
+        disabled={props.disabled}
+        value={props.value}
+        defaultValue={props.defaultValue}
         activationMode={activationMode()}
-        onChange={(value: string) => local.onChange?.(value as Value)}
+        onChange={(value: string) => props.onChange?.(value as Value)}
       >
-        {local.children}
+        {props.children}
       </TabsRoot>
-    </UiTabsContext.Provider>
+    </UiTabsContext>
   )
 }
 
 /** Tab list control for UiTabs. */
 export const UiTabList = (props: UiTabListProps): UiComponent => {
-  const [local] = splitProps(props, ['children', 'layout'])
   const context = useContext(UiTabsContext)
   let tabListElement!: HTMLElement
 
@@ -180,10 +169,10 @@ export const UiTabList = (props: UiTabListProps): UiComponent => {
     <TabsList
       ref={tabListElement}
       data-ui='tab-list'
-      data-ui-layout={local.layout}
+      data-ui-layout={props.layout}
       onKeyDown={activateFocusedTab}
     >
-      {local.children}
+      {props.children}
     </TabsList>
   )
 }
@@ -193,31 +182,26 @@ export const UiTab = <Value extends string = string>(
   props: UiTabProps<Value>
 ): UiComponent => {
   let tabElement!: HTMLButtonElement
-  const [local] = splitProps(props, [
-    'children',
-    'value',
-    'disabled'
-  ])
 
-  onMount(() => {
+  onSettled(() => {
     scrollSelectedTabIntoView(tabElement)
     const observer = new MutationObserver(() => scrollSelectedTabIntoView(tabElement))
     observer.observe(tabElement, {
       attributes: true,
       attributeFilter: ['data-selected']
     })
-    onCleanup(() => observer.disconnect())
+    return () => observer.disconnect()
   })
 
   return (
     <TabsTrigger
       ref={tabElement}
       data-ui='tab'
-      value={local.value}
-      disabled={local.disabled}
+      value={props.value}
+      disabled={props.disabled}
       onClick={() => tabElement.focus()}
     >
-      {local.children}
+      {props.children}
     </TabsTrigger>
   )
 }
@@ -226,8 +210,7 @@ export const UiTab = <Value extends string = string>(
 export const UiTabPanel = <Value extends string = string>(
   props: UiTabPanelProps<Value>
 ): UiComponent => {
-  const [local] = splitProps(props, ['children', 'value'])
-  return <TabsContent data-ui='tab-panel' value={local.value}>{local.children}</TabsContent>
+  return <TabsContent data-ui='tab-panel' value={props.value}>{props.children}</TabsContent>
 }
 
 /** Scroll the selected tab trigger into view within its tab list. */

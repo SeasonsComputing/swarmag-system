@@ -26,7 +26,7 @@ import { createCollectionSearch, enumIn } from '@front/app/shell/retrieval/colle
 import { ASSET_TYPES_QUERY_KEY, AssetTypesState } from '@front/app/stores/asset-types-state.ts'
 import { Show } from '@solid-js'
 import { onCleanup } from '@solid-js'
-import { createQuery } from '@tanstack/solid-query'
+import { useQuery } from '@tanstack/solid-query'
 import { PanelRowIdentity } from '@ux/shell/panel/panel-row-identity.tsx'
 import type { AbstractionManagerContract } from '@ux/shell/workbench/abstraction-manager-contract.ts'
 import { AbstractionManager } from '@ux/shell/workbench/abstraction-manager.tsx'
@@ -72,7 +72,7 @@ export const ServiceManager = (props: ServiceManagerProps): UiComponent => {
   const catalog = AssetTypesState
   const partners = () =>
     [...new StringSet(search.list().flatMap(service => service.requiredAssetTypes))].sort()
-  const references = createQuery(() => ({
+  const references = useQuery(() => ({
     queryKey: [...ASSET_TYPES_QUERY_KEY, 'service-list', partners()],
     queryFn: () => resolveServiceAssetTypes(partners(), catalog.records()),
     enabled: !search.isLoading() && !search.error() && catalog.ready() && partners().length > 0

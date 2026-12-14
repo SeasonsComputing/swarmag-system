@@ -26,7 +26,6 @@ UiTooltipProps    Tooltip control props; extends UiComponentProps.
 */
 
 import { Tooltip } from '@kobalte/core/tooltip'
-import { splitProps } from '@solid-js'
 import { UiButton, type UiButtonVariant } from './ui-button.tsx'
 import { controlState } from './ui-helpers.ts'
 import type { UiComponent, UiComponentProps } from './ui-helpers.ts'
@@ -50,34 +49,23 @@ export type UiTooltipProps = UiComponentProps & {
 
 /** Tooltip control with declared states. */
 export const UiTooltip = (props: UiTooltipProps): UiComponent => {
-  const [local] = splitProps(props, [
-    'children',
-    'trigger',
-    'triggerVariant',
-    'open',
-    'defaultOpen',
-    'error',
-    'loading',
-    'disabled',
-    'onOpenChange'
-  ])
   return (
     <Tooltip
-      open={local.open}
-      defaultOpen={local.defaultOpen}
-      onOpenChange={local.onOpenChange}
-      disabled={local.disabled || local.loading}
+      open={props.open}
+      defaultOpen={props.defaultOpen}
+      onOpenChange={props.onOpenChange}
+      disabled={props.disabled || props.loading}
     >
       <Tooltip.Trigger
         as={UiButton}
-        disabled={local.disabled || local.loading}
-        variant={local.triggerVariant ?? 'secondary'}
+        disabled={props.disabled || props.loading}
+        variant={props.triggerVariant ?? 'secondary'}
       >
-        {local.trigger}
+        {props.trigger}
       </Tooltip.Trigger>
       <Tooltip.Portal>
-        <Tooltip.Content data-ui='tooltip' data-ui-state={controlState(local)}>
-          {local.children}
+        <Tooltip.Content data-ui='tooltip' data-ui-state={controlState(props)}>
+          {props.children}
         </Tooltip.Content>
       </Tooltip.Portal>
     </Tooltip>

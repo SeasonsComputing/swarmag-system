@@ -32,7 +32,7 @@ import type { Id } from '@core/std'
 import type { FacetCatalog } from '@domain/abstractions/common.ts'
 import { api } from '@front/api/api.ts'
 import type { FacetEntry, FacetLevels } from '@front/api/facets.ts'
-import { createStore } from '@solid-js/store'
+import { createStore } from '@solid-js'
 import type { SessionServiceContract } from '@ux/shell/runtime/session-contracts.ts'
 
 /** Indexed catalog levels held for the current session. */
@@ -141,9 +141,11 @@ export const FacetsState: FacetsStateContract = {
 /** Hold the levels built from a catalog; a save accepted after a clear is discarded. */
 const setCatalog = (catalog?: FacetCatalog): void => {
   const owner = generation
-  setFacetsStore({
-    levels: catalog && api.Facets.levels(catalog, saved => {
-      if (owner === generation) setCatalog(saved)
+  setFacetsStore(draft => {
+    Object.assign(draft, {
+      levels: catalog && api.Facets.levels(catalog, saved => {
+        if (owner === generation) setCatalog(saved)
+      })
     })
   })
 }

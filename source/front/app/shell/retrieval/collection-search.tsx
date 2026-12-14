@@ -39,8 +39,8 @@ import type { Instance, Instantiable } from '@core/std'
 import { listAll } from '@core/stdx'
 import type { CrudListContract, Query, QuerySet } from '@core/stdx'
 import { FacetsState } from '@front/app/stores/facets-state.ts'
-import { createSignal, For, onCleanup, onMount, Show } from '@solid-js'
-import { createQuery } from '@tanstack/solid-query'
+import { createSignal, For, onCleanup, onSettled, Show } from '@solid-js'
+import { useQuery } from '@tanstack/solid-query'
 import { PanelClose } from '@ux/shell/panel/panel-close.tsx'
 import type { CollectionSearchContract } from '@ux/shell/workbench/collection-contract.ts'
 import { UiActionButton, UiBadge, UiDialog, UiInput, UiText } from '@ux/ui'
@@ -140,7 +140,7 @@ export const createCollectionSearch = <R extends Instantiable, T extends Instanc
     const facets = criterion()
     return facets ? { facets } : {}
   }
-  const query = createQuery(() => ({
+  const query = useQuery(() => ({
     queryKey: [...options.key, 'search', term(), chosen(), enums(), options.match ?? 'all'],
     queryFn: async () => {
       const built = options.build({ term: term(), catalog: catalog(), enums: enums() })
@@ -159,7 +159,7 @@ export const createCollectionSearch = <R extends Instantiable, T extends Instanc
   }
 
   return {
-    list: () => query.data ?? [],
+    list: () => query.isSuccess || query.isRefetchError ? query.data : [],
     isLoading: () => query.isPending,
     error: () => query.error,
     refresh: async () => {
@@ -203,7 +203,7 @@ const SearchField = (props: {
 }): UiComponent => {
   const [picking, setPicking] = createSignal(false)
   let field: HTMLDivElement | undefined
-  onMount(() => field?.querySelector('input')?.focus())
+  onSettled(() => field?.querySelector('input')?.focus())
   const remove = (path: string): void => props.setChosen(props.chosen().filter(item => item !== path))
   const toggleEnum = (group: EnumFacet, value: string): void =>
     props.setEnums({ ...props.enums(), [group.field]: toggle(props.enums()[group.field] ?? [], value) })

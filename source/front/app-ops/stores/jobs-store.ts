@@ -20,7 +20,7 @@ CA NOTE -- THIS MUST BE REFACTORED TO FOLLOW THE CONVENTIONS OF THE REST OF THE 
 */
 
 import type { JobManifest } from '@front/app/views/job-views.ts'
-import { createStore } from '@solid-js/store'
+import { createStore } from '@solid-js'
 
 /** Ops job manifest store shape. */
 type JobsStore = {
@@ -38,6 +38,8 @@ export { jobsStore }
 /** Load the job manifest from local IndexedDB storage. */
 export const loadJobs = (): Promise<void> => {
   // TODO: replace with api.JobsLocal read when client maker is implemented
-  setJobsStore({ jobs: [], isLoaded: true })
+  setJobsStore(draft => {
+    Object.assign(draft, { jobs: [], isLoaded: true })
+  })
   return Promise.resolve()
 }

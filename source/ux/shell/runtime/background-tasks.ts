@@ -26,7 +26,7 @@ BackgroundTasks        Reactive reporting service.
 
 import { isConstEnum, isNonEmptyString, notValid } from '@core/std'
 import type { Dictionary } from '@core/std'
-import { createStore, reconcile, unwrap } from '@solid-js/store'
+import { createStore, reconcile } from '@solid-js'
 
 /** Phases of reported work. */
 export const BACKGROUND_TASK_PHASES = ['running', 'waiting', 'failed'] as const
@@ -82,15 +82,17 @@ export const BackgroundTasks = {
       ...(task.progress === undefined ? {} : { progress: { ...task.progress } }),
       ...(task.error === undefined ? {} : { error: task.error })
     }
-    setTaskStore(reconcile({ ...unwrap(taskStore), [key]: report }))
+    setTaskStore(draft => {
+      draft[key] = report
+    })
   },
 
   /** Clear task. */
   clear(key: string): void {
     readBackgroundTaskString(key, 'Task key')
-    const reports = { ...unwrap(taskStore) }
-    delete reports[key]
-    setTaskStore(reconcile(reports))
+    setTaskStore(draft => {
+      delete draft[key]
+    })
   },
   clearAll(): void {
     setTaskStore(reconcile({}))

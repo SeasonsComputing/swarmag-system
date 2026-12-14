@@ -110,7 +110,11 @@ export const QuestionManager = (props: QuestionManagerProps): UiComponent => {
   }
   function open(start: Question | null): ManagerDetail<QuestionDraft> {
     const editor = createQuestionState(start, kind() === 'internal' ? 'internal' : undefined)
-    save = createQuestionSave(draft => editor.setState('notes', [...draft.notes]))
+    save = createQuestionSave(draft =>
+      editor.setState(draftState => {
+        draftState.notes = [...draft.notes]
+      })
+    )
     const lifetime = save
     onCleanup(() => {
       void lifetime.discard()

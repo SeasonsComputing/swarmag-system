@@ -20,7 +20,8 @@ UiSkeletonProps  Skeleton control props; extends UiComponentProps and filtered d
 └ disabled       Disables interaction.
 */
 
-import { type JSX, splitProps } from '@solid-js'
+import { omit } from '@solid-js'
+import type { JSX } from '@solidjs/web'
 import { controlState } from './ui-helpers.ts'
 import type { UiComponent, UiComponentProps } from './ui-helpers.ts'
 
@@ -49,7 +50,8 @@ export type UiSkeletonProps =
 
 /** Skeleton control with declared states. */
 export const UiSkeleton = (props: UiSkeletonProps): UiComponent => {
-  const [local, others] = splitProps(props, [
+  const others = omit(
+    props,
     'error',
     'loading',
     'disabled',
@@ -58,6 +60,6 @@ export const UiSkeleton = (props: UiSkeletonProps): UiComponent => {
     'style',
     'data-ui',
     'data-ui-state'
-  ])
-  return <div {...others} data-ui='skeleton' data-ui-state={controlState(local)} />
+  )
+  return <div {...others} data-ui='skeleton' data-ui-state={controlState(props)} />
 }

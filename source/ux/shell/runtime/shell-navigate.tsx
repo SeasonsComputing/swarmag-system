@@ -16,7 +16,7 @@ ShellRedirect       Redirect to a route and preserve the current history entry.
 ShellReplace        Redirect to a route and replace the current history entry.
 */
 
-import { onMount } from '@solid-js'
+import { onSettled } from '@solid-js'
 import type { UiComponent } from '@ux/ui'
 import { useShellNavigate } from './use-shell-navigate.ts'
 
@@ -28,13 +28,13 @@ export type ShellNavigateProps = {
 /** Redirect to a route and preserve the current history entry. */
 export const ShellRedirect = (props: ShellNavigateProps): UiComponent => {
   const navigate = useShellNavigate()
-  onMount(() => void navigate.redirect(props.to))
+  onSettled(() => void navigate.redirect(props.to))
   return null
 }
 
 /** Redirect to a route and replace the current history entry. */
 export const ShellReplace = (props: ShellNavigateProps): UiComponent => {
   const navigate = useShellNavigate()
-  onMount(() => void navigate.replace(props.to))
+  onSettled(() => void navigate.replace(props.to))
   return null
 }

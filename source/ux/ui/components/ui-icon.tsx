@@ -22,7 +22,8 @@ UiIconProps  Icon props; extends UiComponentProps and filtered HTML attributes.
 └ label      Names the icon for assistive technology; unset, it is hidden.
 */
 
-import { type JSX, splitProps } from '@solid-js'
+import { omit } from '@solid-js'
+import type { JSX } from '@solidjs/web'
 import type { UiComponent, UiComponentProps } from './ui-helpers.ts'
 
 /** Icon sizes, each the matching --sa-space-* token. */
@@ -58,7 +59,8 @@ export type UiIconProps =
 
 /** Catalog glyph with declared size and accessibility. */
 export const UiIcon = (props: UiIconProps): UiComponent => {
-  const [local, others] = splitProps(props, [
+  const others = omit(
+    props,
     'name',
     'size',
     'label',
@@ -68,16 +70,16 @@ export const UiIcon = (props: UiIconProps): UiComponent => {
     'data-ui',
     'data-ui-icon',
     'data-ui-size'
-  ])
+  )
   return (
     <span
       {...others}
       data-ui='icon'
-      data-ui-icon={local.name}
-      data-ui-size={local.size ?? 'md'}
-      role={local.label ? 'img' : undefined}
-      aria-label={local.label}
-      aria-hidden={local.label ? undefined : true}
+      data-ui-icon={props.name}
+      data-ui-size={props.size ?? 'md'}
+      role={props.label ? 'img' : undefined}
+      aria-label={props.label}
+      aria-hidden={props.label ? undefined : 'true'}
     />
   )
 }

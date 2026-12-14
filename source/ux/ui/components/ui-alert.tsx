@@ -23,7 +23,8 @@ UiAlertProps       Alert control props; extends UiComponentProps and filtered di
 └ disabled         Disables interaction.
 */
 
-import { type JSX, Show, splitProps } from '@solid-js'
+import { omit, Show } from '@solid-js'
+import type { JSX } from '@solidjs/web'
 import { controlState } from './ui-helpers.ts'
 import type { UiComponent, UiComponentProps } from './ui-helpers.ts'
 import { UiIcon } from './ui-icon.tsx'
@@ -65,7 +66,8 @@ export type UiAlertProps =
 
 /** Alert control with declared states. */
 export const UiAlert = (props: UiAlertProps): UiComponent => {
-  const [local, others] = splitProps(props, [
+  const others = omit(
+    props,
     'variant',
     'icon',
     'children',
@@ -80,21 +82,21 @@ export const UiAlert = (props: UiAlertProps): UiComponent => {
     'data-ui-variant',
     'data-ui-state',
     'data-ui-icon'
-  ])
+  )
   return (
     <div
       {...others}
       role='alert'
       data-ui='alert'
-      data-ui-variant={local.variant}
-      data-ui-state={controlState(local)}
-      data-ui-icon={local.icon ? '' : undefined}
+      data-ui-variant={props.variant}
+      data-ui-state={controlState(props)}
+      data-ui-icon={props.icon ? '' : undefined}
     >
-      <Show when={local.icon} fallback={local.children}>
+      <Show when={props.icon} fallback={props.children}>
         {icon => (
           <>
             <UiIcon name={icon()} />
-            <span>{local.children}</span>
+            <span>{props.children}</span>
           </>
         )}
       </Show>

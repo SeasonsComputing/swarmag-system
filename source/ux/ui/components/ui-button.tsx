@@ -22,7 +22,8 @@ UiButtonProps      Button control props; extends UiComponentProps and filtered b
 */
 
 import { Button } from '@kobalte/core/button'
-import { type JSX, splitProps } from '@solid-js'
+import { omit } from '@solid-js'
+import type { JSX } from '@solidjs/web'
 import { controlState } from './ui-helpers.ts'
 import type { UiComponent, UiComponentProps } from './ui-helpers.ts'
 
@@ -34,6 +35,9 @@ export type UiButtonProps =
   & UiComponentProps
   & Omit<
     JSX.ButtonHTMLAttributes<HTMLButtonElement>,
+    | 'disabled'
+    | 'tabindex'
+    | 'type'
     | 'children'
     | 'class'
     | 'classList'
@@ -44,6 +48,9 @@ export type UiButtonProps =
   >
   & {
     variant?: UiButtonVariant
+    disabled?: boolean
+    tabIndex?: number | string
+    type?: 'button' | 'reset' | 'menu' | 'submit'
     error?: boolean
     loading?: boolean
     class?: never
@@ -56,27 +63,29 @@ export type UiButtonProps =
 
 /** Button control with declared variants and states. */
 export const UiButton = (props: UiButtonProps): UiComponent => {
-  const [local, others] = splitProps(props, [
+  const others = omit(
+    props,
     'variant',
     'error',
     'loading',
     'disabled',
+    'tabIndex',
     'class',
     'classList',
     'style',
     'data-ui',
     'data-ui-variant',
     'data-ui-state'
-  ])
-  const isDisabled = () => local.disabled || local.loading
+  )
+  const isDisabled = () => props.disabled || props.loading
   return (
     <Button
       {...others}
       data-ui='button'
-      data-ui-variant={local.variant}
-      data-ui-state={controlState(local)}
+      data-ui-variant={props.variant}
+      data-ui-state={controlState(props)}
       disabled={isDisabled()}
-      tabIndex={isDisabled() ? -1 : others.tabIndex}
+      tabindex={isDisabled() ? -1 : props.tabIndex}
     />
   )
 }

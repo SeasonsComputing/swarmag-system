@@ -22,7 +22,8 @@ UiListProps        List control props; extends UiComponentProps and filtered lis
 UiListItemProps    List item props; extends UiComponentProps and filtered list item attributes.
 */
 
-import { type JSX, splitProps } from '@solid-js'
+import { omit } from '@solid-js'
+import type { JSX } from '@solidjs/web'
 import type { UiComponent, UiComponentProps } from './ui-helpers.ts'
 
 /** List variant. Omit for a clean unstyled list. */
@@ -70,7 +71,8 @@ export type UiListItemProps =
 
 /** List with declared variant. Renders <ol> for numbered, <ul> otherwise. */
 export const UiList = (props: UiListProps): UiComponent => {
-  const [local, others] = splitProps(props, [
+  const others = omit(
+    props,
     'id',
     'name',
     'variant',
@@ -79,29 +81,29 @@ export const UiList = (props: UiListProps): UiComponent => {
     'style',
     'data-ui',
     'data-ui-variant'
-  ])
-  return local.variant === 'numbered'
+  )
+  return props.variant === 'numbered'
     ? (
       <ol
         {...others as JSX.OlHTMLAttributes<HTMLOListElement>}
-        id={local.id ?? local.name}
+        id={props.id ?? props.name}
         data-ui='list'
-        data-ui-variant={local.variant}
+        data-ui-variant={props.variant}
       />
     )
     : (
       <ul
         {...others as JSX.HTMLAttributes<HTMLUListElement>}
-        id={local.id ?? local.name}
+        id={props.id ?? props.name}
         data-ui='list'
-        data-ui-variant={local.variant}
+        data-ui-variant={props.variant}
       />
     )
 }
 
 /** List item — child of UiList. */
 export const UiListItem = (props: UiListItemProps): UiComponent => {
-  const [, others] = splitProps(props, ['class', 'classList', 'style', 'data-ui'])
+  const others = omit(props, 'class', 'classList', 'style', 'data-ui')
 
   return <li {...others} data-ui='list-item' />
 }

@@ -43,13 +43,13 @@ export const createPanelSequence = (
 ): PanelSequenceControl => {
   if (steps().length === 0) throw new Error('A panel sequence requires at least one step.')
   const [index, setIndex] = createSignal(0)
-  const [registered, setRegistered] = createSignal<(() => boolean) | null>(null)
+  let registered: (() => boolean) | null = null
   const current = createMemo(() => steps()[index()])
   const isFirst = (): boolean => index() === 0
   const isLast = (): boolean => index() === steps().length - 1
-  const validate = (): boolean => (registered()?.() ?? true) && (current().validate?.() ?? true)
+  const validate = (): boolean => (registered?.() ?? true) && (current().validate?.() ?? true)
   const move = (position: number): void => {
-    setRegistered(null)
+    registered = null
     setIndex(position)
   }
   return {
@@ -69,9 +69,9 @@ export const createPanelSequence = (
       return true
     },
     registerValidation: (validate: () => boolean): () => void => {
-      setRegistered(() => validate)
+      registered = validate
       return (): void => {
-        setRegistered(active => active === validate ? null : active)
+        if (registered === validate) registered = null
       }
     }
   }

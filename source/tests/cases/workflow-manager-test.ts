@@ -50,9 +50,15 @@ Deno.test('Question Manager creates every response kind through its proper scope
       ] as const
     ) {
       const editor = createQuestionState(null)
-      editor.setState('prompt', '  Inspect the site  ')
-      editor.setState('type', type)
-      editor.setState('options', [{ value: 'ready', label: '', requiresNote: true }])
+      editor.setState(draftState => {
+        draftState.prompt = '  Inspect the site  '
+      })
+      editor.setState(draftState => {
+        draftState.type = type
+      })
+      editor.setState(draftState => {
+        draftState.options = [{ value: 'ready', label: '', requiresNote: true }]
+      })
       const save = createQuestionSave(() => {})
       const item = await save.create(editor.draft())
       assertEquals(item.type, type)
@@ -70,7 +76,9 @@ Deno.test('Question Manager creates every response kind through its proper scope
 Deno.test('Question drafts isolate author notes and Workflow metadata creates start at version 1.0', async () => {
   const source = structuredClone(WorkflowSamples.photoInspection)
   const editor = createQuestionState(source)
-  editor.setState('notes', 0, 'content', 'Changed')
+  editor.setState(draftState => {
+    draftState.notes[0].content = 'Changed'
+  })
   assertEquals(source.notes[0].content, 'Show the full site.')
   const original = api.Workflows.create
   api.Workflows.create = input => {
@@ -79,7 +87,9 @@ Deno.test('Question drafts isolate author notes and Workflow metadata creates st
   }
   try {
     const workflow = createWorkflowState(null)
-    workflow.setState('name', '  Inspection  ')
+    workflow.setState(draftState => {
+      draftState.name = '  Inspection  '
+    })
     const save = createWorkflowSave({
       create: input => api.Workflows.create(input),
       update: (scoped, source) => api.Workflows.update(scoped, source),

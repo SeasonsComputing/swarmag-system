@@ -117,16 +117,16 @@ backend environment axis.
 
 ## 4. Technology Stack
 
-| Layer         | Technology                    |
-| ------------- | ----------------------------- |
-| Framework     | SolidJS (reactive, compiled)  |
-| Routing       | TanStack Solid-Router         |
-| Data Fetching | TanStack Query                |
-| Primitives    | Kobalte                       |
-| Charting      | Chart.js                      |
-| Styling       | Vanilla CSS (no preprocessor) |
-| Build         | Vite                          |
-| Runtime       | Modern browsers (ES2022+)     |
+| Layer         | Technology                      |
+| ------------- | ------------------------------- |
+| Framework     | Solid 2 and @solidjs/web        |
+| Routing       | TanStack Solid Router 2 RC      |
+| Data Fetching | TanStack Solid Query 6 RC       |
+| Primitives    | Kobalte 2                       |
+| Charting      | Chart.js                        |
+| Styling       | Vanilla CSS (no preprocessor)   |
+| Build         | Vite 8 and @solidjs/vite-plugin |
+| Runtime       | Modern browsers (ES2022+)       |
 
 The following technologies are used as implementation details of system APIs. DevOps architecture guards enforce they are not part of the public API surface nor imported outside the API surface.
 

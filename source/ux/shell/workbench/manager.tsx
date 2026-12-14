@@ -105,11 +105,11 @@ export const Manager = <T extends Instance, Draft>(
 ): UiComponent => {
   const initial = untrack(() => props.edit)
   const [selected, setSelected] = createSignal<T | null>(
-    initial === undefined || initial === 'new' ? null : initial
+    () => initial === undefined || initial === 'new' ? null : initial
   )
   const [source, setSource] = createSignal<T | null>(null)
   const [mode, setMode] = createSignal<ManagerMode>(initial ? 'editor' : 'list')
-  const [session, setSession] = createSignal<SessionTransitions<Draft> | null>(null)
+  let session: SessionTransitions<Draft> | null = null
   const [pendingExit, setPendingExit] = createSignal<(() => void) | null>(null)
   const [editorFeedback, setEditorFeedback] = createSignal<PanelFeedback | null>(null)
   const [savePending, setSavePending] = createSignal(false)
@@ -120,10 +120,12 @@ export const Manager = <T extends Instance, Draft>(
   // the user reads as a fresh form. This epoch makes every open observable.
   const [editorEpoch, setEditorEpoch] = createSignal(1)
   let panelRef: HTMLElement | undefined
-  createEffect(() => {
-    editorEpoch()
-    if (mode() === 'editor' && focusOnEpoch()) focusFirstField(() => panelRef)
-  })
+  createEffect(
+    () => ({ epoch: editorEpoch(), focus: mode() === 'editor' && focusOnEpoch() }),
+    ({ focus }) => {
+      if (focus) focusFirstField(() => panelRef)
+    }
+  )
   const [pendingAction, setPendingAction] = createSignal<PendingAction<T> | null>(null)
   const [actionPending, setActionPending] = createSignal(false)
   const [collectionError, setCollectionError] = createSignal<string | null>(null)
@@ -176,7 +178,7 @@ export const Manager = <T extends Instance, Draft>(
   /** Shortcuts discard the enclosing context only after one confirmation. */
   const requestExit = (action: () => void): void => {
     if (savePending() || actionPending()) return
-    if (session()?.isDirty()) setPendingExit(() => action)
+    if (session?.isDirty()) setPendingExit(() => action)
     else action()
   }
 
@@ -230,9 +232,9 @@ export const Manager = <T extends Instance, Draft>(
 
   /** Validates and persists the active editor draft. */
   const saveEditor = async (): Promise<void> => {
-    if (savePending() || actionPending() || session()?.isDrilled()) return
+    if (savePending() || actionPending() || session?.isDrilled()) return
     setEditorFeedback(null)
-    const handle = session()
+    const handle = session
     if (!handle) {
       setEditorFeedback({ message: 'Editor is not ready to save.', variant: 'danger' })
       return
@@ -381,8 +383,10 @@ export const Manager = <T extends Instance, Draft>(
       isDrilled: (): boolean => workbench.drillReturn() !== null,
       isDirty: (): boolean => isDraftChanged(detail.draft(), baseline) || workbench.isDirty()
     }
-    setSession(() => active)
-    onCleanup(() => setSession(current => current === active ? null : current))
+    session = active
+    onCleanup(() => {
+      if (session === active) session = null
+    })
     const back = (): void => {
       if (savePending() || actionPending() || active.isDrilled()) return
       setEditorFeedback(null)

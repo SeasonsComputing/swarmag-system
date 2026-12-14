@@ -31,7 +31,7 @@ UiRadioItemProps   Radio item control props; extends UiComponentProps.
 
 import { RadioGroup } from '@kobalte/core/radio-group'
 import type { RadioGroupItemProps, RadioGroupRootProps } from '@kobalte/core/radio-group'
-import { type Component, onCleanup, onMount, splitProps } from '@solid-js'
+import { type Component, onSettled } from '@solid-js'
 import { controlState } from './ui-helpers.ts'
 import type { UiComponent, UiComponentProps, WithDataUi } from './ui-helpers.ts'
 
@@ -69,30 +69,19 @@ const RadioItem = RadioGroup.Item as Component<WithDataUi<RadioGroupItemProps>>
 export const UiRadioGroup = <Value extends string = string>(
   props: UiRadioGroupProps<Value>
 ): UiComponent => {
-  const [local] = splitProps(props, [
-    'children',
-    'disabled',
-    'error',
-    'loading',
-    'name',
-    'required',
-    'value',
-    'defaultValue',
-    'onChange'
-  ])
   return (
     <RadioGroupRoot
       data-ui='radio-group'
-      data-ui-state={controlState(local)}
-      disabled={local.disabled || local.loading}
-      name={local.name}
-      required={local.required}
-      value={local.value}
-      defaultValue={local.defaultValue}
-      onChange={(value: string) => local.onChange?.(value as Value)}
-      validationState={local.error ? 'invalid' : undefined}
+      data-ui-state={controlState(props)}
+      disabled={props.disabled || props.loading}
+      name={props.name}
+      required={props.required}
+      value={props.value}
+      defaultValue={props.defaultValue}
+      onChange={(value: string) => props.onChange?.(value as Value)}
+      validationState={props.error ? 'invalid' : undefined}
     >
-      {local.children}
+      {props.children}
     </RadioGroupRoot>
   )
 }
@@ -103,30 +92,25 @@ export const UiRadioItem = <Value extends string = string>(
 ): UiComponent => {
   let radioItemElement!: HTMLElement
   let radioInputElement!: HTMLInputElement
-  const [local] = splitProps(props, [
-    'children',
-    'value',
-    'disabled'
-  ])
 
-  onMount(() => {
+  onSettled(() => {
     const focusRadioInput = (): void => radioInputElement.focus()
     radioItemElement.addEventListener('click', focusRadioInput)
-    onCleanup(() => radioItemElement.removeEventListener('click', focusRadioInput))
+    return () => radioItemElement.removeEventListener('click', focusRadioInput)
   })
 
   return (
     <RadioItem
       ref={radioItemElement}
       data-ui='radio-item'
-      value={local.value}
-      disabled={local.disabled}
+      value={props.value}
+      disabled={props.disabled}
     >
       <RadioGroup.ItemInput ref={radioInputElement} />
       <RadioGroup.ItemControl data-ui='radio'>
         <RadioGroup.ItemIndicator />
       </RadioGroup.ItemControl>
-      <RadioGroup.ItemLabel>{local.children}</RadioGroup.ItemLabel>
+      <RadioGroup.ItemLabel>{props.children}</RadioGroup.ItemLabel>
     </RadioItem>
   )
 }

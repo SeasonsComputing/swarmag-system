@@ -29,7 +29,7 @@ UiMultiSelectProps  Multi-select control props.
 
 import type { StringSet } from '@core/std'
 import { Listbox } from '@kobalte/core/listbox'
-import { createSignal, splitProps } from '@solid-js'
+import { createSignal } from '@solid-js'
 import { controlState, uiOptionLabel } from './ui-helpers.ts'
 import type { UiComponent, UiOption } from './ui-helpers.ts'
 
@@ -54,38 +54,26 @@ export type UiMultiSelectProps = {
 
 /** Inline multi-value select control with declared states. */
 export const UiMultiSelect = (props: UiMultiSelectProps): UiComponent => {
-  const [local] = splitProps(props, [
-    'disabled',
-    'error',
-    'id',
-    'loading',
-    'max',
-    'name',
-    'options',
-    'value',
-    'defaultValue',
-    'onChange'
-  ])
-  const max = (): number => local.max ?? local.options.length
-  const [selectedValue, setSelectedValue] = createSignal(local.defaultValue ?? [])
-  const value = (): string[] => local.value ?? selectedValue()
+  const max = (): number => props.max ?? props.options.length
+  const [selectedValue, setSelectedValue] = createSignal(props.defaultValue ?? [])
+  const value = (): string[] => props.value ?? selectedValue()
   // Kobalte's Listbox has no root disabled, so a disabled or loading control disables every option.
   const optionDisabled = (option: UiOption): boolean =>
-    !!local.disabled || !!local.loading
+    !!props.disabled || !!props.loading
     || (max() > 1 && value().length >= max() && !value().includes(option.value))
   const handleChange = (selected: StringSet): void => {
     const nextValue = [...selected]
     if (nextValue.length === value().length && nextValue.every(item => value().includes(item))) return
-    if (local.value === undefined) setSelectedValue(nextValue)
-    local.onChange?.(nextValue)
+    if (props.value === undefined) setSelectedValue(nextValue)
+    props.onChange?.(nextValue)
   }
 
   return (
     <Listbox
-      id={local.id ?? local.name}
+      id={props.id ?? props.name}
       data-ui='multi-select'
-      data-ui-state={controlState(local)}
-      options={local.options as UiOption[]}
+      data-ui-state={controlState(props)}
+      options={props.options as UiOption[]}
       optionValue='value'
       optionTextValue={uiOptionLabel}
       optionDisabled={optionDisabled}

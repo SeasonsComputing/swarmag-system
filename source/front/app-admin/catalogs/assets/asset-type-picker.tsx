@@ -24,7 +24,7 @@ import type { AssetType } from '@domain/abstractions/asset.ts'
 import { api } from '@front/api/api.ts'
 import { ASSET_TYPES_QUERY_KEY, AssetTypesState } from '@front/app/stores/asset-types-state.ts'
 import { Show } from '@solid-js'
-import { createQuery } from '@tanstack/solid-query'
+import { useQuery } from '@tanstack/solid-query'
 import { UiAlert, UiLayout, UiSingleSelect } from '@ux/ui'
 import type { UiComponent, UiOption } from '@ux/ui'
 
@@ -42,7 +42,7 @@ export const AssetTypePicker = (props: AssetTypePickerProps): UiComponent => {
   const needsStored = (): boolean =>
     props.storedId !== undefined && catalog.ready()
     && !catalog.records().some(type => type.id === props.storedId)
-  const stored = createQuery(() => ({
+  const stored = useQuery(() => ({
     queryKey: [...ASSET_TYPES_QUERY_KEY, 'stored', props.storedId],
     queryFn: () => api.AssetTypes.get(props.storedId!),
     enabled: needsStored()
@@ -50,7 +50,7 @@ export const AssetTypePicker = (props: AssetTypePickerProps): UiComponent => {
   const options = (): UiOption[] => {
     const types = [...catalog.active()]
     const original = catalog.records().find(type => type.id === props.storedId)
-      ?? (needsStored() ? stored.data : undefined)
+      ?? (needsStored() && stored.isSuccess ? stored.data : undefined)
     if (original && !types.some(type => type.id === original.id)) types.push(original)
     return types.sort((a, b) => a.label.localeCompare(b.label, 'en-US') || a.id.localeCompare(b.id))
       .map(type => ({ value: type.id, label: typeLabel(type) }))

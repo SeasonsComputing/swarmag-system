@@ -29,8 +29,8 @@ import { DrillNavigator } from '@front/app/shell/retrieval/drill-navigator.tsx'
 import type { DrillLevel } from '@front/app/shell/retrieval/drill-navigator.tsx'
 import { FacetBadges, FacetsEditor } from '@front/app/shell/retrieval/facets-editor.tsx'
 import { BrandWidget } from '@front/app/widgets/brand-widget.tsx'
-import { createEffect, createSignal, For, on, onCleanup, onMount, Show } from '@solid-js'
-import { createQuery } from '@tanstack/solid-query'
+import { createEffect, createSignal, For, Show } from '@solid-js'
+import { useQuery } from '@tanstack/solid-query'
 import { PanelClose } from '@ux/shell/panel/panel-close.tsx'
 import { PanelDetail } from '@ux/shell/panel/panel-detail.tsx'
 import { PanelForm } from '@ux/shell/panel/panel-form.tsx'
@@ -95,7 +95,7 @@ export const WorkflowBuilder = (): UiComponent => {
     else if (!isId(id)) void navigate.replace('/workflows')
     else void state.openWorkflow(id)
   }
-  createEffect(on(workflowId, openRoute))
+  createEffect(workflowId, openRoute)
   const startNew = (): void => {
     setListing(false)
     if (workflowId() === 'new') state.newWorkflow()
@@ -628,14 +628,13 @@ const LibraryPicker = <T extends { id: Id }>(props: {
   const [term, setTerm] = createSignal('')
   // The term is sent after a pause in typing.
   const [sent, setSent] = createSignal('')
-  let pause: ReturnType<typeof setTimeout> | undefined
-  onCleanup(() => clearTimeout(pause))
-  createEffect(on(term, value => {
-    clearTimeout(pause)
-    pause = setTimeout(() => setSent(value.trim()), SEARCH_PAUSE_MS)
-  }, { defer: true }))
+  createEffect(term, (value, previous) => {
+    if (previous === undefined) return
+    const pause = setTimeout(() => setSent(value.trim()), SEARCH_PAUSE_MS)
+    return () => clearTimeout(pause)
+  })
   // Keyed under its Manager's key, so an edit there reaches the picker.
-  const library = createQuery(() => ({
+  const library = useQuery(() => ({
     queryKey: [props.library.queryKey, 'library', sent()],
     queryFn: () => props.library.load(sent()),
     placeholderData: (previous: readonly T[] | undefined) => previous
@@ -655,7 +654,7 @@ const LibraryPicker = <T extends { id: Id }>(props: {
     await library.refetch()
   }
   const root = props.level({
-    records: () => library.data ?? [],
+    records: () => library.isSuccess ? library.data : [],
     term: sent,
     checked: item => within(draft(), item),
     toggle: item =>
@@ -692,7 +691,7 @@ const LibraryPicker = <T extends { id: Id }>(props: {
               <Show when={searching()}>
                 <div
                   data-app='library-search'
-                  ref={element => onMount(() => element.querySelector('input')?.focus())}
+                  ref={element => queueMicrotask(() => element.querySelector('input')?.focus())}
                 >
                   <UiInput
                     name='library-search'

@@ -42,7 +42,7 @@ UiWindow             Secondary-window services.
 */
 
 import type { When } from '@core/std'
-import type { JSX } from '@solid-js'
+import type { JSX } from '@solidjs/web'
 
 // ────────────────────────────────────────────────────────────────────────────
 // CONTROL SEMANTICS

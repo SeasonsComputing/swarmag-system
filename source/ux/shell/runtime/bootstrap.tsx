@@ -18,8 +18,8 @@ bootstrap         Mount a complete application with optional root setup.
 */
 
 import { Config } from '@core/cfg/config.ts'
-import { onCleanup, onMount } from '@solid-js'
-import { render } from '@solid-js/web'
+import { getOwner, onCleanup, onSettled, runWithOwner } from '@solid-js'
+import { render } from '@solidjs/web'
 import { QueryClient, QueryClientProvider } from '@tanstack/solid-query'
 import { createRouter, RouterProvider } from '@tanstack/solid-router'
 import { AppState } from './app-state.ts'
@@ -50,11 +50,14 @@ export async function bootstrap(
     // application runtime singleton
     const ApplicationRuntime = () => {
       ThemeState.init()
-      onMount(() => {
-        showApplication()
-        application.session.init()
-        if (mount) onCleanup(mount())
-      })
+      const owner = getOwner()
+      onSettled(() =>
+        runWithOwner(owner, () => {
+          showApplication()
+          application.session.init()
+          if (mount) onCleanup(runWithOwner(null, mount))
+        })
+      )
       return (
         <QueryClientProvider client={queryClient}>
           <RouterProvider router={router} />

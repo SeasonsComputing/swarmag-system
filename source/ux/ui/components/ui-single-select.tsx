@@ -28,7 +28,6 @@ UiSingleSelectProps  Select control props.
 */
 
 import { Select, type SelectRootItemComponentProps } from '@kobalte/core/select'
-import { splitProps } from '@solid-js'
 import { controlState, uiOptionLabel } from './ui-helpers.ts'
 import type { UiComponent, UiOption } from './ui-helpers.ts'
 
@@ -53,40 +52,27 @@ export type UiSingleSelectProps = {
 
 /** Single-value select control with declared states. */
 export const UiSingleSelect = (props: UiSingleSelectProps): UiComponent => {
-  const [local] = splitProps(props, [
-    'disabled',
-    'error',
-    'id',
-    'name',
-    'loading',
-    'options',
-    'value',
-    'defaultValue',
-    'onChange',
-    'placeholder'
-  ])
-
   const handleChange = (option: UiOption | null): void => {
     if (option === null) return
-    local.onChange?.(option.value)
+    props.onChange?.(option.value)
   }
 
   return (
     <Select
-      name={local.name}
-      options={local.options as UiOption[]}
+      name={props.name}
+      options={props.options as UiOption[]}
       optionValue='value'
       optionTextValue={uiOptionLabel}
-      disabled={local.disabled || local.loading}
-      validationState={local.error ? 'invalid' : undefined}
-      placeholder={local.placeholder}
+      disabled={props.disabled || props.loading}
+      validationState={props.error ? 'invalid' : undefined}
+      placeholder={props.placeholder}
       disallowEmptySelection
       gutter={4}
       modal={false}
-      {...(local.value === undefined
+      {...(props.value === undefined
         ? {}
-        : { value: local.options.find(o => o.value === local.value) ?? null })}
-      defaultValue={local.options.find(o => o.value === local.defaultValue)}
+        : { value: props.options.find(o => o.value === props.value) ?? null })}
+      defaultValue={props.options.find(o => o.value === props.defaultValue)}
       onChange={handleChange}
       itemComponent={(item: SelectRootItemComponentProps<UiOption>) => (
         <Select.Item data-ui='single-select-item' item={item.item}>
@@ -95,14 +81,14 @@ export const UiSingleSelect = (props: UiSingleSelectProps): UiComponent => {
       )}
     >
       <Select.Trigger
-        id={local.id ?? local.name}
+        id={props.id ?? props.name}
         type='button'
         data-ui='single-select'
-        data-ui-state={controlState(local)}
+        data-ui-state={controlState(props)}
       >
         <Select.Value<UiOption>>
           {state =>
-            state.selectedOption() ? uiOptionLabel(state.selectedOption()!) : (local.placeholder ?? '')}
+            state.selectedOption() ? uiOptionLabel(state.selectedOption()!) : (props.placeholder ?? '')}
         </Select.Value>
         <Select.Icon data-ui='single-select-icon'>
           <span data-ui='single-select-icon-glyph' />

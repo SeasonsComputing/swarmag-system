@@ -18,7 +18,7 @@ import { toTrimmed } from '@core/std'
 import type { DraftOf } from '@core/stdx'
 import type { Task } from '@domain/abstractions/workflow.ts'
 import type { scopes } from '@front/api/scopes.ts'
-import { createStore } from '@solid-js/store'
+import { createStore } from '@solid-js'
 import { copyDraft } from '@ux/shell/workbench/workbench-draft.ts'
 import { UiText } from '@ux/ui/components/ui-helpers.ts'
 

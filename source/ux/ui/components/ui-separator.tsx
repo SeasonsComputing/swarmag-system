@@ -21,7 +21,8 @@ UiSeparatorProps  Separator control props; extends UiComponentProps and filtered
 */
 
 import { Separator } from '@kobalte/core/separator'
-import { type JSX, splitProps } from '@solid-js'
+import { omit } from '@solid-js'
+import type { JSX } from '@solidjs/web'
 import { controlState } from './ui-helpers.ts'
 import type { UiComponent, UiComponentProps } from './ui-helpers.ts'
 
@@ -50,7 +51,8 @@ export type UiSeparatorProps =
 
 /** Separator control with declared states. */
 export const UiSeparator = (props: UiSeparatorProps): UiComponent => {
-  const [local, others] = splitProps(props, [
+  const others = omit(
+    props,
     'error',
     'loading',
     'disabled',
@@ -59,6 +61,6 @@ export const UiSeparator = (props: UiSeparatorProps): UiComponent => {
     'style',
     'data-ui',
     'data-ui-state'
-  ])
-  return <Separator {...others} data-ui='separator' data-ui-state={controlState(local)} />
+  )
+  return <Separator {...others} data-ui='separator' data-ui-state={controlState(props)} />
 }

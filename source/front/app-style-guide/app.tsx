@@ -7,12 +7,14 @@
 
 import './style-guide-config.ts'
 
-import { onMount } from '@solid-js'
-import { render } from '@solid-js/web'
+import { onSettled } from '@solid-js'
+import { render } from '@solidjs/web'
 import { StyleGuide } from './style-guide.tsx'
 
 const App = () => {
-  onMount(() => document.body.style.opacity = '1')
+  onSettled(() => {
+    document.body.style.opacity = '1'
+  })
   return <StyleGuide />
 }
 

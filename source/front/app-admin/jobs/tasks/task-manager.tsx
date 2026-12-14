@@ -102,7 +102,11 @@ export const TaskManager = (props: TaskManagerProps): UiComponent => {
   }
   function open(start: Task | null): ManagerDetail<TaskDraft> {
     const editor = createTaskState(start)
-    save = createTaskSave(draft => editor.setState('notes', [...draft.notes]))
+    save = createTaskSave(draft =>
+      editor.setState(draftState => {
+        draftState.notes = [...draft.notes]
+      })
+    )
     const lifetime = save
     onCleanup(() => {
       void lifetime.discard()

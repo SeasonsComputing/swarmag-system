@@ -23,7 +23,8 @@ UiLayoutProps      Layout control props; extends UiComponentProps and filtered d
 └ wrap             Inline-wrap column floor.
 */
 
-import { type JSX, splitProps } from '@solid-js'
+import { omit } from '@solid-js'
+import type { JSX } from '@solidjs/web'
 import type { UiComponent, UiComponentProps } from './ui-helpers.ts'
 
 /** Layout variant. Omit for a full-width vertical stack. */
@@ -70,7 +71,8 @@ export type UiLayoutProps =
 
 /** Layout container with declared variant and gap density. */
 export const UiLayout = (props: UiLayoutProps): UiComponent => {
-  const [local, others] = splitProps(props, [
+  const others = omit(
+    props,
     'gap',
     'variant',
     'wrap',
@@ -81,14 +83,14 @@ export const UiLayout = (props: UiLayoutProps): UiComponent => {
     'data-ui-variant',
     'data-ui-gap',
     'data-ui-wrap'
-  ])
+  )
   return (
     <div
       {...others}
       data-ui='layout'
-      data-ui-gap={local.gap}
-      data-ui-variant={local.variant}
-      data-ui-wrap={local.wrap}
+      data-ui-gap={props.gap}
+      data-ui-variant={props.variant}
+      data-ui-wrap={props.wrap}
     />
   )
 }

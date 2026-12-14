@@ -56,8 +56,8 @@ import type {
   DocumentLink,
   NodeMetadata
 } from '@core/stdx'
-import { createStore } from '@solid-js/store'
-import type { SetStoreFunction } from '@solid-js/store'
+import { createStore } from '@solid-js'
+import type { StoreSetter } from '@solid-js'
 import { FieldBinderMetadata } from './field-binder-inventory.ts'
 import type {
   FieldBinderEntry,
@@ -89,7 +89,7 @@ export class FieldBinder {
   readonly #server: ApiDocumentStoreContract
   readonly #source: FieldBinderSource
   readonly #store: FieldBinderSnapshot
-  readonly #setStore: SetStoreFunction<FieldBinderSnapshot>
+  readonly #setStore: StoreSetter<FieldBinderSnapshot>
   #loading: Promise<void> | undefined
   #syncing: Promise<void> | undefined
 
@@ -177,35 +177,61 @@ export class FieldBinder {
   }
 
   async #load(): Promise<void> {
-    this.#setStore({ loading: true, error: undefined })
+    this.#setStore(draft => {
+      Object.assign(draft, { loading: true, error: undefined })
+    })
     try {
       await navigator.locks.request(PREPARATION_LOCK, { mode: 'shared' }, async () => {
         const snapshot = await this.#snapshot()
         if (snapshot) this.#adopt(snapshot)
-        else {this.#setStore({
-            entries: [],
-            available: false,
-            syncedAt: undefined,
-            verifiedAt: undefined
-          })}
+        else {
+          this.#setStore(draft => {
+            Object.assign(draft, {
+              entries: [],
+              available: false,
+              syncedAt: undefined,
+              verifiedAt: undefined
+            })
+          })
+        }
       })
     } catch (error) {
-      this.#setStore({ entries: [], available: false, error: errorCopy(error), verifiedAt: undefined })
+      this.#setStore(draft => {
+        Object.assign(draft, {
+          entries: [],
+          available: false,
+          error: errorCopy(error),
+          verifiedAt: undefined
+        })
+      })
       if (!(error instanceof ApiError) && !(error instanceof ValidatorError)) throw error
     } finally {
-      this.#setStore({ loading: false })
+      this.#setStore(draft => {
+        Object.assign(draft, { loading: false })
+      })
     }
   }
 
   async #prepare(progress?: (value: FieldBinderProgress) => void): Promise<void> {
-    this.#setStore({ syncing: true, error: undefined, cleanupError: undefined, verifiedAt: undefined })
+    this.#setStore(draft => {
+      Object.assign(draft, {
+        syncing: true,
+        error: undefined,
+        cleanupError: undefined,
+        verifiedAt: undefined
+      })
+    })
     try {
       await navigator.locks.request(PREPARATION_LOCK, async () => {
         const publication = await this.#source.publication()
         // Nothing published is the empty Binder: nothing to copy, nothing failed.
-        this.#setStore({ unpublished: publication === undefined })
+        this.#setStore(draft => {
+          Object.assign(draft, { unpublished: publication === undefined })
+        })
         if (!publication) {
-          this.#setStore({ updateAvailable: this.store.available })
+          this.#setStore(draft => {
+            Object.assign(draft, { updateAvailable: this.store.available })
+          })
           return
         }
         const namespace = await this.#local.namespace.create(
@@ -281,18 +307,28 @@ export class FieldBinder {
         try {
           await this.#cleanup(bucket.id, statusDocument)
         } catch (error) {
-          this.#setStore({ cleanupError: `Binder prepared; cleanup failed: ${errorCopy(error)}` })
+          this.#setStore(draft => {
+            Object.assign(draft, {
+              cleanupError: `Binder prepared; cleanup failed: ${errorCopy(error)}`
+            })
+          })
         }
         const latest = await this.#source.publication()
         const current = skipped === 0 && latest !== undefined
           && FieldBinderMetadata.address(latest.document.id) === snapshot.status.sourcePublication
-        this.#setStore({ updateAvailable: !current, verifiedAt: current ? when() : undefined })
+        this.#setStore(draft => {
+          Object.assign(draft, { updateAvailable: !current, verifiedAt: current ? when() : undefined })
+        })
       })
     } catch (error) {
-      this.#setStore({ error: errorCopy(error) })
+      this.#setStore(draft => {
+        Object.assign(draft, { error: errorCopy(error) })
+      })
       throw error
     } finally {
-      this.#setStore({ syncing: false })
+      this.#setStore(draft => {
+        Object.assign(draft, { syncing: false })
+      })
     }
   }
 
@@ -372,11 +408,13 @@ export class FieldBinder {
   #adopt(snapshot: PreparedSnapshot): void {
     const unchanged = this.store.syncedAt === snapshot.status.syncedAt
     const skipped = snapshot.held.length < snapshot.publication.inventory.entries.length
-    this.#setStore({
-      entries: [...snapshot.held],
-      available: true,
-      syncedAt: snapshot.status.syncedAt,
-      ...(unchanged ? {} : { verifiedAt: undefined, updateAvailable: skipped })
+    this.#setStore(draft => {
+      Object.assign(draft, {
+        entries: [...snapshot.held],
+        available: true,
+        syncedAt: snapshot.status.syncedAt,
+        ...(unchanged ? {} : { verifiedAt: undefined, updateAvailable: skipped })
+      })
     })
   }
 

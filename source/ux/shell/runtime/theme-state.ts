@@ -20,7 +20,7 @@ ThemeState          Application theme state.
 */
 
 import { createEffect } from '@solid-js'
-import { createStore } from '@solid-js/store'
+import { createStore } from '@solid-js'
 import { AppState } from './app-state.ts'
 import { SessionState } from './session-state.ts'
 
@@ -40,11 +40,15 @@ const [themeStore, setThemeStore] = createStore<ThemeStore>({ theme: '' })
 /** Follow session readiness and the saved preference within the Solid owner. */
 function initTheme(): void {
   const assigned = document.documentElement.dataset.theme!
-  createEffect(() => {
-    const theme = SessionState.isPrepared() ? AppState.store.theme ?? assigned : assigned
-    document.documentElement.dataset.theme = theme
-    setThemeStore({ theme })
-  })
+  createEffect(
+    () => SessionState.isPrepared() ? AppState.store.theme ?? assigned : assigned,
+    theme => {
+      document.documentElement.dataset.theme = theme
+      setThemeStore(draft => {
+        draft.theme = theme
+      })
+    }
+  )
 }
 
 /** Persist the selected theme; the reactive effect applies it. */

@@ -26,8 +26,8 @@ import { FieldBinderMetadata } from '@front/api/field-binder-inventory.ts'
 import type { FieldBinderEntry } from '@front/api/field-binder-inventory.ts'
 import { AppDrain } from '@front/app-admin/app-drain.tsx'
 import { FieldBinderSourceBadge } from '@front/app/shell/field-binder/field-binder-source.tsx'
-import { createEffect, createMemo, on, onCleanup } from '@solid-js'
-import { createQuery } from '@tanstack/solid-query'
+import { createEffect, createMemo, onCleanup } from '@solid-js'
+import { useQuery } from '@tanstack/solid-query'
 import { PanelRowIdentity } from '@ux/shell/panel/panel-row-identity.tsx'
 import type { ManagerContract } from '@ux/shell/workbench/manager-contract.ts'
 import { Manager } from '@ux/shell/workbench/manager.tsx'
@@ -51,18 +51,18 @@ export type FieldBinderManagerProps = { onCancel: () => void }
 /** Source changes use the existing Uploads pair and ordinary immutable inventory publication. */
 export const FieldBinderManager = (props: FieldBinderManagerProps): UiComponent => {
   const source = api.FieldBinderSource
-  const query = createQuery(() => ({
+  const query = useQuery(() => ({
     queryKey: ['field-binder-source'],
     queryFn: async () => await source.publication() ?? null
   }))
-  const documents = createQuery(() => ({
+  const documents = useQuery(() => ({
     queryKey: [
       'field-binder-source',
       'documents',
-      query.data?.document.id.entry ?? null
+      query.isSuccess ? query.data?.document.id.entry ?? null : null
     ],
     queryFn: async () => {
-      const entries = query.data?.inventory.entries ?? []
+      const entries = query.isSuccess ? query.data?.inventory.entries ?? [] : []
       return new Map(
         await Promise.all(entries.map(async entry => [entry.id, await source.document(entry)] as const))
       )
@@ -74,12 +74,14 @@ export const FieldBinderManager = (props: FieldBinderManagerProps): UiComponent 
     const task = api.BackgroundTasks.store[AppDrain.taskKeys.binder]
     if (task?.phase === 'running') return previous
     return task?.remaining?.count ?? 0
-  }, undefined)
-  createEffect(on(remaining, () => void documents.refetch(), { defer: true }))
-  const documentOf = (entry: FieldBinderEntry) => documents.data?.get(entry.id)
+  })
+  createEffect(remaining, (_, previous) => {
+    if (previous !== undefined) void documents.refetch()
+  })
+  const documentOf = (entry: FieldBinderEntry) =>
+    documents.isSuccess ? documents.data.get(entry.id) : undefined
   let editor: FieldBinderState
-  createEffect(() => {
-    const error = source.warning()
+  createEffect(source.warning, error => {
     if (error) reportSourceFailure('Field Binder source', error)
     else api.BackgroundTasks.clear(SOURCE_FAILURE_KEY)
   })
@@ -99,7 +101,7 @@ export const FieldBinderManager = (props: FieldBinderManagerProps): UiComponent 
         </span>
       )
     }],
-    list: () => [...(query.data?.inventory.entries ?? [])],
+    list: () => [...(query.isSuccess ? query.data?.inventory.entries ?? [] : [])],
     isListLoading: () => query.isPending,
     listError: () => query.error,
     refresh: async () => {
@@ -126,7 +128,7 @@ export const FieldBinderManager = (props: FieldBinderManagerProps): UiComponent 
       handler: async entry => {
         await source.remove(
           entry.id,
-          query.data ? FieldBinderMetadata.address(query.data.document.id) : undefined
+          query.isSuccess && query.data ? FieldBinderMetadata.address(query.data.document.id) : undefined
         )
       }
     }],
@@ -134,7 +136,7 @@ export const FieldBinderManager = (props: FieldBinderManagerProps): UiComponent 
       const state = createFieldBinderState(
         source,
         item,
-        query.data ? FieldBinderMetadata.address(query.data.document.id) : undefined,
+        query.isSuccess && query.data ? FieldBinderMetadata.address(query.data.document.id) : undefined,
         item ? documentOf(item) : undefined
       )
       editor = state

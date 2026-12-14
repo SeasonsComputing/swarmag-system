@@ -29,7 +29,7 @@ UiToggleItemProps   Toggle item control props; extends UiComponentProps.
 
 import { ToggleGroup } from '@kobalte/core/toggle-group'
 import type { ToggleGroupItemProps, ToggleGroupRootProps } from '@kobalte/core/toggle-group'
-import { type Component, createEffect, createSignal, splitProps } from '@solid-js'
+import { type Component, createEffect, createSignal } from '@solid-js'
 import { controlState } from './ui-helpers.ts'
 import type { UiComponent, UiComponentProps, WithDataUi } from './ui-helpers.ts'
 
@@ -65,39 +65,30 @@ const ToggleGroupItem = ToggleGroup.Item as Component<WithDataUi<ToggleGroupItem
 export const UiToggleGroup = <Value extends string = string>(
   props: UiToggleGroupProps<Value>
 ): UiComponent => {
-  const [local] = splitProps(props, [
-    'children',
-    'disabled',
-    'error',
-    'loading',
-    'value',
-    'defaultValue',
-    'onChange'
-  ])
   const [selectedValue, setSelectedValue] = createSignal<Value | undefined>(
-    local.value ?? local.defaultValue
+    () => props.value ?? props.defaultValue
   )
 
-  createEffect(() => {
-    if (local.value !== undefined) setSelectedValue(() => local.value)
+  createEffect(() => props.value, value => {
+    if (value !== undefined) setSelectedValue(() => value)
   })
 
   const handleChange = (value: string | null): void => {
     if (value === null) return
     const nextValue = value as Value
-    if (local.value === undefined) setSelectedValue(() => nextValue)
-    local.onChange?.(nextValue)
+    if (props.value === undefined) setSelectedValue(() => nextValue)
+    props.onChange?.(nextValue)
   }
 
   return (
     <ToggleGroupRoot
       data-ui='toggle-group'
-      data-ui-state={controlState(local)}
-      disabled={local.disabled || local.loading}
+      data-ui-state={controlState(props)}
+      disabled={props.disabled || props.loading}
       value={selectedValue()}
       onChange={handleChange}
     >
-      {local.children}
+      {props.children}
     </ToggleGroupRoot>
   )
 }
@@ -106,19 +97,14 @@ export const UiToggleGroup = <Value extends string = string>(
 export const UiToggleItem = <Value extends string = string>(
   props: UiToggleItemProps<Value>
 ): UiComponent => {
-  const [local] = splitProps(props, [
-    'children',
-    'value',
-    'disabled'
-  ])
   return (
     <ToggleGroupItem
       data-ui='toggle-item'
-      value={local.value}
-      disabled={local.disabled}
+      value={props.value}
+      disabled={props.disabled}
       onClick={e => e.currentTarget.focus()}
     >
-      {local.children}
+      {props.children}
     </ToggleGroupItem>
   )
 }

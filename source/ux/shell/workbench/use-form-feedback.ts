@@ -21,7 +21,7 @@ FORM_FEEDBACK_MESSAGE                     Standard failure copy.
 useFormFeedback(formRef, feedback, message?)Wire the bridge.
 */
 
-import { onCleanup, onMount } from '@solid-js'
+import { onSettled } from '@solid-js'
 import type { PanelFeedback } from '@ux/shell/panel/panel-contract.ts'
 
 // ────────────────────────────────────────────────────────────────────────────
@@ -42,7 +42,7 @@ export const useFormFeedback = (
   onFeedback: (feedback: PanelFeedback | null) => void,
   message = FORM_FEEDBACK_MESSAGE
 ): void => {
-  onMount(() => {
+  onSettled(() => {
     const form = formRef()
     if (!form) return
     const onInvalid = (event: Event): void => {
@@ -50,6 +50,6 @@ export const useFormFeedback = (
       onFeedback({ message, variant: 'danger' })
     }
     form.addEventListener('invalid', onInvalid, true)
-    onCleanup(() => form.removeEventListener('invalid', onInvalid, true))
+    return () => form.removeEventListener('invalid', onInvalid, true)
   })
 }

@@ -986,6 +986,10 @@
   padding: var(--sa-space-md);
 }
 
+[data-ui='accordion-content'][data-closed] {
+  display: none;
+}
+
 [data-ui='accordion-item'][data-disabled] [data-ui='accordion-trigger'] {
   color: var(--sa-text-disabled);
   cursor: not-allowed;
@@ -1080,6 +1084,10 @@
 [data-ui='tabs'] {
   display: grid;
   gap: var(--sa-rhythm-gap);
+}
+
+[data-ui='tab-panel']:not([data-selected]) {
+  display: none;
 }
 
 [data-ui='tab-list'] {

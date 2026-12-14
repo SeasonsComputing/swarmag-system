@@ -32,7 +32,8 @@ UiTableCellProps       UiTableCell props; extends UiComponentProps and filtered 
 └ align                Cell content alignment.
 */
 
-import { createContext, type JSX, splitProps, useContext } from '@solid-js'
+import { createContext, omit, useContext } from '@solid-js'
+import type { JSX } from '@solidjs/web'
 import type { UiComponent, UiComponentProps, UiContainerProps } from './ui-helpers.ts'
 
 const TableHeaderCtx = createContext(false)
@@ -104,6 +105,7 @@ export type UiTableRowProps =
     | 'class'
     | 'classList'
     | 'style'
+    | 'aria-selected'
     | 'role'
     | 'data-ui'
     | 'data-ui-variant'
@@ -111,6 +113,7 @@ export type UiTableRowProps =
   >
   & {
     variant?: 'section'
+    'aria-selected'?: boolean | 'true' | 'false'
     onActivate?: () => void
     class?: never
     classList?: never
@@ -146,7 +149,8 @@ export type UiTableCellProps =
 
 /** Table root with optional horizontal overflow handling. */
 export const UiTable = (props: UiTableProps): UiComponent => {
-  const [local, others] = splitProps(props, [
+  const others = omit(
+    props,
     'id',
     'name',
     'overflow',
@@ -156,11 +160,11 @@ export const UiTable = (props: UiTableProps): UiComponent => {
     'data-ui',
     'data-ui-variant',
     'data-ui-overflow'
-  ])
-  const table = <table {...others} id={local.id ?? local.name} data-ui='table' />
-  return local.overflow
+  )
+  const table = <table {...others} id={props.id ?? props.name} data-ui='table' />
+  return props.overflow
     ? (
-      <div data-ui='table-container' data-ui-overflow={local.overflow}>
+      <div data-ui='table-container' data-ui-overflow={props.overflow}>
         {table}
       </div>
     )
@@ -169,24 +173,18 @@ export const UiTable = (props: UiTableProps): UiComponent => {
 
 /** Header row. Wraps children in <thead><tr>; cells render as <th>. */
 export const UiTableHeader = (props: UiTableHeaderProps): UiComponent => (
-  <TableHeaderCtx.Provider value>
+  <TableHeaderCtx value>
     <thead data-ui='table-head'>
       <tr data-ui='table-row'>
         {props.children}
       </tr>
     </thead>
-  </TableHeaderCtx.Provider>
+  </TableHeaderCtx>
 )
 
 /** Body section. */
 export const UiTableBody = (props: UiTableBodyProps): UiComponent => {
-  const [, others] = splitProps(props, [
-    'class',
-    'classList',
-    'style',
-    'data-ui',
-    'data-ui-variant'
-  ])
+  const others = omit(props, 'class', 'classList', 'style', 'data-ui', 'data-ui-variant')
   return <tbody {...others} data-ui='table-body' />
 }
 
@@ -198,18 +196,20 @@ export const UiTableBody = (props: UiTableBodyProps): UiComponent => {
  * role change, so row and column context survives for assistive technology.
  */
 export const UiTableRow = (props: UiTableRowProps): UiComponent => {
-  const [local, others] = splitProps(props, [
+  const others = omit(
+    props,
     'variant',
     'onActivate',
+    'aria-selected',
     'class',
     'classList',
     'style',
     'data-ui',
     'data-ui-variant',
     'data-ui-interactive'
-  ])
-  const interactive = (): boolean => local.onActivate !== undefined
-  const activate = (): void => local.onActivate?.()
+  )
+  const interactive = (): boolean => props.onActivate !== undefined
+  const activate = (): void => props.onActivate?.()
   // A row carries action buttons: a keydown from a descendant belongs to that
   // control, not to the row. Space scrolls the page unless its default is taken.
   const activateOnKey: JSX.EventHandler<HTMLTableRowElement, KeyboardEvent> = event => {
@@ -219,17 +219,20 @@ export const UiTableRow = (props: UiTableRowProps): UiComponent => {
     activate()
   }
   return (
-    <TableSectionCtx.Provider value={local.variant === 'section'}>
+    <TableSectionCtx value={props.variant === 'section'}>
       <tr
         {...others}
         data-ui='table-row'
-        data-ui-variant={local.variant}
+        data-ui-variant={props.variant}
         data-ui-interactive={interactive() ? '' : undefined}
-        tabIndex={interactive() ? 0 : undefined}
+        aria-selected={typeof props['aria-selected'] === 'boolean'
+          ? props['aria-selected'] ? 'true' : 'false'
+          : props['aria-selected']}
+        tabindex={interactive() ? 0 : undefined}
         onClick={interactive() ? activate : undefined}
         onKeyDown={interactive() ? activateOnKey : undefined}
       />
-    </TableSectionCtx.Provider>
+    </TableSectionCtx>
   )
 }
 
@@ -237,7 +240,8 @@ export const UiTableRow = (props: UiTableRowProps): UiComponent => {
 export const UiTableCell = (props: UiTableCellProps): UiComponent => {
   const isHeader = useContext(TableHeaderCtx)
   const isSection = useContext(TableSectionCtx)
-  const [local, others] = splitProps(props, [
+  const others = omit(
+    props,
     'align',
     'class',
     'classList',
@@ -245,15 +249,15 @@ export const UiTableCell = (props: UiTableCellProps): UiComponent => {
     'data-ui',
     'data-ui-variant',
     'data-ui-align'
-  ])
+  )
   return isHeader
-    ? <th {...others} data-ui='table-cell' data-ui-align={local.align} />
+    ? <th {...others} data-ui='table-cell' data-ui-align={props.align} />
     : (
       <td
         {...others}
         colspan={isSection ? 9999 : undefined}
         data-ui='table-cell'
-        data-ui-align={local.align}
+        data-ui-align={props.align}
       />
     )
 }

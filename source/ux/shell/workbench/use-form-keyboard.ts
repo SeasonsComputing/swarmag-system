@@ -23,7 +23,7 @@ focusFirstField(container)                Focus a container's first field.
 useFormKeyboard(formRef, guard?) Wire the Enter-advance behavior.
 */
 
-import { onCleanup, onMount } from '@solid-js'
+import { onSettled } from '@solid-js'
 
 // ────────────────────────────────────────────────────────────────────────────
 // FORM KEYBOARD
@@ -59,7 +59,7 @@ export const useFormKeyboard = (
   formRef: () => HTMLFormElement | undefined,
   advanceGuard?: (field: string) => boolean
 ): void => {
-  onMount(() => {
+  onSettled(() => {
     const form = formRef()
     if (!form) return
     const onKeydown = (event: KeyboardEvent): void => {
@@ -73,7 +73,7 @@ export const useFormKeyboard = (
       next?.focus()
     }
     form.addEventListener('keydown', onKeydown)
-    onCleanup(() => form.removeEventListener('keydown', onKeydown))
+    return () => form.removeEventListener('keydown', onKeydown)
   })
 }
 

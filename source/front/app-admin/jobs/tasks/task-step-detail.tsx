@@ -63,7 +63,9 @@ export const TaskStepDetail = (props: TaskStepDetailProps): UiComponent => {
                     required
                     error={validation.isInvalid('label')}
                     onInput={event => {
-                      setState('label', event.currentTarget.value)
+                      setState(draftState => {
+                        draftState.label = event.currentTarget.value
+                      })
                       validation.inputField('label')
                     }}
                     onBlur={() => validation.blurField('label')}
@@ -73,19 +75,28 @@ export const TaskStepDetail = (props: TaskStepDetailProps): UiComponent => {
                   <UiTextArea
                     name='task-description'
                     value={state.description ?? ''}
-                    onInput={event => setState('description', event.currentTarget.value)}
+                    onInput={event =>
+                      setState(draftState => {
+                        draftState.description = event.currentTarget.value
+                      })}
                   />
                 </UiField>
               </UiLayout>
             </UiFieldset>
             <FacetsEditor
               facets={() => state.facets}
-              onChange={value => setState('facets', [...value])}
+              onChange={value =>
+                setState(draftState => {
+                  draftState.facets = [...value]
+                })}
               drill={drill}
             />
             <NotesEditor
               notes={() => state.notes}
-              onChange={value => setState('notes', [...value])}
+              onChange={value =>
+                setState(draftState => {
+                  draftState.notes = [...value]
+                })}
               drill={drill}
               attach={props.attach}
             />

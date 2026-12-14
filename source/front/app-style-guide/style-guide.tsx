@@ -51,7 +51,9 @@ type TabScroll = Tab | 'chemicals' | 'execution' | 'reporting' | 'followup'
 /** Header with theme switching for validating controls across supported themes. */
 const SgHeader = (): UiComponent => {
   const [theme, setTheme] = createSignal<Theme>('dark')
-  createEffect(() => document.documentElement.dataset.theme = theme())
+  createEffect(theme, value => {
+    document.documentElement.dataset.theme = value
+  })
   return (
     <header data-app='style-guide-header'>
       <div data-app='style-guide-header-contents'>

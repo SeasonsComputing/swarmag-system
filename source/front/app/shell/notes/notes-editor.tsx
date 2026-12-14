@@ -27,7 +27,7 @@ import { toTrimmed, when } from '@core/std'
 import type { Attachment, AttachmentKind, Note } from '@domain/abstractions/common.ts'
 import { isNote } from '@domain/validators/common-validator.ts'
 import { createSignal, onCleanup, Show } from '@solid-js'
-import { createStore } from '@solid-js/store'
+import { createStore } from '@solid-js'
 import { CollectionPanel } from '@ux/shell/panel/collection-panel.tsx'
 import type { DrillContract, DrillPanelContext } from '@ux/shell/panel/drill-contract.ts'
 import { PanelDetail } from '@ux/shell/panel/panel-detail.tsx'
@@ -76,7 +76,7 @@ export const NotesEditor = (props: NotesEditorProps): UiComponent =>
 
 /** Existing draft editor, available only in editable mode. */
 const EditableNotes = (props: Extract<NotesEditorProps, { readOnly?: false }>): UiComponent => {
-  const [pendingNote, setPendingNote] = createSignal<Note | null>(null)
+  const [pendingNote, setPendingNote] = createSignal<Note | null>(null, { ownedWrite: true })
   const notes = (): readonly Note[] => {
     const pending = pendingNote()
     return pending ? [...props.notes(), pending] : props.notes()
@@ -135,7 +135,7 @@ const NotesDisplay = (props: { notes: () => readonly Note[] }): UiComponent => (
           renderItem={note => (
             <UiLayout>
               <PanelDetail label='Created'>
-                <time dateTime={note.createdAt} title={new Date(note.createdAt).toLocaleString()}>
+                <time datetime={note.createdAt} title={new Date(note.createdAt).toLocaleString()}>
                   {UiText.relativeTime(note.createdAt)}
                 </time>
               </PanelDetail>
@@ -208,7 +208,7 @@ const NotePanel = (props: NotePanelProps): UiComponent => {
             <UiLayout data-app='note-content' gap='none'>
               <time
                 data-app='note-created-at'
-                dateTime={draft.createdAt}
+                datetime={draft.createdAt}
                 title={new Date(draft.createdAt).toLocaleString()}
               >
                 {UiText.relativeTime(draft.createdAt)}
@@ -219,7 +219,10 @@ const NotePanel = (props: NotePanelProps): UiComponent => {
                   rows={6}
                   value={draft.content}
                   error={saveAttempted() && !hasContent()}
-                  onInput={event => setDraft('content', event.currentTarget.value)}
+                  onInput={event =>
+                    setDraft(draftState => {
+                      draftState.content = event.currentTarget.value
+                    })}
                   required={draft.attachments.length === 0}
                 />
               </UiField>
@@ -229,7 +232,10 @@ const NotePanel = (props: NotePanelProps): UiComponent => {
         <UiTabPanel value='attachments'>
           <AttachmentList
             attachments={() => draft.attachments}
-            onChange={attachments => setDraft('attachments', copyDraft(attachments))}
+            onChange={attachments =>
+              setDraft(draftState => {
+                draftState.attachments = copyDraft(attachments)
+              })}
             attach={props.attach}
             kinds={props.attachmentKinds ?? ['photo', 'map', 'document']}
             busy={setAttaching}

@@ -83,7 +83,9 @@ export const QuestionStepDetail = (props: QuestionStepDetailProps): UiComponent 
                     required
                     error={validation.isInvalid('prompt')}
                     onInput={event => {
-                      setState('prompt', event.currentTarget.value)
+                      setState(draftState => {
+                        draftState.prompt = event.currentTarget.value
+                      })
                       validation.inputField('prompt')
                     }}
                     onBlur={() => validation.blurField('prompt')}
@@ -103,7 +105,9 @@ export const QuestionStepDetail = (props: QuestionStepDetailProps): UiComponent 
                         // A Question always has a type; deselecting the current one keeps it.
                         const type = QUESTION_TYPES.find(item => item === values[0])
                         if (!type) return
-                        setState('type', type)
+                        setState(draftState => {
+                          draftState.type = type
+                        })
                         validation.changeField('options')
                       }}
                     />
@@ -113,13 +117,19 @@ export const QuestionStepDetail = (props: QuestionStepDetailProps): UiComponent 
                   <UiTextArea
                     name='question-help'
                     value={state.helpText ?? ''}
-                    onInput={event => setState('helpText', event.currentTarget.value)}
+                    onInput={event =>
+                      setState(draftState => {
+                        draftState.helpText = event.currentTarget.value
+                      })}
                   />
                 </UiField>
                 <UiField variant='caption' label='Required'>
                   <UiToggleGroup<'no' | 'yes'>
                     value={state.required ? 'yes' : 'no'}
-                    onChange={value => setState('required', value === 'yes')}
+                    onChange={value =>
+                      setState(draftState => {
+                        draftState.required = value === 'yes'
+                      })}
                   >
                     <UiToggleItem value='no'>No</UiToggleItem>
                     <UiToggleItem value='yes'>Yes</UiToggleItem>
@@ -130,7 +140,9 @@ export const QuestionStepDetail = (props: QuestionStepDetailProps): UiComponent 
                     <UiCollectionCursor
                       items={state.options}
                       onItemsChange={options => {
-                        setState('options', options)
+                        setState(draftState => {
+                          draftState.options = options
+                        })
                         validation.changeField('options')
                       }}
                       newItem={() => ({ value: '', label: '', requiresNote: false })}
@@ -146,7 +158,9 @@ export const QuestionStepDetail = (props: QuestionStepDetailProps): UiComponent 
                               error={validation.isInvalid('options')}
                               onBlur={() => validation.blurField('options')}
                               onInput={event => {
-                                setState('options', index, 'value', event.currentTarget.value)
+                                setState(draftState => {
+                                  draftState.options[index].value = event.currentTarget.value
+                                })
                                 validation.inputField('options')
                               }}
                             />
@@ -156,14 +170,18 @@ export const QuestionStepDetail = (props: QuestionStepDetailProps): UiComponent 
                               name={`option-label-${index}`}
                               value={option.label ?? ''}
                               onInput={event =>
-                                setState('options', index, 'label', event.currentTarget.value)}
+                                setState(draftState => {
+                                  draftState.options[index].label = event.currentTarget.value
+                                })}
                             />
                           </UiField>
                           <UiField variant='caption' label='Requires note'>
                             <UiToggleGroup<'no' | 'yes'>
                               value={option.requiresNote ? 'yes' : 'no'}
                               onChange={value =>
-                                setState('options', index, 'requiresNote', value === 'yes')}
+                                setState(draftState => {
+                                  draftState.options[index].requiresNote = value === 'yes'
+                                })}
                             >
                               <UiToggleItem value='no'>No</UiToggleItem>
                               <UiToggleItem value='yes'>Yes</UiToggleItem>
@@ -178,7 +196,10 @@ export const QuestionStepDetail = (props: QuestionStepDetailProps): UiComponent 
             </UiFieldset>
             <NotesEditor
               notes={() => state.notes}
-              onChange={value => setState('notes', [...value])}
+              onChange={value =>
+                setState(draftState => {
+                  draftState.notes = [...value]
+                })}
               drill={drill}
               attach={props.attach}
             />

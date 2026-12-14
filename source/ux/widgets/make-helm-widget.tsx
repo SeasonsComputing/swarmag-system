@@ -25,7 +25,7 @@ makeHelmWidget  Bind commands/status and return a dashboard widget component.
 
 import { isNonEmptyString, notValid } from '@core/std'
 import type { Dictionary } from '@core/std'
-import { createEffect, createMemo, createSignal, For, untrack } from '@solid-js'
+import { createEffect, createMemo, createSignal, For } from '@solid-js'
 import type { WidgetComponent } from '@ux/shell/dashboard/widget-contract.ts'
 import { BackgroundTasks } from '@ux/shell/runtime/background-tasks.ts'
 import { ThemeState } from '@ux/shell/runtime/theme-state.ts'
@@ -69,17 +69,15 @@ export const makeHelmWidget = (bindings: HelmBindings): WidgetComponent =>
   const hasReports = () => Object.keys(BackgroundTasks.store).length > 0
   const isTasks = (item: HelmToolbarItem): boolean => 'command' in item && item.command === '@tasks'
   // An open Tasks menu closes when its last report clears; opened empty, it shows its empty state.
-  createEffect((had: boolean) => {
-    const has = hasReports()
-    const surface = untrack(open)
-    if (!had || has || surface === undefined || !isTasks(surface)) return has
+  createEffect(hasReports, (has, had) => {
+    const surface = open()
+    if (!had || has || surface === undefined || !isTasks(surface)) return
     setOpen(undefined)
     queueMicrotask(() => {
       const target = navigation.querySelector<HTMLButtonElement>('button:not([disabled])') ?? navigation
       target.focus()
     })
-    return has
-  }, hasReports())
+  })
   const toolbar = createMemo(() => readHelmToolbar(props.settings.toolbar, bindings))
   const themes = createMemo(() => {
     const isTheme = (item: HelmToolbarItem | HelmMenuItem) =>
@@ -177,7 +175,7 @@ export const makeHelmWidget = (bindings: HelmBindings): WidgetComponent =>
   )
 
   return (
-    <nav ref={navigation} tabIndex={-1} aria-label='Primary actions' data-widget='helm-widget'>
+    <nav ref={navigation} tabindex={-1} aria-label='Primary actions' data-widget='helm-widget'>
       <UiLayout variant='inline-fit'>
         <For each={toolbar().items}>
           {item =>
