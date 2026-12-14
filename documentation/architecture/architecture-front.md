@@ -907,15 +907,15 @@ All in `source/front/app-ops/job-runner/`. Mobile-only — does not belong in `u
 | Phase                         | App         | Feature Page     | Primary Device           |
 | ----------------------------- | ----------- | ---------------- | ------------------------ |
 | Initial assessment (in-house) | `app-admin` | `onboarding`     | Desktop, Tablet          |
-| Onsite assessment             | `app-admin` | `job-assessment` | Tablet (offline-capable) |
-| Job planning                  | `app-admin` | `job-planning`   | Desktop, Tablet          |
+| Onsite assessment             | `app-admin` | the Job page     | Tablet (connected first) |
+| Job planning                  | `app-admin` | the Job page     | Desktop, Tablet          |
 | Job runner                    | `app-ops`   | `job-runner`     | Mobile                   |
 
 #### 11.2.2 Specialized UX
 
-Job assessment and job plan are purpose-built guided flows, not generic admin forms. Both involve structured data capture in semi-field conditions.
+Assessment and planning share one Job page, the Job Builder; the job's status decides what its cards fill. Onsite assessment runs on a tablet with connectivity; the page is independent of storage, so an offline assessment is a later storage binding, not another page.
 
-Assessment involves: Site capture, photos, risk notes, workflow selection, and specializing the job's Workflows. Tablet is a practical requirement for the onsite phase.
+Assessment involves: the job's own Sites (the address at the gate, the zones to work and to avoid), photos, risk notes, material kinds, workflow selection, and specializing the job's Workflows.
 
 #### 11.2.3 Workflow Editing in Context
 

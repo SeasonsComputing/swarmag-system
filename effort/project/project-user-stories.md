@@ -38,8 +38,7 @@
 
 ### 2.1 Initial Job Assessment
 
-In-house. A prospect or a new customer reaches these steps after onboarding's Sites; an existing
-customer's new job starts on the Job page, which holds the same choices.
+In-house. A prospect or a new customer reaches these steps after onboarding's Billing; an existing customer's new job starts on the Job page, which holds the same choices.
 
 1. **Service selection** — Choose a Service SKU and category (aerial/ground) for the customer's need.
 2. **Workflow seeding** — The selected Services' facets filter the Workflow library, and the rep
@@ -49,19 +48,12 @@ customer's new job starts on the Job page, which holds the same choices.
 
 ### 2.2 Onsite Job Assessment
 
-In the field, with the customer: meet at the cattle gate, follow through a pasture of grazing
-cattle past a pond, and reach the fenced hay field the customer calls the south east hay pasture.
+In the field, with the customer: meet at the cattle gate, follow through a pasture of grazing cattle past a pond, and reach the fenced hay field the customer calls the south east hay pasture. Starting the assessment onsite records its actual start.
 
-1. **Sites** — The assessor records each Site's precise location, from the device, unless the
-   customer gave it at onboarding. Every Site found is recorded, not only the job's: the north
-   pasture is next season's work.
-2. **Where and what** — The assessor settles with the customer where to spray, where not to spray,
-   and what to spray: a note and a photo of the pond to keep clear, a pinned location for the gate.
-3. **Resource needs** — The rep selects the asset types and material kinds the work needs, narrowed
-   by the job's Services: seed, a seed hopper, and a drone.
-4. **Workflow tailoring** — Add, remove, or specialize the job's workflows to match the site's
-   needs and hazards. The job's workflows are its own; the standard ones are untouched.
-   Completing the assessment moves the job to `planning`.
+1. **Sites** — The assessor settles the job's Sites: each the address at the gate from the road, with its zones. A field the customer mentions for later is a note: the north pasture is next season's work.
+2. **Where and what** — The assessor settles with the customer where to work, where not to, and with what: the hay field a zone to work with its area, the pond a zone to avoid, with a note and a photo.
+3. **Resource needs** — The rep records the material kinds the work needs, seed among them; the asset types, a seed hopper and a drone, come from the job's Services.
+4. **Workflow tailoring** — Add, remove, or specialize the job's workflows to match the site's needs and hazards. The job's workflows are its own; the standard ones are untouched. Completing the assessment moves the job to `planning`.
 
 ### 2.3 Job Planning
 

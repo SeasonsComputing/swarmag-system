@@ -32,7 +32,7 @@ The job's site is the ranch road address; the hay field is its work zone, the po
    `assessing`. The button reopens them later to change them.
 2. **The Job page is the Job Builder, one page for assessment and planning.** It builds the job as
    the domain model defines it. The status decides what the cards fill:
-   assessment fills material kinds and asset types, planning fills products and assets (the
+   assessment fills material kinds and asset types _(asset types superseded: Amendment 1)_, planning fills products and assets (the
    materials brief), and the notepad writes to the phase's own record.
 3. **Seeding is by facets.** The Services' facets filter the Workflow library, and the rep chooses
    from the result, in order (the Job Domain brief's sequence).
@@ -117,7 +117,7 @@ and remove, and opens dialogs to choose what to add and to edit a record's conte
 | Customer           | add, remove site  | the Customer Manager; a site's address and its work and avoid zones         |
 | Crew               | add, remove       | a person (User picker); their crew role                                     |
 | Workflows          | add, move, remove | the Workflow picker, filtered by the Services' facets; the Workflow Builder |
-| Assets & Materials | add, remove       | kinds and asset types, or products and assets with amounts                  |
+| Assets & Materials | add, remove       | kinds and asset types, or products and assets with amounts _(Amendment 1)_  |
 
 - **The Job card** holds two date blocks side by side (`inline-wrap`): the onsite assessment's date
   and time with its assessor, and the job run's date and time with its duration. Its Services
@@ -144,6 +144,24 @@ and remove, and opens dialogs to choose what to add and to edit a record's conte
 - **`api.Jobs`** is wired.
 - Rides along: backlog B-27, a Customer with Jobs is not deletable.
 
+## Amendment — ACE review (2026-12-14)
+
+The CA's decisions on ACE's review:
+
+1. **Asset types come from the job's Services,** not the assessment. A Service defines the asset
+   types its work requires (domain model §2.1); the assessment records material kinds (§2.4).
+   During assessment the Assets & Materials card shows the Services' asset types, read only;
+   planning chooses assets of those types.
+2. **Save writes through `makeAggregateSave`** (CONVENTIONS §17.2). The Job page's Save and
+   Onboarding's Finish write their records in order; a retry after a failed write updates the
+   pending records and never creates others.
+3. **B-27's guard is in the Customers client** in `front/api`: deleting a Customer a Job references
+   is refused there, so every caller meets it. A soft delete never reaches the schema's `RESTRICT`.
+4. **The date and time controls mirror Kobalte's API,** and the conversion to `When` is at the domain
+   seam: a time is entered in the device's time zone and stored in UTC. Settles Open 1.
+5. **The assessment's actual start is an act.** Start assessment on the Job card sets `startedAt`
+   when the assessor begins onsite; it is never backfilled from the schedule.
+
 ## Governing documents
 
 The AI Architect brings each governing document to this model before dispatch: the user stories
@@ -152,7 +170,7 @@ Builder.
 
 ## Open
 
-1. **A date and time control.** `ux/ui` has none, and the Job card's two date blocks need one. It
+1. _(Settled: Amendment 4.)_ **A date and time control.** `ux/ui` has none, and the Job card's two date blocks need one. It
    mirrors Kobalte 2's date and time controls (the Kobalte convention), which the Solid 2 brief
    (`effort/completed/2026-12/2026-12-13-solid-2-brief.md`) makes available; its value type is to be settled here.
 
