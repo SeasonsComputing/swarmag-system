@@ -367,7 +367,8 @@ seeding.
   adding a template deep-copies it, each copied Workflow, Task, and Question naming its basis, and
   the library is the records with none; the job's Workflows ordered while it is defined, the manifest frozen when work starts; a Job's Services;
   pinned notes on the assessment and the plan.
-- **Solid 2** — `effort/active/2026-12-13-solid-2-brief.md`: the platform on Solid 2, Kobalte 2,
+- **Solid 2** — closed 2026-12-14, `f42ac30`,
+  `effort/completed/2026-12/2026-12-13-solid-2-brief.md`: the platform on Solid 2, Kobalte 2,
   TanStack Router 2 and Query 6, and `@solidjs/vite-plugin`; no feature, behavior unchanged; it
   enables Kobalte 2's date and time controls for the Job card.
 

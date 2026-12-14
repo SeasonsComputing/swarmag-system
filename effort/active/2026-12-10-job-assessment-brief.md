@@ -154,7 +154,7 @@ Builder.
 
 1. **A date and time control.** `ux/ui` has none, and the Job card's two date blocks need one. It
    mirrors Kobalte 2's date and time controls (the Kobalte convention), which the Solid 2 brief
-   (`2026-12-13-solid-2-brief.md`) makes available; its value type is to be settled here.
+   (`effort/completed/2026-12/2026-12-13-solid-2-brief.md`) makes available; its value type is to be settled here.
 
 ## Design history
 

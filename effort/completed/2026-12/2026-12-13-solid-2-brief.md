@@ -1,5 +1,9 @@
 # Solid 2 — Brief
 
+**Closed 2026-12-14: shipped in `f42ac30`, both stages, checks green, walked through on stage by
+the CA.** Nothing deferred. The CONVENTIONS §3.3 example that imports `splitProps` is the CA's to
+amend.
+
 Drafted 2026-12-13 from a CA + AI Architect session. Foundation: an architectural move of the platform every application runs on, onto the
 current generation of the libraries it is built on. It adds no feature; it enables new ones, such
 as Kobalte 2's date and time controls, which the Job Assessment brief
