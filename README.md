@@ -83,7 +83,11 @@ for orchestration boundaries, and
 [Architecture DevOps §3](documentation/architecture/architecture-devops.md#3-deployable-packages)
 for deployment units.
 
-```text
+### 1.5 Namespace Architecture
+
+![Namespace Dependency](namespace-architecture.jpg)
+
+<!--```text
 ┌─ front ────────────────────────────────────────────┐
 │  ┌─────────────┐ ┌────────────┐ ┌───────────────┐  │
 │  │    admin    │ │     ops    │ │   customer    │  │
@@ -114,7 +118,7 @@ for deployment units.
 │  │                    std                      │   │
 │  └─────────────────────────────────────────────┘   │
 └────────────────────────────────────────────────────┘
-```
+```-->
 
 ## 2. Repository Structure
 
