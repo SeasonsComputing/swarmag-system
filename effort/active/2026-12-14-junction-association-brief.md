@@ -114,40 +114,16 @@ there when that feature comes.
 
 ## Git
 
-The CA's tree holds uncommitted work this brief must not touch, so it is built in a worktree off
-`HEAD`. The worktree sees only what is committed, so this brief, CONVENTIONS §10.6, and
-architecture-core §5.2 are committed first. Then:
+The CA's tree held uncommitted M-8 work this brief must not touch. It is parked on the branch
+`m8-draft`, so ACE builds on a clean `main`:
 
-```bash
-git worktree add ../swarmag-junction -b junction-association HEAD
-```
-
-ACE works only in `../swarmag-junction`. The CA commits there when it is green and reviewed. Then, in
-the main checkout, set aside the one uncommitted file the branch also changes, merge, and restore it:
-
-```bash
-git stash push -- source/front/api/api.ts
-```
-
-```bash
-git merge junction-association
-```
-
-```bash
-git stash pop
-```
-
-`api.ts` is expected to conflict in its junction declarations; keep the branch's declarations and the
-uncommitted additions. Until the Job page review, `job-builder.tsx` fails the type check on its two
-`partners` reads. Then:
-
-```bash
-git worktree remove ../swarmag-junction
-```
-
-```bash
-git branch -d junction-association
-```
+1. This brief, CONVENTIONS §10.6, and architecture-core §5.2 are committed on `main`.
+2. The CA parks everything else: `git switch -c m8-draft`, `git add -A`, a `--no-verify` commit,
+   `git switch main`.
+3. ACE builds this brief on `main` in a new thread; the CA commits when it is green and reviewed.
+4. The CA returns to the draft: `git switch m8-draft`, `git merge main`. `api.ts` is expected to
+   conflict in its junction declarations: keep the branch's additions and `main`'s declarations.
+   `job-builder.tsx`'s two `partners` reads are fixed in the M-8 review of the Job page draft.
 
 ## Checks
 
