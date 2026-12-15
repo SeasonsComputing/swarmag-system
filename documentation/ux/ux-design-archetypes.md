@@ -76,6 +76,7 @@ This vocabulary is normative. Use these words in briefs, in code, and in review.
 | Term           | Kind | Meaning                                                                   |
 | -------------- | ---- | ------------------------------------------------------------------------- |
 | **Collection** | noun | The abstract set of things being presented                                |
+| **Index**      | noun | A Collection presented alone, with no Detail beside it                    |
 | **Item**       | noun | One member of a Collection                                                |
 | **Selection**  | noun | The Item currently chosen                                                 |
 | **Detail**     | noun | The fuller representation of the selected Item                            |
@@ -99,6 +100,7 @@ Collection → Select(Item) → Drill-down → Detail → Drill-back
 | --------------------- | ---------- | -------------------- | -------------------------- | --------- |
 | **Collection-Detail** | full       | Select               | persistent — must be drawn | one level |
 | **Index-Detail**      | selective  | Select → Drill-down  | momentary — not a state    | recursive |
+| **Index-Opener**      | selective  | Select → Open        | momentary — not a state    | none      |
 | **Collection-Cursor** | selective  | Traverse — no Select | a position, always defined | none      |
 
 ### 3.2 Collection-Detail
@@ -192,7 +194,24 @@ The sketch shows an Index embedded in a form, where a Detail commits into its pa
 - Hosted inside a Sequence Step, drill-back replaces the Sequence's controls rather than joining them (§4.2).
 - An Index-Detail surface nests freely. A Collection nested inside a Detail is another Index-Detail, and the Index it replaces is the panel it was opened from.
 
-### 3.4 Collection-Cursor
+### 3.4 Index-Opener
+
+**Purpose.** Choose the subject of a Work Page before the page opens. Use it when a page works on one subject — a Workflow, a Job — and cannot open without one.
+
+**Disclosure.** Selective. The Index is met alone.
+
+**Selection.** Momentary. Selecting and opening are one act.
+
+**Depth.** None. The Index is the page's input, not its context: selecting hands the Item to the page and leaves the Index behind, and the page is the context from then on.
+
+**Rules**
+
+- Select opens the page on the Item.
+- New opens the page on a new Item held in memory; the page's Save writes it. A new subject that belongs to another asks for it first, as a Job asks for its Customer.
+- An Item action, such as Delete, acts without opening the page.
+- The page's Open returns to the same Index to choose another subject. It is not drill-back: the page changes subject; it does not ascend.
+
+### 3.5 Collection-Cursor
 
 **Purpose.** Traverse a Collection one Item at a time where choosing is not the point. Use it for capture and review in sequence, where the user works through every Item rather than picking one.
 
@@ -212,7 +231,7 @@ The sketch shows an Index embedded in a form, where a Detail commits into its pa
     ▲ the readout is this Collection's visualization
 ```
 
-### 3.5 Collection Invariants
+### 3.6 Collection Invariants
 
 These hold for every Collection archetype, at every depth, in every application.
 
@@ -342,7 +361,7 @@ A Work Page is a whole page given to one activity. It is a route, not an overlay
 | **Info panel** | noun | A Builder's region beside the body, at the header's layer, showing the selection |
 | **Structure**  | noun | A Builder's arrangement of parts: which parts, in what order, under which parent |
 
-**Reading is not making.** That is what divides this family. A Digest is read: nothing on it is edited. A Builder is made: its body is structure, and its info panel is the selected part's detail. Ask which the user is doing before asking anything else about the page.
+**Reading is not making.** That is what divides this family. A Digest is read: nothing on it is edited. A Builder is made: its body is structure, and its info panel is the selected part's detail. Ask which the user is doing before asking anything else about the page. A Work Page about one subject is entered through an Index-Opener (§3.4).
 
 | Archetype   | Disclosure | The user | Body                                                |
 | ----------- | ---------- | -------- | --------------------------------------------------- |
@@ -479,7 +498,8 @@ The machinery this repository already builds for the common cases. Reach for the
 | Task                                             | Use                                                         | Realizes                            |
 | ------------------------------------------------ | ----------------------------------------------------------- | ----------------------------------- |
 | Edit one item from a set                         | `AbstractionManager` for records; `Manager` for other items | Collection-Detail <--> Index-Detail |
-| Present a standalone list and activate its Items | `Lister`                                                    | Collection                          |
+| Present a standalone list and activate its Items | `Lister`                                                    | Index                               |
+| Choose a Work Page's subject before it opens     | `Lister` as a `Routes.sheet`; the page as a `Routes.page`   | Index-Opener                        |
 | Present one panel as a full-device dialog        | `Routes.sheet` + panel-owned content                        | —                                   |
 | Present a nested Collection at any depth         | `DrillDown` + `CollectionPanel`                             | Index-Detail                        |
 | Divide a form into sections                      | `PanelSections` + `UiFieldset`                              | —                                   |
