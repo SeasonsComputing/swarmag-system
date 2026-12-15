@@ -43,26 +43,27 @@ type JunctionEnds<J, E extends keyof J> = { [K in E]: { [P in K]: readonly Id[] 
 
 /** A junction: rows of its association class, readable and replaceable from either end. */
 export interface ApiJunctionContract<J, E extends keyof J> {
-  links(end: JunctionEnd<J, E>): Promise<readonly J[]>                         // that end's links
-  linksOf(ends: JunctionEnds<J, E>): Promise<ReadonlyMap<Id, readonly J[]>>   // [] for ids with none
-  count(end: JunctionEnd<J, E>): Promise<number>                              // reads no rows
-  replace(end: JunctionEnd<J, E>, partners: readonly Id[]): Promise<void>     // membership; [] clears
+  links(end: JunctionEnd<J, E>): Promise<readonly J[]> // that end's links
+  linksOf(ends: JunctionEnds<J, E>): Promise<ReadonlyMap<Id, readonly J[]>> // [] for ids with none
+  count(end: JunctionEnd<J, E>): Promise<number> // reads no rows
+  replace(end: JunctionEnd<J, E>, partners: readonly Id[]): Promise<void> // membership; [] clears
 }
 
 /** An ordered junction: its ordered end O owns the order. */
 export interface ApiOrderedJunctionContract<J, E extends keyof J, O extends E>
-  extends ApiJunctionContract<J, E> {
-  links(end: JunctionEnd<J, E>): Promise<readonly J[]>                        // O's links in sequence
-  replace(end: JunctionEnd<J, O>, partners: readonly Id[]): Promise<void>     // order from array order
-  replaceLinks(links: readonly J[]): Promise<void>                            // rows whole, per O named
-  list(end: JunctionEnd<J, O>): JunctionListContract<J>                       // the owner-bound mutator
+  extends ApiJunctionContract<J, E>
+{
+  links(end: JunctionEnd<J, E>): Promise<readonly J[]> // O's links in sequence
+  replace(end: JunctionEnd<J, O>, partners: readonly Id[]): Promise<void> // order from array order
+  replaceLinks(links: readonly J[]): Promise<void> // rows whole, per O named
+  list(end: JunctionEnd<J, O>): JunctionListContract<J> // the owner-bound mutator
 }
 
 /** One ordered end's links, identified by partner id. */
 export interface JunctionListContract<J> {
-  links(): readonly J[]                       // snapshot of the last confirmed rows
-  add(link: J): Promise<void>                 // appends; the client assigns sequence
-  update(link: J): Promise<void>              // sets one link's attributes
+  links(): readonly J[] // snapshot of the last confirmed rows
+  add(link: J): Promise<void> // appends; the client assigns sequence
+  update(link: J): Promise<void> // sets one link's attributes
   remove(partner: Id): Promise<void>
   moveBack(partner: Id): Promise<void>
   moveForward(partner: Id): Promise<void>
@@ -156,8 +157,9 @@ The corrected shape; type and interface names are ACE's:
 
 ```ts
 /** Exactly one end of J, named by its domain field. */
-type JunctionEnd<J, E extends keyof J> =
-  { [K in E]: { [P in K]: Id } & { [P in Exclude<E, K>]?: never } }[E]
+type JunctionEnd<J, E extends keyof J> = {
+  [K in E]: { [P in K]: Id } & { [P in Exclude<E, K>]?: never }
+}[E]
 
 /** The read surface every junction shares. */
 interface JunctionReads<J, E extends keyof J> {
@@ -173,7 +175,8 @@ export interface ApiJunctionContract<J, E extends keyof J> extends JunctionReads
 
 /** Ordered: the ordered end O alone writes; S is the sequence field. */
 export interface ApiOrderedJunctionContract<J, E extends keyof J, O extends E, S extends keyof J>
-  extends JunctionReads<J, E> {
+  extends JunctionReads<J, E>
+{
   replace(end: JunctionEnd<J, O>, partners: readonly Id[]): Promise<void>
   replaceLinks(links: readonly Omit<J, S>[]): Promise<void>
   list(end: JunctionEnd<J, O>): Promise<JunctionListContract<J, S>>
@@ -194,9 +197,17 @@ export interface JunctionListContract<J, S extends keyof J> {
 1. **The contract header states the write semantics** the build carries but no longer states:
    unordered `replace` validates its additions before any deletion, and ordered writes confirm the
    requested link identities and positions before reporting success (CONVENTIONS §10.6).
-2. **Each junction declaration in `api.ts` names its type,** `makeJunctionSupabaseClient<WorkflowTask>({
+2. ~~**Each junction declaration in `api.ts` names its type,** `makeJunctionSupabaseClient<WorkflowTask>({
    … })`, as every other client there does; the abstraction is read at the call site, not inferred
-   from the adapter.
+   from the adapter.~~ (withdrawn, Amendment 3)
+
+## Amendment 3 — 2.2 withdrawn (2026-12-14)
+
+Amendment 2.2 is withdrawn. The maker infers its abstraction, ends, ordered end, and sequence field
+from the specification, and TypeScript supplies type arguments all or none, so naming the type stated
+every end twice: in the type arguments and in `ends` and `ordered`. The declarations return to the
+inferred form; `adapter: WorkflowTaskAdapter` names the abstraction at the call site. Amendment 2.1,
+the contract header, stands.
 
 ## Open
 
