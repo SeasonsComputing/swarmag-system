@@ -553,7 +553,7 @@ the current UX change does not alter the domain contract or persisted records.
 
 **Observed:** 2026-09-10 · normal
 
-Design record: [Job Assessment — Brief](../active/2026-12-10-job-assessment-brief.md).
+Design record: [Job Initial Assessment — Brief](../active/2026-12-15-job-initial-assessment-brief.md).
 
 ### B-26 · There is no Customer Portal
 

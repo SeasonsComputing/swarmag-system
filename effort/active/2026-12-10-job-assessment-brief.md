@@ -24,7 +24,8 @@ The job's site is the ranch road address; the hay field is its work zone, the po
 
 ## The model
 
-1. **Initial assessment is a set of steps, in a wizard and a manager,** as the customer steps are.
+1. _[Superseded by Amendment 2: the initial assessment moved to the Job Initial Assessment brief.]_
+   **Initial assessment is a set of steps, in a wizard and a manager,** as the customer steps are.
    For a prospect or a new customer, Onboarding continues after Billing into them (backlog B-25);
    on the Job page, the Job card's Initial assessment button opens them in the Initial Assessment
    Manager: customer, Services, Workflows, and the onsite visit with its assessor. They write into
@@ -161,6 +162,28 @@ The CA's decisions on ACE's review:
    seam: a time is entered in the device's time zone and stored in UTC. Settles Open 1.
 5. **The assessment's actual start is an act.** Start assessment on the Job card sets `startedAt`
    when the assessor begins onsite; it is never backfilled from the schedule.
+
+## Amendment 2 — Design iteration (2026-12-15)
+
+**The initial assessment leaves this brief.** It is carried by the Job Initial Assessment brief
+(`2026-12-15-job-initial-assessment-brief.md`): Services and Visit, shared by Onboarding and the
+Job page, the `JobDefinition` and its Save, and the Job page's Customer field. This brief is now
+the onsite assessment (architecture-front §11.2.1). Amendment 1's items 2 and 4 are carried there;
+items 1 and 5 stay here.
+
+### The people and their moments
+
+**The sales rep, a new caller on the phone.** A farmer calls who isn't a customer yet. The
+rep's goal is to get an assessor out there: who the customer is, what they want done, and
+when someone can come. The rep onboards them: the customer, then services, then the visit.
+Nothing else belongs on this call; choosing workflows is the assessor's work, not the caller's.
+
+**The sales rep, a known customer on the phone.** Same goal, same call, minus the intake.
+The rep goes to Jobs, starts a new job, chooses the customer, then sets services and the visit.
+
+**The rep, after the call.** The rep often changes hats at once and opens the job as the
+assessor, to add what they know. The job is the same whichever way it was made, so the page
+treats it as any other job.
 
 ## Governing documents
 
