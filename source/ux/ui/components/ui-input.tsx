@@ -6,7 +6,9 @@
 
 PURPOSE
 ───────────────────────────────────────────────────────────────────────────────
-Emits input control semantics without styling concerns.
+Emits input control semantics without styling concerns. An email or number input
+renders as text with its keyboard mode: Kobalte 2.1 restores the caret on every
+value it sets, and those types refuse a selection range (backlog B-66).
 
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
@@ -69,6 +71,7 @@ export const UiInput = (props: UiInputProps): UiComponent => {
     'readOnly',
     'inputMode'
   )
+  const stand = () => selectionLess(props.type)
   return (
     <TextField
       name={props.name}
@@ -80,10 +83,19 @@ export const UiInput = (props: UiInputProps): UiComponent => {
       <TextField.Input
         id={props.id ?? props.name}
         {...others as TextFieldInputProps}
-        inputmode={props.inputMode}
+        type={stand() ? 'text' : props.type}
+        inputmode={props.inputMode ?? stand()?.inputMode}
+        autocomplete={props.autocomplete ?? stand()?.autocomplete}
         data-ui='input'
         data-ui-state={controlState(props) as string | undefined}
       />
     </TextField>
   )
+}
+
+// The text stand-in for a type that refuses a selection range; removed when B-66 is fixed upstream.
+const selectionLess = (type: string | undefined) => {
+  if (type === 'email') return { inputMode: 'email' as const, autocomplete: 'email' as const }
+  if (type === 'number') return { inputMode: 'decimal' as const, autocomplete: undefined }
+  return undefined
 }

@@ -737,4 +737,19 @@ runs in Deno and has no IndexedDB. Nothing in M-6 uses it, so the Supabase provi
 
 **Picking this up:** when a back-profile consumer needs it, the sweep (B-42) among them.
 
+### B-66 · UiInput renders email and number inputs as text
+
+**Observed:** 2026-12-14 · normal
+
+Kobalte 2.1's `TextField` restores the caret after every value it sets
+(`@kobalte/core/dist/text-field-root`, `input.setSelectionRange?.(…)`). Email and number inputs
+refuse a selection range, so setting their value throws: opening a User in the User Manager failed
+on its email field. `UiInput` renders those types as text with `inputMode` and `autocomplete`, so
+phones keep the email or numeric keyboard and autofill still works; the browser's own email and
+number checks are lost, and the domain validators check at the boundary.
+
+**Picking this up:** when Kobalte restores the caret only for a focused input of a type that
+supports selection. Report it upstream with that fix; once a release carries it, delete
+`selectionLess` in `ui-input.tsx` and its PURPOSE note.
+
 _End of Backlog Document_
