@@ -24,9 +24,11 @@
 [data-app='demo-job-widget'] h3 {
   align-items: center;
   display: flex;
-  font-size: var(--sa-heading-font-size-h4);
+  font-size: var(--sa-label-font-size);
+  font-weight: var(--sa-font-weight-bold);
   gap: var(--sa-space-xs);
   margin: 0;
+  padding-block: var(--sa-space-xs);
 }
 
 [data-app='demo-job-widget'] h3 > [data-ui='icon'] {
@@ -45,7 +47,7 @@
 [data-app='demo-job-widget-row'] {
   align-items: center;
   display: flex;
-  font-size: calc(var(--sa-label-font-size) - 2px);
+  font-size: var(--sa-label-font-size);
   gap: var(--sa-space-sm);
   justify-content: space-between;
   margin: 0;
