@@ -27,8 +27,9 @@ treats it as any other job.
    Builder writes into the object it holds; placed elsewhere, it writes where its host says):
 
    ```ts
-   const initialAssessmentSteps = (client: InitialAssessmentClient): PanelSequence =>
-     [servicesStep(client), visitStep(client)]
+   const initialAssessmentSteps = (
+     client: InitialAssessmentClient
+   ): PanelSequence => [servicesStep(client), visitStep(client)]
    ```
 
    The client speaks the call's terms, services and the visit, not records or ids of junctions.

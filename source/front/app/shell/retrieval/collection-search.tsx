@@ -122,6 +122,7 @@ export const createCollectionSearch = <R extends Instantiable, T extends Instanc
   const [term, setTerm] = createSignal('')
   const [chosen, setChosen] = createSignal<readonly string[]>([])
   const [enums, setEnums] = createSignal<Readonly<Record<string, readonly string[]>>>({})
+
   let pause: ReturnType<typeof setTimeout> | undefined
   onCleanup(() => clearTimeout(pause))
 
@@ -144,9 +145,20 @@ export const createCollectionSearch = <R extends Instantiable, T extends Instanc
   const query = useQuery(() => {
     const search = { term: term(), chosen: chosen(), enums: enums() }
     return {
-      queryKey: [...options.key, 'search', search.term, search.chosen, search.enums, options.match ?? 'all'],
+      queryKey: [
+        ...options.key,
+        'search',
+        search.term,
+        search.chosen,
+        search.enums,
+        options.match ?? 'all'
+      ],
       queryFn: async () => {
-        const built = options.build({ term: search.term, catalog: catalog(search.chosen), enums: search.enums })
+        const built = options.build({
+          term: search.term,
+          catalog: catalog(search.chosen),
+          enums: search.enums
+        })
         const records = await Array.fromAsync(listAll(options.client, built))
         // Without resolve, T is its default, R.
         return options.resolve ? options.resolve(records) : records as unknown as T[]

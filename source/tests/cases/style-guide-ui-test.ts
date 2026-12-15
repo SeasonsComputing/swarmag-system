@@ -34,7 +34,9 @@ const diagnosticOf = (text: string): Diagnostic | undefined => {
 }
 
 const isKnown = (diagnostic: Diagnostic): boolean =>
-  KnownDiagnostics.some(known => known.code === diagnostic.code && known.component === diagnostic.component)
+  KnownDiagnostics.some(known =>
+    known.code === diagnostic.code && known.component === diagnostic.component
+  )
 
 /** Opens each control that mounts its content on demand, then closes it, and steps each editable time. */
 const openEach = async (page: Page): Promise<void> => {
@@ -43,10 +45,17 @@ const openEach = async (page: Page): Promise<void> => {
     await page.keyboard.press('Escape')
   }
   for (const tab of await page.getByRole('tab', { disabled: false }).all()) await tab.click()
-  for (const header of await page.locator('[aria-expanded]:visible:not([aria-haspopup]):not([disabled])').all()) {
+  for (
+    const header of await page.locator('[aria-expanded]:visible:not([aria-haspopup]):not([disabled])')
+      .all()
+  ) {
     await header.click()
   }
-  for (const segment of await page.locator('[data-ui="time"] [role="spinbutton"]:not([aria-disabled="true"])').all()) {
+  for (
+    const segment of await page.locator(
+      '[data-ui="time"] [role="spinbutton"]:not([aria-disabled="true"])'
+    ).all()
+  ) {
     await segment.focus()
     await page.keyboard.press('ArrowUp')
   }

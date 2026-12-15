@@ -66,7 +66,9 @@ export const CollectionTable = <T extends Instance>(props: CollectionTableProps<
     return error instanceof Error ? error.message : `${props.provider.entityLabel}s failed to load.`
   }
 
-  const [searching, setSearching] = createSignal(untrack(() => props.provider.search?.narrowed() ?? false))
+  const [searching, setSearching] = createSignal(
+    untrack(() => props.provider.search?.narrowed() ?? false)
+  )
   const toggleSearch = (): void => {
     if (searching()) props.provider.search?.clear()
     setSearching(!searching())

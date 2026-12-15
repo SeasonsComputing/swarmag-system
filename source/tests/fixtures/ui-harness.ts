@@ -136,7 +136,9 @@ export const withStyleGuideBrowser = async (scenario: (page: Page) => Promise<vo
     try {
       await server.listen()
       const address = server.httpServer?.address()
-      if (!address || typeof address === 'string') throw new Error('Style guide test server has no TCP port.')
+      if (!address || typeof address === 'string') {
+        throw new Error('Style guide test server has no TCP port.')
+      }
       const origin = `http://127.0.0.1:${address.port}`
       const browser = await chromium.launch()
       try {
@@ -154,7 +156,10 @@ export const withStyleGuideBrowser = async (scenario: (page: Page) => Promise<vo
           await page.goto(origin)
           await scenario(page)
         } catch (error) {
-          throw new AggregateError([error, ...errors], `Style guide browser scenario failed at ${page.url()}`)
+          throw new AggregateError(
+            [error, ...errors],
+            `Style guide browser scenario failed at ${page.url()}`
+          )
         }
         if (errors.length) throw new AggregateError(errors, 'The style guide reported browser errors.')
       } finally {

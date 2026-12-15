@@ -752,16 +752,17 @@ number checks are lost, and the domain validators check at the boundary.
 supports selection. Report it upstream with that fix; once a release carries it, delete
 `selectionLess` in `ui-input.tsx` and its PURPOSE note.
 
-### B-67 · Kobalte's Select and Tabs report Solid diagnostics
+### B-67 · Kobalte's Select, Tabs and TimeField report Solid diagnostics
 
 **Observed:** 2026-12-15 · low
 
 Kobalte 2.1 reports Solid 2 dev diagnostics from its own code, whatever its caller passes.
 `SelectBase`, `Select.Trigger`, `Select.Value` and `Select.Listbox` read merged props once in their
 component bodies (`STRICT_READ_UNTRACKED`); `TabsList` copies the selected tab's element into its
-state through an effect (`EFFECT_RELAY_TEAR`). Development builds only; both controls behave
-correctly. The style-guide browser scenario (`source/tests/cases/style-guide-ui-test.ts`) accepts
-exactly these five as `KnownDiagnostics` and fails on any other.
+state through an effect (`EFFECT_RELAY_TEAR`); `TimeField.Input`, inside `UiTime`, does the same
+when a time is set (`EFFECT_RELAY_TEAR`). Development builds only; the controls behave correctly.
+The style-guide browser scenario (`source/tests/cases/style-guide-ui-test.ts`) accepts the Select
+and Tabs five as `KnownDiagnostics` and fails on any other; it does not yet reach the TimeField's.
 
 **Picking this up:** with each Kobalte upgrade, alongside B-66: run the style-guide scenario and
 take off `KnownDiagnostics` each entry the release no longer reports.
