@@ -1,10 +1,10 @@
 ![Seasons Computing logo](seasonscomputing-logo.png)
 
-# Software Construction Conventions (1.25)
+# Software Construction Conventions (1.26)
 
 - Source: [CONVENTIONS.md](CONVENTIONS.md)
-- Version: 1.25
-- Published: 2026 December 5th
+- Version: 1.26
+- Published: 2026 December 14th
 - Author: Ted V. Kremer
 
 **MANDATORY: THIS FILE MAY NOT BE EDITED BY ANY AI AGENT WITHOUT PRIOR AUTHORIZATION**
@@ -810,7 +810,7 @@ into its API namespace and consumed from there. Choose the family by what you ar
 | Family         | Contract                   | For                                                           |
 | -------------- | -------------------------- | ------------------------------------------------------------- |
 | CRUD           | `ApiCrudContract`          | Records of an abstraction: create, read, update, delete, list |
-| Junction       | `ApiJunctionContract`      | An owner's partner membership in a many-to-many association   |
+| Junction       | `ApiJunctionContract`      | The links of a many-to-many association                       |
 | Business rule  | `ApiBusRuleContract`       | One operation that runs on the server                         |
 | Document store | `ApiDocumentStoreContract` | Files and images (§10.8)                                      |
 
@@ -828,13 +828,15 @@ adapted: it writes through a scope's adapter, `update(scope.adapter, source)`, w
 to columns. An HTTP client is direct: the service receives the domain shape, `update(source)`.
 Never collapse the two forms into one.
 
-A junction specification names the owner and partner by domain field; the adapter supplies their
-columns. An ordered specification also names the sequence field and supplies create and update
-validators. An unordered specification supplies a create validator.
+A junction is an association class: a row keyed by its two ends, read and written whole. Its
+specification names the two ends by domain field (`ends`); the adapter supplies their columns. An
+ordered specification also names its ordered end (`ordered`) and its sequence field, and supplies
+create and update validators. An unordered specification supplies a create validator. A caller
+names the end it stands on by its field: `links({ courseId })`.
 
-Junction reads across owners use set-based access (`partnersOf`), never one read per owner.
-Removed pairs are hard-deleted. Ordering, replacement, and owner-bound mutation semantics are
-stated in the client contract and maker headers.
+Junction reads across several ids at one end use set-based access (`linksOf`), never one read per
+id. Removed pairs are hard-deleted. Ordering, replacement, and mutation semantics are stated in the
+client contract and maker headers.
 
 ```typescript
 const Questions = makeCrudSupabaseClient<Question>({ table: 'questions', adapter: QuestionAdapter })
@@ -843,8 +845,7 @@ const CourseStudents = makeJunctionSupabaseClient<CourseStudent>({
   table: 'course_students',
   adapter: CourseStudentAdapter,
   validator: { validateCreate: validateCourseStudentCreate },
-  owner: 'courseId',
-  partner: 'studentId'
+  ends: ['courseId', 'studentId']
 })
 ```
 
@@ -1642,6 +1643,7 @@ Each published version supersedes the one before it. Versions below 1.0 were nev
 
 | Version | Published           | Change                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | ------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.26    | 2026 December 14th  | §10.6: a junction is an association class, a row keyed by its two ends and read and written whole; its specification names the ends (`ends`) and, when ordered, its ordered end (`ordered`); a caller names its end by field, and set-based reads are `linksOf`. It replaces the owner-and-partner specification and partner-id membership. |
 | 1.25    | 2026 December 5th   | §10.8: `DocumentIdentities.from` replaces `toDocumentId` as the conversion of a stored reference to a `DocumentId`, with no lookup.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | 1.24    | 2026 December 5th   | §18: browser scenarios. A scenario file is `cases/{surface}-ui-test.ts`; it drives an application in Chromium through `fixtures/ui-harness.ts`, which serves source through Vite and routes Supabase to `fixtures/memory-backend.ts`, with no stage, network, or secrets. Scenarios always run under `deno task test` and assert behavior, never paint. Tests that fake the backend share `memory-backend.ts`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | 1.23    | 2026 December 3rd   | §16.3: state is chosen by lifetime; server data a session reads whole, such as catalogs, is a reactive store module served by the session coordinator, and the query state module is withdrawn. §16.4: session services (`SessionServiceContract`), initialized before the session is ready and cleared with it.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
