@@ -1808,7 +1808,7 @@
 /* A column layout gives each field its cell; a content-sized control fills it as an input does. */
 [data-ui='layout']:is([data-ui-variant='inline-wrap'], [data-ui-variant='inline-fill'])
   > [data-ui='field']
-  > :is([data-ui='single-select'], [data-ui='date'], [data-ui='time']) {
+  :is([data-ui='single-select'], [data-ui='date'], [data-ui='time']) {
   inline-size: 100%;
 }
 
