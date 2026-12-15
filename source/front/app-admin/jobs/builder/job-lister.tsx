@@ -64,7 +64,7 @@ export const JobLister = (props: JobListerProps): UiComponent => {
     }],
     list: () => jobs.isSuccess ? jobs.data.jobs : [],
     isListLoading: () => jobs.isPending,
-    listError: () => jobs.isError ? jobs.error.message : undefined,
+    listError: () => jobs.error,
     refresh: async () => {
       await jobs.refetch()
     }
