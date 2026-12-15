@@ -19,7 +19,7 @@
   font-weight: var(--sa-font-weight-bold);
   gap: var(--sa-space-xs);
   margin: 0;
-  padding-block: var(--sa-space-xs);
+  padding-block-end: var(--sa-rhythm-gap-tight);
 }
 
 [data-app='demo-job-widget'] h3 > [data-ui='icon'] {

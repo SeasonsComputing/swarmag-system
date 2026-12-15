@@ -7,7 +7,7 @@
 
 [data-shell='dashboard-body'] {
   --widget-height-short: 90px;
-  --widget-height-standard: 140px;
+  --widget-height-standard: 165px;
   --widget-width-compact: calc(var(--sa-size-wrap) * 0.66);
   --widget-width-landscape: var(--sa-size-wrap);
   display: flex;
