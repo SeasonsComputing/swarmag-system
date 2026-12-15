@@ -45,10 +45,10 @@ api                          Shared API namespace for UX applications.
 ├ Services                   Service CRUD client.
 ├ ServiceRequiredAssetTypes  Required asset type membership by Service.
 ├ Tasks                      Task CRUD client.
-├ TaskQuestions              Ordered question membership by Task.
+├ TaskQuestions              Ordered Task–Question links.
 ├ Users                      User CRUD with Supabase Auth synchronization.
 ├ Workflows                  Workflow CRUD client.
-└ WorkflowTasks              Ordered task membership by Workflow.
+└ WorkflowTasks              Ordered Workflow–Task links with crew roles.
 */
 
 import { AuthSupabaseClient } from '@core/cli/auth-supabase-client.ts'
@@ -59,19 +59,11 @@ import type {
   Job,
   JobAssessment,
   JobAssessmentMaterial,
-  JobPlanMaterial,
-  JobService,
-  JobWorkflow
+  JobPlanMaterial
 } from '@domain/abstractions/job.ts'
 import type { Material } from '@domain/abstractions/material.ts'
-import type { Service, ServiceRequiredAssetType } from '@domain/abstractions/service.ts'
-import type {
-  Question,
-  Task,
-  TaskQuestion,
-  Workflow,
-  WorkflowTask
-} from '@domain/abstractions/workflow.ts'
+import type { Service } from '@domain/abstractions/service.ts'
+import type { Question, Task, Workflow } from '@domain/abstractions/workflow.ts'
 import { AssetAdapter, AssetTypeAdapter } from '@domain/adapters/asset-adapter.ts'
 import { FacetCatalogAdapter } from '@domain/adapters/common-adapter.ts'
 import {
@@ -200,22 +192,21 @@ export const api = {
       validateUpdate: validateJobAssessmentMaterialUpdate
     }
   }),
-  JobServices: makeJunctionSupabaseClient<JobService>({
+  JobServices: makeJunctionSupabaseClient({
     table: 'job_services',
     adapter: JobServiceAdapter,
     validator: { validateCreate: validateJobServiceCreate },
-    owner: 'jobId',
-    partner: 'serviceId'
+    ends: ['jobId', 'serviceId']
   }),
-  JobWorkflows: makeJunctionSupabaseClient<JobWorkflow>({
+  JobWorkflows: makeJunctionSupabaseClient({
     table: 'job_workflows',
     adapter: JobWorkflowAdapter,
     validator: {
       validateCreate: validateJobWorkflowCreate,
       validateUpdate: validateJobWorkflowUpdate
     },
-    owner: 'jobId',
-    partner: 'workflowId',
+    ends: ['jobId', 'workflowId'],
+    ordered: 'jobId',
     sequence: 'sequence'
   }),
   JobPlanMaterials: makeCrudSupabaseClient<JobPlanMaterial>({
@@ -259,14 +250,13 @@ export const api = {
       validateUpdate: validateServiceUpdate
     }
   }),
-  ServiceRequiredAssetTypes: makeJunctionSupabaseClient<ServiceRequiredAssetType>({
+  ServiceRequiredAssetTypes: makeJunctionSupabaseClient({
     table: 'service_required_asset_types',
     adapter: ServiceRequiredAssetTypeAdapter,
     validator: {
       validateCreate: validateServiceRequiredAssetTypeCreate
     },
-    owner: 'serviceId',
-    partner: 'assetTypeId'
+    ends: ['serviceId', 'assetTypeId']
   }),
   Tasks: makeCrudSupabaseClient<Task>({
     table: 'tasks',
@@ -276,15 +266,15 @@ export const api = {
       validateUpdate: validateTaskUpdate
     }
   }),
-  TaskQuestions: makeJunctionSupabaseClient<TaskQuestion>({
+  TaskQuestions: makeJunctionSupabaseClient({
     table: 'task_questions',
     adapter: TaskQuestionAdapter,
     validator: {
       validateCreate: validateTaskQuestionCreate,
       validateUpdate: validateTaskQuestionUpdate
     },
-    owner: 'taskId',
-    partner: 'questionId',
+    ends: ['taskId', 'questionId'],
+    ordered: 'taskId',
     sequence: 'sequence'
   }),
   Users: makeAuthUsers(),
@@ -296,15 +286,15 @@ export const api = {
       validateUpdate: validateWorkflowUpdate
     }
   }),
-  WorkflowTasks: makeJunctionSupabaseClient<WorkflowTask>({
+  WorkflowTasks: makeJunctionSupabaseClient({
     table: 'workflow_tasks',
     adapter: WorkflowTaskAdapter,
     validator: {
       validateCreate: validateWorkflowTaskCreate,
       validateUpdate: validateWorkflowTaskUpdate
     },
-    owner: 'workflowId',
-    partner: 'taskId',
+    ends: ['workflowId', 'taskId'],
+    ordered: 'workflowId',
     sequence: 'sequence'
   })
 }

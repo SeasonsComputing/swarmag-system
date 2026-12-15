@@ -1,5 +1,8 @@
 # Junction Association — Brief
 
+**Closed 2026-12-14: shipped in `e2cb9e6`, with Amendments 1–3, checks green, verified in the app by
+the CA.** No deferred items: setting a role in the Builder belongs to the Job page work.
+
 Drafted 2026-12-14 from a CA + AI Architect session: the review of the built Job Domain (`c0ffc85`)
 found `WorkflowTask.role` unreachable through the API. Foundation: it changes a `core/std` shared
 contract, under strict scrutiny. An M-8 enabler: the Job page's Workflow copy carries each Task's crew
@@ -23,14 +26,16 @@ The domain, schema, adapters, and validators already hold the role; only the con
 2. **An unordered junction is symmetric.** Neither end owns it: either end reads, counts, and replaces
    membership.
 3. **An ordered junction has one ordered end** (UML's `{ordered}` on an association end). That end owns
-   `sequence`; only it writes order. Array order is the order: a `sequence` value in a row the caller
-   passes is not read.
+   `sequence`; only it writes order. Array order is the order: ~~a `sequence` value in a row the caller
+   passes is not read~~ (superseded, Amendment 1.2: write inputs carry no `sequence`).
 4. **The caller names the end it stands on with a key object,** in the domain's vocabulary:
    `{ customerId }`, `{ userId }`. Only the junction's two end fields type-check.
 
 ## The contract
 
 `core/std/api-contracts.ts`. The method names are the CA's; the type parameters are a sketch.
+**Superseded in part by Amendment 1:** the end types, the split of `replace`, async `list`, and write
+inputs without `sequence`.
 
 ```ts
 /** One end of a junction J, named by its domain field: { customerId: id }. */
@@ -41,26 +46,27 @@ type JunctionEnds<J, E extends keyof J> = { [K in E]: { [P in K]: readonly Id[] 
 
 /** A junction: rows of its association class, readable and replaceable from either end. */
 export interface ApiJunctionContract<J, E extends keyof J> {
-  links(end: JunctionEnd<J, E>): Promise<readonly J[]>                         // that end's links
-  linksOf(ends: JunctionEnds<J, E>): Promise<ReadonlyMap<Id, readonly J[]>>   // [] for ids with none
-  count(end: JunctionEnd<J, E>): Promise<number>                              // reads no rows
-  replace(end: JunctionEnd<J, E>, partners: readonly Id[]): Promise<void>     // membership; [] clears
+  links(end: JunctionEnd<J, E>): Promise<readonly J[]> // that end's links
+  linksOf(ends: JunctionEnds<J, E>): Promise<ReadonlyMap<Id, readonly J[]>> // [] for ids with none
+  count(end: JunctionEnd<J, E>): Promise<number> // reads no rows
+  replace(end: JunctionEnd<J, E>, partners: readonly Id[]): Promise<void> // membership; [] clears
 }
 
 /** An ordered junction: its ordered end O owns the order. */
 export interface ApiOrderedJunctionContract<J, E extends keyof J, O extends E>
-  extends ApiJunctionContract<J, E> {
-  links(end: JunctionEnd<J, E>): Promise<readonly J[]>                        // O's links in sequence
-  replace(end: JunctionEnd<J, O>, partners: readonly Id[]): Promise<void>     // order from array order
-  replaceLinks(links: readonly J[]): Promise<void>                            // rows whole, per O named
-  list(end: JunctionEnd<J, O>): JunctionListContract<J>                       // the owner-bound mutator
+  extends ApiJunctionContract<J, E>
+{
+  links(end: JunctionEnd<J, E>): Promise<readonly J[]> // O's links in sequence
+  replace(end: JunctionEnd<J, O>, partners: readonly Id[]): Promise<void> // order from array order
+  replaceLinks(links: readonly J[]): Promise<void> // rows whole, per O named
+  list(end: JunctionEnd<J, O>): JunctionListContract<J> // the owner-bound mutator
 }
 
 /** One ordered end's links, identified by partner id. */
 export interface JunctionListContract<J> {
-  links(): readonly J[]                       // snapshot of the last confirmed rows
-  add(link: J): Promise<void>                 // appends; the client assigns sequence
-  update(link: J): Promise<void>              // sets one link's attributes
+  links(): readonly J[] // snapshot of the last confirmed rows
+  add(link: J): Promise<void> // appends; the client assigns sequence
+  update(link: J): Promise<void> // sets one link's attributes
   remove(partner: Id): Promise<void>
   moveBack(partner: Id): Promise<void>
   moveForward(partner: Id): Promise<void>
@@ -77,6 +83,7 @@ export interface JunctionListContract<J> {
   converges on retry.
 - **A row's ordered end must match the mutator's.** `add` and `update` on `list({ workflowId })` reject
   a row naming another Workflow, before any write (fast-fail).
+- **`update` writes the whole link** (Amendment 1.3): an attribute absent from the row is cleared.
 - **Writes validate** through the specification's validator: `validateCreate` for a new link,
   `validateUpdate` for a changed one (attributes or sequence).
 - The semantics stay stated in the contract and maker headers, not in callers.
@@ -127,16 +134,90 @@ The CA's tree held uncommitted M-8 work this brief must not touch. It is parked 
 
 ## Checks
 
-`deno task check` and `deno task test` green in the worktree. `junction-client-test.ts`, the
+`deno task check` and `deno task test` green on `main`. `junction-client-test.ts`, the
 contract's own suite, covers both ends of an unordered junction, the ordered end's mutator, attributes
 kept by `replace`, `replaceLinks` across owners, the end-mismatch rejection, and `count` from either
 end. A role round-trips: written by `replaceLinks`, kept by `replace`, read by `links`.
+
+## Amendment 1 — ACE review (2026-12-14)
+
+The CA's decisions on ACE's review; they correct the contract sketch.
+
+1. **The end rules are explicit.** Every junction shares a read surface: `links`, `linksOf`, `count`.
+   An unordered junction adds `replace` from either end. An ordered junction adds `replace` from its
+   ordered end only, `replaceLinks`, and `list`; it does not inherit an either-end `replace`, so code
+   holding any junction type cannot replace from the wrong end. A key object names exactly one end:
+   `{ customerId, userId }` is a type error. `replaceLinks` is the ordered contract's only (Open 1).
+2. **Ordered writes take no `sequence`.** `list` stays async: it loads the persisted rows before it
+   returns the mutator. `add`, `update`, and `replaceLinks` accept rows without the sequence field; reads
+   return complete rows, `sequence` included.
+3. **`update` is whole-attribute.** As with `replaceLinks`, an attribute absent from the row is
+   cleared: a link written without `role` stores no role, through the adapter's explicit `null`. The
+   client keeps the link's sequence and publishes its snapshot only after the database confirms the
+   persisted attributes.
+
+The corrected shape; type and interface names are ACE's:
+
+```ts
+/** Exactly one end of J, named by its domain field. */
+type JunctionEnd<J, E extends keyof J> = {
+  [K in E]: { [P in K]: Id } & { [P in Exclude<E, K>]?: never }
+}[E]
+
+/** The read surface every junction shares. */
+interface JunctionReads<J, E extends keyof J> {
+  links(end: JunctionEnd<J, E>): Promise<readonly J[]>
+  linksOf(ends: JunctionEnds<J, E>): Promise<ReadonlyMap<Id, readonly J[]>>
+  count(end: JunctionEnd<J, E>): Promise<number>
+}
+
+/** Unordered: symmetric; either end replaces membership. */
+export interface ApiJunctionContract<J, E extends keyof J> extends JunctionReads<J, E> {
+  replace(end: JunctionEnd<J, E>, partners: readonly Id[]): Promise<void>
+}
+
+/** Ordered: the ordered end O alone writes; S is the sequence field. */
+export interface ApiOrderedJunctionContract<J, E extends keyof J, O extends E, S extends keyof J>
+  extends JunctionReads<J, E>
+{
+  replace(end: JunctionEnd<J, O>, partners: readonly Id[]): Promise<void>
+  replaceLinks(links: readonly Omit<J, S>[]): Promise<void>
+  list(end: JunctionEnd<J, O>): Promise<JunctionListContract<J, S>>
+}
+
+export interface JunctionListContract<J, S extends keyof J> {
+  links(): readonly J[]
+  add(link: Omit<J, S>): Promise<void>
+  update(link: Omit<J, S>): Promise<void>
+  remove(partner: Id): Promise<void>
+  moveBack(partner: Id): Promise<void>
+  moveForward(partner: Id): Promise<void>
+}
+```
+
+## Amendment 2 — CA review of the build (2026-12-14)
+
+1. **The contract header states the write semantics** the build carries but no longer states:
+   unordered `replace` validates its additions before any deletion, and ordered writes confirm the
+   requested link identities and positions before reporting success (CONVENTIONS §10.6).
+2. ~~**Each junction declaration in `api.ts` names its type,** `makeJunctionSupabaseClient<WorkflowTask>({
+   … })`, as every other client there does; the abstraction is read at the call site, not inferred
+   from the adapter.~~ (withdrawn, Amendment 3)
+
+## Amendment 3 — 2.2 withdrawn (2026-12-14)
+
+Amendment 2.2 is withdrawn. The maker infers its abstraction, ends, ordered end, and sequence field
+from the specification, and TypeScript supplies type arguments all or none, so naming the type stated
+every end twice: in the type arguments and in `ends` and `ordered`. The declarations return to the
+inferred form; `adapter: WorkflowTaskAdapter` names the abstraction at the call site. Amendment 2.1,
+the contract header, stands.
 
 ## Open
 
 1. **`replaceLinks` on an unordered junction.** Its rows name both ends, so the end to replace is
    ambiguous. Recommendation: it is the ordered contract's only, as above; no unordered junction carries
    an attribute today, and one that does adds it with its own end-naming and an update validator.
+   Settled, Amendment 1.1: `replaceLinks` is the ordered contract's only.
 
 ## Design history
 

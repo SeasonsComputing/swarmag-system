@@ -75,7 +75,8 @@ export const TaskManager = (props: TaskManagerProps): UiComponent => {
       saved(
         save.create(draft).then(async created => {
           if (copyOf) {
-            await api.TaskQuestions.replace(created.id, await api.TaskQuestions.partners(copyOf.id))
+            const links = await api.TaskQuestions.links({ taskId: copyOf.id })
+            await api.TaskQuestions.replace({ taskId: created.id }, links.map(link => link.questionId))
           }
           return created
         })

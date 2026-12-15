@@ -18,7 +18,7 @@ PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
 WorkflowTree     A Workflow and its ordered Tasks and Questions.
 ├ workflow        Template metadata.
-└ tasks           Task records and their ordered Questions.
+└ tasks           Task records, their Workflow links, and their ordered Questions.
 BuilderStack<T>  One owner's ordered records; changes are held until save.
 ├ items           The records, including deleted references.
 ├ add             Insert a live record once at a position, or append.
@@ -44,8 +44,8 @@ Workflows        Workflow Builder operations.
 
 import { instantiable, notValid } from '@core/std'
 import type { Dictionary, Id, Instantiable } from '@core/std'
-import type { ApiCrudContract, ApiOrderedJunctionContract } from '@core/stdx'
-import type { Question, Task, Workflow } from '@domain/abstractions/workflow.ts'
+import type { ApiCrudContract, JunctionListContract, OrderedJunctionWrite } from '@core/stdx'
+import type { Question, Task, Workflow, WorkflowTask } from '@domain/abstractions/workflow.ts'
 import { api } from '@front/api/api.ts'
 import type { Attachments } from '@front/api/attachments.ts'
 import { scopes } from '@front/api/scopes.ts'
@@ -62,7 +62,7 @@ export type BuilderStack<T> = {
 /** Complete ordered record tree, including soft-deleted reference targets. */
 export type WorkflowTree = {
   workflow: Workflow
-  tasks: readonly { task: Task; questions: readonly Question[] }[]
+  tasks: readonly { task: Task; link?: WorkflowTask; questions: readonly Question[] }[]
 }
 
 /** The attachment lifetime a Workflow editor's writes use. */
@@ -102,15 +102,16 @@ export const Workflows = {
     }, false),
   async tree(owner: Id): Promise<WorkflowTree> {
     const workflow = await api.Workflows.get(owner)
-    const ids = await api.WorkflowTasks.partners(owner)
-    const memberships = await api.TaskQuestions.partnersOf(ids)
-    const questionIds = [...new Set([...memberships.values()].flat())]
+    const links = await api.WorkflowTasks.links({ workflowId: owner })
+    const memberships = await api.TaskQuestions.linksOf({ taskId: links.map(link => link.taskId) })
+    const questionIds = [...new Set([...memberships.values()].flat().map(link => link.questionId))]
     const questions = new Map(
       await Promise.all(questionIds.map(async id => [id, await api.Questions.get(id)] as const))
     )
-    const tasks = await Promise.all(ids.map(async id => ({
-      task: await api.Tasks.get(id),
-      questions: memberships.get(id)!.map(question => questions.get(question)!)
+    const tasks = await Promise.all(links.map(async link => ({
+      link,
+      task: await api.Tasks.get(link.taskId),
+      questions: memberships.get(link.taskId)!.map(question => questions.get(question.questionId)!)
     })))
     return { workflow, tasks }
   },
@@ -157,16 +158,17 @@ const moved = <T extends Instantiable>(
 }
 
 /** Writes one owner's partners to match the order given: removals, additions, then moves. */
-const arrange = async (
-  junction: ApiOrderedJunctionContract,
-  owner: Id,
-  order: readonly Id[]
+const arrange = async <J, S extends keyof J>(
+  list: JunctionListContract<J, S>,
+  order: readonly Id[],
+  partner: (link: J) => Id,
+  link: (partner: Id) => OrderedJunctionWrite<J, S>
 ): Promise<void> => {
-  const list = await junction.list(owner)
-  for (const item of list.items()) if (!order.includes(item)) await list.remove(item)
-  for (const item of order) if (!list.items().includes(item)) await list.add(item)
+  const items = () => list.links().map(partner)
+  for (const item of items()) if (!order.includes(item)) await list.remove(item)
+  for (const item of order) if (!items().includes(item)) await list.add(link(item))
   for (const [to, item] of order.entries()) {
-    for (let at = list.items().indexOf(item); at > to; at--) await list.moveBack(item)
+    for (let at = items().indexOf(item); at > to; at--) await list.moveBack(item)
   }
 }
 
@@ -219,7 +221,9 @@ const makeWorkflow = (read: WorkflowTree, persisted: boolean): BuilderWorkflow =
       if (task.deletedAt !== undefined) return notValid('A deleted item cannot be added.')
       // A Task arrives with its own Question stack, as saved.
       const questions = await Promise.all(
-        (await api.TaskQuestions.partners(task.id)).map(id => api.Questions.get(id))
+        (await api.TaskQuestions.links({ taskId: task.id })).map(link =>
+          api.Questions.get(link.questionId)
+        )
       )
       setSavedQuestions(current => new Map([...current, [task.id, ids(questions)]]))
       setTree(current => {
@@ -275,6 +279,7 @@ const makeWorkflow = (read: WorkflowTree, persisted: boolean): BuilderWorkflow =
         ? taken(current.workflow, record)
         : current.workflow,
       tasks: current.tasks.map(candidate => ({
+        ...candidate,
         task: 'label' in record && record.id === candidate.task.id ? record : candidate.task,
         questions: candidate.questions.map(question =>
           'prompt' in record && record.id === question.id ? record : question
@@ -339,10 +344,26 @@ const makeWorkflow = (read: WorkflowTree, persisted: boolean): BuilderWorkflow =
       }
       const current = tree()
       const order = ids(current.tasks.map(candidate => candidate.task))
-      if (pending.tasks) await arrange(api.WorkflowTasks, current.workflow.id, order)
+      if (pending.tasks) {
+        const workflowId = current.workflow.id
+        const list = await api.WorkflowTasks.list({ workflowId })
+        await arrange(list, order, link => link.taskId, taskId => ({ workflowId, taskId }))
+        const links = new Map(list.links().map(link => [link.taskId, link]))
+        setTree(tree => ({
+          ...tree,
+          tasks: tree.tasks.map(entry => ({ ...entry, link: links.get(entry.task.id) }))
+        }))
+      }
       setSavedTasks(order)
       for (const candidate of pending.questions) {
-        await arrange(api.TaskQuestions, candidate.task.id, ids(candidate.questions))
+        const taskId = candidate.task.id
+        const list = await api.TaskQuestions.list({ taskId })
+        await arrange(
+          list,
+          ids(candidate.questions),
+          link => link.questionId,
+          questionId => ({ taskId, questionId })
+        )
         setSavedQuestions(saved => new Map([...saved, [candidate.task.id, ids(candidate.questions)]]))
       }
       api.Attachments.release(held)
