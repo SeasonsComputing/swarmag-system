@@ -207,8 +207,7 @@ The sketch shows an Index embedded in a form, where a Detail commits into its pa
 **Rules**
 
 - Select opens the page on the Item.
-- New opens the page on a new Item held in memory; the page's Save writes it. A new subject that belongs to another asks for it first, as a Job asks for its Customer.
-- An Item action, such as Delete, acts without opening the page.
+- New opens the page on a new Item held in memory; the page's Save writes it.- An Item action, such as Delete, acts without opening the page.
 - The page's Open returns to the same Index to choose another subject. It is not drill-back: the page changes subject; it does not ascend.
 
 ### 3.5 Collection-Cursor
