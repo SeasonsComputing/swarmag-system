@@ -88,9 +88,8 @@ export const WorkflowBuilder = (): UiComponent => {
   // A first save routes to the Workflow it created, so the stored Workflow replaces the one held.
   const workflowId = useShellParam('workflowId')
   const [listing, setListing] = createSignal(false)
-  const openRoute = (): void => {
+  const openRoute = (id: string | undefined): void => {
     setListing(false)
-    const id = workflowId()
     if (id === 'new') state.newWorkflow()
     else if (!isId(id)) void navigate.replace('/workflows')
     else void state.openWorkflow(id)
@@ -204,7 +203,7 @@ export const WorkflowBuilder = (): UiComponent => {
                 icon='reload'
                 label='Retry'
                 labelMode='visible'
-                onClick={openRoute}
+                onClick={() => openRoute(workflowId())}
               />
             </Show>
           }

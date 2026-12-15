@@ -69,8 +69,8 @@ export const makeHelmWidget = (bindings: HelmBindings): WidgetComponent =>
   const hasReports = () => Object.keys(BackgroundTasks.store).length > 0
   const isTasks = (item: HelmToolbarItem): boolean => 'command' in item && item.command === '@tasks'
   // An open Tasks menu closes when its last report clears; opened empty, it shows its empty state.
-  createEffect(hasReports, (has, had) => {
-    const surface = open()
+  createEffect(() => [hasReports(), open()] as const, ([has, surface], previous) => {
+    const had = previous?.[0]
     if (!had || has || surface === undefined || !isTasks(surface)) return
     setOpen(undefined)
     queueMicrotask(() => {

@@ -15,6 +15,7 @@ Dashboard  Shared shell dashboard component.
 */
 
 import { For, Show } from '@solid-js'
+import { dynamic } from '@solidjs/web'
 import { ShellFrame } from '@ux/shell/runtime/shell-frame.tsx'
 import { UiCard } from '@ux/ui'
 import type { UiComponent } from '@ux/ui'
@@ -96,13 +97,11 @@ export const Dashboard = (props: {
 
   /** Resolve and render the registered component for a dashboard widget. */
   function DashboardWidgetContent(props: { widget: DashboardStoreWidget }): UiComponent {
-    const Widget = widgets[props.widget.type] as WidgetComponent | undefined
+    const registered = () => widgets[props.widget.type] as WidgetComponent | undefined
+    const Widget = dynamic(registered)
     return (
-      <Show when={Widget} fallback={<MissingWidget type={props.widget.type} />}>
-        {component => {
-          const Component = component()
-          return <Component settings={props.widget.settings} />
-        }}
+      <Show when={registered()} fallback={<MissingWidget type={props.widget.type} />}>
+        <Widget settings={props.widget.settings} />
       </Show>
     )
   }

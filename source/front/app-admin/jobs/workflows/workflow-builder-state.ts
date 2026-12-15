@@ -50,7 +50,7 @@ import { notValid } from '@core/std'
 import type { Id } from '@core/std'
 import type { Question, Task, Workflow } from '@domain/abstractions/workflow.ts'
 import { api } from '@front/api/api.ts'
-import { createMemo, createSignal, onCleanup } from '@solid-js'
+import { createMemo, createSignal, onCleanup, untrack } from '@solid-js'
 import type { Accessor } from '@solid-js'
 import { useQuery, useQueryClient } from '@tanstack/solid-query'
 import { Workflows } from './workflow-api.ts'
@@ -189,7 +189,7 @@ export const createWorkflowBuilderState = (): WorkflowBuilderState => {
 
   /** Ends the open Workflow's unsaved attachments before another takes its place. */
   const replace = (next: BuilderWorkflow | undefined): void => {
-    void workflow()?.discard()
+    void untrack(workflow)?.discard()
     setWorkflow(next)
   }
   onCleanup(() => void workflow()?.discard())
@@ -205,7 +205,7 @@ export const createWorkflowBuilderState = (): WorkflowBuilderState => {
     setSelected({ kind: 'workflow' })
   }
   const run = async (action: () => Promise<void>): Promise<void> => {
-    if (busy()) return
+    if (untrack(busy)) return
     setBusy(true)
     setError('')
     try {
