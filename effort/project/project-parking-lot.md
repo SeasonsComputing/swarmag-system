@@ -457,4 +457,20 @@ planning materials. Choose the imagery source, then the map control behind a `ux
 then deriving acreage from the boundary; the Job Domain brief's Amendment 5 set GeoJSON conversion
 and boundary-derived acreage aside for the map.
 
+## P-18 · How does an application supply `ux/ui`'s copy for its locale?
+
+**Parked:** 2026-12-14 — in the M-8 close, reviewing the date and time controls.
+
+**What it is:** Two `ux/ui` controls carry their own copy, each string a prop with an English
+fallback: `UiDate`'s placeholders and month-navigation labels, and `UiCollectionCursor`'s Previous,
+Next, New, Delete, and position readout. Kobalte's date picker brings no copy of its own for these.
+`ux/ui` is portable beyond swarmAg, and a multinational application passes each string at each use.
+
+**Why parked:** swarmAg is English-only, and overridable fallbacks serve it. One place an application
+supplies the catalog's copy for its locale is a new abstraction, a decision of its own.
+
+**Picking this up:** When an application needs a language other than English, or `ux/ui` moves to
+its own repository. Choose whether one catalog-wide copy source replaces the per-use props, and
+whether it rides on the locale Kobalte already reads (`UiTime`'s hour cycle follows it).
+
 _End of Feature Parking Lot Document_

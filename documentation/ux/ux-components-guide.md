@@ -1464,9 +1464,17 @@ around a host-rendered item display.
 | `confirmDelete` | `(item: T) => { title: string; message: string }` | yes      | —       | Host-supplied delete confirmation content. |
 | `renderNav`     | `(nav: UiComponent) => UiComponent`               | no       | —       | Wraps the navbar element in host chrome.   |
 | `readOnly`      | `true`                                            | no       | —       | Navigation only, in the read-only look.    |
+| `previousLabel` | `string`                                          | no       | English | Previous action copy.                      |
+| `nextLabel`     | `string`                                          | no       | English | Next action copy.                          |
+| `position`      | `(at, count) => { text: string; label: string }`  | no       | English | Readout text and its accessible name.      |
+| `newLabel`      | `string`                                          | no       | English | New action copy; absent with `readOnly`.   |
+| `deleteLabel`   | `string`                                          | no       | English | Delete copy; absent with `readOnly`.       |
 
 The props are a union on `readOnly`. Without it, `onItemsChange`, `newItem`, and `confirmDelete`
 are required; with it, they are absent.
+
+Every string the cursor shows is a prop with an English fallback, as `UiDate`'s are: `3 of 7`
+and its accessible name `Item 3 of 7` come from `position`, which receives a 1-based position.
 
 `renderNav` receives the navbar element and returns whatever wraps it. Omit it
 and the navbar renders bare, above the item body. The navbar carries

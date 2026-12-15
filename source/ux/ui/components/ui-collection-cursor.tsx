@@ -23,7 +23,12 @@ UiCollectionCursorProps  Cursor surface over a bounded collection: position and 
 ├ renderItem             Renders the item at the cursor.
 ├ empty                  Empty-collection icon and message.
 ├ confirmDelete          Supplies delete confirmation copy.
-└ renderNav              Optionally wraps the navigation element.
+├ renderNav              Optionally wraps the navigation element.
+├ previousLabel          Previous action copy; defaults to English.
+├ nextLabel              Next action copy; defaults to English.
+├ position               Readout text and accessible name for a 1-based position.
+├ newLabel               New action copy; defaults to English.
+└ deleteLabel            Delete action and confirmation copy; defaults to English.
 */
 
 import { createEffect, createMemo, createSignal, For, Show, untrack } from '@solid-js'
@@ -37,28 +42,28 @@ import { UiLayout } from './ui-layout.tsx'
 /** Cursor surface over a bounded collection: position and lifecycle. */
 export type UiCollectionCursorProps<T> =
   & {
-    /** The collection. Owned by the host; never mutated in place. */
     items: readonly T[]
-    /** Renders the item at the cursor. */
     renderItem: (item: T, index: number) => UiComponent
-    /** Shown when the collection is empty. */
     empty: { icon: string; message: string }
-    /** Receives the navbar element and returns its wrapper. Omit to render it bare. */
     renderNav?: (nav: UiComponent) => UiComponent
+    previousLabel?: string
+    nextLabel?: string
+    position?: (at: number, count: number) => { text: string; label: string }
   }
   & ({
     readOnly: true
     onItemsChange?: never
     newItem?: never
     confirmDelete?: never
+    newLabel?: never
+    deleteLabel?: never
   } | {
     readOnly?: false
-    /** Receives the next collection after New or Delete. */
     onItemsChange: (items: T[]) => void
-    /** Produces a blank item for New. */
     newItem: () => T
-    /** Host-supplied copy for the delete confirmation. */
     confirmDelete: (item: T) => { title: string; message: string }
+    newLabel?: string
+    deleteLabel?: string
   })
 
 /** Pip slots rendered by the position readout before it falls back to `N of M`. */
@@ -74,6 +79,10 @@ export function UiCollectionCursor<T>(props: UiCollectionCursorProps<T>): UiComp
   /** Cursor item count and presence. */
   const count = () => props.items.length
   const hasItems = () => count() > 0
+
+  /** Position copy for the readout, the host's or English. */
+  const positionCopy = () => (props.position ?? englishPosition)(cursor() + 1, count())
+  const deleteLabel = () => props.deleteLabel ?? 'Delete'
 
   /** Cursor item. */
   const currentItem = (): T | undefined => props.items[cursor()]
@@ -152,11 +161,11 @@ export function UiCollectionCursor<T>(props: UiCollectionCursorProps<T>): UiComp
             density='dense'
             disabled={count() < 2 || cursor() <= 0}
             icon='chevron-left'
-            label='Previous'
+            label={props.previousLabel ?? 'Previous'}
             onClick={() => moveCursor(Math.max(0, cursor() - 1))}
           />
           <div
-            aria-label={hasItems() ? `Item ${cursor() + 1} of ${count()}` : undefined}
+            aria-label={hasItems() ? positionCopy().label : undefined}
             data-ui='collection-cursor-readout'
           >
             <Show
@@ -173,14 +182,14 @@ export function UiCollectionCursor<T>(props: UiCollectionCursorProps<T>): UiComp
                 </For>
               }
             >
-              <span data-ui='collection-cursor-count'>{cursor() + 1} of {count()}</span>
+              <span data-ui='collection-cursor-count'>{positionCopy().text}</span>
             </Show>
           </div>
           <UiActionButton
             density='dense'
             disabled={count() < 2 || cursor() >= count() - 1}
             icon='chevron-right'
-            label='Next'
+            label={props.nextLabel ?? 'Next'}
             onClick={() => moveCursor(Math.min(count() - 1, cursor() + 1))}
           />
         </UiLayout>
@@ -190,14 +199,14 @@ export function UiCollectionCursor<T>(props: UiCollectionCursorProps<T>): UiComp
               density='dense'
               disabled={!hasItems()}
               icon='trash'
-              label='Delete'
+              label={deleteLabel()}
               labelMode='visible'
               onClick={() => setDeleteOpen(true)}
             />
             <UiActionButton
               density='dense'
               icon='plus'
-              label='New'
+              label={props.newLabel ?? 'New'}
               labelMode='visible'
               onClick={addItem}
             />
@@ -228,7 +237,7 @@ export function UiCollectionCursor<T>(props: UiCollectionCursorProps<T>): UiComp
           <UiConfirmDialog
             title={copy().title}
             message={copy().message}
-            action={{ label: 'Delete' }}
+            action={{ label: deleteLabel() }}
             onConfirm={deleteItem}
             onCancel={() => setDeleteOpen(false)}
           />
@@ -237,3 +246,9 @@ export function UiCollectionCursor<T>(props: UiCollectionCursorProps<T>): UiComp
     </section>
   )
 }
+
+/** English position copy: '3 of 7', named 'Item 3 of 7'. */
+const englishPosition = (at: number, count: number) => ({
+  text: `${at} of ${count}`,
+  label: `Item ${at} of ${count}`
+})
