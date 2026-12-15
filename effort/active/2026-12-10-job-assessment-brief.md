@@ -184,6 +184,22 @@ The rep goes to Jobs, starts a new job, chooses the customer, then sets services
 assessor, to add what they know. The job is the same whichever way it was made, so the page
 treats it as any other job.
 
+### The Job page's layout
+
+The CA's layout for the Job page, not yet settled; it is revisited before the next brief is
+opened.
+
+1. **The Job card is full width,** in three columns: Customer, Onsite assessment, Job run.
+2. **Six half-width cards follow, in pairs,** top to bottom and left to right: Services and
+   Workflows, Sites and Crew, Assets and Materials. Assets and Materials are separate cards:
+   equipment and consumables are separate records in assessment and in planning.
+3. **Landscape keeps the Workflow Builder's proportions,** the notepad aside beside the cards.
+4. **Portrait.** Stacking the aside below the cards is weak: below the threshold, a fixed control
+   in the header would open the aside as a full-device sheet, for any shell page with a main and
+   aside layout. Main and Aside are `ux/shell`'s panel chrome, so this is a Foundation effort under
+   strict scrutiny in design, code, and generalization, with its own brief. Until it lands, the
+   Job page stacks as the Workflow Builder does.
+
 ## Governing documents
 
 The AI Architect brings each governing document to this model before dispatch: the user stories
