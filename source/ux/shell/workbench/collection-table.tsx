@@ -25,7 +25,7 @@ CollectionTable       Collection heading, feedback, and table.
 */
 
 import type { Instance } from '@core/std'
-import { createSignal, For, Show } from '@solid-js'
+import { createSignal, For, Show, untrack } from '@solid-js'
 import { PanelHeaderTitle } from '@ux/shell/panel/panel-header-title.tsx'
 import { PanelList } from '@ux/shell/panel/panel-list.tsx'
 import {
@@ -66,7 +66,7 @@ export const CollectionTable = <T extends Instance>(props: CollectionTableProps<
     return error instanceof Error ? error.message : `${props.provider.entityLabel}s failed to load.`
   }
 
-  const [searching, setSearching] = createSignal(props.provider.search?.narrowed() ?? false)
+  const [searching, setSearching] = createSignal(untrack(() => props.provider.search?.narrowed() ?? false))
   const toggleSearch = (): void => {
     if (searching()) props.provider.search?.clear()
     setSearching(!searching())

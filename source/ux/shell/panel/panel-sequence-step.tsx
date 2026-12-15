@@ -13,7 +13,7 @@ PUBLIC
 PanelSequenceStep  Render the current step.
 */
 
-import { Show } from '@solid-js'
+import { Show, untrack } from '@solid-js'
 import type { UiComponent } from '@ux/ui'
 import type { PanelStepContext } from './panel-sequence-contract.ts'
 import type { PanelSequenceControl } from './panel-sequence.tsx'
@@ -24,11 +24,11 @@ export const PanelSequenceStep = (props: {
   sequence: PanelSequenceControl
   context: PanelStepContext
 }): UiComponent => {
-  let previous = props.sequence.index()
+  let previous = untrack(props.sequence.index)
   return (
     <Show when={props.sequence.current()} keyed>
       {step => {
-        const index = props.sequence.index()
+        const index = untrack(props.sequence.index)
         const direction = index < previous ? 'backward' : 'forward'
         previous = index
         return (

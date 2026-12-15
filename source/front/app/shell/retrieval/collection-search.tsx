@@ -130,26 +130,30 @@ export const createCollectionSearch = <R extends Instantiable, T extends Instanc
     clearTimeout(pause)
     pause = setTimeout(() => setTerm(value.trim()), SEARCH_PAUSE_MS)
   }
-  const criterion = (): FacetCriterion | undefined => {
-    const [first, ...rest] = chosen()
+  const criterion = (facets: readonly string[]): FacetCriterion | undefined => {
+    const [first, ...rest] = facets
     if (first === undefined) return undefined
     const set: QuerySet<string> = [first, ...rest]
     return options.match === 'any' ? { hasAny: set } : { hasAll: set }
   }
-  const catalog = (): { facets?: FacetCriterion } => {
-    const facets = criterion()
-    return facets ? { facets } : {}
+  const catalog = (facets: readonly string[]): { facets?: FacetCriterion } => {
+    const set = criterion(facets)
+    return set ? { facets: set } : {}
   }
-  const query = useQuery(() => ({
-    queryKey: [...options.key, 'search', term(), chosen(), enums(), options.match ?? 'all'],
-    queryFn: async () => {
-      const built = options.build({ term: term(), catalog: catalog(), enums: enums() })
-      const records = await Array.fromAsync(listAll(options.client, built))
-      // Without resolve, T is its default, R.
-      return options.resolve ? options.resolve(records) : records as unknown as T[]
-    },
-    placeholderData: (previous: T[] | undefined) => previous
-  }))
+  // The search is read once, where the key is built; the fetch uses the values its key names.
+  const query = useQuery(() => {
+    const search = { term: term(), chosen: chosen(), enums: enums() }
+    return {
+      queryKey: [...options.key, 'search', search.term, search.chosen, search.enums, options.match ?? 'all'],
+      queryFn: async () => {
+        const built = options.build({ term: search.term, catalog: catalog(search.chosen), enums: search.enums })
+        const records = await Array.fromAsync(listAll(options.client, built))
+        // Without resolve, T is its default, R.
+        return options.resolve ? options.resolve(records) : records as unknown as T[]
+      },
+      placeholderData: (previous: T[] | undefined) => previous
+    }
+  })
   const clear = (): void => {
     clearTimeout(pause)
     setText('')

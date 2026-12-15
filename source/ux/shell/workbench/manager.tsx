@@ -370,7 +370,7 @@ export const Manager = <T extends Instance, Draft>(
     const detail = copying && props.provider.copy
       ? props.provider.copy(copying)
       : props.provider.detail(untrack(selected))
-    const baseline = copyDraft(detail.draft())
+    const baseline = copyDraft(untrack(detail.draft))
     const sequence = createPanelSequence(() => detail.steps)
     const workbench = createWorkbenchContext(
       sequence,
