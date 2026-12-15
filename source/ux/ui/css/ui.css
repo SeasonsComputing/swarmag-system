@@ -1836,6 +1836,7 @@
   font-family: var(--sa-label-font-family);
   font-size: var(--sa-label-font-size);
   font-weight: var(--sa-label-font-weight);
+  line-height: 1.25;
 }
 
 [data-ui='field'] > figcaption {
