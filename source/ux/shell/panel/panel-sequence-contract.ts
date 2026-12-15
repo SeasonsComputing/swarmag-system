@@ -10,7 +10,7 @@ Declares reusable steps without draft ownership, persistence, or host chrome.
 
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
-PanelStep         A renderable, validated step.
+PanelStep         A renderable, validated step; `fill` hands it the panel's height.
 PanelSequence     Ordered steps composed by a workbench provider.
 PanelStepContext  Workbench services available to step content.
 */
@@ -24,6 +24,8 @@ export type PanelStep = {
   name: string
   title: string
   validate?: () => boolean
+  /** The step's content fills the step; the panel passes its height down. */
+  fill?: boolean
   render: (context: PanelStepContext) => UiComponent
 }
 

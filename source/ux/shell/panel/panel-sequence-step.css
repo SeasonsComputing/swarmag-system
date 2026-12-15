@@ -1,4 +1,9 @@
 /* Shared sequence step motion and header orientation. */
+/* A fill step takes the panel body's height; a step without fill is content-sized. */
+[data-shell='sequence-panel'][data-shell-fill] {
+  block-size: 100%;
+}
+
 /* The step element is remounted per step, so the animation runs on mount and
    needs no timing help. Direction is behaviour: Next enters from the inline end,
    Back from the inline start. */

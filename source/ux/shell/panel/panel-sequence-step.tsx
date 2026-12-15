@@ -35,6 +35,7 @@ export const PanelSequenceStep = (props: {
           <div
             data-shell='sequence-panel'
             data-shell-direction={direction}
+            data-shell-fill={step.fill ? '' : undefined}
             data-shell-step={step.name}
             inert={props.context.busy()}
           >

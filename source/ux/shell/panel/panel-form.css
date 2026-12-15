@@ -37,6 +37,11 @@
   min-block-size: 0;
 }
 
+/* A fill step's form takes the body's height. */
+[data-shell-fill] > form {
+  block-size: 100%;
+}
+
 @media (max-width: 480px) {
   [data-shell-panel='form'] > [data-ui='card'] {
     border-radius: 0;

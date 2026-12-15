@@ -530,7 +530,7 @@
   pointer-events: none;
   position: absolute;
   transform: translate(-50%, -50%);
-  z-index: -1;
+  z-index: var(--sa-z-below);
 }
 
 [data-ui='popover'][data-ui-variant='date'] {
@@ -678,6 +678,7 @@
   display: grid;
   gap: var(--sa-space-sm);
   list-style: none;
+  overflow: auto;
   padding: var(--sa-space-sm);
 }
 
@@ -1765,6 +1766,11 @@
 [data-ui='layout'][data-ui-variant='block-fill'] > :last-child {
   flex: 1 1 auto;
   min-block-size: 0;
+}
+
+/* A field in a filling layout passes the height to its control. */
+[data-ui='layout'][data-ui-variant='block-fill'] > [data-ui='field'] {
+  grid-template-rows: auto minmax(0, 1fr);
 }
 
 [data-ui='layout'][data-ui-variant='inline-fit'] {

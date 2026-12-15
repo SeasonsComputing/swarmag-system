@@ -29,7 +29,7 @@ registered local drafts, asking once before discarding changes. Back/Next
 preserves the aggregate draft and its baseline across step mounts.
 */
 
-import { createMemo, createSignal, Show } from '@solid-js'
+import { createMemo, createSignal, Show, untrack } from '@solid-js'
 import { PanelClose } from '@ux/shell/panel/panel-close.tsx'
 import { PanelContainer } from '@ux/shell/panel/panel-container.tsx'
 import type { PanelFeedback } from '@ux/shell/panel/panel-contract.ts'
@@ -56,7 +56,7 @@ export type WizardProps<Draft> = {
 
 /** Host a complete sequence and persist only at Finish. */
 export const Wizard = <Draft extends unknown>(props: WizardProps<Draft>): UiComponent => {
-  const baseline = copyDraft(props.contract.draft())
+  const baseline = copyDraft(untrack(props.contract.draft))
   const sequence = createPanelSequence(() => props.contract.steps)
   const [committing, setCommitting] = createSignal(false)
   const [feedback, setFeedback] = createSignal<PanelFeedback | null>(null)
