@@ -17,6 +17,7 @@ ListerProps    Props for a standalone Collection sheet.
 ├ onCancel     Closes the sheet.
 ├ provider     Collection projection and loading provider.
 ├ activate     Performs the consumer's Item activation.
+├ title        Optional heading that describes the list action.
 ├ actions      Optional heading actions before Close.
 └ rowActions   Optional actions for each Item.
 Lister         Standalone Collection sheet.
@@ -34,6 +35,7 @@ export type ListerProps<T extends Instance> = {
   onCancel: () => void
   provider: CollectionContract<T>
   activate: (item: T) => void | Promise<void>
+  title?: string
   actions?: UiComponent
   rowActions?: (item: T) => UiComponent
 }
@@ -62,6 +64,7 @@ export const Lister = <T extends Instance>(props: ListerProps<T>): UiComponent =
     <CollectionTable
       variant='tonal-dark'
       contextTitle={props.provider.formTitle}
+      title={props.title}
       provider={props.provider}
       activate={item => void activate(item)}
       error={error()}

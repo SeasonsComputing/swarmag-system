@@ -1,22 +1,23 @@
 /*
 ╔══════════════════════════════════════════════════════════════════════════════╗
-║ Customer API scope tests                                                     ║
-║ Verify Customer update scopes through an in-memory HTTP transport.           ║
+║ Customer API tests                                                           ║
+║ Verify Customer writes through an in-memory HTTP transport.                  ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
 
 PURPOSE
 ───────────────────────────────────────────────────────────────────────────────
-Customer API update-scope tests using the real client and an in-memory HTTP transport.
+Customer API update and deletion tests using the composed client and an in-memory transport.
 */
 
 import { Config } from '@core/cfg/config.ts'
 import { Supabase } from '@core/db/supabase.ts'
 import type { Dictionary } from '@core/std'
+import { ApiError } from '@core/stdx'
 import type { DraftOf } from '@core/stdx'
 import type { Customer } from '@domain/abstractions/customer.ts'
 import { CustomerAdapter } from '@domain/adapters/customer-adapter.ts'
 import { scopes } from '@front/api/scopes.ts'
-import { assertEquals } from '@std/assert'
+import { assertEquals, assertRejects } from '@std/assert'
 import { createClient } from '@supabase/client'
 import { CustomerSamples } from '@tests/fixtures/customer-samples.ts'
 import { UserSamples } from '@tests/fixtures/user-samples.ts'
@@ -135,6 +136,30 @@ Deno.test('Customer API detail scope clears optional address and contact values'
   })
 })
 
+Deno.test('Customer API refuses deletion when a soft-deleted Job still references the Customer', async () => {
+  const customer = CustomerSamples.blueMesaRanch
+  const job = { id: customer.id, customer_id: customer.id, deleted_at: customer.createdAt }
+  await withCustomer(async customer => {
+    const error = await assertRejects(
+      () => api.Customers.delete(customer.id),
+      ApiError,
+      'A Customer with Jobs can only be inactivated.'
+    )
+    assertEquals(error.status, 409)
+    assertEquals((await api.Customers.get(customer.id)).deletedAt, undefined)
+  }, [job])
+})
+
+Deno.test('Customer API soft-deletes a Customer without a referencing Job', async () => {
+  await withCustomer(async customer => {
+    const result = await api.Customers.delete(customer.id)
+    assertEquals(result.id, customer.id)
+    const stored = await api.Customers.get(customer.id)
+    assertEquals(stored.deletedAt, result.deletedAt)
+    assertEquals(stored.status, customer.status)
+  })
+})
+
 /** The Customer detail scope under test. */
 const Scope = scopes.Customers.detail
 
@@ -150,7 +175,10 @@ const detailDraft = (customer: Customer): DraftOf<typeof Scope> => ({
 
 // Run a test against a sample Customer through the composed API and a stubbed transport.
 // Exercise the public composed API, validators, SDK, and adapters without a live database.
-const withCustomer = async (run: (customer: Customer) => Promise<void>): Promise<void> => {
+const withCustomer = async (
+  run: (customer: Customer) => Promise<void>,
+  jobs: Dictionary[] = []
+): Promise<void> => {
   const customer: Customer = {
     ...structuredClone(CustomerSamples.blueMesaRanch),
     location: [{ ...CustomerSamples.blueMesaRanch.location[0], line2: 'Suite 2' }],
@@ -168,6 +196,13 @@ const withCustomer = async (run: (customer: Customer) => Promise<void>): Promise
       fetch: async (input, init) => {
         const request = new Request(input, init)
         const url = new URL(request.url)
+        if (url.pathname === '/rest/v1/jobs') {
+          assertEquals(request.method, 'GET')
+          assertEquals(url.searchParams.get('customer_id'), `eq.${customer.id}`)
+          assertEquals(url.searchParams.get('deleted_at'), null)
+          assertEquals(url.searchParams.get('limit'), '1')
+          return Response.json(jobs.filter(job => job.customer_id === customer.id).slice(0, 1))
+        }
         assertEquals(url.pathname, '/rest/v1/customers')
         if (request.method === 'POST') {
           record = await request.json() as Dictionary
@@ -185,8 +220,10 @@ const withCustomer = async (run: (customer: Customer) => Promise<void>): Promise
           if (request.method === 'PATCH') {
             assertEquals(url.searchParams.get('deleted_at'), 'is.null')
             const patch = await request.json() as Dictionary
-            assertEquals('account_manager_id' in patch, true)
-            assertEquals('notes' in patch, true)
+            if (!('deleted_at' in patch)) {
+              assertEquals('account_manager_id' in patch, true)
+              assertEquals('notes' in patch, true)
+            }
             record = { ...record, ...patch }
           } else {
             assertEquals(request.method, 'GET')

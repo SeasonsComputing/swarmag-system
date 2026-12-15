@@ -9,6 +9,7 @@ PUBLIC
 queries              Typed list query declarations.
 ├ AssetTypes.search  Asset Types by label and facets.
 ├ Assets.search      Assets by label and status.
+├ JobAssessments.byJob Filter assessments by Job.
 ├ Materials.search   Materials by name, facets, and form.
 ├ Customers.search   Customers by name and status.
 ├ Questions.search   Questions by prompt and type.
@@ -23,6 +24,7 @@ import { makeQuery } from '@core/stdx'
 import type { Question } from '@domain/abstractions/workflow.ts'
 import { AssetAdapter, AssetTypeAdapter } from '@domain/adapters/asset-adapter.ts'
 import { CustomerAdapter } from '@domain/adapters/customer-adapter.ts'
+import { JobAssessmentAdapter } from '@domain/adapters/job-adapter.ts'
 import { MaterialAdapter } from '@domain/adapters/material-adapter.ts'
 import { ServiceAdapter } from '@domain/adapters/service-adapter.ts'
 import { UserAdapter } from '@domain/adapters/user-adapter.ts'
@@ -42,6 +44,12 @@ export const queries = {
       filter: [AssetAdapter.status],
       search: [AssetAdapter.label],
       order: [AssetAdapter.label]
+    })
+  },
+  JobAssessments: {
+    byJob: makeQuery({
+      filter: [JobAssessmentAdapter.jobId],
+      order: [JobAssessmentAdapter.createdAt]
     })
   },
   Materials: {

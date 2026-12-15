@@ -19,6 +19,11 @@
                 "icon": "clipboard",
                 "items": [
                   {
+                    "command": "/jobs",
+                    "label": "Jobs",
+                    "icon": "clipboard"
+                  },
+                  {
                     "command": "/onboarding",
                     "label": "Onboarding",
                     "icon": "rocket"
@@ -87,14 +92,14 @@
                 "icon": "file-text",
                 "items": [
                   {
-                    "command": "/library",
-                    "label": "Library",
-                    "icon": "archive"
-                  },
-                  {
                     "command": "/field-binder-manager",
                     "label": "Field Binder",
                     "icon": "backpack"
+                  },
+                  {
+                    "command": "/library",
+                    "label": "Library",
+                    "icon": "archive"
                   }
                 ]
               },
@@ -153,5 +158,24 @@
       }
     ]
   },
-  "rows": []
+  "rows": [
+    {
+      "size": "standard",
+      "label": "Job activity · Sample data",
+      "widgets": [
+        {
+          "type": "DemoUpcomingJobs",
+          "settings": { "shape": "landscape" }
+        },
+        {
+          "type": "DemoAssessmentQueue",
+          "settings": { "shape": "landscape" }
+        },
+        {
+          "type": "DemoJobStatus",
+          "settings": { "shape": "compact" }
+        }
+      ]
+    }
+  ]
 }

@@ -16,6 +16,7 @@ CollectionTableProps  Props for the shared Collection presentation.
 ├ provider            Collection projection and loading provider.
 ├ activate            Handles row activation.
 ├ contextTitle        Optional context above the collection title.
+├ title               Optional heading that describes the collection action.
 ├ headingActions      Optional controls beside the heading.
 ├ renderActions       Optional Actions column content for each Item.
 ├ error               Optional host action failure copy.
@@ -50,6 +51,7 @@ export type CollectionTableProps<T extends Instance> =
     provider: CollectionContract<T>
     activate: (item: T) => void
     contextTitle?: string
+    title?: string
     headingActions?: UiComponent
     renderActions?: (item: T) => UiComponent
     error?: string | null
@@ -69,6 +71,7 @@ export const CollectionTable = <T extends Instance>(props: CollectionTableProps<
     if (searching()) props.provider.search?.clear()
     setSearching(!searching())
   }
+  const title = (): string => props.title ?? `${props.provider.entityLabel}s`
   const entities = (): string => `${props.provider.entityLabel.toLowerCase()}s`
 
   return (
@@ -77,8 +80,8 @@ export const CollectionTable = <T extends Instance>(props: CollectionTableProps<
       header={{
         contextTitle: props.contextTitle,
         leading: (
-          <Show when={props.contextTitle} fallback={<h2>{props.provider.entityLabel}s</h2>}>
-            <PanelHeaderTitle title={`${props.provider.entityLabel}s`} />
+          <Show when={props.contextTitle} fallback={<h2>{title()}</h2>}>
+            <PanelHeaderTitle title={title()} />
           </Show>
         ),
         trailing: (

@@ -78,6 +78,7 @@ export const WorkflowLister = (props: WorkflowListerProps): UiComponent => {
   return (
     <>
       <Lister
+        title='Select a workflow to open'
         provider={provider}
         onCancel={props.onCancel}
         activate={props.onOpen}

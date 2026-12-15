@@ -26,7 +26,7 @@
   flex: 0 0 auto;
   flex-direction: column;
   gap: var(--sa-space-sm);
-  padding-block-end: calc(var(--sa-space-sm) + var(--sa-space-xs));
+  padding-block-end: var(--sa-space-xs);
 }
 
 [data-shell-panel='form'] [data-shell-panel='body'] {

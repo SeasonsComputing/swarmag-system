@@ -12,8 +12,8 @@ StyleGuide  Living style guide page.
 import { createEffect, createSignal, For } from '@solid-js'
 
 // dprint-ignore
-import { UiAccordion, UiAccordionContent, UiAccordionItem, UiAccordionTrigger, UiAlert, UiAvatar, UiBadge, UiButton, UiCard, UiCheckbox, UiCollectionCursor, UiDialog, UiField, UiFieldset, UiFooter, UiFormActions, UiInput, UiLayout, UiList, UiListItem, UiMultiSelect, UiPopover, UiProgress, UiRadioGroup, UiRadioItem, UiSingleSelect, UiSeparator, UiSkeleton, UiSpinner, UiTab, UiTable, UiTableBody, UiTableCell, UiTableHeader, UiTableRow, UiTabList, UiTabPanel, UiTabs, UiTextArea, UiToggle, UiToggleGroup, UiToggleItem, UiTooltip } from '@ux/ui'
-import type { UiComponent, UiContainerProps } from '@ux/ui'
+import { UiAccordion, UiAccordionContent, UiAccordionItem, UiAccordionTrigger, UiAlert, UiAvatar, UiBadge, UiButton, UiCard, UiCheckbox, UiCollectionCursor, UiDatePicker, UiDialog, UiField, UiFieldset, UiFooter, UiFormActions, UiInput, UiLayout, UiList, UiListItem, UiMultiSelect, UiPopover, UiProgress, UiRadioGroup, UiRadioItem, UiSingleSelect, UiSeparator, UiSkeleton, UiSpinner, UiTab, UiTable, UiTableBody, UiTableCell, UiTableHeader, UiTableRow, UiTabList, UiTabPanel, UiTabs, UiTextArea, UiTime, UiToggle, UiToggleGroup, UiToggleItem, UiTooltip } from '@ux/ui'
+import type { UiComponent, UiContainerProps, UiTimeProps } from '@ux/ui'
 
 import '@ux/css'
 import './style-guide.css'
@@ -149,6 +149,11 @@ const SgGradient = (props: SgGradientProps): UiComponent => (
 export const StyleGuide = (): UiComponent => {
   const [loading, setLoading] = createSignal(false)
   const [inputError, setInputError] = createSignal(false)
+  const [assessmentDate, setAssessmentDate] = createSignal<Date | null>(null)
+  const [assessmentTime, setAssessmentTime] = createSignal<UiTimeProps['value']>({
+    hour: 9,
+    minute: 30
+  })
   const [selectError, setSelectError] = createSignal(false)
   const [selectedServices, setSelectedServices] = createSignal<string[]>([...DEFAULT_SERVICES])
   const [selectedRow, setSelectedRow] = createSignal<string>()
@@ -528,6 +533,49 @@ export const StyleGuide = (): UiComponent => {
                     value='Locked after crew dispatch.'
                     onInput={() => undefined}
                     rows={6}
+                  />
+                </UiField>
+              </UiLayout>
+            </UiFieldset>
+          </SgSection>
+
+          <SgSection title='UiDatePicker / UiTime'>
+            <UiFieldset legend='Onsite assessment'>
+              <UiLayout variant='inline-wrap'>
+                <UiField label='Visit date' for='assessment-date' required>
+                  <UiDatePicker
+                    name='assessment-date'
+                    value={assessmentDate()}
+                    onChange={setAssessmentDate}
+                    required
+                  />
+                </UiField>
+                <UiField label='Visit time' labelId='assessment-time-label' variant='caption' required>
+                  <UiTime
+                    name='assessment-time'
+                    aria-labelledby='assessment-time-label'
+                    value={assessmentTime()}
+                    onChange={setAssessmentTime}
+                    required
+                  />
+                </UiField>
+              </UiLayout>
+            </UiFieldset>
+            <UiFieldset legend='Read only'>
+              <UiLayout variant='inline-wrap'>
+                <UiField label='Visit date' for='confirmed-assessment-date'>
+                  <UiDatePicker
+                    name='confirmed-assessment-date'
+                    defaultValue={new Date(2026, 11, 14)}
+                    readOnly
+                  />
+                </UiField>
+                <UiField label='Visit time' labelId='confirmed-assessment-time-label' variant='caption'>
+                  <UiTime
+                    name='confirmed-assessment-time'
+                    aria-labelledby='confirmed-assessment-time-label'
+                    defaultValue={{ hour: 14, minute: 30 }}
+                    readOnly
                   />
                 </UiField>
               </UiLayout>

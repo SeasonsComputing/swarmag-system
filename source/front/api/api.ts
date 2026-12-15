@@ -32,12 +32,14 @@ api                          Shared API namespace for UX applications.
 ├ BackgroundTasks            Reactive reports of background work and failures.
 ├ AssetTypes                 Asset type catalog CRUD client.
 ├ Assets                     Asset CRUD client.
+├ Jobs                       Job CRUD client.
+├ JobAssessments             Job assessment CRUD client.
 ├ JobAssessmentMaterials     Assessment material CRUD client.
 ├ JobServices                Services selected for a job.
 ├ JobWorkflows               Ordered Workflow copies for a job.
 ├ JobPlanMaterials           Plan material CRUD client.
 ├ Materials                  Material CRUD client.
-├ Customers                  Customer CRUD client.
+├ Customers                  Customer CRUD with guarded soft deletion.
 ├ Facets                     Curated Registry catalog operations.
 ├ Questions                  Question CRUD client.
 ├ Services                   Service CRUD client.
@@ -53,8 +55,9 @@ import { AuthSupabaseClient } from '@core/cli/auth-supabase-client.ts'
 import { makeCrudSupabaseClient, makeJunctionSupabaseClient } from '@core/cli/make-supabase-client.ts'
 import type { Asset, AssetType } from '@domain/abstractions/asset.ts'
 import type { FacetCatalog } from '@domain/abstractions/common.ts'
-import type { Customer } from '@domain/abstractions/customer.ts'
 import type {
+  Job,
+  JobAssessment,
   JobAssessmentMaterial,
   JobPlanMaterial,
   JobService,
@@ -71,8 +74,9 @@ import type {
 } from '@domain/abstractions/workflow.ts'
 import { AssetAdapter, AssetTypeAdapter } from '@domain/adapters/asset-adapter.ts'
 import { FacetCatalogAdapter } from '@domain/adapters/common-adapter.ts'
-import { CustomerAdapter } from '@domain/adapters/customer-adapter.ts'
 import {
+  JobAdapter,
+  JobAssessmentAdapter,
   JobAssessmentMaterialAdapter,
   JobPlanMaterialAdapter,
   JobServiceAdapter,
@@ -97,13 +101,16 @@ import {
   validateFacetCatalogCreate,
   validateFacetCatalogUpdate
 } from '@domain/validators/common-validator.ts'
-import { validateCustomerCreate, validateCustomerUpdate } from '@domain/validators/customer-validator.ts'
 import {
+  validateJobAssessmentCreate,
   validateJobAssessmentMaterialCreate,
   validateJobAssessmentMaterialUpdate,
+  validateJobAssessmentUpdate,
+  validateJobCreate,
   validateJobPlanMaterialCreate,
   validateJobPlanMaterialUpdate,
   validateJobServiceCreate,
+  validateJobUpdate,
   validateJobWorkflowCreate,
   validateJobWorkflowUpdate
 } from '@domain/validators/job-validator.ts'
@@ -133,6 +140,7 @@ import { DocumentStoreFieldBinder } from './docstore-field-binder.ts'
 import { Facets } from './facets.ts'
 import { genesis } from './genesis.ts'
 import { makeAuthUsers } from './make-auth-users.ts'
+import { makeCustomers } from './make-customers.ts'
 
 /** Shared UX API namespace for authentication, state, and domain clients. */
 export const api = {
@@ -166,6 +174,22 @@ export const api = {
     validator: {
       validateCreate: validateAssetCreate,
       validateUpdate: validateAssetUpdate
+    }
+  }),
+  Jobs: makeCrudSupabaseClient<Job>({
+    table: 'jobs',
+    adapter: JobAdapter,
+    validator: {
+      validateCreate: validateJobCreate,
+      validateUpdate: validateJobUpdate
+    }
+  }),
+  JobAssessments: makeCrudSupabaseClient<JobAssessment>({
+    table: 'job_assessments',
+    adapter: JobAssessmentAdapter,
+    validator: {
+      validateCreate: validateJobAssessmentCreate,
+      validateUpdate: validateJobAssessmentUpdate
     }
   }),
   JobAssessmentMaterials: makeCrudSupabaseClient<JobAssessmentMaterial>({
@@ -210,14 +234,7 @@ export const api = {
       validateUpdate: validateMaterialUpdate
     }
   }),
-  Customers: makeCrudSupabaseClient<Customer>({
-    table: 'customers',
-    adapter: CustomerAdapter,
-    validator: {
-      validateCreate: validateCustomerCreate,
-      validateUpdate: validateCustomerUpdate
-    }
-  }),
+  Customers: makeCustomers(),
   Facets: new Facets(makeCrudSupabaseClient<FacetCatalog>({
     table: 'facet_catalogs',
     adapter: FacetCatalogAdapter,
@@ -226,7 +243,6 @@ export const api = {
       validateUpdate: validateFacetCatalogUpdate
     }
   })),
-  // Jobs: makeCrudSupabaseClient<Job>({ table: 'jobs', adapter: JobAdapter }),
   Questions: makeCrudSupabaseClient<Question>({
     table: 'questions',
     adapter: QuestionAdapter,

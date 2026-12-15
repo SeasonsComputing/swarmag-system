@@ -59,7 +59,8 @@ UI controls use `name` as their public reference identity:
 When a labelable control is used inside `UiField`, pass the same value to
 `UiField.for` and the control's `name`. Prefer `name` over `id` unless an
 explicit escape hatch is required. When a non-labelable control needs a field
-caption, omit `for` and set `variant='caption'`.
+caption, omit `for` and set `variant='caption'`. Set `labelId` when the control
+uses `aria-labelledby` to reference that caption.
 
 ### 2.3 Component-First Rule
 
@@ -918,6 +919,42 @@ catalog name is valid for an action button.
 <UiActionButton icon='arrow-left' label='Back' labelMode='visible' align='start' onClick={onBack} />
 ```
 
+### 3.17 UiDatePicker and UiTime
+
+Use `UiDatePicker` for a single local calendar date and `UiTime` for local clock
+time. They carry Kobalte values, a `Date` for the picker and an object with optional
+`hour`, `minute`, and `second` for the segmented field. A consumer can combine a date
+and a complete time and convert them at its domain boundary.
+
+- Set `value` and `onChange` for controlled use or `defaultValue` for an initial value
+  managed by the control. An empty controlled date is `null`. A time may be partial
+  while someone edits its segments.
+- Pair `UiDatePicker` with `UiField` using the same `name` and `for`. Pair
+  `UiTime` with caption mode and use the caption's `labelId` as the time
+  field's `aria-labelledby` to name the group and its segments.
+- The picker accepts `placeholder` for its empty state and `previousMonthLabel`
+  and `nextMonthLabel` for the month navigation actions.
+- The picker accepts Kobalte's date bounds and unavailable-date callback. The time field
+  defaults to AM/PM and accepts Kobalte's hour cycle, granularity, and time bounds.
+- Both support `required`, `readOnly`, `disabled`, `error`, and `loading`.
+
+```tsx
+<UiLayout variant='inline-wrap'>
+  <UiField label='Visit date' for='visit-date' required>
+    <UiDatePicker name='visit-date' value={date()} onChange={setDate} required />
+  </UiField>
+  <UiField label='Visit time' labelId='visit-time-label' variant='caption' required>
+    <UiTime
+      name='visit-time'
+      aria-labelledby='visit-time-label'
+      value={time()}
+      onChange={setTime}
+      required
+    />
+  </UiField>
+</UiLayout>
+```
+
 ## 4. Display Controls
 
 ### 4.1 UiBadge
@@ -1328,12 +1365,13 @@ does not wrap the control.
 
 **Props**
 
-| Prop       | Type                    | Required   | Default | Description                      |
-| ---------- | ----------------------- | ---------- | ------- | -------------------------------- |
-| `label`    | `string`                | yes        | —       | Label or caption text.           |
-| `for`      | `string`                | label mode | —       | Associated labelable control id. |
-| `variant`  | `'inline' \| 'caption'` | no         | unset   | Inline label or caption mode.    |
-| `children` | `UiComponent`           | yes        | —       | The associated control.          |
+| Prop       | Type                    | Required   | Default | Description                                       |
+| ---------- | ----------------------- | ---------- | ------- | ------------------------------------------------- |
+| `label`    | `string`                | yes        | —       | Label or caption text.                            |
+| `for`      | `string`                | label mode | —       | Associated labelable control id.                  |
+| `labelId`  | `string`                | no         | —       | Caption ID for a control using `aria-labelledby`. |
+| `variant`  | `'inline' \| 'caption'` | no         | unset   | Inline label or caption mode.                     |
+| `children` | `UiComponent`           | yes        | —       | The associated control.                           |
 
 Default and `variant='inline'` render a `<label for>`, so `for` must target a
 labelable rendered element. `variant='caption'` renders a `<figcaption>` and is
@@ -1342,8 +1380,13 @@ for non-labelable controls such as lists, tables, and composite listboxes.
 **Example**
 
 ```tsx
-<UiField label='Start time' for='start'>
-  <UiInput id='start' type='time' value={start()} onInput={onStartInput} />
+<UiField label='Start time' labelId='start-time-label' variant='caption'>
+  <UiTime
+    name='start-time'
+    aria-labelledby='start-time-label'
+    value={start()}
+    onChange={setStart}
+  />
 </UiField>
 ```
 

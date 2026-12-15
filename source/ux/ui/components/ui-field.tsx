@@ -23,6 +23,7 @@ UiFieldLabelProps    UiField label-mode props; extends UiContainerProps.
 └ variant            Inline label and control layout.
 UiFieldCaptionProps  UiField caption-mode props; extends UiContainerProps.
 ├ label              Field caption text.
+├ labelId            ID for the associated control to reference.
 ├ required           Shows the required mark.
 └ variant            Caption mode for non-labelable controls.
 UiFieldProps         Label-mode or caption-mode field props.
@@ -46,6 +47,8 @@ export type UiFieldLabelProps = UiContainerProps & {
 export type UiFieldCaptionProps = UiContainerProps & {
   /** Text content of the field caption. */
   label: string
+  /** ID for the associated control to reference with aria-labelledby. */
+  labelId?: string
   /** Marks the field as required — renders a visible required mark. */
   required?: boolean
   /** Caption mode is for non-labelable controls. */
@@ -66,7 +69,7 @@ export const UiField = (props: UiFieldProps): UiComponent =>
         data-ui-variant='caption'
         data-ui-required={props.required ? '' : undefined}
       >
-        <figcaption>{props.label}</figcaption>
+        <figcaption id={props.labelId}>{props.label}</figcaption>
         {props.children}
       </figure>
     )

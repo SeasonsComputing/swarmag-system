@@ -1,0 +1,73 @@
+/*
+╔══════════════════════════════════════════════════════════════════════════════╗
+║ Demo Job widget styles                                                       ║
+║ Compact sample activity and status displays.                                 ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+*/
+
+[data-shell='dashboard-widget'] > [data-ui='card']:has(> [data-app='demo-job-widget']) {
+  padding: 0;
+}
+
+[data-shell='dashboard-widget'] > [data-ui='card']:has(> [data-app='demo-job-widget'])::before {
+  opacity: var(--sa-card-decoration-stripe-opacity);
+}
+
+[data-app='demo-job-widget'] {
+  block-size: 100%;
+  display: grid;
+  gap: var(--sa-space-xs);
+  grid-template-rows: auto minmax(0, 1fr);
+  padding: var(--sa-space-sm) var(--sa-space-md);
+}
+
+[data-app='demo-job-widget'] h3 {
+  align-items: center;
+  display: flex;
+  font-size: var(--sa-heading-font-size-h4);
+  gap: var(--sa-space-xs);
+  margin: 0;
+}
+
+[data-app='demo-job-widget'] h3 > [data-ui='icon'] {
+  --demo-job-widget-icon-size: calc(var(--sa-space-md) - 2px);
+  block-size: var(--demo-job-widget-icon-size);
+  inline-size: var(--demo-job-widget-icon-size);
+}
+
+[data-app='demo-job-widget'] [data-ui='list'] {
+  display: grid;
+  gap: var(--sa-space-xs);
+  margin: 0;
+  overflow: auto;
+}
+
+[data-app='demo-job-widget-row'] {
+  align-items: center;
+  display: flex;
+  font-size: calc(var(--sa-body-font-size) - 2px);
+  gap: var(--sa-space-sm);
+  justify-content: space-between;
+  margin: 0;
+  padding-inline-start: 0;
+}
+
+[data-app='demo-job-widget-row'] + [data-app='demo-job-widget-row'] {
+  border-block-start: var(--sa-border-default);
+  padding-block-start: var(--sa-space-xs);
+}
+
+[data-app='demo-job-widget-identity'] {
+  display: grid;
+  font-size: calc(var(--sa-label-font-size) - 2px);
+  line-height: var(--sa-body-line-height);
+  min-inline-size: 0;
+}
+
+[data-app='demo-job-widget-identity'] > span {
+  color: var(--sa-text-secondary);
+  font-size: var(--sa-font-size-xs);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

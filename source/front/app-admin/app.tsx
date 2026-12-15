@@ -21,6 +21,8 @@ import { MaterialManager } from '@front/app-admin/catalogs/materials/material-ma
 import { ServiceManager } from '@front/app-admin/catalogs/services/service-manager.tsx'
 import { FieldBinderManager } from '@front/app-admin/documents/field-binder/field-binder-manager.tsx'
 import { LibraryDialog } from '@front/app-admin/documents/library/library-dialog.tsx'
+import { JobBuilder } from '@front/app-admin/jobs/builder/job-builder.tsx'
+import { JobListerSheet } from '@front/app-admin/jobs/builder/job-lister.tsx'
 import { OnboardingWizard } from '@front/app-admin/jobs/onboarding/onboarding-wizard.tsx'
 import { QuestionManager } from '@front/app-admin/jobs/questions/question-manager.tsx'
 import { TaskManager } from '@front/app-admin/jobs/tasks/task-manager.tsx'
@@ -41,6 +43,7 @@ import { Routes } from '@ux/shell/runtime/shell.ts'
 import { makeHelmWidget } from '@ux/widgets/make-helm-widget.tsx'
 import { UxWidgetRegistry } from '@ux/widgets/widget-registry.ts'
 import { AppDrain } from './app-drain.tsx'
+import { DemoJobWidgets } from './demo-job-widgets.tsx'
 
 // application specialized dashboard
 import dashboardSeed from './dashboard-admin.json' with { type: 'json' }
@@ -55,6 +58,7 @@ void bootstrap(
         {
           ...UxWidgetRegistry,
           ...AppWidgetRegistry,
+          ...DemoJobWidgets,
           HelmWidget: makeHelmWidget(FieldBinderHelm)
         },
         [
@@ -107,6 +111,10 @@ void bootstrap(
             label: 'Library',
             surface: 'frameless'
           }),
+          Routes.sheet('/jobs', JobListerSheet, {
+            label: 'Jobs',
+            surface: 'frameless'
+          }),
           Routes.sheet('/workflows', WorkflowListerSheet, {
             label: 'Workflows',
             surface: 'frameless'
@@ -114,7 +122,8 @@ void bootstrap(
         ]
       ),
       makeAuthenticatedShell([
-        Routes.page('/workflows/$workflowId', WorkflowBuilder)
+        Routes.page('/workflows/$workflowId', WorkflowBuilder),
+        Routes.page('/jobs/$jobId', JobBuilder)
       ])
     ],
     SessionCoordinator.serve(FacetsState, AssetTypesState)

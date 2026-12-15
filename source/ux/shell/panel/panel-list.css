@@ -22,7 +22,7 @@
 
 [data-shell-panel='list'] [data-shell-panel='header'] {
   flex: 0 0 auto;
-  padding-block-end: calc(var(--sa-space-sm) + var(--sa-space-xs));
+  padding-block-end: var(--sa-space-xs);
 }
 
 [data-shell-panel='toolbar'] {

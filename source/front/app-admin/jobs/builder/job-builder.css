@@ -1,0 +1,118 @@
+/*
+╔══════════════════════════════════════════════════════════════════════════════╗
+║ Job Builder styles                                                           ║
+║ Job status, responsive cards and sticky assessment notes.                    ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+*/
+
+[data-app='job-builder'] {
+  display: grid;
+  gap: var(--sa-space-lg);
+  margin-inline: auto;
+  max-inline-size: var(--sa-size-lg);
+  padding: var(--sa-space-lg);
+}
+
+[data-app='job-status-chain'] {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sa-space-xs) var(--sa-space-sm);
+}
+
+[data-app='job-status-chain'] > [role='listitem'] {
+  align-items: center;
+  color: var(--sa-text-secondary);
+  display: inline-flex;
+  font-family: var(--sa-label-font-family);
+  font-size: var(--sa-label-font-size);
+  gap: var(--sa-space-sm);
+}
+
+[data-app='job-status-chain'] > [role='listitem'] + [role='listitem']::before {
+  background: var(--sa-text-secondary);
+  block-size: 1px;
+  content: '';
+  inline-size: var(--sa-space-sm);
+}
+
+[data-app='job-status-chain'] > [aria-current='step'] {
+  color: var(--sa-color-primary);
+  font-weight: var(--sa-label-font-weight);
+}
+
+[data-app='job-columns'] {
+  align-items: start;
+  display: grid;
+  gap: var(--sa-space-lg);
+  grid-template-columns: minmax(0, 2fr) minmax(var(--sa-size-wrap), 1fr);
+}
+
+[data-app='job-cards'],
+[data-app='job-card'] {
+  display: grid;
+  gap: var(--sa-space-md);
+  min-inline-size: 0;
+}
+
+[data-app='job-card'] {
+  align-content: start;
+  padding: var(--sa-card-panel-pad);
+}
+
+[data-app='job-card'] :is(h2, h3, p) {
+  margin: 0;
+}
+
+[data-app='job-card'] h2 {
+  font-size: var(--sa-heading-font-size-h3);
+}
+
+[data-app='job-card'] h3 {
+  font-size: var(--sa-heading-font-size-h4);
+}
+
+[data-app='job-card-header'] {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sa-space-sm);
+  justify-content: space-between;
+}
+
+[data-app='job-date-block'] {
+  background: var(--sa-bg-hover);
+  border-radius: var(--sa-radius-sm);
+  display: grid;
+  gap: var(--sa-space-xs);
+  padding: var(--sa-space-md);
+}
+
+[data-app='job-notepad'] {
+  align-self: stretch;
+  contain: size;
+  min-inline-size: 0;
+}
+
+[data-app='job-notepad'] > [data-app='job-card'] {
+  block-size: min(100%, calc(100cqb - var(--sa-size-bar) - 2 * var(--sa-space-lg)));
+  inset-block-start: var(--sa-space-lg);
+  max-block-size: calc(100dvh - 2 * var(--sa-size-bar));
+  overflow: auto;
+  position: sticky;
+}
+
+@media (max-width: 62rem) {
+  [data-app='job-columns'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  [data-app='job-notepad'] {
+    contain: none;
+  }
+
+  [data-app='job-notepad'] > [data-app='job-card'] {
+    block-size: calc(100cqb - var(--sa-size-bar) - 2 * var(--sa-space-lg));
+    position: static;
+  }
+}
