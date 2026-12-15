@@ -10,12 +10,13 @@ Shares the Jobs collection between the dashboard sheet and the Job Builder.
 
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
-JobListerProps  Job listing actions.
-├ onCancel      Close the sheet.
-├ onNew         Open a new Job draft.
-└ onOpen        Open a stored Job.
-JobLister       Jobs collection.
-JobListerSheet  Dashboard route for the Jobs collection.
+JobListerProps   Job listing actions.
+├ onCancel       Close the sheet.
+├ onNew          Open a new Job draft.
+└ onOpen         Open a stored Job.
+JobLister        Jobs collection.
+JobListerSheet   Dashboard route for the Jobs collection.
+JobStatusColors  Each Job status's badge color.
 */
 
 import { listAll } from '@core/stdx'
@@ -100,7 +101,8 @@ export const JobListerSheet = (props: Pick<JobListerProps, 'onCancel'>): UiCompo
   )
 }
 
-const JobStatusColors: Record<JobStatus, UiBadgeColor> = {
+/** Each Job status's badge color. */
+export const JobStatusColors: Record<JobStatus, UiBadgeColor> = {
   open: 'yellow',
   assessing: 'blue',
   planning: 'green',

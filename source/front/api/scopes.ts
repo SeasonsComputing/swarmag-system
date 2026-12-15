@@ -10,25 +10,30 @@ Companion seam to api.ts: declared form fields and create defaults.
 
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
-scopes              Declared form write scopes keyed by API topic.
-├ AssetTypes.detail Label and catalog availability.
-├ Assets.detail     Identity, type, status, and notes.
-├ Materials.detail  Identity, form, registration, external SDS reference, labels, and notes.
-├ Customers.detail  Contact, identity, account manager, address, and notes.
-├ Workflows.detail Template metadata, facets, and notes.
-├ Workflows.version The Builder-owned version label.
-├ Tasks.detail      Task content, facets, and notes.
-├ Questions.detail  Shared Question fields.
-├ Questions.select  Select Question fields and options.
-├ Services.detail   Identity, category, description, and notes.
-└ Users.detail      Identity, contact preferences, notes, roles, and status.
+scopes                   Declared form write scopes keyed by API topic.
+├ AssetTypes.detail      Label and catalog availability.
+├ Assets.detail          Identity, type, status, and notes.
+├ Materials.detail       Identity, form, registration, external SDS reference, labels, and notes.
+├ Customers.detail       Contact, identity, account manager, address, and notes.
+├ Jobs.customer          Customer assignment.
+├ Jobs.status            Booking status update.
+├ JobAssessments.booking New visit and its job.
+├ JobAssessments.visit   Assessor and scheduled time update.
+├ Workflows.detail       Template metadata, facets, and notes.
+├ Workflows.version      The Builder-owned version label.
+├ Tasks.detail           Task content, facets, and notes.
+├ Questions.detail       Shared Question fields.
+├ Questions.select       Select Question fields and options.
+├ Services.detail        Identity, category, description, and notes.
+└ Users.detail           Identity, contact preferences, notes, roles, and status.
 */
 
 import type { Adapter } from '@core/stdx'
-import { makeAdaptedScope, makeScope } from '@core/stdx'
+import { makeAdaptedScope, makeScope, makeScopedUpdate } from '@core/stdx'
 import type { Question, SelectQuestion } from '@domain/abstractions/workflow.ts'
 import { AssetAdapter, AssetTypeAdapter } from '@domain/adapters/asset-adapter.ts'
 import { CustomerAdapter } from '@domain/adapters/customer-adapter.ts'
+import { JobAdapter, JobAssessmentAdapter } from '@domain/adapters/job-adapter.ts'
 import { MaterialAdapter } from '@domain/adapters/material-adapter.ts'
 import { ServiceAdapter } from '@domain/adapters/service-adapter.ts'
 import { UserAdapter } from '@domain/adapters/user-adapter.ts'
@@ -143,6 +148,24 @@ export const scopes = {
       ],
       defaults: {}
     })
+  },
+  Jobs: {
+    customer: makeAdaptedScope({
+      fields: [JobAdapter.customerId],
+      defaults: { status: 'open' }
+    }),
+    status: makeScopedUpdate([JobAdapter.status])
+  },
+  JobAssessments: {
+    booking: makeScope({
+      fields: [
+        JobAssessmentAdapter.jobId,
+        JobAssessmentAdapter.assessorId,
+        JobAssessmentAdapter.scheduledAt
+      ],
+      defaults: { sites: [], risks: [], notes: [], pinnedNotes: [] }
+    }),
+    visit: makeScopedUpdate([JobAssessmentAdapter.assessorId, JobAssessmentAdapter.scheduledAt])
   },
   Services: {
     detail: makeAdaptedScope({

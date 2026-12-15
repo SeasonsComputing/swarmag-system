@@ -6,8 +6,10 @@
 
 PURPOSE
 ───────────────────────────────────────────────────────────────────────────────
-Collects a new Customer draft through shared Customer steps and commits once.
-Supplies its aggregate draft to Wizard for enclosing discard protection.
+Composes the Customer and initial assessment steps. Finish saves the Customer
+with its attachments, then creates the Job, links its Services, and books the
+visit. The Customer save completes the aggregate; the wizard retains the
+acknowledged Customer and Job, so a retry never creates a second of either.
 
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
@@ -16,6 +18,7 @@ OnboardingWizardProps  Props for the intake workflow.
 OnboardingWizard       Customer intake composition root.
 */
 
+import type { Job } from '@domain/abstractions/job.ts'
 import { api } from '@front/api/api.ts'
 import { scopes } from '@front/api/scopes.ts'
 import {
@@ -24,8 +27,13 @@ import {
 } from '@front/app-admin/catalogs/customers/customer-state.ts'
 import type { CustomerDraft } from '@front/app-admin/catalogs/customers/customer-state.ts'
 import { customerSteps } from '@front/app-admin/catalogs/customers/customer-steps.tsx'
+import { makeInitialAssessmentSave } from '@front/app-admin/jobs/assessment/assessment-save.ts'
+import { createInitialAssessmentState } from '@front/app-admin/jobs/assessment/assessment-state.ts'
+import type { InitialAssessmentDraft } from '@front/app-admin/jobs/assessment/assessment-state.ts'
+import { initialAssessmentSteps } from '@front/app-admin/jobs/assessment/assessment-steps.tsx'
 import { makeAttachmentSave } from '@front/app/shell/notes/make-attachment-save.ts'
-import { onCleanup } from '@solid-js'
+import { onCleanup, untrack } from '@solid-js'
+import { useQueryClient } from '@tanstack/solid-query'
 import type { WizardContract } from '@ux/shell/workbench/wizard-contract.ts'
 import { Wizard } from '@ux/shell/workbench/wizard.tsx'
 import type { UiComponent } from '@ux/ui'
@@ -37,29 +45,53 @@ export type OnboardingWizardProps = {
   onCancel: () => void
 }
 
-/** Customer intake persists once, at Finish. */
+/** Wizard draft: the customer intake and the initial assessment booked with it. */
+type OnboardingDraft = {
+  customer: CustomerDraft
+  assessment: InitialAssessmentDraft
+}
+
+/** Customer intake and visit booking persist at Finish. */
 export const OnboardingWizard = (props: OnboardingWizardProps): UiComponent => {
   const state = createCustomerState()
-  const scope = scopes.Customers.detail
-  const save = makeAttachmentSave({
-    create: (draft: CustomerDraft) => api.Customers.create(scope.toCreate(draft)),
-    update: (record, draft) => api.Customers.update(scope.adapter, scope.toUpdate(record.id, draft)),
+  const client = createInitialAssessmentState(
+    undefined,
+    untrack(() => api.SessionState.store.userId) ?? undefined
+  )
+  const queryClient = useQueryClient()
+  const customerScope = scopes.Customers.detail
+  const jobScope = scopes.Jobs.customer
+  const saveAssessment = makeInitialAssessmentSave()
+  let job: Job | undefined
+  const customerSave = makeAttachmentSave({
+    create: (draft: CustomerDraft) => api.Customers.create(customerScope.toCreate(draft)),
+    update: (record, draft) =>
+      api.Customers.update(customerScope.adapter, customerScope.toUpdate(record.id, draft)),
     address: (owner, draft) => ({
       ...draft,
       notes: api.Attachments.Customers.address(owner, draft.notes)
     }),
-    reconcile: draft => state.setNotes(draft.notes)
+    reconcile: draft => state.setNotes(draft.notes),
+    complete: async customer => {
+      job ??= await api.Jobs.create(jobScope.toCreate({ customerId: customer.id }))
+      job = await saveAssessment(job, client.draft())
+    }
   })
   onCleanup(() => {
-    void save.discard()
+    void customerSave.discard()
   })
-  const contract: WizardContract<CustomerDraft> = {
+  const draft = (): OnboardingDraft => ({
+    customer: customerDraft(state),
+    assessment: client.draft()
+  })
+  const contract: WizardContract<OnboardingDraft> = {
     formTitle: 'Customer Onboarding',
     stepsTitle: 'Onboarding steps',
-    steps: customerSteps(state, save.stage),
-    draft: () => customerDraft(state),
+    steps: [...customerSteps(state, customerSave.stage), ...initialAssessmentSteps(client)],
+    draft,
     commit: async () => {
-      await save.create(customerDraft(state))
+      await customerSave.create(customerDraft(state))
+      void queryClient.invalidateQueries({ queryKey: ['jobs', 'lister'] })
     }
   }
   return (

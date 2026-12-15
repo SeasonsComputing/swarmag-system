@@ -6,7 +6,7 @@
 
 PURPOSE
 ───────────────────────────────────────────────────────────────────────────────
-Presents the Job cards and lets the initial assessment layout be tried in memory.
+Presents the Job cards and coordinates opening, editing, and saving a Job.
 
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
@@ -14,22 +14,37 @@ JobBuilder  Authenticated page for a new or stored Job.
 */
 
 import { isId } from '@core/std'
-import type { Id } from '@core/std'
-import { listAll } from '@core/stdx'
 import { JOB_STATUSES } from '@domain/abstractions/job.ts'
 import { api } from '@front/api/api.ts'
-import { queries } from '@front/api/queries.ts'
+import {
+  createInitialAssessmentState,
+  visitSchedule
+} from '@front/app-admin/jobs/assessment/assessment-state.ts'
+import { initialAssessmentSteps } from '@front/app-admin/jobs/assessment/assessment-steps.tsx'
 import footerLogo from '@front/app/assets/swarmag-logo-wordmark.png'
 import { BrandWidget } from '@front/app/widgets/brand-widget.tsx'
-import { createSignal, For, Show } from '@solid-js'
-import { useQuery } from '@tanstack/solid-query'
+import { createEffect, createSignal, For, onCleanup, Show, untrack } from '@solid-js'
+import { useQuery, useQueryClient } from '@tanstack/solid-query'
 import { ShellFrame } from '@ux/shell/runtime/shell-frame.tsx'
 import { useShellNavigate, useShellParam } from '@ux/shell/runtime/use-shell-navigate.ts'
-import { UiAlert, UiBadge, UiButton, UiCard, UiConfirmDialog, UiDialog, UiFooter, UiLayout, UiSpinner, UiText } from '@ux/ui'
+import { Wizard } from '@ux/shell/workbench/wizard.tsx'
+import {
+  UiAlert,
+  UiBadge,
+  UiButton,
+  UiCard,
+  UiConfirmDialog,
+  UiDialog,
+  UiFooter,
+  UiLayout,
+  UiSpinner,
+  UiText
+} from '@ux/ui'
 import type { UiComponent } from '@ux/ui'
 import { makeHelmWidget } from '@ux/widgets/make-helm-widget.tsx'
-import { InitialAssessment } from './initial-assessment.tsx'
-import type { InitialAssessmentDraft } from './initial-assessment.tsx'
+import { CustomerLister } from './customer-lister.tsx'
+import { Jobs } from './job-api.ts'
+import type { JobDefinition } from './job-api.ts'
 import { JobLister } from './job-lister.tsx'
 
 import './job-builder.css'
@@ -38,34 +53,77 @@ import './job-builder.css'
 export const JobBuilder = (): UiComponent => {
   const jobId = useShellParam('jobId')
   const navigate = useShellNavigate()
+  const queryClient = useQueryClient()
   const [listing, setListing] = createSignal(false)
   const [leaving, setLeaving] = createSignal<() => void>()
-  const [dirty, setDirty] = createSignal(false)
-  const job = useQuery(() => {
-    const id = jobId()
-    return { queryKey: ['jobs', 'builder', id], queryFn: async () => ({ record: await readJob(id) }) }
+  const [definition, setDefinition] = createSignal<JobDefinition>()
+  const [loadError, setLoadError] = createSignal<string>()
+  const [saveError, setSaveError] = createSignal<string>()
+  let request = 0
+  const openRoute = async (id: string | undefined): Promise<void> => {
+    const current = ++request
+    setListing(false)
+    setLoadError(undefined)
+    setSaveError(undefined)
+    setDefinition(undefined)
+    try {
+      if (id === 'new') {
+        setDefinition(Jobs.create())
+        return
+      }
+      if (!isId(id)) throw new Error('Choose a job to open.')
+      const job = await Jobs.open(id)
+      if (current === request) setDefinition(job)
+    } catch (error) {
+      if (current === request) {
+        setLoadError(error instanceof Error ? error.message : 'Unable to open job.')
+      }
+    }
+  }
+  createEffect(jobId, id => void openRoute(id))
+  onCleanup(() => {
+    request++
   })
   const leave = (go: () => void): void => {
-    if (dirty()) setLeaving(() => go)
+    if (definition()?.dirty()) setLeaving(() => go)
     else go()
   }
-  const open = (path: string): void => {
-    leave(() => {
-      setDirty(false)
-      setListing(false)
-      void navigate.redirect(path)
-    })
+  const navigateTo = (path: string): void => {
+    definition()?.discard()
+    setListing(false)
+    void navigate.redirect(path)
   }
+  const startNew = (): void => {
+    if (jobId() === 'new') {
+      definition()?.discard()
+      void openRoute('new')
+    } else navigateTo('/jobs/new')
+  }
+  const save = async (): Promise<void> => {
+    const job = definition()
+    if (!job || job.busy() || !job.dirty()) return
+    if (!job.job().customer) {
+      setSaveError('Choose a customer before saving the job.')
+      return
+    }
+    setSaveError(undefined)
+    try {
+      const id = await job.save()
+      void queryClient.invalidateQueries({ queryKey: ['jobs', 'lister'] })
+      if (job === definition() && jobId() === 'new') await navigate.replace(`/jobs/${id}`)
+    } catch (error) {
+      if (job === definition()) {
+        setSaveError(error instanceof Error ? error.message : 'Unable to save job.')
+      }
+    }
+  }
+  const busy = (): boolean => definition()?.busy() ?? false
   const HelmWidget = makeHelmWidget({
     commands: {
-      '@open-job': {
-        execute: () => {
-          setListing(true)
-        }
-      },
-      '@new-job': { execute: () => open('/jobs/new') },
-      '@save-job': { disabled: () => true, execute: () => undefined },
-      '@exit': { execute: () => open('/') }
+      '@open-job': { disabled: busy, execute: () => leave(() => setListing(true)) },
+      '@new-job': { disabled: busy, execute: () => leave(startNew) },
+      '@save-job': { disabled: () => busy() || !definition()?.dirty(), execute: save },
+      '@exit': { disabled: busy, execute: () => leave(() => navigateTo('/')) }
     }
   })
   return (
@@ -89,26 +147,23 @@ export const JobBuilder = (): UiComponent => {
       }}
       footer={() => <UiFooter logo={footerLogo} alt='swarmAg' />}
     >
-      <Show when={job.isPending}>
+      <Show when={!definition() && !loadError()}>
         <UiSpinner aria-label='Loading job' />
       </Show>
-      <Show when={job.isError}>
-        <UiAlert variant='danger'>{job.error?.message}</UiAlert>
+      <Show when={loadError() || saveError()}>
+        {message => <UiAlert variant='danger'>{message()}</UiAlert>}
       </Show>
-      <Show when={job.isSuccess && job.data} keyed>
-        {data => <JobCards record={data.record} onEdit={() => setDirty(true)} />}
+      <Show when={definition()} keyed>
+        {job => <JobCards definition={job} />}
       </Show>
       <Show when={listing()}>
         <UiDialog open size='sheet' surface='frameless' dismissible={false} label='Jobs'>
           <JobLister
             onCancel={() => setListing(false)}
-            onNew={() => {
-              if (jobId() === 'new') setListing(false)
-              else open('/jobs/new')
-            }}
+            onNew={startNew}
             onOpen={job => {
               if (job.id === jobId()) setListing(false)
-              else open(`/jobs/${job.id}`)
+              else navigateTo(`/jobs/${job.id}`)
             }}
           />
         </UiDialog>
@@ -132,62 +187,29 @@ export const JobBuilder = (): UiComponent => {
   )
 }
 
-const readJob = async (id: string | undefined) => {
-  if (id === 'new') return null
-  if (!isId(id)) throw new Error('Choose a job to open.')
-  const job = await api.Jobs.get(id)
-  if (job.deletedAt) throw new Error('This job was deleted.')
-  const [customer, assessments, serviceLinks, workflowLinks] = await Promise.all([
-    api.Customers.get(job.customerId),
-    api.JobAssessments.list({
-      query: queries.JobAssessments.byJob.build({ where: { jobId: { eq: job.id } } })
-    }),
-    api.JobServices.links({ jobId: job.id }),
-    api.JobWorkflows.links({ jobId: job.id })
-  ])
-  const assessment = assessments.data[0]
-  const [assessor, services, workflows] = await Promise.all([
-    assessment && api.Users.get(assessment.assessorId),
-    Promise.all(serviceLinks.map(link => api.Services.get(link.serviceId))),
-    Promise.all(workflowLinks.map(link => api.Workflows.get(link.workflowId)))
-  ])
-  return { job, customer, assessment, assessor, services, workflows }
-}
-
-type JobRecord = Awaited<ReturnType<typeof readJob>>
-
-const JobCards = (props: { record: JobRecord; onEdit: () => void }): UiComponent => {
-  const record = (): JobRecord => props.record
+/** The Job page's cards, Job, Customer, Crew, Workflows, and Assets & Materials, beside its notepad. */
+const JobCards = (props: { definition: JobDefinition }): UiComponent => {
+  const { job, client, setCustomer, busy } = props.definition
   const [editing, setEditing] = createSignal(false)
-  const [draft, setDraft] = createSignal<InitialAssessmentDraft>(() => initialDraft(props.record))
-  const status = () => record()?.job.status ?? 'open'
-  const catalog = useQuery(() => ({
-    queryKey: ['jobs', 'initial-assessment', 'catalog'],
-    queryFn: async () => {
-      const [customers, services] = await Promise.all([
-        Array.fromAsync(listAll(api.Customers, queries.Customers.search.build({}))),
-        Array.fromAsync(listAll(api.Services, queries.Services.search.build({})))
-      ])
-      return { customers, services }
+  const [choosing, setChoosing] = createSignal(false)
+  const status = () => job().status
+  const visit = () => client.draft().visit
+  const scheduledAt = () => visitSchedule(visit())?.scheduledAt
+  const selectedAssessor = useQuery(() => {
+    const id = visit().assessorId
+    return {
+      queryKey: ['jobs', 'assessor', id],
+      enabled: id !== undefined && id !== job().assessor?.id,
+      queryFn: () => api.Users.get(id!)
     }
-  }))
-  const customers = () => catalog.isSuccess ? catalog.data.customers : []
-  const services = () => catalog.isSuccess ? catalog.data.services : []
-  const customerName = (): string =>
-    customers().find(item => item.id === draft().customerId)?.name
-    ?? (record()?.customer.id === draft().customerId ? record()?.customer.name : undefined)
-    ?? 'No customer selected'
+  })
   const assessorName = (): string => {
-    const id = draft().assessorId
+    const id = visit().assessorId
     if (!id) return 'No assessor selected'
-    const assessor = record()?.assessor
+    const assessor = job().assessor
     if (assessor?.id === id) return assessor.displayName
-    return id === api.SessionState.store.userId ? 'Assigned to you' : 'Assessor selected'
+    return selectedAssessor.data?.displayName ?? 'Assessor selected'
   }
-  const serviceName = (id: Id): string =>
-    services().find(service => service.id === id)?.name
-    ?? record()?.services.find(service => service.id === id)?.name
-    ?? id
   return (
     <div data-app='job-builder'>
       <div data-app='job-status-chain' aria-label='Job status' role='list'>
@@ -208,14 +230,25 @@ const JobCards = (props: { record: JobRecord; onEdit: () => void }): UiComponent
             <div data-app='job-card-header'>
               <h2>Job</h2>
               <Show when={status() === 'open' || status() === 'assessing'}>
-                <UiButton onClick={() => setEditing(true)}>Initial assessment</UiButton>
+                <UiButton disabled={busy()} onClick={() => setEditing(true)}>
+                  Initial assessment
+                </UiButton>
               </Show>
             </div>
             <UiLayout variant='inline-wrap'>
               <div data-app='job-date-block'>
                 <h3>Onsite assessment</h3>
-                <p>{draft().date?.toLocaleDateString() ?? 'Unscheduled'}</p>
-                <Show when={displayTime(draft().time)}>{time => <p>{time()}</p>}</Show>
+                <p>{visit().date?.toLocaleDateString() ?? 'Unscheduled'}</p>
+                <Show when={scheduledAt()}>
+                  {time => (
+                    <p>
+                      {new Date(time()).toLocaleTimeString(undefined, {
+                        hour: 'numeric',
+                        minute: 'numeric'
+                      })}
+                    </p>
+                  )}
+                </Show>
                 <p>{assessorName()}</p>
               </div>
               <div data-app='job-date-block'>
@@ -226,8 +259,8 @@ const JobCards = (props: { record: JobRecord; onEdit: () => void }): UiComponent
             <UiLayout gap='tight'>
               <h3>Services</h3>
               <UiLayout variant='cluster-wrap'>
-                <For each={draft().serviceIds} fallback={<p>No services selected</p>}>
-                  {id => <UiBadge>{serviceName(id)}</UiBadge>}
+                <For each={client.draft().services} fallback={<p>No services selected</p>}>
+                  {service => <UiBadge>{service.name}</UiBadge>}
                 </For>
               </UiLayout>
             </UiLayout>
@@ -235,8 +268,17 @@ const JobCards = (props: { record: JobRecord; onEdit: () => void }): UiComponent
           <UiLayout variant='inline-wrap'>
             <UiCard data-app='job-card' decoration='gradient'>
               <h2>Customer</h2>
-              <p>{customerName()}</p>
-              <For each={record()?.assessment?.sites ?? []} fallback={<p>No assessment sites</p>}>
+              <Show
+                when={job().customer}
+                fallback={
+                  <UiButton disabled={busy()} onClick={() => setChoosing(true)}>
+                    Choose customer
+                  </UiButton>
+                }
+              >
+                {customer => <p>{customer().name}</p>}
+              </Show>
+              <For each={job().sites} fallback={<p>No assessment sites</p>}>
                 {site => <p>{site.location[0].line1}</p>}
               </For>
             </UiCard>
@@ -248,7 +290,7 @@ const JobCards = (props: { record: JobRecord; onEdit: () => void }): UiComponent
           <UiLayout variant='inline-wrap'>
             <UiCard data-app='job-card' decoration='gradient'>
               <h2>Workflows</h2>
-              <For each={record()?.workflows ?? []} fallback={<p>No workflows added</p>}>
+              <For each={job().workflows} fallback={<p>No workflows added</p>}>
                 {workflow => <p>{workflow.name}</p>}
               </For>
             </UiCard>
@@ -262,7 +304,7 @@ const JobCards = (props: { record: JobRecord; onEdit: () => void }): UiComponent
           <UiCard data-app='job-card' decoration='gradient' elevation='raised'>
             <h2>Notes · Assessment</h2>
             <For
-              each={[...(record()?.assessment?.pinnedNotes ?? []), ...(record()?.assessment?.notes ?? [])]}
+              each={job().notes}
               fallback={<p>No assessment notes</p>}
             >
               {note => <p>{note.content}</p>}
@@ -270,39 +312,44 @@ const JobCards = (props: { record: JobRecord; onEdit: () => void }): UiComponent
           </UiCard>
         </aside>
       </div>
+      <Show when={choosing()}>
+        <UiDialog open size='sheet' surface='frameless' dismissible={false} label='Customers'>
+          <CustomerLister
+            onCancel={() => setChoosing(false)}
+            onSelect={customer => {
+              setCustomer(customer)
+              setChoosing(false)
+            }}
+          />
+        </UiDialog>
+      </Show>
       <Show when={editing()}>
-        <InitialAssessment
-          value={draft()}
-          customers={customers()}
-          services={services()}
-          loading={catalog.isPending}
-          error={catalog.isError ? catalog.error?.message : undefined}
-          onCancel={() => setEditing(false)}
-          onApply={value => {
-            setDraft(value)
-            setEditing(false)
-            props.onEdit()
-          }}
-        />
+        <AssessmentSheet definition={props.definition} close={() => setEditing(false)} />
       </Show>
     </div>
   )
 }
 
-const initialDraft = (record: JobRecord): InitialAssessmentDraft => {
-  const assessment = record?.assessment
-  const date = assessment && new Date(assessment.scheduledAt)
-  return {
-    customerId: record?.customer.id,
-    serviceIds: record?.services.map(service => service.id) ?? [],
-    assessorId: assessment?.assessorId ?? api.SessionState.store.userId ?? undefined,
-    date: date ?? null,
-    time: date ? { hour: date.getHours(), minute: date.getMinutes() } : {}
-  }
+/** Dialog sheet that edits the Job initial assessment as a Wizard and commits to the Job client. */
+const AssessmentSheet = (props: { definition: JobDefinition; close: () => void }): UiComponent => {
+  const client = untrack(() => props.definition).client
+  const draft = createInitialAssessmentState(untrack(client.draft))
+  return (
+    <UiDialog open size='sheet' surface='frameless' label='Initial assessment' dismissible={false}>
+      <Wizard
+        contract={{
+          formTitle: 'Initial assessment',
+          steps: initialAssessmentSteps(draft),
+          draft: draft.draft,
+          commit: () => {
+            const { services, visit } = draft.draft()
+            client.setServices(services)
+            client.setVisit(visit)
+          }
+        }}
+        onCancel={props.close}
+        onFinish={props.close}
+      />
+    </UiDialog>
+  )
 }
-
-const displayTime = ({ hour, minute }: InitialAssessmentDraft['time']): string =>
-  hour === undefined || minute === undefined
-    ? ''
-    : new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: 'numeric', hour12: true })
-      .format(new Date(2000, 0, 1, hour, minute))

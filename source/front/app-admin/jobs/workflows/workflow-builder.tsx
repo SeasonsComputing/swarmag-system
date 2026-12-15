@@ -22,6 +22,10 @@ import { listAll } from '@core/stdx'
 import type { Question, Task } from '@domain/abstractions/workflow.ts'
 import { api } from '@front/api/api.ts'
 import { queries } from '@front/api/queries.ts'
+import { QuestionLevels, QuestionTypes } from '@front/app-admin/jobs/questions/question-data.ts'
+import { QuestionManager } from '@front/app-admin/jobs/questions/question-manager.tsx'
+import { TaskLevels } from '@front/app-admin/jobs/tasks/task-data.ts'
+import { TaskManager } from '@front/app-admin/jobs/tasks/task-manager.tsx'
 import footerLogo from '@front/app/assets/swarmag-logo-wordmark.png'
 import { NotesEditor } from '@front/app/shell/notes/notes-editor.tsx'
 import { enumIn, SEARCH_PAUSE_MS } from '@front/app/shell/retrieval/collection-search.tsx'
@@ -55,10 +59,6 @@ import {
 } from '@ux/ui'
 import type { UiComponent } from '@ux/ui'
 import { makeHelmWidget } from '@ux/widgets/make-helm-widget.tsx'
-import { QuestionLevels, QuestionTypes } from '../questions/question-data.ts'
-import { QuestionManager } from '../questions/question-manager.tsx'
-import { TaskLevels } from '../tasks/task-data.ts'
-import { TaskManager } from '../tasks/task-manager.tsx'
 import { createWorkflowBuilderState } from './workflow-builder-state.ts'
 import { WorkflowLister } from './workflow-lister.tsx'
 import { WorkflowManager } from './workflow-manager.tsx'
@@ -203,7 +203,8 @@ export const WorkflowBuilder = (): UiComponent => {
                 icon='reload'
                 label='Retry'
                 labelMode='visible'
-                onClick={() => openRoute(workflowId())}
+                onClick={() =>
+                  openRoute(workflowId())}
               />
             </Show>
           }
