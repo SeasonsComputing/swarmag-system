@@ -69,7 +69,9 @@ export const UiInput = (props: UiInputProps): UiComponent => {
     'name',
     'required',
     'readOnly',
-    'inputMode'
+    'inputMode',
+    'value',
+    'defaultValue'
   )
   const stand = () => selectionLess(props.type)
   return (
@@ -78,6 +80,8 @@ export const UiInput = (props: UiInputProps): UiComponent => {
       required={props.required}
       disabled={props.disabled || props.loading}
       readOnly={props.readOnly}
+      value={props.value?.toString()}
+      defaultValue={props.defaultValue?.toString()}
       validationState={props.error ? 'invalid' : undefined}
     >
       <TextField.Input
@@ -93,8 +97,9 @@ export const UiInput = (props: UiInputProps): UiComponent => {
   )
 }
 
-// The text stand-in for a type that refuses a selection range; removed when B-66 is fixed upstream.
-const selectionLess = (type: string | undefined) => {
+// Email and number inputs render as text with their keyboard mode: Kobalte restores the caret
+// on every value it sets, and those input types refuse a selection range.
+const selectionLess = (type: UiInputProps['type']) => {
   if (type === 'email') return { inputMode: 'email' as const, autocomplete: 'email' as const }
   if (type === 'number') return { inputMode: 'decimal' as const, autocomplete: undefined }
   return undefined
