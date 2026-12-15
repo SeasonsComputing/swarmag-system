@@ -7,10 +7,12 @@
 PURPOSE
 ───────────────────────────────────────────────────────────────────────────────
 Serve Admin with isolated configuration and sign in through its normal form.
+Serve the style guide, which needs no backend and no sign-in.
 
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
-withAdminBrowser  Run a scenario in a fresh browser session.
+withAdminBrowser       Run a scenario in a fresh browser session.
+withStyleGuideBrowser  Run a scenario against the style guide's dev server.
 */
 
 import { chromium } from 'playwright'
@@ -20,6 +22,7 @@ import { makeMemoryBackend, TEST_BACKEND, TEST_CODE } from './memory-backend.ts'
 import { UserSamples } from './user-samples.ts'
 
 const ADMIN_ROOT = new URL('../../front/app-admin/', import.meta.url).pathname
+const STYLE_GUIDE_ROOT = new URL('../../front/app-style-guide/', import.meta.url).pathname
 const TestEnv = {
   VITE_PACKAGE_APP_ID: 'swarmag-app-admin',
   VITE_PACKAGE_TARGET: 'dev',
@@ -108,6 +111,52 @@ export const withAdminBrowser = async (
           )
         }
         if (errors.length) throw new AggregateError(errors, 'Admin reported browser errors.')
+      } finally {
+        await browser.close()
+      }
+    } finally {
+      await server.close()
+    }
+  } finally {
+    await Deno.remove(scratch, { recursive: true })
+  }
+}
+
+/** Run a scenario against the style guide, served in development so Solid's diagnostics report. */
+export const withStyleGuideBrowser = async (scenario: (page: Page) => Promise<void>): Promise<void> => {
+  const scratch = await Deno.makeTempDir({ prefix: 'swarmag-ui-' })
+  try {
+    const server = await createServer({
+      root: STYLE_GUIDE_ROOT,
+      envPrefix: 'SWARMAG_UI_FIXTURE_',
+      cacheDir: `${scratch}/node_modules/.vite`,
+      server: { host: '127.0.0.1', port: 0, hmr: false, watch: null },
+      logLevel: 'error'
+    })
+    try {
+      await server.listen()
+      const address = server.httpServer?.address()
+      if (!address || typeof address === 'string') throw new Error('Style guide test server has no TCP port.')
+      const origin = `http://127.0.0.1:${address.port}`
+      const browser = await chromium.launch()
+      try {
+        const context = await browser.newContext({ baseURL: origin, serviceWorkers: 'block' })
+        await context.route('**/*', async route => {
+          const url = new URL(route.request().url())
+          if (url.origin === origin) return await route.continue()
+          return await route.abort('blockedbyclient')
+        })
+        const page = await context.newPage()
+        const errors: Error[] = []
+        page.on('pageerror', error => errors.push(error))
+        page.setDefaultTimeout(8_000)
+        try {
+          await page.goto(origin)
+          await scenario(page)
+        } catch (error) {
+          throw new AggregateError([error, ...errors], `Style guide browser scenario failed at ${page.url()}`)
+        }
+        if (errors.length) throw new AggregateError(errors, 'The style guide reported browser errors.')
       } finally {
         await browser.close()
       }
