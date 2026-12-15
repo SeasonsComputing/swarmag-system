@@ -133,19 +133,19 @@ const readJob = async (id: string | undefined) => {
   if (!isId(id)) throw new Error('Choose a job to open.')
   const job = await api.Jobs.get(id)
   if (job.deletedAt) throw new Error('This job was deleted.')
-  const [customer, assessments, serviceIds, workflowIds] = await Promise.all([
+  const [customer, assessments, serviceLinks, workflowLinks] = await Promise.all([
     api.Customers.get(job.customerId),
     api.JobAssessments.list({
       query: queries.JobAssessments.byJob.build({ where: { jobId: { eq: job.id } } })
     }),
-    api.JobServices.partners(job.id),
-    api.JobWorkflows.partners(job.id)
+    api.JobServices.links({ jobId: job.id }),
+    api.JobWorkflows.links({ jobId: job.id })
   ])
   const assessment = assessments.data[0]
   const [assessor, services, workflows] = await Promise.all([
     assessment && api.Users.get(assessment.assessorId),
-    Promise.all(serviceIds.map(id => api.Services.get(id))),
-    Promise.all(workflowIds.map(id => api.Workflows.get(id)))
+    Promise.all(serviceLinks.map(link => api.Services.get(link.serviceId))),
+    Promise.all(workflowLinks.map(link => api.Workflows.get(link.workflowId)))
   ])
   return { job, customer, assessment, assessor, services, workflows }
 }
