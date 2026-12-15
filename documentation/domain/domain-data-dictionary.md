@@ -565,7 +565,7 @@ Attributes: **Relations**
 
 | **Attribute** | **Relation**        | **Abstraction** |
 | ------------- | ------------------- | --------------- |
-| `basisId?`    | AssociationOptional | Question        |
+| `basisId`     | AssociationOptional | Question        |
 | `notes`       | CompositionMany     | Note            |
 
 Attributes: **State**
@@ -694,7 +694,7 @@ Attributes: **Relations**
 
 | **Attribute** | **Relation**        | **Abstraction** |
 | ------------- | ------------------- | --------------- |
-| `basisId?`    | AssociationOptional | Task            |
+| `basisId`     | AssociationOptional | Task            |
 | `notes`       | CompositionMany     | Note            |
 
 Attributes: **State**
@@ -734,7 +734,7 @@ Attributes: **Relations**
 
 | **Attribute** | **Relation**        | **Abstraction** |
 | ------------- | ------------------- | --------------- |
-| `basisId?`    | AssociationOptional | Workflow        |
+| `basisId`     | AssociationOptional | Workflow        |
 | `notes`       | CompositionMany     | Note            |
 
 Attributes: **State**
