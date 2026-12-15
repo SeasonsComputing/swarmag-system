@@ -1,5 +1,8 @@
 # Junction Association — Brief
 
+**Closed 2026-12-14: shipped in `e2cb9e6`, with Amendments 1–3, checks green, verified in the app by
+the CA.** No deferred items: setting a role in the Builder belongs to the Job page work.
+
 Drafted 2026-12-14 from a CA + AI Architect session: the review of the built Job Domain (`c0ffc85`)
 found `WorkflowTask.role` unreachable through the API. Foundation: it changes a `core/std` shared
 contract, under strict scrutiny. An M-8 enabler: the Job page's Workflow copy carries each Task's crew

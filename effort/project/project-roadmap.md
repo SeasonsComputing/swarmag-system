@@ -371,6 +371,11 @@ seeding.
   `effort/completed/2026-12/2026-12-13-solid-2-brief.md`: the platform on Solid 2, Kobalte 2,
   TanStack Router 2 and Query 6, and `@solidjs/vite-plugin`; no feature, behavior unchanged; it
   enables Kobalte 2's date and time controls for the Job card.
+- **Junction Association** — closed 2026-12-14, `e2cb9e6`,
+  `effort/completed/2026-12/2026-12-14-junction-association-brief.md`: a junction is an association
+  class, read and written as rows; either end of an unordered junction reads, counts, and replaces by
+  key object; an ordered end alone writes order; it carries `WorkflowTask.role` for the Job page's
+  Workflow copy.
 
 **Features:**
 
