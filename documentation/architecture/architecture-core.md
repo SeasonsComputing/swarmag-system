@@ -321,13 +321,15 @@ Clients conform to the contracts in `@core/std/api-contracts.ts`. CONVENTIONS §
 are declared and used; the `core/std` module headers state their semantics, including list
 filtering, search, ordering, and cursors (`make-query.ts`, `api-contracts.ts`).
 
-A junction client edits a many-to-many from its owning side and reads it from either side. One
-client serves each junction table: the owner side reads and changes membership; either side counts
-its links (`partnerCount`, `ownerCount`) without reading rows. Unordered junctions manage partner
-membership as a set. Ordered junctions use distinct sequence positions within each owner; gaps
-are valid. They expose a mutator bound to one owner. Callers identify partners; the client owns
-sequence arithmetic and persistence of affected links. The capability is independent of domain
-topic and presentation.
+A junction is an association class: its abstraction is a row keyed by the pair of ends it joins,
+and any other field is an attribute of the link. One client serves each junction table and reads and
+writes its rows. The caller names the end it stands on by its domain field (`{ customerId }`), and
+only the junction's two ends type-check. An unordered junction is symmetric: either end reads,
+counts, and replaces its membership. An ordered junction has one ordered end, which alone writes
+order: positions are distinct within each of its ids, gaps are valid, and array order carries the
+order, so callers never write a position. It exposes a mutator bound to one ordered-end id.
+Replacing membership keeps the attributes of the links it keeps. The capability is independent of
+domain topic and presentation.
 
 A bound mutator publishes its local state only after the database confirms the affected links.
 A failed or unconfirmed write invalidates that instance; reopening reconciles persisted state.
