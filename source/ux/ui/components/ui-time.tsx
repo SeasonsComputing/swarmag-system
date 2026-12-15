@@ -6,7 +6,8 @@
 
 PURPOSE
 ───────────────────────────────────────────────────────────────────────────────
-Composes Kobalte's time segments and forwards their accessible name.
+Composes Kobalte's time segments and forwards their accessible name. Unless the
+consumer names an hour cycle, the clock follows Kobalte's locale.
 
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
@@ -22,6 +23,7 @@ UiTimeProps  Kobalte time options with UI control states.
 └ loading          Marks the loading state and disables interaction.
 */
 
+import { useLocale } from '@kobalte/core/i18n'
 import { HiddenInput, TimeField } from '@kobalte/core/time-field'
 import type { TimeFieldRootOptions, TimeFieldRootProps } from '@kobalte/core/time-field'
 import { omit, Show } from '@solid-js'
@@ -40,10 +42,11 @@ export type UiTimeProps =
 /** Segmented clock time field with declared states. */
 export const UiTime = (props: UiTimeProps): UiComponent => {
   const options = omit(props, 'id', 'error', 'loading')
+  const { locale } = useLocale()
   return (
     <TimeField
       {...options}
-      hourCycle={props.hourCycle ?? 12}
+      hourCycle={props.hourCycle ?? localeHourCycle(locale())}
       id={props.id ?? props.name}
       disabled={props.disabled || props.loading}
       validationState={props.error ? 'invalid' : undefined}
@@ -78,3 +81,9 @@ const ReadOnlySegment = (props: ReadOnlySegmentProps): UiComponent => (
     {props.children}
   </span>
 )
+
+// Kobalte's time field shows 24 hours unless told 12; the locale's own clock decides instead.
+const localeHourCycle = (locale: string): 12 | 24 => {
+  const cycle = new Intl.DateTimeFormat(locale, { hour: 'numeric' }).resolvedOptions().hourCycle
+  return cycle === 'h11' || cycle === 'h12' ? 12 : 24
+}

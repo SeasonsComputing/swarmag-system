@@ -935,7 +935,8 @@ and a complete time and convert them at its domain boundary.
 - The picker accepts `placeholder` for its empty state and `previousMonthLabel`
   and `nextMonthLabel` for the month navigation actions.
 - The picker accepts Kobalte's date bounds and unavailable-date callback. The time field
-  defaults to AM/PM and accepts Kobalte's hour cycle, granularity, and time bounds.
+  follows the locale's clock unless given an hour cycle, and accepts Kobalte's granularity and
+  time bounds.
 - Both support `required`, `readOnly`, `disabled`, `error`, and `loading`.
 
 ```tsx
