@@ -55,7 +55,7 @@ export const UiTime = (props: UiTimeProps): UiComponent => {
         aria-label={props['aria-label']}
         aria-labelledby={props['aria-labelledby']}
         aria-describedby={props['aria-describedby']}
-        data-ui='time-field'
+        data-ui='time'
         data-ui-variant={props.readOnly ? 'read-only' : undefined}
         data-ui-state={controlState(props)}
       >

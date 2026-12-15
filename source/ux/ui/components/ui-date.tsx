@@ -1,6 +1,6 @@
 /*
 ╔══════════════════════════════════════════════════════════════════════════════╗
-║ Ui date picker                                                               ║
+║ Ui date                                                                      ║
 ║ Single-date selection with a calendar popover.                               ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
 
@@ -10,11 +10,11 @@ Composes Kobalte's date picker and calendar for a single calendar date.
 
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
-UiDatePicker  Single-date picker with declared states.
+UiDate  Single-date control with declared states.
 
 COMPONENT PROPERTIES
 ───────────────────────────────────────────────────────────────────────────────
-UiDatePickerProps  Kobalte single-selection options with UI control states.
+UiDateProps  Kobalte single-selection options with UI control states.
 ├ placeholder         Text shown when no date is selected.
 ├ previousMonthLabel  Accessible label for the previous month action.
 ├ nextMonthLabel      Accessible label for the next month action.
@@ -31,7 +31,7 @@ import type { UiComponent } from './ui-helpers.ts'
 import { UiIcon } from './ui-icon.tsx'
 
 /** Date picker options preserve Kobalte's single-date value and change handler. */
-export type UiDatePickerProps =
+export type UiDateProps =
   & Omit<
     Extract<DatePickerRootOptions, { selectionMode: 'single' }>,
     'selectionMode' | 'children' | 'validationState'
@@ -45,8 +45,8 @@ export type UiDatePickerProps =
     loading?: boolean
   }
 
-/** Single-date picker with a labelable trigger and keyboard-operable calendar. */
-export const UiDatePicker = (props: UiDatePickerProps): UiComponent => {
+/** Single-date control with a labelable trigger and keyboard-operable calendar. */
+export const UiDate = (props: UiDateProps): UiComponent => {
   const options = omit(
     props,
     'id',
@@ -77,7 +77,7 @@ export const UiDatePicker = (props: UiDatePickerProps): UiComponent => {
             aria-labelledby={props['aria-labelledby']}
             aria-describedby={props['aria-describedby']}
             aria-invalid={props.error ? 'true' : undefined}
-            data-ui='date-picker'
+            data-ui='date'
             data-ui-state={controlState(props)}
           >
             <DatePicker.Value>{props.placeholder ?? 'Select date'}</DatePicker.Value>
@@ -90,7 +90,7 @@ export const UiDatePicker = (props: UiDatePickerProps): UiComponent => {
           aria-label={props['aria-label']}
           aria-labelledby={props['aria-labelledby']}
           aria-describedby={props['aria-describedby']}
-          data-ui='date-picker'
+          data-ui='date'
           data-ui-variant='read-only'
         >
           <DatePicker.Value>{props.placeholder ?? 'No date selected'}</DatePicker.Value>
@@ -108,12 +108,12 @@ export const UiDatePicker = (props: UiDatePickerProps): UiComponent => {
 const WEEK_INDEXES = [0, 1, 2, 3, 4, 5] as const
 
 const DatePickerCalendar = (
-  props: Pick<UiDatePickerProps, 'previousMonthLabel' | 'nextMonthLabel'>
+  props: Pick<UiDateProps, 'previousMonthLabel' | 'nextMonthLabel'>
 ): UiComponent => (
   <DatePicker.Portal>
-    <DatePicker.Content data-ui='popover' data-ui-variant='date-picker'>
+    <DatePicker.Content data-ui='popover' data-ui-variant='date'>
       <DatePicker.Calendar>
-        <DatePicker.CalendarHeader data-ui='date-picker-header'>
+        <DatePicker.CalendarHeader data-ui='date-header'>
           <DatePicker.CalendarPrevTrigger
             as={UiActionButton}
             icon='arrow-left'
@@ -122,7 +122,7 @@ const DatePickerCalendar = (
             decoration='ring'
             density='dense'
           />
-          <DatePicker.CalendarHeading data-ui='date-picker-heading' />
+          <DatePicker.CalendarHeading data-ui='date-heading' />
           <DatePicker.CalendarNextTrigger
             as={UiActionButton}
             icon='arrow-right'
@@ -132,7 +132,7 @@ const DatePickerCalendar = (
             density='dense'
           />
         </DatePicker.CalendarHeader>
-        <DatePicker.CalendarGrid data-ui='date-picker-grid' weekDayFormat='short'>
+        <DatePicker.CalendarGrid data-ui='date-grid' weekDayFormat='short'>
           <DatePicker.CalendarGridHeader>
             <DatePicker.CalendarGridHeaderRow>
               {day => <DatePicker.CalendarGridHeaderCell>{day()}</DatePicker.CalendarGridHeaderCell>}
@@ -146,7 +146,7 @@ const DatePickerCalendar = (
                     <Show when={date()} fallback={<td />}>
                       {day => (
                         <DatePicker.CalendarGridBodyCell date={day()}>
-                          <DatePicker.CalendarGridBodyCellTrigger data-ui='date-picker-day' />
+                          <DatePicker.CalendarGridBodyCellTrigger data-ui='date-day' />
                         </DatePicker.CalendarGridBodyCell>
                       )}
                     </Show>

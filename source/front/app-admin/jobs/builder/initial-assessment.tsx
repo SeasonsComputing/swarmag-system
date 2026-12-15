@@ -38,7 +38,7 @@ import {
   UiAlert,
   UiButton,
   UiConfirmDialog,
-  UiDatePicker,
+  UiDate,
   UiDialog,
   UiField,
   UiFormActions,
@@ -114,7 +114,7 @@ export const InitialAssessment = (props: InitialAssessmentProps): UiComponent =>
           </UiField>
           <UiLayout variant='inline-wrap'>
             <UiField label='Visit date' for='initial-visit-date'>
-              <UiDatePicker
+              <UiDate
                 name='initial-visit-date'
                 value={draft().date}
                 onChange={date => edit({ date })}

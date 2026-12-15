@@ -12,7 +12,7 @@ StyleGuide  Living style guide page.
 import { createEffect, createSignal, For } from '@solid-js'
 
 // dprint-ignore
-import { UiAccordion, UiAccordionContent, UiAccordionItem, UiAccordionTrigger, UiAlert, UiAvatar, UiBadge, UiButton, UiCard, UiCheckbox, UiCollectionCursor, UiDatePicker, UiDialog, UiField, UiFieldset, UiFooter, UiFormActions, UiInput, UiLayout, UiList, UiListItem, UiMultiSelect, UiPopover, UiProgress, UiRadioGroup, UiRadioItem, UiSingleSelect, UiSeparator, UiSkeleton, UiSpinner, UiTab, UiTable, UiTableBody, UiTableCell, UiTableHeader, UiTableRow, UiTabList, UiTabPanel, UiTabs, UiTextArea, UiTime, UiToggle, UiToggleGroup, UiToggleItem, UiTooltip } from '@ux/ui'
+import { UiAccordion, UiAccordionContent, UiAccordionItem, UiAccordionTrigger, UiAlert, UiAvatar, UiBadge, UiButton, UiCard, UiCheckbox, UiCollectionCursor, UiDate, UiDialog, UiField, UiFieldset, UiFooter, UiFormActions, UiInput, UiLayout, UiList, UiListItem, UiMultiSelect, UiPopover, UiProgress, UiRadioGroup, UiRadioItem, UiSingleSelect, UiSeparator, UiSkeleton, UiSpinner, UiTab, UiTable, UiTableBody, UiTableCell, UiTableHeader, UiTableRow, UiTabList, UiTabPanel, UiTabs, UiTextArea, UiTime, UiToggle, UiToggleGroup, UiToggleItem, UiTooltip } from '@ux/ui'
 import type { UiComponent, UiContainerProps, UiTimeProps } from '@ux/ui'
 
 import '@ux/css'
@@ -539,11 +539,11 @@ export const StyleGuide = (): UiComponent => {
             </UiFieldset>
           </SgSection>
 
-          <SgSection title='UiDatePicker / UiTime'>
+          <SgSection title='UiDate / UiTime'>
             <UiFieldset legend='Onsite assessment'>
               <UiLayout variant='inline-wrap'>
                 <UiField label='Visit date' for='assessment-date' required>
-                  <UiDatePicker
+                  <UiDate
                     name='assessment-date'
                     value={assessmentDate()}
                     onChange={setAssessmentDate}
@@ -564,7 +564,7 @@ export const StyleGuide = (): UiComponent => {
             <UiFieldset legend='Read only'>
               <UiLayout variant='inline-wrap'>
                 <UiField label='Visit date' for='confirmed-assessment-date'>
-                  <UiDatePicker
+                  <UiDate
                     name='confirmed-assessment-date'
                     defaultValue={new Date(2026, 11, 14)}
                     readOnly

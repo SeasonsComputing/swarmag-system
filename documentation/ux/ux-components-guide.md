@@ -919,22 +919,22 @@ catalog name is valid for an action button.
 <UiActionButton icon='arrow-left' label='Back' labelMode='visible' align='start' onClick={onBack} />
 ```
 
-### 3.17 UiDatePicker and UiTime
+### 3.17 UiDate and UiTime
 
-Use `UiDatePicker` for a single local calendar date and `UiTime` for local clock
-time. They carry Kobalte values, a `Date` for the picker and an object with optional
+Use `UiDate` for a single local calendar date and `UiTime` for local clock
+time. They carry Kobalte values, a `Date` for `UiDate` and an object with optional
 `hour`, `minute`, and `second` for the segmented field. A consumer can combine a date
 and a complete time and convert them at its domain boundary.
 
 - Set `value` and `onChange` for controlled use or `defaultValue` for an initial value
   managed by the control. An empty controlled date is `null`. A time may be partial
   while someone edits its segments.
-- Pair `UiDatePicker` with `UiField` using the same `name` and `for`. Pair
+- Pair `UiDate` with `UiField` using the same `name` and `for`. Pair
   `UiTime` with caption mode and use the caption's `labelId` as the time
   field's `aria-labelledby` to name the group and its segments.
-- The picker accepts `placeholder` for its empty state and `previousMonthLabel`
+- `UiDate` accepts `placeholder` for its empty state and `previousMonthLabel`
   and `nextMonthLabel` for the month navigation actions.
-- The picker accepts Kobalte's date bounds and unavailable-date callback. The time field
+- `UiDate` accepts Kobalte's date bounds and unavailable-date callback. The time field
   follows the locale's clock unless given an hour cycle, and accepts Kobalte's granularity and
   time bounds.
 - Both support `required`, `readOnly`, `disabled`, `error`, and `loading`.
@@ -942,7 +942,7 @@ and a complete time and convert them at its domain boundary.
 ```tsx
 <UiLayout variant='inline-wrap'>
   <UiField label='Visit date' for='visit-date' required>
-    <UiDatePicker name='visit-date' value={date()} onChange={setDate} required />
+    <UiDate name='visit-date' value={date()} onChange={setDate} required />
   </UiField>
   <UiField label='Visit time' labelId='visit-time-label' variant='caption' required>
     <UiTime

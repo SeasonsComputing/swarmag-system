@@ -373,7 +373,7 @@
 /* ─────────────────────────────────────────────────────────────────────────── */
 
 [data-ui='input'],
-[data-ui='time-field'],
+[data-ui='time'],
 [data-ui='textarea'] {
   background: var(--sa-input-bg);
   border: var(--sa-border-input);
@@ -394,7 +394,7 @@
   resize: vertical;
 }
 
-[data-ui='date-picker'],
+[data-ui='date'],
 [data-ui='single-select'] {
   align-items: center;
   background: var(--sa-input-bg);
@@ -418,7 +418,7 @@
   width: fit-content;
 }
 
-[data-ui='date-picker'][data-ui-variant='read-only'] {
+[data-ui='date'][data-ui-variant='read-only'] {
   cursor: default;
 }
 
@@ -444,22 +444,22 @@
 
 [data-ui='input']:hover,
 [data-ui='textarea']:hover,
-[data-ui='date-picker']:not([data-ui-variant='read-only']):hover,
-[data-ui='time-field']:not([data-ui-variant='read-only']):hover,
+[data-ui='date']:not([data-ui-variant='read-only']):hover,
+[data-ui='time']:not([data-ui-variant='read-only']):hover,
 [data-ui='single-select']:hover {
   background: var(--sa-input-bg-hover);
 }
 
-[data-ui='date-picker'] [data-placeholder-shown],
-[data-ui='time-field'] [data-placeholder],
+[data-ui='date'] [data-placeholder-shown],
+[data-ui='time'] [data-placeholder],
 [data-ui='single-select'] [data-placeholder-shown] {
   color: var(--sa-text-placeholder);
 }
 
 [data-ui='input']:focus-visible,
 [data-ui='textarea']:focus-visible,
-[data-ui='date-picker']:focus-visible,
-[data-ui='time-field']:focus-within,
+[data-ui='date']:focus-visible,
+[data-ui='time']:focus-within,
 [data-ui='single-select']:focus-visible {
   background: var(--sa-input-bg-focus);
   border-color: var(--sa-border-input-focus);
@@ -468,8 +468,8 @@
 
 [data-ui='input'][data-ui-state='error'],
 [data-ui='multi-select'][data-ui-state='error'],
-[data-ui='date-picker'][data-ui-state='error'],
-[data-ui='time-field'][data-ui-state='error'],
+[data-ui='date'][data-ui-state='error'],
+[data-ui='time'][data-ui-state='error'],
 [data-ui='single-select'][data-ui-state='error'],
 [data-ui='textarea'][data-ui-state='error'] {
   border-color: var(--sa-border-input-error);
@@ -478,8 +478,8 @@
 
 [data-ui='input'][data-ui-state='error']:focus-visible,
 [data-ui='multi-select'][data-ui-state='error']:focus-visible,
-[data-ui='date-picker'][data-ui-state='error']:focus-visible,
-[data-ui='time-field'][data-ui-state='error']:focus-within,
+[data-ui='date'][data-ui-state='error']:focus-visible,
+[data-ui='time'][data-ui-state='error']:focus-within,
 [data-ui='single-select'][data-ui-state='error']:focus-visible,
 [data-ui='textarea'][data-ui-state='error']:focus-visible {
   box-shadow: var(--sa-focus-ring);
@@ -487,8 +487,8 @@
 
 [data-ui='input'][data-ui-state='disabled'],
 [data-ui='textarea'][data-ui-state='disabled'],
-[data-ui='date-picker'][data-ui-state='disabled'],
-[data-ui='time-field'][data-ui-state='disabled'],
+[data-ui='date'][data-ui-state='disabled'],
+[data-ui='time'][data-ui-state='disabled'],
 [data-ui='single-select'][data-ui-state='disabled'] {
   background: var(--sa-input-bg-disabled);
   border: var(--sa-border-default);
@@ -496,7 +496,7 @@
   cursor: not-allowed;
 }
 
-[data-ui='time-field'] {
+[data-ui='time'] {
   align-items: center;
   display: inline-flex;
   font-family: var(--sa-font-info-data);
@@ -505,27 +505,27 @@
   min-inline-size: min(var(--sa-size-wrap), 100%);
 }
 
-[data-ui='time-field'] [data-type='dayPeriod'] {
+[data-ui='time'] [data-type='dayPeriod'] {
   margin-inline-start: var(--sa-space-xs);
 }
 
-[data-ui='time-field']:not([data-ui-variant='read-only']) [data-type] {
+[data-ui='time']:not([data-ui-variant='read-only']) [data-type] {
   isolation: isolate;
   position: relative;
 }
 
-[data-ui='time-field']:not([data-ui-variant='read-only']) [data-type]:focus-visible {
+[data-ui='time']:not([data-ui-variant='read-only']) [data-type]:focus-visible {
   box-shadow: none;
   outline: none;
 }
 
-[data-ui='time-field']:not([data-ui-variant='read-only']) [data-type]:focus-visible::before {
-  --sa-time-field-highlight-size: calc(var(--sa-touch-target-sm) - var(--sa-space-md) - 4px);
+[data-ui='time']:not([data-ui-variant='read-only']) [data-type]:focus-visible::before {
+  --sa-time-highlight-size: calc(var(--sa-touch-target-sm) - var(--sa-space-md) - 4px);
   background: var(--sa-bg-selected);
-  block-size: var(--sa-time-field-highlight-size);
+  block-size: var(--sa-time-highlight-size);
   border-radius: var(--sa-radius-full);
   content: '';
-  inline-size: var(--sa-time-field-highlight-size);
+  inline-size: var(--sa-time-highlight-size);
   inset: 50% auto auto 50%;
   pointer-events: none;
   position: absolute;
@@ -533,13 +533,13 @@
   z-index: -1;
 }
 
-[data-ui='popover'][data-ui-variant='date-picker'] {
-  --sa-date-picker-day-size: calc(var(--sa-touch-target-sm) - var(--sa-space-sm));
-  inline-size: calc(7 * var(--sa-date-picker-day-size) + 2 * var(--sa-space-sm));
+[data-ui='popover'][data-ui-variant='date'] {
+  --sa-date-day-size: calc(var(--sa-touch-target-sm) - var(--sa-space-sm));
+  inline-size: calc(7 * var(--sa-date-day-size) + 2 * var(--sa-space-sm));
   padding: var(--sa-space-sm);
 }
 
-[data-ui='date-picker-header'] {
+[data-ui='date-header'] {
   align-items: center;
   display: flex;
   gap: var(--sa-space-xs);
@@ -547,49 +547,49 @@
   margin-block-end: var(--sa-space-sm);
 }
 
-[data-ui='date-picker-heading'] {
+[data-ui='date-heading'] {
   font-size: inherit;
   margin: 0;
   text-align: center;
 }
 
-[data-ui='date-picker-grid'] {
+[data-ui='date-grid'] {
   border-collapse: collapse;
   inline-size: 100%;
   table-layout: fixed;
   text-align: center;
 }
 
-[data-ui='date-picker-grid'] td {
+[data-ui='date-grid'] td {
   padding: 0;
 }
 
-[data-ui='date-picker-day'] {
+[data-ui='date-day'] {
   align-items: center;
   aspect-ratio: 1;
   border-radius: var(--sa-radius-full);
   cursor: pointer;
   display: grid;
-  inline-size: min(100%, var(--sa-date-picker-day-size));
+  inline-size: min(100%, var(--sa-date-day-size));
   margin-inline: auto;
 }
 
-[data-ui='date-picker-day']:hover,
-[data-ui='date-picker-day'][data-selected] {
+[data-ui='date-day']:hover,
+[data-ui='date-day'][data-selected] {
   background: var(--sa-bg-selected);
 }
 
-[data-ui='date-picker-day']:focus-visible {
+[data-ui='date-day']:focus-visible {
   box-shadow: none;
   outline: var(--sa-focus-ring-border);
   outline-offset: calc(-1 * var(--sa-space-xs));
 }
 
-[data-ui='date-picker-day'][data-outside-month] {
+[data-ui='date-day'][data-outside-month] {
   color: var(--sa-text-secondary);
 }
 
-[data-ui='date-picker-day'][aria-disabled='true'] {
+[data-ui='date-day'][aria-disabled='true'] {
   color: var(--sa-text-disabled);
   cursor: not-allowed;
 }
