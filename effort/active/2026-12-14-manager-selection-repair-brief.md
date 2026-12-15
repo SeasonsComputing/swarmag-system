@@ -44,9 +44,24 @@ From the console, one row click:
 
 - Kobalte's `STRICT_READ_UNTRACKED` diagnostics inside `Select`, which are vendor code.
 - `EFFECT_RELAY_TEAR` at `ui-time.tsx:54` and `ui-tabs.tsx:197`: their own item on the M-8 agenda.
-- Any change outside `ux/shell/workbench/` and `source/tests/`. Escalate if the fix needs one.
+- Any change outside `ux/shell/workbench/` and `source/tests/` (Amendment 1 adds `ui-input.tsx`). Escalate if the fix needs another.
 - `source/front/app-style-guide/style-guide.tsx`, which holds uncommitted work of the CA's.
 
 ## Checks
 
 `deno task check` and `deno task test` green, the new scenario among them, on `main`.
+
+## Amendment 1 — the cause is in `UiInput` (2026-12-14)
+
+ACE's scenario reproduced the failure and traced it: the Manager loads the right draft, and the
+Detail is created once per epoch. The fields go blank because Kobalte 2.1's `TextField` root owns
+the displayed value and writes it over the input whenever its effect runs, while `UiInput` hands the
+consumer's `value` to the nested `TextField.Input`. The root holds no value, so it writes `''`. It
+is the same root effect as backlog B-66.
+
+1. **`source/ux/ui/components/ui-input.tsx` joins the scope** (strict scrutiny, the CA's decision).
+   `UiInput` gives the root its `value`, and `defaultValue` when uncontrolled, as the Kobalte
+   convention mirrors Kobalte's API; consumers do not change.
+2. **The Manager changes only if the scenario still fails** once `UiInput` is fixed. The reverted
+   Detail change stays reverted, and no debug output remains.
+3. The scenario names the Manager's behavior, so it stays; the fix is the input's.
