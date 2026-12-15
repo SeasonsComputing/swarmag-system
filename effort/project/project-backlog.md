@@ -549,12 +549,6 @@ the current UX change does not alter the domain contract or persisted records.
 
 **Picking this up:** Foundation scope for the domain alignment.
 
-### B-25 · Onboarding has no Initial Job Assessment stage
-
-**Observed:** 2026-09-10 · normal
-
-Design record: [Job Initial Assessment — Brief](../active/2026-12-15-job-initial-assessment-brief.md).
-
 ### B-26 · There is no Customer Portal
 
 **Observed:** 2026-10-08 · normal
@@ -584,6 +578,9 @@ sets themself (CA, 2026-10-08): each is a User picker field defaulting to the se
 changeable. The assessor is often assigned when the assessment is scheduled
 (`project-user-stories.md` §2: "assign assessor/crew"). The picker is built by
 [Account Manager & User Picker — Brief](../completed/2026-10/2026-10-08-account-manager-brief.md).
+The assessor's picker shipped with the
+[Job Initial Assessment — Brief](../completed/2026-12/2026-12-15-job-initial-assessment-brief.md);
+the planner's comes with Job Planning.
 
 **Picking this up:** with roadmap §8 Job Definition.
 
@@ -766,5 +763,17 @@ and Tabs five as `KnownDiagnostics` and fails on any other; it does not yet reac
 
 **Picking this up:** with each Kobalte upgrade, alongside B-66: run the style-guide scenario and
 take off `KnownDiagnostics` each entry the release no longer reports.
+
+### B-68 · UiSingleSelect reports the value it already holds
+
+**Observed:** 2026-12-15 · low
+
+`UiSingleSelect` builds its option objects anew on every read, and Kobalte's Select re-reports its
+selection through `onChange` as its options settle, so a consumer whose `onChange` writes a new
+object on every call re-renders the options and loops. The Visit step's assessor picker
+(`assessment-step-visit.tsx`) ignores a repeat of the value it holds. A fix in `ux/ui` keeps the
+options stable or reports only a changed value, and is a `ux/ui` change under strict scrutiny.
+
+**Picking this up:** when a second consumer meets it, or with the next `ux/ui` select work.
 
 _End of Backlog Document_

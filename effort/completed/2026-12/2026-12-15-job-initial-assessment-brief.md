@@ -1,5 +1,12 @@
 # Job Initial Assessment — Brief
 
+**Closed 2026-12-15: shipped in `7a2ba22`, with `b7d1a2e` (`PanelStep.fill`, which lets the
+Services step's list fill its step); verified by the CA against stage through Onboarding and
+Jobs → New.** Backlog B-25 is closed; B-28's assessor picker shipped, its planner picker stays with
+Job Planning. One finding becomes backlog B-68: `UiSingleSelect` reports the value it already holds
+through `onChange` as its options settle, which the Visit step's assessor picker guards against.
+Everything this brief left out belongs to the Job Assessment and Job Planning briefs.
+
 Drafted 2026-12-15 from a CA + AI Architect session. Feature. Carries the initial assessment out
 of the Job Assessment brief (`2026-12-10-job-assessment-brief.md`, Amendment 2), which keeps the
 onsite assessment. Closes backlog B-25 and applies B-28. One stage; it ends at CA review.

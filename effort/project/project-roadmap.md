@@ -379,12 +379,16 @@ seeding.
 
 **Features:**
 
+- **Job Initial Assessment** — closed 2026-12-15, `7a2ba22`,
+  `effort/completed/2026-12/2026-12-15-job-initial-assessment-brief.md`: Services and Visit, shared
+  by Onboarding for a new customer and by Jobs → New for an existing one; Onboarding's Finish
+  writes the customer and the job; the Job page holds a `JobDefinition` whose Save books the visit,
+  moving the job to `assessing`.
 - **Job Assessment** — `effort/active/2026-12-10-job-assessment-brief.md`: the Job page, the Job
   Builder, one page for assessment and planning: the status chain above a Job card and its paired cards
-  (Customer, Crew, Workflows, Assets & Materials) beside a notepad; initial assessment through
-  Onboarding for a prospect or a new customer (backlog B-25), an existing customer's new job on
-  the Job page; onsite assessment recording Sites, where to spray and not, and what; a job's
-  Workflow opening in the Workflow Builder on the job's copy; `api.Jobs` wired.
+  (Customer, Crew, Workflows, Assets & Materials) beside a notepad; onsite assessment recording
+  Sites, where to spray and not, and what; a job's Workflow opening in the Workflow Builder on the
+  job's copy; `api.Jobs` wired.
 - **Job Planning** — `effort/active/2026-12-10-job-planning-brief.md`: schedule, assets, materials,
   and crew assignment; the Crew card as the assignment screen; the planner marking the plan
   ready, moving the job to `preparing`.
