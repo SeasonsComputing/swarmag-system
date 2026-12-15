@@ -8,12 +8,13 @@
 import { Config } from '@core/cfg/config.ts'
 import { Supabase } from '@core/db/supabase.ts'
 import { id, instantiable } from '@core/std'
-import type { Dictionary, Id } from '@core/std'
+import type { Dictionary } from '@core/std'
 import { listAll } from '@core/stdx'
 import type { AssetType } from '@domain/abstractions/asset.ts'
 import { createServiceState, serviceDraft } from '@front/app-admin/catalogs/services/service-state.ts'
 import { assert, assertEquals, assertRejects } from '@std/assert'
 import { createClient } from '@supabase/client'
+import { makeMemoryRestBackend } from '@tests/fixtures/memory-backend.ts'
 
 Config.init({
   get: key => key === 'LOCAL_DB_NAME' ? 'service-api-test' : `${key}-service-api-test`,
@@ -117,16 +118,28 @@ Deno.test('Service retry reuses its owner and converges after partial replacemen
     assertEquals(saved.id, owner)
     assertEquals(saved.name, 'Edited before retry')
     assertEquals(test.tables.services.length, 1)
-    assertEquals(await api.ServiceRequiredAssetTypes.partners(saved.id), [first])
+    assertEquals(
+      (await api.ServiceRequiredAssetTypes.links({ serviceId: saved.id })).map(link => link.assetTypeId),
+      [first]
+    )
     state.setRequiredAssetTypes([next])
     test.fail = 'POST service_required_asset_types'
     await assertRejects(() => save.update(saved, serviceDraft(state)))
-    assertEquals(await api.ServiceRequiredAssetTypes.partners(saved.id), [])
+    assertEquals(
+      (await api.ServiceRequiredAssetTypes.links({ serviceId: saved.id })).map(link => link.assetTypeId),
+      []
+    )
     await save.update(saved, serviceDraft(state))
-    assertEquals(await api.ServiceRequiredAssetTypes.partners(saved.id), [next])
+    assertEquals(
+      (await api.ServiceRequiredAssetTypes.links({ serviceId: saved.id })).map(link => link.assetTypeId),
+      [next]
+    )
     state.setRequiredAssetTypes([])
     await save.update(saved, serviceDraft(state))
-    assertEquals(await api.ServiceRequiredAssetTypes.partners(saved.id), [])
+    assertEquals(
+      (await api.ServiceRequiredAssetTypes.links({ serviceId: saved.id })).map(link => link.assetTypeId),
+      []
+    )
     const fresh = await createServiceSave().create(serviceDraft(state))
     assert(fresh.id !== saved.id)
     assertEquals(test.tables.services.length, 2)
@@ -139,7 +152,7 @@ Deno.test('Service validation rejects invalid fields and pairs before writes', a
     state.setCategory('aerial-drone-services')
     await assertRejects(() => createServiceSave().create(serviceDraft(state)))
     assertEquals(test.tables.services, [])
-    await assertRejects(() => api.ServiceRequiredAssetTypes.replace(id(), ['invalid']))
+    await assertRejects(() => api.ServiceRequiredAssetTypes.replace({ serviceId: id() }, ['invalid']))
     assertEquals(test.tables.service_required_asset_types, [])
     assertEquals(test.requests.filter(request => request.method !== 'GET'), [])
   })
@@ -219,55 +232,22 @@ const withTransport = async (run: (test: Transport) => Promise<void>): Promise<v
     fail: undefined
   }
   const original = Supabase.client
+  const handler = makeMemoryRestBackend(test.tables, {
+    before(request) {
+      test.requests.push(request)
+      const url = new URL(request.url)
+      const table = url.pathname.slice('/rest/v1/'.length)
+      assert(table in test.tables)
+      if (test.fail === `${request.method} ${table}`) {
+        test.fail = undefined
+        return Response.json({ message: 'Injected failure' }, { status: 409 })
+      }
+      if (request.method === 'PATCH') assertEquals(url.searchParams.get('deleted_at'), 'is.null')
+    }
+  })
   const client = createClient('http://service-api.invalid', 'test-key', {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-    global: {
-      fetch: async (input, init) => {
-        const request = new Request(input, init)
-        test.requests.push(request)
-        const url = new URL(request.url)
-        const table = url.pathname.slice('/rest/v1/'.length)
-        assert(table in test.tables)
-        if (test.fail === `${request.method} ${table}`) {
-          test.fail = undefined
-          return Response.json({ message: 'Injected failure' }, { status: 409 })
-        }
-        const rows = test.tables[table]
-        if (request.method === 'POST') {
-          const body = await request.json() as Dictionary | Dictionary[]
-          rows.push(...Array.isArray(body) ? body : [body])
-          return Response.json(body)
-        }
-        const visible = rows.filter(row =>
-          [...url.searchParams].every(([key, value]) => {
-            if (value === 'is.null') return row[key] === undefined || row[key] === null
-            if (value.startsWith('eq.')) return row[key] === value.slice(3)
-            if (value.startsWith('gt.')) return (row[key] as Id) > value.slice(3)
-            if (value.startsWith('in.')) return value.slice(4, -1).split(',').includes(row[key] as Id)
-            return true
-          })
-        )
-        if (request.method === 'DELETE') {
-          test.tables[table] = rows.filter(row => !visible.includes(row))
-          return new Response(null, { status: 204 })
-        }
-        const single = request.headers.get('accept')?.includes('object')
-        if ((single || request.method === 'PATCH') && visible.length === 0) {
-          return Response.json({ code: 'PGRST116', message: 'No record' }, { status: 406 })
-        }
-        if (request.method === 'PATCH') {
-          assertEquals(url.searchParams.get('deleted_at'), 'is.null')
-          Object.assign(visible[0], await request.json())
-          return Response.json(visible[0])
-        }
-        assertEquals(request.method, 'GET')
-        const order = url.searchParams.get('order')?.split('.')[0]
-        if (order) visible.sort((a, b) => String(a[order]).localeCompare(String(b[order])))
-        return Response.json(single ? visible[0] : visible, {
-          headers: { 'Content-Range': `*/${visible.length}` }
-        })
-      }
-    }
+    global: { fetch: (input, init) => handler(new Request(input, init)) }
   })
   Supabase.client = () => client
   try {

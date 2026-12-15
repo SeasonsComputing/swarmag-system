@@ -167,8 +167,8 @@ export const createWorkflowBuilderState = (): WorkflowBuilderState => {
       queryKey: [...WORKFLOW_BUILDER_QUERY_KEY, 'shared', kind, owner],
       queryFn: () =>
         kind === 'task'
-          ? api.WorkflowTasks.ownerCount(owner!)
-          : api.TaskQuestions.ownerCount(owner!),
+          ? api.WorkflowTasks.count({ taskId: owner! })
+          : api.TaskQuestions.count({ questionId: owner! }),
       enabled: owner !== undefined,
       retry: false
     }

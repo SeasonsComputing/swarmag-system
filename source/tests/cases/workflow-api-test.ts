@@ -8,7 +8,13 @@
 import { DenoProvider } from '@core/cfg/deno-provider.ts'
 import type { Id, Instance } from '@core/std'
 import { listAll, makeAdaptedScope } from '@core/stdx'
-import type { ApiOrderedJunctionContract, CrudListContract } from '@core/stdx'
+import type {
+  ApiOrderedJunctionContract,
+  CrudListContract,
+  JunctionEnd,
+  JunctionEnds,
+  OrderedJunctionWrite
+} from '@core/stdx'
 import { QuestionAdapter, TaskAdapter, WorkflowAdapter } from '@domain/adapters/workflow-adapter.ts'
 import { assert, assertEquals } from '@std/assert'
 import { StageSession } from '../fixtures/stage-session.ts'
@@ -100,8 +106,22 @@ Deno.test({
         assertEquals((await api.Questions.get(questions[0])).prompt, `Updated question ${nonce}`)
         assert(await containsRecord(api.Questions, questions[0]))
 
-        await verifyOrder(api.WorkflowTasks, workflow.id, tasks)
-        await verifyOrder(api.TaskQuestions, tasks[0], questions)
+        await verifyOrder(
+          api.WorkflowTasks,
+          { workflowId: workflow.id },
+          { workflowId: [workflow.id] },
+          tasks,
+          link => link.taskId,
+          taskId => ({ workflowId: workflow.id, taskId })
+        )
+        await verifyOrder(
+          api.TaskQuestions,
+          { taskId: tasks[0] },
+          { taskId: [tasks[0]] },
+          questions,
+          link => link.questionId,
+          questionId => ({ taskId: tasks[0], questionId })
+        )
       } catch (error) {
         failures.push(error)
       } finally {
@@ -113,8 +133,10 @@ Deno.test({
           }
         }
         // Attempt every cleanup operation and retain the original test failure.
-        for (const owner of workflows) await attempt(() => api.WorkflowTasks.replace(owner, []))
-        for (const owner of tasks) await attempt(() => api.TaskQuestions.replace(owner, []))
+        for (const owner of workflows) {
+          await attempt(() => api.WorkflowTasks.replace({ workflowId: owner }, []))
+        }
+        for (const owner of tasks) await attempt(() => api.TaskQuestions.replace({ taskId: owner }, []))
         for (const record of workflows) {
           await attempt(async () => {
             await api.Workflows.delete(record)
@@ -143,28 +165,34 @@ Deno.test({
 })
 
 // Read through a fresh client list after every write to prove persisted order.
-const verifyOrder = async (
-  client: ApiOrderedJunctionContract,
-  owner: Id,
-  partners: readonly Id[]
+const verifyOrder = async <J, E extends keyof J, O extends E, S extends keyof J>(
+  client: ApiOrderedJunctionContract<J, E, O, S>,
+  end: JunctionEnd<O>,
+  ends: JunctionEnds<E>,
+  partners: readonly Id[],
+  partner: (link: J) => Id,
+  link: (partner: Id) => OrderedJunctionWrite<J, S>
 ): Promise<void> => {
   const [first, second, third] = partners
-  await client.replace(owner, [first, second])
-  assertEquals(await client.partners(owner), [first, second])
-  const list = await client.list(owner)
-  await list.add(third)
-  assertEquals((await client.list(owner)).items(), [first, second, third])
+  const current = async () => (await client.list(end)).links().map(partner)
+  const read = async () => (await client.links(end as JunctionEnd<E>)).map(partner)
+  await client.replace(end, [first, second])
+  assertEquals(await read(), [first, second])
+  const list = await client.list(end)
+  await list.add(link(third))
+  assertEquals(await current(), [first, second, third])
   await list.moveBack(third)
-  assertEquals((await client.list(owner)).items(), [first, third, second])
+  assertEquals(await current(), [first, third, second])
   await list.moveForward(first)
-  assertEquals((await client.list(owner)).items(), [third, first, second])
+  assertEquals(await current(), [third, first, second])
   await list.remove(first)
-  assertEquals((await client.list(owner)).items(), [third, second])
-  assertEquals((await client.partnersOf([owner])).get(owner), [third, second])
-  await client.replace(owner, [second, third, first])
-  assertEquals(await client.partners(owner), [second, third, first])
-  await client.replace(owner, [])
-  assertEquals(await client.partners(owner), [])
+  assertEquals(await current(), [third, second])
+  const groups = await client.linksOf(ends)
+  assertEquals([...groups.values()].map(rows => rows.map(partner)), [[third, second]])
+  await client.replace(end, [second, third, first])
+  assertEquals(await read(), [second, third, first])
+  await client.replace(end, [])
+  assertEquals(await read(), [])
 }
 
 // Exhaust every page before reporting absence; stop as soon as the record is found.

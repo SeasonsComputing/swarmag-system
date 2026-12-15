@@ -9,8 +9,13 @@ import { Config } from '@core/cfg/config.ts'
 import { id, instantiable } from '@core/std'
 import type { Id } from '@core/std'
 import { ApiError } from '@core/stdx'
-import type { ApiOrderedJunctionContract, JunctionListContract } from '@core/stdx'
-import type { Task, Workflow } from '@domain/abstractions/workflow.ts'
+import type {
+  ApiOrderedJunctionContract,
+  JunctionEnd,
+  JunctionListContract,
+  OrderedJunctionWrite
+} from '@core/stdx'
+import type { Task, TaskQuestion, Workflow, WorkflowTask } from '@domain/abstractions/workflow.ts'
 import { assert, assertEquals, assertRejects } from '@std/assert'
 import { WorkflowSamples } from '@tests/fixtures/workflow-samples.ts'
 
@@ -58,48 +63,68 @@ const withTree = async (
   )
   let failVersion = false
   let batches = 0
-  const bind = (client: ApiOrderedJunctionContract): void => {
-    client.partners = owner => Promise.resolve([...(links.get(owner) ?? [])])
-    client.partnersOf = owners => {
+  const bind = <J extends TaskQuestion | WorkflowTask, E extends keyof J, O extends E>(
+    client: ApiOrderedJunctionContract<J, E, O, 'sequence'>,
+    ownerId: (end: JunctionEnd<E>) => Id,
+    ownerIds: (end: Parameters<typeof client.linksOf>[0]) => readonly Id[],
+    row: (owner: Id, target: Id, sequence: number) => J,
+    target: (link: OrderedJunctionWrite<J, 'sequence'>) => Id
+  ): void => {
+    const read = (owner: Id) => (links.get(owner) ?? []).map((id, at) => row(owner, id, at + 1))
+    client.links = end => Promise.resolve(read(ownerId(end)))
+    client.linksOf = ends => {
       batches++
-      return Promise.resolve(new Map(owners.map(owner => [owner, [...(links.get(owner) ?? [])]])))
+      return Promise.resolve(new Map(ownerIds(ends).map(owner => [owner, read(owner)])))
     }
-    client.list = owner => {
+    client.list = end => {
+      const owner = ownerId(end as JunctionEnd<E>)
       const items = (): Id[] => links.get(owner) ?? []
-      const list: JunctionListContract = {
-        items: () => [...items()],
-        add: partner => {
-          links.set(owner, [...items(), partner])
+      const move = (partner: Id, step: number): Promise<void> => {
+        const next = [...items()]
+        const at = next.indexOf(partner)
+        const adjacent = at + step
+        const displaced = next[adjacent]
+        next[adjacent] = partner
+        next[at] = displaced
+        links.set(owner, next)
+        return Promise.resolve()
+      }
+      const list: JunctionListContract<J, 'sequence'> = {
+        links: () => read(owner),
+        add: link => {
+          links.set(owner, [...items(), target(link)])
           return Promise.resolve()
         },
+        update: () => Promise.resolve(),
         remove: partner => {
           links.set(owner, items().filter(item => item !== partner))
           return Promise.resolve()
         },
-        moveBack: partner => {
-          const next = [...items()]
-          const at = next.indexOf(partner)
-          const previous = next[at - 1]
-          next[at - 1] = partner
-          next[at] = previous
-          links.set(owner, next)
-          return Promise.resolve()
-        },
-        moveForward: partner => {
-          const next = [...items()]
-          const at = next.indexOf(partner)
-          const following = next[at + 1]
-          next[at + 1] = partner
-          next[at] = following
-          links.set(owner, next)
-          return Promise.resolve()
-        }
+        moveBack: partner => move(partner, -1),
+        moveForward: partner => move(partner, 1)
       }
       return Promise.resolve(list)
     }
   }
-  bind(api.WorkflowTasks)
-  bind(api.TaskQuestions)
+  bind<WorkflowTask, 'workflowId' | 'taskId', 'workflowId'>(
+    api.WorkflowTasks,
+    end => end.workflowId!,
+    ends => ends.workflowId!,
+    (workflowId, taskId, sequence) => ({
+      workflowId,
+      taskId,
+      sequence,
+      role: taskId === first.id ? 'pilot' : undefined
+    }),
+    link => link.taskId
+  )
+  bind<TaskQuestion, 'taskId' | 'questionId', 'taskId'>(
+    api.TaskQuestions,
+    end => end.taskId!,
+    ends => ends.taskId!,
+    (taskId, questionId, sequence) => ({ taskId, questionId, sequence }),
+    link => link.questionId
+  )
   api.Workflows.get = () => Promise.resolve({ ...workflow })
   api.Workflows.update = (_scope, patch) => {
     if (failVersion) {
@@ -143,6 +168,7 @@ Deno.test('structure is held in memory until save, which writes it with one mino
     assertEquals(test.links.get(test.first.id), [])
     assertEquals(test.workflow.version, '1.1')
     assertEquals(workflow.tree().workflow.version, '1.1')
+    assertEquals(workflow.tree().tasks.map(entry => entry.link?.role), ['pilot', undefined])
     assert(!workflow.dirty())
     await workflow.save()
     assertEquals(test.workflow.version, '1.1')
@@ -156,7 +182,7 @@ Deno.test('structure is held in memory until save, which writes it with one mino
   })
 })
 
-Deno.test('a failed minor write leaves the saved structure in place and the next save can raise it', async () => {
+Deno.test('a failed version write preserves structure and allows a later version raise', async () => {
   await withTree(async test => {
     const workflow = await Workflows.open(test.workflow.id)
     await workflow.tasks.add(test.second)
@@ -177,6 +203,7 @@ Deno.test('complete tree reads batch Task junctions and retain deleted reference
     test.first.deletedAt = test.first.updatedAt
     const tree = await Workflows.tree(test.workflow.id)
     assertEquals(test.batches(), 1)
+    assertEquals(tree.tasks[0].link?.role, 'pilot')
     assertEquals(tree.tasks.map(entry => entry.task.id), [test.first.id, test.second.id])
     assert(tree.tasks[0].task.deletedAt)
     assertEquals(tree.tasks[0].questions[0].id, WorkflowSamples.photoInspection.id)

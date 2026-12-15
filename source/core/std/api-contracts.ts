@@ -13,20 +13,27 @@ and keyset cursor validation.
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
 ApiCrudContract<T>   CrudBaseContract<T> & AdaptedUpdateContract<T> & CrudListContract<T>
-ApiJunctionContract                   Owner-side membership with counts from either end.
-├ partners(owner)                     Read complete unordered partner membership.
-├ partnersOf(owners)                  Read complete membership grouped by owner.
-├ partnerCount(owner)                 Count links held by the owner without reading rows.
-├ ownerCount(partner)                 Count owners holding the partner without reading rows.
-└ replace(owner, partners)            Replace membership as a set.
-JunctionListContract                  One owner's ordered partner ids.
-├ items()                             Read an isolated membership snapshot.
-├ add(partner)                        Append a partner.
+JunctionEnd / JunctionEnds            One declared end with one id or several ids.
+JunctionReads                         Read association rows from either end.
+├ links(end)                          Read complete rows for one id.
+├ linksOf(ends)                       Read complete rows grouped by requested id.
+└ count(end)                          Count links without reading rows.
+ApiJunctionContract                   Unordered reads and membership replacement from either end.
+└ replace(end, partners)              Validate all additions before deleting any links.
+ApiOrderedJunctionContract            Either-end reads and ordered-end writes.
+                                      Writes confirm requested link identities and positions
+                                      before reporting success.
+├ replace(end, partners)               Replace membership in order and retain link attributes.
+├ replaceLinks(links)                 Replace whole links for the ordered-end ids present in the input.
+└ list(end)                           Load a confirmed, ordered-end-bound mutator.
+JunctionListContract                  One ordered end's confirmed association rows.
+├ links()                             Read an isolated snapshot.
+├ add(link)                           Append a link at the next position.
+├ update(link)                        Replace attributes, clearing omissions and keeping position.
 ├ remove(partner)                     Remove one link without renumbering.
 ├ moveBack(partner)                   Move one place earlier in the sequence.
 └ moveForward(partner)                Move one place later in the sequence.
-ApiOrderedJunctionContract            Ordered owner-side membership; extends ApiJunctionContract.
-└ list(owner)                         Open an owner-bound list mutator.
+OrderedJunctionWrite                  Link input whose sequence is assigned by the client.
 ApiBusRuleContract<TParams, TResult>  Generic business-rule execution contract.
 └ run(params)                         Execute business rule and return typed result.
 
@@ -211,70 +218,59 @@ export function checkValidatorError(result: ExpectResult): void {
 // CRUD, JUNCTION & BUSINESS RULE API CONTRACTS
 // ────────────────────────────────────────────────────────────────────────────
 
-/** Owner-side junction membership with counts from either end. */
-export interface ApiJunctionContract {
-  /** Read the owner's complete, unordered partner membership. */
-  partners(owner: Id): Promise<readonly Id[]>
+/** One id at exactly one declared end of a junction. */
+export type JunctionEnd<E extends PropertyKey> = {
+  [K in E]: { [P in K]: Id } & { [P in Exclude<E, K>]?: never }
+}[E]
 
-  /** Read complete membership for every listed owner, including [] for owners without partners. */
-  partnersOf(owners: readonly Id[]): Promise<ReadonlyMap<Id, readonly Id[]>>
+/** Several ids at exactly one declared end of a junction. */
+export type JunctionEnds<E extends PropertyKey> = {
+  [K in E]: { [P in K]: readonly Id[] } & { [P in Exclude<E, K>]?: never }
+}[E]
 
-  /** Count the partners this owner holds without reading rows. */
-  partnerCount(owner: Id): Promise<number>
+/** Complete association rows from either end. Ordered-end reads follow sequence. */
+export interface JunctionReads<J, E extends keyof J> {
+  links(end: JunctionEnd<E>): Promise<readonly J[]>
+  /** Includes an empty array for each requested id without links. */
+  linksOf(ends: JunctionEnds<E>): Promise<ReadonlyMap<Id, readonly J[]>>
+  count(end: JunctionEnd<E>): Promise<number>
+}
 
-  /** Count the owners that hold this partner without reading rows. */
-  ownerCount(partner: Id): Promise<number>
+/** Replace unordered membership as a set from either end. An empty set clears membership. */
+export interface ApiJunctionContract<J, E extends keyof J> extends JunctionReads<J, E> {
+  replace(end: JunctionEnd<E>, partners: readonly Id[]): Promise<void>
+}
 
-  /**
-   * Replace membership as a set, validating additions before any deletion.
-   * Retries converge without competing writers when permissions allow the operations.
-   * Writes are not atomic across requests.
-   */
-  replace(owner: Id, partners: readonly Id[]): Promise<void>
+/** A whole-link write supplies the pair and attributes. The client assigns sequence. */
+export type OrderedJunctionWrite<J, S extends keyof J> = Omit<J, S> & { [K in S]?: never }
+
+/**
+ * Ordered-end writes use array order and reject duplicate partners.
+ * Replacement across requests is non-atomic and converges on replay without competing writers.
+ */
+export interface ApiOrderedJunctionContract<J, E extends keyof J, O extends E, S extends keyof J>
+  extends JunctionReads<J, E>
+{
+  /** Preserve attributes for retained links. An empty array clears this end. */
+  replace(end: JunctionEnd<O>, partners: readonly Id[]): Promise<void>
+  /** Replace whole links for each named ordered-end id. Empty input changes nothing. */
+  replaceLinks(links: readonly OrderedJunctionWrite<J, S>[]): Promise<void>
+  /** Load one ordered end. Gaps are valid and tied positions reject opening. */
+  list(end: JunctionEnd<O>): Promise<JunctionListContract<J, S>>
 }
 
 /**
- * One owner's ordered links, identified by partner id rather than array index.
- * Commands serialize within this instance; other writers require a fresh list.
- * Local state advances only after the database confirms the requested identities and positions.
- * A failed or unconfirmed write invalidates reads and commands; reopen to reconcile persisted state.
- * Relative moves are not automatically replayed. Boundary moves perform no write.
+ * Commands serialize within this instance. Failed or unconfirmed writes invalidate the instance.
+ * Reopen to reconcile persisted state. Boundary moves perform no write.
  */
-export interface JunctionListContract {
-  /** Read an isolated snapshot of the last successful membership/order. */
-  items(): readonly Id[]
-
-  /** Append at the next sequence position; duplicate membership fails. */
-  add(partner: Id): Promise<void>
-
-  /** Delete the link; unknown partners fail and remaining positions retain their values. */
+export interface JunctionListContract<J, S extends keyof J> {
+  links(): readonly J[]
+  add(link: OrderedJunctionWrite<J, S>): Promise<void>
+  /** Match the bound end and an existing partner. Clear omitted attributes and preserve sequence. */
+  update(link: OrderedJunctionWrite<J, S>): Promise<void>
   remove(partner: Id): Promise<void>
-
-  /** Exchange positions with the preceding link; unknown partners fail. */
   moveBack(partner: Id): Promise<void>
-
-  /** Exchange positions with the following link; unknown partners fail. */
   moveForward(partner: Id): Promise<void>
-}
-
-/** Ordered junction membership with distinct positions per owner; gaps are valid. */
-export interface ApiOrderedJunctionContract extends ApiJunctionContract {
-  /** Read complete partner membership in sequence order, breaking ties by partner id. */
-  partners(owner: Id): Promise<readonly Id[]>
-
-  /** Read complete ordered membership for each owner, including empty owners. */
-  partnersOf(owners: readonly Id[]): Promise<ReadonlyMap<Id, readonly Id[]>>
-
-  /**
-   * Replace membership and order, assigning sequence positions from one.
-   * Duplicate partners fail validation before writes. All changed rows validate before deletion.
-   * Writes confirm the requested link identities and positions before reporting success.
-   * Multi-request replacement is non-atomic; replay converges without competing writers.
-   */
-  replace(owner: Id, partners: readonly Id[]): Promise<void>
-
-  /** Open an owner-bound list; tied positions fail without silently rewriting links. */
-  list(owner: Id): Promise<JunctionListContract>
 }
 
 /** Non-mutating-shape CRUD primitives shared by every ApiCrudContract realization. */

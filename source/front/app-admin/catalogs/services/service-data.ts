@@ -51,16 +51,18 @@ export const createServiceSave = (
     }),
     reconcile,
     complete: (record, draft) =>
-      api.ServiceRequiredAssetTypes.replace(record.id, draft.requiredAssetTypes)
+      api.ServiceRequiredAssetTypes.replace({ serviceId: record.id }, draft.requiredAssetTypes)
   })
 }
 
 /** Load complete memberships before exposing records to the manager. */
 export const withAssetTypes = async (services: readonly Service[]): Promise<ServiceRecord[]> => {
-  const memberships = await api.ServiceRequiredAssetTypes.partnersOf(services.map(service => service.id))
+  const memberships = await api.ServiceRequiredAssetTypes.linksOf({
+    serviceId: services.map(service => service.id)
+  })
   return services.map(service => ({
     ...service,
-    requiredAssetTypes: [...memberships.get(service.id)!]
+    requiredAssetTypes: memberships.get(service.id)!.map(link => link.assetTypeId)
   }))
 }
 

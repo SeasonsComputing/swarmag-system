@@ -16,12 +16,12 @@ JunctionSupabaseSpecification<J>         Unordered junction configuration and ke
 ├ table                                  Junction table.
 ├ adapter                                Domain-to-column mapping.
 ├ validator                              Create validation.
-├ owner                                  Owner identifier field.
-├ partner                                Partner identifier field.
+├ ends                                   Pair of domain identifier fields.
 └ sequence                               Omitted for unordered membership.
 OrderedJunctionSupabaseSpecification<J>  Ordered junction configuration and sequence field.
 ├ JunctionSupabaseSpecification          Extends its table, adapter, and identifier settings.
 ├ validator                              Create and update validation.
+├ ordered                                End that owns the order.
 └ sequence                               Numeric ordering field.
 BusRuleSupabaseSpecification             RPC or Edge Function configuration.
 SupabaseBaseFilter                       Common SDK filter discriminant.
@@ -32,7 +32,9 @@ SupabaseOrFilter                         Generated alternatives.
 SupabaseListFilter                       Ordered SDK filter operation union.
 SupabaseListRequest<T>                   Constructed list request and paging context.
 makeCrudSupabaseClient(spec)             Build CRUD/list client over Supabase.
-makeJunctionSupabaseClient(spec)         Build unordered or ordered owner-side junction client.
+makeJunctionSupabaseClient(spec)         Read complete association rows from either end.
+                                        Unordered membership can be replaced from either end.
+                                        Ordered writes assign sequence and confirm affected links.
 makeSupabaseListRequest(spec, options)   Construct list operations without dispatch.
 makeBusRuleSupabaseRpcClient(spec)       Build business-rule client over Supabase RPC.
 makeBusRuleSupabaseEdgeClient(spec)      Build business-rule client over Edge Functions.
@@ -61,10 +63,14 @@ import type {
   ApiJunctionContract,
   ApiOrderedJunctionContract,
   DeleteResult,
+  JunctionEnd,
+  JunctionEnds,
   JunctionListContract,
+  JunctionReads,
   ListOptions,
   ListQuery,
   ListResult,
+  OrderedJunctionWrite,
   QueryOperator,
   QueryScalar
 } from '@core/stdx'
@@ -93,22 +99,28 @@ export type CrudSupabaseSpecification<T extends Instantiable> = {
   validator: Validator<T>
 }
 
-/** Configuration for an unordered junction Supabase API client. */
-export type JunctionSupabaseSpecification<J> = {
+/** Configuration for an unordered junction. */
+export type JunctionSupabaseSpecification<J, E extends JunctionFields<J>> = {
   table: string
   adapter: Adapter<J>
   validator: JunctionValidator<J>
-  owner: IdKey<J>
-  partner: IdKey<J>
+  ends: E
+  ordered?: never
   sequence?: never
 }
 
-/** Ordered junction settings; sequence names a numeric domain field. */
-export type OrderedJunctionSupabaseSpecification<J> =
-  & Omit<JunctionSupabaseSpecification<J>, 'validator' | 'sequence'>
+/** Configuration for an ordered junction. */
+export type OrderedJunctionSupabaseSpecification<
+  J,
+  E extends JunctionFields<J>,
+  O extends E[number],
+  S extends SequenceField<J>
+> =
+  & Omit<JunctionSupabaseSpecification<J, E>, 'validator' | 'ordered' | 'sequence'>
   & {
     validator: OrderedJunctionValidator<J>
-    sequence: { [K in keyof J]-?: J[K] extends number ? K : never }[keyof J]
+    ordered: O
+    sequence: S
   }
 
 /** Configuration for a Supabase business-rule client. */
@@ -120,57 +132,53 @@ export type BusRuleSupabaseSpecification = {
 // MAKERS
 // ────────────────────────────────────────────────────────────────────────────
 
-/**
- * Build owner-side junction access; a sequence specification enables ordered mutation.
- * @param spec Table, adapter, validators, identifier fields, and optional sequence field.
- * @returns Complete reads and non-atomic replacement; ordered clients also open bound lists.
- */
-export function makeJunctionSupabaseClient<J>(
-  spec: OrderedJunctionSupabaseSpecification<J>
-): ApiOrderedJunctionContract
-export function makeJunctionSupabaseClient<J>(
-  spec: JunctionSupabaseSpecification<J>
-): ApiJunctionContract
-export function makeJunctionSupabaseClient<J>(
-  spec: JunctionSupabaseSpecification<J> | OrderedJunctionSupabaseSpecification<J>
-): ApiJunctionContract | ApiOrderedJunctionContract {
-  if (isOrderedJunctionSpecification(spec)) return makeOrderedJunctionClient(spec)
-  const { table, adapter, validator, owner, partner } = spec
-  const ownerColumn = adapter[owner].column
-  const partnerColumn = adapter[partner].column
-
-  const readRows = makeJunctionReader(table, ownerColumn, partnerColumn)
-  const partnersOf = async (ownerIds: readonly Id[]): Promise<ReadonlyMap<Id, readonly Id[]>> => {
-    const grouped = await readRows(ownerIds)
-    return new Map([...grouped].map(([ownerId, rows]) => [
-      ownerId,
-      rows.map(row => row[partnerColumn] as Id)
-    ]))
+/** Bind full association reads and replacement to a junction specification. */
+export function makeJunctionSupabaseClient<
+  J,
+  const E extends JunctionFields<J>,
+  const O extends E[number],
+  const S extends SequenceField<J>
+>(spec: OrderedJunctionSupabaseSpecification<J, E, O, S>): ApiOrderedJunctionContract<J, E[number], O, S>
+export function makeJunctionSupabaseClient<J, const E extends JunctionFields<J>>(
+  spec: JunctionSupabaseSpecification<J, E>
+): ApiJunctionContract<J, E[number]>
+export function makeJunctionSupabaseClient<
+  J,
+  const E extends JunctionFields<J>,
+  const O extends E[number],
+  const S extends SequenceField<J>
+>(
+  spec: JunctionSupabaseSpecification<J, E> | OrderedJunctionSupabaseSpecification<J, E, O, S>
+): ApiJunctionContract<J, E[number]> | ApiOrderedJunctionContract<J, E[number], O, S> {
+  const { table, adapter, validator, ends } = spec
+  if (ends[0] === ends[1]) throw new ApiError('Junction ends must be distinct', 422)
+  const reads = makeJunctionReads<J, E[number]>(table, adapter, ends, spec.ordered, spec.sequence)
+  if (spec.ordered !== undefined) {
+    return makeOrderedJunctionClient(spec as OrderedJunctionSupabaseSpecification<J, E, O, S>, reads)
   }
-  const partners = async (ownerId: Id): Promise<readonly Id[]> =>
-    (await partnersOf([ownerId])).get(ownerId)!
-
-  const replace = async (ownerId: Id, partnerIds: readonly Id[]): Promise<void> => {
+  const replace = async (end: JunctionEnd<E[number]>, partnerIds: readonly Id[]): Promise<void> => {
+    const field = junctionField(ends, end)
+    const other = oppositeField(ends, field)
+    const target = end[field] as Id
     const requested: StringSet = new Set(partnerIds)
-    const current: StringSet = new Set(await partners(ownerId))
-    const added = [...requested].filter(partnerId => !current.has(partnerId)).map(partnerId => {
-      const pair = { [owner]: ownerId, [partner]: partnerId } as J
+    const current: StringSet = new Set((await reads.links(end)).map(link => link[other] as Id))
+    const added = [...requested].filter(partner => !current.has(partner)).map(partner => {
+      const pair = { [field]: target, [other]: partner } as J
       checkValidatorError(validator.validateCreate(pair))
       return adapter.fromDomain(pair as AdapterPatch<J>)
     })
-    const removed = [...current].filter(partnerId => !requested.has(partnerId))
+    const removed = [...current].filter(partner => !requested.has(partner))
     if (removed.length > 0) {
       const { error } = await Supabase.client().from(table).delete()
-        .eq(ownerColumn, ownerId).in(partnerColumn, removed)
-      checkApiError(error, 'Failed to delete junction partners', Supabase.errorToStatus)
+        .eq(adapter[field].column, target).in(adapter[other].column, removed)
+      checkApiError(error, 'Failed to delete junction links', Supabase.errorToStatus)
     }
     if (added.length > 0) {
       const { error } = await Supabase.client().from(table).insert(added)
-      checkApiError(error, 'Failed to insert junction partners', Supabase.errorToStatus)
+      checkApiError(error, 'Failed to insert junction links', Supabase.errorToStatus)
     }
   }
-
-  return { partners, partnersOf, replace, ...makeJunctionCounts(table, ownerColumn, partnerColumn) }
+  return { ...reads, replace }
 }
 
 /**
@@ -512,47 +520,77 @@ const translateOperator = (
 // JUNCTIONS
 // ────────────────────────────────────────────────────────────────────────────
 
-/** Identifier fields accepted as junction sides. */
-type IdKey<J> = { [K in keyof J]: J[K] extends Id ? K : never }[keyof J]
+/** The two declared identifier fields of a junction. */
+type IdKey<J> = { [K in keyof J]-?: J[K] extends Id ? K : never }[keyof J]
+type JunctionFields<J> = readonly [IdKey<J>, IdKey<J>]
+type SequenceField<J> = { [K in keyof J]-?: J[K] extends number ? K : never }[keyof J]
 
-/** Exact link counts from either indexed end, returning no rows. */
-const makeJunctionCounts = (
+const junctionField = <E extends PropertyKey>(ends: readonly [E, E], key: object): E => {
+  const [field, extra] = Object.keys(key)
+  if (extra === undefined) {
+    for (const end of ends) if (end === field) return end
+  }
+  throw new ApiError('Name exactly one junction end', 422)
+}
+
+const oppositeField = <E>(ends: readonly [E, E], field: E): E => field === ends[0] ? ends[1] : ends[0]
+
+/** Bind set-based reads and exact counts in both directions. */
+const makeJunctionReads = <J, E extends keyof J>(
   table: string,
-  ownerColumn: string,
-  partnerColumn: string
-): Pick<ApiJunctionContract, 'partnerCount' | 'ownerCount'> => {
-  const countLinks = async (column: string, target: Id): Promise<number> => {
-    const { count, error } = await Supabase.client().from(table)
-      .select('*', { count: 'exact', head: true }).eq(column, target)
-    checkApiError(error, 'Failed to count junction links', Supabase.errorToStatus)
-    if (count === null) throw new ApiError('Junction count was not returned', 502)
-    return count
+  adapter: Adapter<J>,
+  ends: readonly [E, E],
+  ordered?: E,
+  sequence?: keyof J
+): JunctionReads<J, E> => {
+  const read = async (field: E, ids: readonly Id[]): Promise<ReadonlyMap<Id, readonly J[]>> => {
+    const rows = await readJunctionRows(
+      table,
+      adapter[field].column,
+      adapter[oppositeField(ends, field)].column,
+      ids,
+      field === ordered && sequence !== undefined ? adapter[sequence].column : undefined
+    )
+    return new Map([...rows].map(([id, links]) => [id, links.map(adapter.toDomain)]))
   }
   return {
-    partnerCount: ownerId => countLinks(ownerColumn, ownerId),
-    ownerCount: partnerId => countLinks(partnerColumn, partnerId)
+    async links(end) {
+      const field = junctionField(ends, end)
+      const id = end[field] as Id
+      return (await read(field, [id])).get(id)!
+    },
+    linksOf(endsById) {
+      const field = junctionField(ends, endsById)
+      return read(field, endsById[field] as readonly Id[])
+    },
+    async count(end) {
+      const field = junctionField(ends, end)
+      const { count, error } = await Supabase.client().from(table)
+        .select('*', { count: 'exact', head: true }).eq(adapter[field].column, end[field] as Id)
+      checkApiError(error, 'Failed to count junction links', Supabase.errorToStatus)
+      if (count === null) throw new ApiError('Junction count was not returned', 502)
+      return count
+    }
   }
 }
 
 /** Bind complete membership reads to declared columns; cursors use immutable pair keys. */
-const makeJunctionReader = (
+const readJunctionRows = async (
   table: string,
   ownerColumn: string,
   partnerColumn: string,
+  ownerIds: readonly Id[],
   sequenceColumn?: string
-) =>
-async (ownerIds: readonly Id[]): Promise<Map<Id, Dictionary[]>> => {
+): Promise<Map<Id, Dictionary[]>> => {
   const grouped = new Map<Id, Dictionary[]>(ownerIds.map(ownerId => [ownerId, []]))
   const owners = [...grouped.keys()]
-  const columns = [ownerColumn, partnerColumn]
-  if (sequenceColumn !== undefined) columns.push(sequenceColumn)
   // Fifty UUIDs keep each owner filter below 2 KB, leaving room for paging and the endpoint.
   const OWNER_BATCH_LIMIT = 50
   for (let start = 0; start < owners.length; start += OWNER_BATCH_LIMIT) {
     const batch = owners.slice(start, start + OWNER_BATCH_LIMIT)
     let after: { owner: Id; partner: Id } | undefined
     while (true) {
-      let builder = Supabase.client().from(table).select(columns.join(','), { count: 'exact' })
+      let builder = Supabase.client().from(table).select('*', { count: 'exact' })
         .in(ownerColumn, batch).order(ownerColumn).order(partnerColumn).limit(MAX_LIMIT)
       if (after !== undefined) {
         builder = builder.or(
@@ -581,34 +619,58 @@ async (ownerIds: readonly Id[]): Promise<Map<Id, Dictionary[]>> => {
   return grouped
 }
 
-/** Partner identity and its stored position within one owner's links. */
-type JunctionLink = { partner: Id; sequence: number }
-
-const isOrderedJunctionSpecification = <J>(
-  spec: JunctionSupabaseSpecification<J> | OrderedJunctionSupabaseSpecification<J>
-): spec is OrderedJunctionSupabaseSpecification<J> => spec.sequence !== undefined
-
-/** Bind ordered reads and link writes to a declared junction. */
-const makeOrderedJunctionClient = <J>(
-  { table, adapter, validator, owner, partner, sequence }: OrderedJunctionSupabaseSpecification<J>
-): ApiOrderedJunctionContract => {
-  const ownerColumn = adapter[owner].column
+/** Bind ordered mutations to the declared end and sequence field. */
+const makeOrderedJunctionClient = <
+  J,
+  E extends JunctionFields<J>,
+  O extends E[number],
+  S extends SequenceField<J>
+>(
+  { table, adapter, validator, ends, ordered, sequence }: OrderedJunctionSupabaseSpecification<
+    J,
+    E,
+    O,
+    S
+  >,
+  reads: JunctionReads<J, E[number]>
+): ApiOrderedJunctionContract<J, E[number], O, S> => {
+  const partner = oppositeField(ends, ordered)
+  const ownerColumn = adapter[ordered].column
   const partnerColumn = adapter[partner].column
   const sequenceColumn = adapter[sequence].column
   const pairColumns = `${ownerColumn},${partnerColumn}`
+  const positionColumns = `${pairColumns},${sequenceColumn}`
+  const position = (link: J): number => link[sequence] as number
+  const partnerId = (link: J): Id => link[partner] as Id
+  const pair = (owner: Id, target: Id): J => ({ [ordered]: owner, [partner]: target }) as J
+  const withPosition = (link: J | OrderedJunctionWrite<J, S>, at: number): J =>
+    ({ ...link, [sequence]: at }) as J
 
-  const readRows = makeJunctionReader(table, ownerColumn, partnerColumn, sequenceColumn)
-  const readLinks = async (ownerId: Id): Promise<JunctionLink[]> =>
-    (await readRows([ownerId])).get(ownerId)!.map(row => ({
-      partner: row[partnerColumn] as Id,
-      sequence: row[sequenceColumn] as number
-    }))
-
-  const row = (ownerId: Id, link: JunctionLink, creating: boolean): Dictionary => {
-    const source = { [owner]: ownerId, [partner]: link.partner, [sequence]: link.sequence } as J
-    checkValidatorError(creating ? validator.validateCreate(source) : validator.validateUpdate(source))
-    return adapter.fromDomain(source as AdapterPatch<J>)
+  const ownerId = (end: JunctionEnd<O>): Id => {
+    if (junctionField(ends, end) !== ordered) {
+      throw new ApiError('Expected the ordered junction end', 422)
+    }
+    return end[ordered] as Id
   }
+  const readLinks = (owner: Id): Promise<readonly J[]> =>
+    reads.links({ [ordered]: owner } as JunctionEnd<E[number]>)
+
+  const positionRow = (link: J): Dictionary =>
+    adapter.fromDomain({
+      [ordered]: link[ordered],
+      [partner]: link[partner],
+      [sequence]: link[sequence]
+    } as AdapterPatch<J>)
+  const wholeRow = (link: J): Dictionary => {
+    const patch = { ...link } as Dictionary
+    for (const key of Object.keys(adapter)) {
+      if (typeof adapter[key as keyof J] === 'object' && patch[key] === undefined) patch[key] = null
+    }
+    return adapter.fromDomain(patch as AdapterPatch<J>)
+  }
+  const validate = (link: J, creating: boolean): void =>
+    checkValidatorError(creating ? validator.validateCreate(link) : validator.validateUpdate(link))
+
   const confirm = (
     requested: readonly Dictionary[],
     returned: Dictionary[] | null,
@@ -618,25 +680,22 @@ const makeOrderedJunctionClient = <J>(
     if (returned === null) throw new ApiError('Junction write does not confirm the requested links', 409)
     for (const record of returned) {
       const expected = remaining.get(record[partnerColumn] as Id)
-      if (expected === undefined || columns.some(column => record[column] !== expected[column])) {
+      if (
+        expected === undefined
+        || columns.some(column => !sameJunctionValue(record[column], expected[column]))
+      ) {
         throw new ApiError('Junction write does not confirm the requested links', 409)
       }
       remaining.delete(record[partnerColumn] as Id)
     }
     if (remaining.size) throw new ApiError('Junction write does not confirm the requested links', 409)
   }
-  const writeColumns = `${pairColumns},${sequenceColumn}`
-  const insert = async (rows: Dictionary[]): Promise<void> => {
-    const { data, error } = await Supabase.client().from(table).insert(rows)
-      .select(writeColumns).returns<Dictionary[]>()
-    checkApiError(error, 'Failed to insert ordered junction partners', Supabase.errorToStatus)
-    confirm(rows, data, [ownerColumn, partnerColumn, sequenceColumn])
-  }
-  const upsert = async (rows: Dictionary[]): Promise<void> => {
-    const { data, error } = await Supabase.client().from(table).upsert(rows, { onConflict: pairColumns })
-      .select(writeColumns).returns<Dictionary[]>()
-    checkApiError(error, 'Failed to write ordered junction positions', Supabase.errorToStatus)
-    confirm(rows, data, [ownerColumn, partnerColumn, sequenceColumn])
+  const write = async (rows: Dictionary[], merge: boolean, columns: string): Promise<void> => {
+    const target = Supabase.client().from(table)
+    const request = merge ? target.upsert(rows, { onConflict: pairColumns }) : target.insert(rows)
+    const { data, error } = await request.select(columns).returns<Dictionary[]>()
+    checkApiError(error, 'Failed to write ordered junction links', Supabase.errorToStatus)
+    confirm(rows, data, Object.keys(rows[0]))
   }
   const removeLinks = async (ownerId: Id, partners: readonly Id[]): Promise<void> => {
     const { data, error } = await Supabase.client().from(table).delete()
@@ -645,50 +704,79 @@ const makeOrderedJunctionClient = <J>(
     const requested = partners.map(partnerId => ({ [ownerColumn]: ownerId, [partnerColumn]: partnerId }))
     confirm(requested, data, [ownerColumn, partnerColumn])
   }
-  const partnersOf = async (ownerIds: readonly Id[]): Promise<ReadonlyMap<Id, readonly Id[]>> => {
-    const grouped = await readRows(ownerIds)
-    return new Map([...grouped].map(([ownerId, rows]) => [
-      ownerId,
-      rows.map(row => row[partnerColumn] as Id)
-    ]))
-  }
-  const partners = async (ownerId: Id): Promise<readonly Id[]> =>
-    (await partnersOf([ownerId])).get(ownerId)!
-
-  const replace = async (ownerId: Id, partnerIds: readonly Id[]): Promise<void> => {
-    const requested: StringSet = new Set(partnerIds)
-    if (requested.size !== partnerIds.length) {
-      throw new ApiError('Duplicate ordered junction partner', 422)
-    }
-    const current = await readLinks(ownerId)
-    const positions = new Map(current.map(link => [link.partner, link.sequence]))
+  const plan = (current: readonly J[], requested: readonly J[], whole: boolean) => {
+    const existing = new Map(current.map(link => [partnerId(link), link]))
+    const retained = new Set<Id>()
     const changed: Dictionary[] = []
-    for (const [index, partnerId] of partnerIds.entries()) {
-      const position = index + 1
-      if (positions.get(partnerId) === position) continue
-      changed.push(row(ownerId, { partner: partnerId, sequence: position }, !positions.has(partnerId)))
+    for (const [index, input] of requested.entries()) {
+      const target = partnerId(input)
+      if (retained.has(target)) throw new ApiError('Duplicate ordered junction partner', 422)
+      retained.add(target)
+      const previous = existing.get(target)
+      const next = withPosition(whole ? input : previous ?? input, index + 1)
+      const row = whole ? wholeRow(next) : positionRow(next)
+      if (previous && sameJunctionValue(row, whole ? wholeRow(previous) : positionRow(previous))) {
+        continue
+      }
+      validate(next, previous === undefined)
+      changed.push(row)
     }
-    const removed = current.filter(link => !requested.has(link.partner)).map(link => link.partner)
-    if (removed.length) await removeLinks(ownerId, removed)
-    if (changed.length) await upsert(changed)
+    return { removed: [...existing.keys()].filter(id => !retained.has(id)), changed }
   }
 
-  const list = async (ownerId: Id): Promise<JunctionListContract> => {
-    let links = await readLinks(ownerId)
-    if (new Set(links.map(link => link.sequence)).size !== links.length) {
+  const apply = async (owner: Id, changes: ReturnType<typeof plan>, columns: string): Promise<void> => {
+    if (changes.removed.length) await removeLinks(owner, changes.removed)
+    if (changes.changed.length) await write(changes.changed, true, columns)
+  }
+  const replace = async (end: JunctionEnd<O>, partners: readonly Id[]): Promise<void> => {
+    const owner = ownerId(end)
+    const current = await readLinks(owner)
+    await apply(
+      owner,
+      plan(current, partners.map(target => pair(owner, target)), false),
+      positionColumns
+    )
+  }
+
+  const replaceLinks = async (links: readonly OrderedJunctionWrite<J, S>[]): Promise<void> => {
+    if (!links.length) return
+    const grouped = new Map<Id, J[]>()
+    for (const input of links) {
+      const link = withPosition(input, 0)
+      const owner = link[ordered] as Id
+      const group = grouped.get(owner)
+      if (group) group.push(link)
+      else grouped.set(owner, [link])
+    }
+    const current = await reads.linksOf({ [ordered]: [...grouped.keys()] } as JunctionEnds<E[number]>)
+    const replacements = [...grouped].map(([owner, group]) => ({
+      owner,
+      changes: plan(current.get(owner)!, group, true)
+    }))
+    for (const { owner, changes } of replacements) await apply(owner, changes, '*')
+  }
+
+  const list = async (end: JunctionEnd<O>): Promise<JunctionListContract<J, S>> => {
+    const owner = ownerId(end)
+    let links = await readLinks(owner)
+    if (new Set(links.map(position)).size !== links.length) {
       throw new ApiError('Ordered junction list requires distinct sequence positions', 422)
+    }
+    const requireBound = (link: J): Id => {
+      if (link[ordered] !== owner) throw new ApiError('Link does not match the bound junction end', 422)
+      return partnerId(link)
     }
     let valid = true
     let pending = Promise.resolve()
     const requireValid = (): void => {
       if (!valid) throw new ApiError('Reopen the junction list after a failed write', 409)
     }
-    const indexOf = (partnerId: Id): number => {
-      const index = links.findIndex(link => link.partner === partnerId)
+    const indexOf = (target: Id): number => {
+      const index = links.findIndex(link => partnerId(link) === target)
       if (index < 0) throw new ApiError('Partner is not linked to this owner', 404)
       return index
     }
-    const commit = async (write: () => Promise<void>, next: JunctionLink[]): Promise<void> => {
+    const commit = async (write: () => Promise<void>, next: readonly J[]): Promise<void> => {
       try {
         await write()
       } catch (error) {
@@ -718,43 +806,74 @@ const makeOrderedJunctionClient = <J>(
         const index = indexOf(partnerId)
         const adjacent = index + step
         if (adjacent < 0 || adjacent >= links.length) return
-        const first = { ...links[index], sequence: links[adjacent].sequence }
-        const second = { ...links[adjacent], sequence: links[index].sequence }
-        const rows = [row(ownerId, first, false), row(ownerId, second, false)]
+        const first = withPosition(links[index], position(links[adjacent]))
+        const second = withPosition(links[adjacent], position(links[index]))
+        validate(first, false)
+        validate(second, false)
         const next = [...links]
         next[index] = second
         next[adjacent] = first
-        // Both positions are written in one statement; no half-swap is published locally.
-        await commit(() => upsert(rows), next)
+        // Both positions are written in one statement.
+        await commit(() => write([positionRow(first), positionRow(second)], true, positionColumns), next)
       })
     return {
-      items: () => {
+      links: () => {
         requireValid()
-        return links.map(link => link.partner)
+        return structuredClone(links)
       },
-      add: partnerId =>
+      add: input =>
         mutate(async () => {
-          if (links.some(link => link.partner === partnerId)) {
+          const last = links.at(-1)
+          const link = withPosition(input, (last ? position(last) : 0) + 1)
+          const target = requireBound(link)
+          if (links.some(existing => partnerId(existing) === target)) {
             throw new ApiError('Partner is already linked to this owner', 409)
           }
-          const link = { partner: partnerId, sequence: (links.at(-1)?.sequence ?? 0) + 1 }
-          const record = row(ownerId, link, true)
-          await commit(() => insert([record]), [...links, link])
+          validate(link, true)
+          const row = wholeRow(link)
+          await commit(() => write([row], false, '*'), [...links, adapter.toDomain(row)])
         }),
-      remove: partnerId =>
+      update: input =>
         mutate(async () => {
-          const index = indexOf(partnerId)
-          await commit(() => removeLinks(ownerId, [partnerId]), links.filter((_, at) => at !== index))
+          const proposed = withPosition(input, 0)
+          const index = indexOf(requireBound(proposed))
+          const link = withPosition(proposed, position(links[index]))
+          validate(link, false)
+          const row = wholeRow(link)
+          const next = [...links]
+          next[index] = adapter.toDomain(row)
+          await commit(async () => {
+            const attributes = { ...row }
+            for (const column of [ownerColumn, partnerColumn, sequenceColumn]) delete attributes[column]
+            if (!Object.keys(attributes).length) return
+            const { data, error } = await Supabase.client().from(table)
+              .update(attributes).eq(ownerColumn, owner).eq(partnerColumn, partnerId(link))
+              .select('*').returns<Dictionary[]>()
+            checkApiError(error, 'Failed to update junction link', Supabase.errorToStatus)
+            confirm([row], data, Object.keys(row))
+          }, next)
         }),
-      moveBack: partnerId => move(partnerId, -1),
-      moveForward: partnerId => move(partnerId, 1)
+      remove: target =>
+        mutate(async () => {
+          const index = indexOf(target)
+          await commit(() => removeLinks(owner, [target]), links.filter((_, at) => at !== index))
+        }),
+      moveBack: target => move(target, -1),
+      moveForward: target => move(target, 1)
     }
   }
-  return {
-    partners,
-    partnersOf,
-    replace,
-    list,
-    ...makeJunctionCounts(table, ownerColumn, partnerColumn)
-  }
+  return { ...reads, replace, replaceLinks, list }
+}
+
+/** Compare JSON storage values independently of object key order. */
+const sameJunctionValue = (expected: unknown, actual: unknown): boolean => {
+  if (expected === actual) return true
+  if (!expected || !actual || typeof expected !== 'object' || typeof actual !== 'object') return false
+  if (Array.isArray(expected) !== Array.isArray(actual)) return false
+  const keys = Object.keys(expected)
+  return keys.length === Object.keys(actual).length
+    && keys.every(key =>
+      Object.hasOwn(actual, key)
+      && sameJunctionValue((expected as Dictionary)[key], (actual as Dictionary)[key])
+    )
 }
