@@ -189,6 +189,15 @@ export interface JunctionListContract<J, S extends keyof J> {
 }
 ```
 
+## Amendment 2 — CA review of the build (2026-12-14)
+
+1. **The contract header states the write semantics** the build carries but no longer states:
+   unordered `replace` validates its additions before any deletion, and ordered writes confirm the
+   requested link identities and positions before reporting success (CONVENTIONS §10.6).
+2. **Each junction declaration in `api.ts` names its type,** `makeJunctionSupabaseClient<WorkflowTask>({
+   … })`, as every other client there does; the abstraction is read at the call site, not inferred
+   from the adapter.
+
 ## Open
 
 1. **`replaceLinks` on an unordered junction.** Its rows name both ends, so the end to replace is
