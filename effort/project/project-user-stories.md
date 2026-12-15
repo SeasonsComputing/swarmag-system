@@ -41,10 +41,7 @@
 In-house. A prospect or a new customer reaches these steps after onboarding's Billing; an existing customer's new job starts on the Job page, which holds the same choices.
 
 1. **Service selection** — Choose a Service SKU and category (aerial/ground) for the customer's need.
-2. **Workflow seeding** — The selected Services' facets filter the Workflow library, and the rep
-   chooses the job's workflows from the filtered set, in order.
-3. **Assessment scheduling** — Schedule the onsite assessment and assign its assessor. The job
-   moves to `assessing`.
+2. **Assessment scheduling** — Schedule the onsite assessment and assign its assessor. The job moves to `assessing`.
 
 ### 2.2 Onsite Job Assessment
 
@@ -53,7 +50,7 @@ In the field, with the customer: meet at the cattle gate, follow through a pastu
 1. **Sites** — The assessor settles the job's Sites: each the address at the gate from the road, with its zones. A field the customer mentions for later is a note: the north pasture is next season's work.
 2. **Where and what** — The assessor settles with the customer where to work, where not to, and with what: the hay field a zone to work with its area, the pond a zone to avoid, with a note and a photo.
 3. **Resource needs** — The rep records the material kinds the work needs, seed among them; the asset types, a seed hopper and a drone, come from the job's Services.
-4. **Workflow tailoring** — Add, remove, or specialize the job's workflows to match the site's needs and hazards. The job's workflows are its own; the standard ones are untouched. Completing the assessment moves the job to `planning`.
+4. **Workflow seeding and tailoring** — The selected Services' facets filter the Workflow library, and the assessor chooses the job's workflows from the filtered set, in order, then adds, removes, or specializes them to match the site's needs and hazards. The job's workflows are its own; the standard ones are untouched. Completing the assessment moves the job to `planning`.
 
 ### 2.3 Job Planning
 

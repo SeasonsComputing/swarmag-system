@@ -9,7 +9,6 @@ onsite assessment. Closes backlog B-25 and applies B-28. One stage; it ends at C
 **The sales rep, a new caller on the phone.** A farmer calls who isn't a customer yet. The
 rep's goal is to get an assessor out there: who the customer is, what they want done, and
 when someone can come. The rep onboards them: the customer, then services, then the visit.
-Nothing else belongs on this call; choosing workflows is the assessor's work, not the caller's.
 
 **The sales rep, a known customer on the phone.** Same goal, same call, minus the intake.
 The rep goes to Jobs, starts a new job, chooses the customer, then sets services and the visit.
@@ -20,9 +19,9 @@ treats it as any other job.
 
 ## The model
 
-1. **The initial assessment is two steps: Services, then Visit.** Services chooses one or more
-   from the catalog. Visit chooses the assessor and the date and time they go out. That is the
-   whole call; the customer is not a step, and workflows are not part of it.
+1. **The initial assessment is two steps: Services, then Visit** (`project-user-stories.md` §2.1).
+   Services chooses one or more from the catalog. Visit chooses the assessor and the date and time
+   they go out.
 2. **The steps are shared, over a client.** One function composes them for both places, and each
    step writes through the client it is given (architecture-front §11.2.3: an editor placed in a
    Builder writes into the object it holds; placed elsewhere, it writes where its host says):
@@ -113,14 +112,14 @@ UX archetypes §3.4 (Index-Opener), §4.2 (Sequence), and §6.3 (form state); ar
 
 The stage ends at CA review. Verify both entries end to end against stage: Onboarding to Finish,
 and Jobs → New to Save; then reopen each job and see the same customer, Services, visit, and
-`assessing`. A failed write retried creates nothing twice.
+`assessing`. A retry after a failed write updates what was written (CONVENTIONS §17.2).
 
 ## Design history
 
 - The initial assessment was a set of steps on the Job page that included the customer and the
-  Workflows, opened from the Job card (Job Assessment brief, model 1). The call's goal reduced it
-  to Services and Visit; choosing workflows is the assessor's work, and the customer is the job's
-  own field.
+  Workflows, opened from the Job card (Job Assessment brief, model 1). It is Services and Visit;
+  workflow seeding is the onsite assessment's (`project-user-stories.md` §2.2), and the customer is
+  the job's own field.
 - The Job page's Save and Onboarding's Finish were to share one `makeAggregateSave` over one model
   (Job Assessment brief, Amendment 1, item 2). Onboarding needs no model of the job, so the Job
   page's Save is the Builder's own write, and Onboarding's Finish is the multi-write save §17.2

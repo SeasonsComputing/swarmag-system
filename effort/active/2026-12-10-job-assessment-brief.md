@@ -176,7 +176,6 @@ items 1 and 5 stay here.
 **The sales rep, a new caller on the phone.** A farmer calls who isn't a customer yet. The
 rep's goal is to get an assessor out there: who the customer is, what they want done, and
 when someone can come. The rep onboards them: the customer, then services, then the visit.
-Nothing else belongs on this call; choosing workflows is the assessor's work, not the caller's.
 
 **The sales rep, a known customer on the phone.** Same goal, same call, minus the intake.
 The rep goes to Jobs, starts a new job, chooses the customer, then sets services and the visit.
