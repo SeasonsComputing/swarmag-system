@@ -1,5 +1,9 @@
 # Manager Selection — Repair Brief
 
+**Closed 2026-12-15: shipped in `dfa2cf1` with Amendment 1; the fix is `UiInput`'s alone, and the
+Manager is unchanged.** `deno task test` green, the new User Manager scenario among them; `deno task
+check` fails only on the four CSS guard violations already on the M-8 agenda. No deferred items.
+
 Drafted 2026-12-14 from a CA + AI Architect session. Repair: a Solid 2 regression in
 `ux/shell/workbench/manager.tsx`, under strict scrutiny. It breaks every Admin Manager.
 
