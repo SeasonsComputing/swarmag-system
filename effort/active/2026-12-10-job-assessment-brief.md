@@ -84,6 +84,8 @@ and Save writes it; navigating never writes a Job.
 
 ### The page
 
+_(Superseded: the Job Page Layout brief.)_
+
 ```
   open ── assessing ── ●planning ── preparing ── executing ── finalizing ── closed
 ┌─ Job ───────────────────────────────────────────┐ ┌─ Notes · planning  ＋ 📷 ┐
@@ -108,6 +110,8 @@ and Save writes it; navigating never writes a Job.
   Builder's info panel.
 
 ### The cards
+
+_(The cards are superseded by the Job Page Layout brief; how a card edits stands.)_
 
 The page edits as the Workflow Builder does: a card carries its structure actions, add, move,
 and remove, and opens dialogs to choose what to add and to edit a record's content.
@@ -134,8 +138,9 @@ and remove, and opens dialogs to choose what to add and to edit a record's conte
 ### The notepad
 
 - **One list** merges the assessment's notes and, once planning begins, the plan's, newest first,
-  each showing its phase and time. The records stay separate; only the display merges them. New
-  notes go to the current status's record; the assessment's notes are read-only in planning.
+  each showing its phase and time _(grouped by role: the Job Page Layout brief)_. The
+  records stay separate; only the display merges them. New notes go to the current status's
+  record; the assessment's notes are read-only in planning.
 - **Add note and photo** sit in the notepad's header, which names the phase they write to.
 - **Pinned notes** come first, in the order pinned. Pinning moves a note to its record's pinned
   list; its time stays as written (the Job Domain brief).
@@ -186,19 +191,9 @@ treats it as any other job.
 
 ### The Job page's layout
 
-The CA's layout for the Job page, not yet settled; it is revisited before the next brief is
-opened.
-
-1. **The Job card is full width,** in three columns: Customer, Onsite assessment, Job run.
-2. **Six half-width cards follow, in pairs,** top to bottom and left to right: Services and
-   Workflows, Sites and Crew, Assets and Materials. Assets and Materials are separate cards:
-   equipment and consumables are separate records in assessment and in planning.
-3. **Landscape keeps the Workflow Builder's proportions,** the notepad aside beside the cards.
-4. **Portrait.** Stacking the aside below the cards is weak: below the threshold, a fixed control
-   in the header would open the aside as a full-device sheet, for any shell page with a main and
-   aside layout. Main and Aside are `ux/shell`'s panel chrome, so this is a Foundation effort under
-   strict scrutiny in design, code, and generalization, with its own brief. Until it lands, the
-   Job page stacks as the Workflow Builder does.
+Settled 2026-12-15 and carried by the Job Page Layout brief
+(`2026-12-15-job-page-layout-brief.md`), which replaces this brief's page sketch, card list, and
+notepad sort. The model here stands.
 
 ## Governing documents
 
