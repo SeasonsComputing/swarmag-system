@@ -41,10 +41,10 @@ export const JobBuilder = (): UiComponent => {
   const [listing, setListing] = createSignal(false)
   const [leaving, setLeaving] = createSignal<() => void>()
   const [dirty, setDirty] = createSignal(false)
-  const job = useQuery(() => ({
-    queryKey: ['jobs', 'builder', jobId()],
-    queryFn: async () => ({ record: await readJob(jobId()) })
-  }))
+  const job = useQuery(() => {
+    const id = jobId()
+    return { queryKey: ['jobs', 'builder', id], queryFn: async () => ({ record: await readJob(id) }) }
+  })
   const leave = (go: () => void): void => {
     if (dirty()) setLeaving(() => go)
     else go()
@@ -58,7 +58,11 @@ export const JobBuilder = (): UiComponent => {
   }
   const HelmWidget = makeHelmWidget({
     commands: {
-      '@open-job': { execute: () => setListing(true) },
+      '@open-job': {
+        execute: () => {
+          setListing(true)
+        }
+      },
       '@new-job': { execute: () => open('/jobs/new') },
       '@save-job': { disabled: () => true, execute: () => undefined },
       '@exit': { execute: () => open('/') }
@@ -153,10 +157,10 @@ const readJob = async (id: string | undefined) => {
 type JobRecord = Awaited<ReturnType<typeof readJob>>
 
 const JobCards = (props: { record: JobRecord; onEdit: () => void }): UiComponent => {
-  const record = props.record
+  const record = (): JobRecord => props.record
   const [editing, setEditing] = createSignal(false)
-  const [draft, setDraft] = createSignal<InitialAssessmentDraft>(initialDraft(record))
-  const status = () => record?.job.status ?? 'open'
+  const [draft, setDraft] = createSignal<InitialAssessmentDraft>(() => initialDraft(props.record))
+  const status = () => record()?.job.status ?? 'open'
   const catalog = useQuery(() => ({
     queryKey: ['jobs', 'initial-assessment', 'catalog'],
     queryFn: async () => {
@@ -171,17 +175,18 @@ const JobCards = (props: { record: JobRecord; onEdit: () => void }): UiComponent
   const services = () => catalog.isSuccess ? catalog.data.services : []
   const customerName = (): string =>
     customers().find(item => item.id === draft().customerId)?.name
-    ?? (record?.customer.id === draft().customerId ? record?.customer.name : undefined)
+    ?? (record()?.customer.id === draft().customerId ? record()?.customer.name : undefined)
     ?? 'No customer selected'
   const assessorName = (): string => {
     const id = draft().assessorId
     if (!id) return 'No assessor selected'
-    if (record?.assessor?.id === id) return record.assessor.displayName
+    const assessor = record()?.assessor
+    if (assessor?.id === id) return assessor.displayName
     return id === api.SessionState.store.userId ? 'Assigned to you' : 'Assessor selected'
   }
   const serviceName = (id: Id): string =>
     services().find(service => service.id === id)?.name
-    ?? record?.services.find(service => service.id === id)?.name
+    ?? record()?.services.find(service => service.id === id)?.name
     ?? id
   return (
     <div data-app='job-builder'>
@@ -231,7 +236,7 @@ const JobCards = (props: { record: JobRecord; onEdit: () => void }): UiComponent
             <UiCard data-app='job-card' decoration='gradient'>
               <h2>Customer</h2>
               <p>{customerName()}</p>
-              <For each={record?.assessment?.sites ?? []} fallback={<p>No assessment sites</p>}>
+              <For each={record()?.assessment?.sites ?? []} fallback={<p>No assessment sites</p>}>
                 {site => <p>{site.location[0].line1}</p>}
               </For>
             </UiCard>
@@ -243,7 +248,7 @@ const JobCards = (props: { record: JobRecord; onEdit: () => void }): UiComponent
           <UiLayout variant='inline-wrap'>
             <UiCard data-app='job-card' decoration='gradient'>
               <h2>Workflows</h2>
-              <For each={record?.workflows ?? []} fallback={<p>No workflows added</p>}>
+              <For each={record()?.workflows ?? []} fallback={<p>No workflows added</p>}>
                 {workflow => <p>{workflow.name}</p>}
               </For>
             </UiCard>
@@ -257,7 +262,7 @@ const JobCards = (props: { record: JobRecord; onEdit: () => void }): UiComponent
           <UiCard data-app='job-card' decoration='gradient' elevation='raised'>
             <h2>Notes · Assessment</h2>
             <For
-              each={[...(record?.assessment?.pinnedNotes ?? []), ...(record?.assessment?.notes ?? [])]}
+              each={[...(record()?.assessment?.pinnedNotes ?? []), ...(record()?.assessment?.notes ?? [])]}
               fallback={<p>No assessment notes</p>}
             >
               {note => <p>{note.content}</p>}
