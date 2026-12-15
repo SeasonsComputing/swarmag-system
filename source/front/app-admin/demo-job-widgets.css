@@ -5,20 +5,11 @@
 ╚══════════════════════════════════════════════════════════════════════════════╝
 */
 
-[data-shell='dashboard-widget'] > [data-ui='card']:has(> [data-app='demo-job-widget']) {
-  padding: 0;
-}
-
-[data-shell='dashboard-widget'] > [data-ui='card']:has(> [data-app='demo-job-widget'])::before {
-  opacity: var(--sa-card-decoration-stripe-opacity);
-}
-
 [data-app='demo-job-widget'] {
   block-size: 100%;
   display: grid;
   gap: var(--sa-space-xs);
   grid-template-rows: auto minmax(0, 1fr);
-  padding: var(--sa-space-sm) var(--sa-space-md);
 }
 
 [data-app='demo-job-widget'] h3 {

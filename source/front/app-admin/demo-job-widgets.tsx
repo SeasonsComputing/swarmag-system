@@ -16,12 +16,45 @@ DemoJobWidgets        Admin dashboard demo catalog.
 └ DemoJobStatus       Sample counts by Job status.
 */
 
+import type { JobStatus } from '@domain/abstractions/job.ts'
+import { JobStatusColors } from '@front/app-admin/jobs/builder/job-lister.tsx'
+import { StatusBadge } from '@front/app/shell/display/status-badge.tsx'
 import { For } from '@solid-js'
 import type { WidgetRegistry } from '@ux/shell/dashboard/widget-contract.ts'
-import { UiBadge, UiIcon, UiList, UiListItem } from '@ux/ui'
-import type { UiBadgeVariant, UiComponent } from '@ux/ui'
+import { UiIcon, UiList, UiListItem, UiText } from '@ux/ui'
+import type { UiComponent } from '@ux/ui'
 
 import './demo-job-widgets.css'
+
+/** Sample visits shown by the upcoming Jobs widget. */
+const UPCOMING_JOBS: readonly JobActivityItem[] = [
+  { customer: 'Hollis Ranch', detail: 'Today · 9:30 AM', status: 'assessing' },
+  { customer: 'Blue Mesa Ranch', detail: 'Tomorrow · 2:00 PM', status: 'planning' }
+]
+
+/** Sample Jobs shown by the assessment queue widget. */
+const ASSESSMENT_QUEUE: readonly JobActivityItem[] = [
+  {
+    customer: 'Red Creek Farm',
+    detail: 'Drone fertilizer application',
+    status: 'open'
+  },
+  { customer: 'Cedar Ridge', detail: 'Skid steer brush clearing', status: 'assessing' }
+]
+
+/** Sample Job counts shown by the Job status widget. */
+const JOB_STATUS_COUNTS: readonly { status: JobStatus; count: number }[] = [
+  { status: 'open', count: 4 },
+  { status: 'assessing', count: 3 },
+  { status: 'planning', count: 2 }
+]
+
+/** One sample row in a Job activity widget. */
+type JobActivityItem = {
+  customer: string
+  detail: string
+  status: JobStatus
+}
 
 /** Sample activity widgets registered only by Admin. */
 export const DemoJobWidgets: WidgetRegistry = {
@@ -39,8 +72,8 @@ export const DemoJobWidgets: WidgetRegistry = {
         <For each={JOB_STATUS_COUNTS}>
           {item => (
             <UiListItem data-app='demo-job-widget-row'>
-              <span>{item.label}</span>
-              <UiBadge variant={item.variant}>{item.count}</UiBadge>
+              <span>{UiText.label(item.status)}</span>
+              <StatusBadge color={JobStatusColors[item.status]} label={String(item.count)} />
             </UiListItem>
           )}
         </For>
@@ -49,34 +82,7 @@ export const DemoJobWidgets: WidgetRegistry = {
   )
 }
 
-type JobActivityItem = {
-  customer: string
-  detail: string
-  status: string
-  variant: UiBadgeVariant
-}
-
-const UPCOMING_JOBS: readonly JobActivityItem[] = [
-  { customer: 'Hollis Ranch', detail: 'Today · 9:30 AM', status: 'Assessing', variant: 'info' },
-  { customer: 'Blue Mesa Ranch', detail: 'Tomorrow · 2:00 PM', status: 'Planning', variant: 'success' }
-]
-
-const ASSESSMENT_QUEUE: readonly JobActivityItem[] = [
-  {
-    customer: 'Red Creek Farm',
-    detail: 'Drone fertilizer application',
-    status: 'Open',
-    variant: 'warning'
-  },
-  { customer: 'Cedar Ridge', detail: 'Skid steer brush clearing', status: 'Assessing', variant: 'info' }
-]
-
-const JOB_STATUS_COUNTS = [
-  { label: 'Open', count: 4, variant: 'warning' },
-  { label: 'Assessing', count: 3, variant: 'info' },
-  { label: 'Planning', count: 2, variant: 'success' }
-] as const
-
+/** Card listing sample Job activity rows under a titled icon header. */
 const JobActivity = (props: {
   title: string
   icon: string
@@ -95,7 +101,7 @@ const JobActivity = (props: {
               <strong>{item.customer}</strong>
               <span>{item.detail}</span>
             </div>
-            <UiBadge variant={item.variant}>{item.status}</UiBadge>
+            <StatusBadge color={JobStatusColors[item.status]} label={UiText.label(item.status)} />
           </UiListItem>
         )}
       </For>

@@ -158,15 +158,6 @@
 
   /* State */
   --sa-state-default: oklch(var(--sa-lch-neutral-1));
-  --sa-state-default-bg: oklch(var(--sa-lch-neutral-1) / 0.12);
-  --sa-state-default-border: oklch(var(--sa-lch-neutral-1) / 0.3);
-  --sa-state-success-bg: oklch(var(--sa-lch-success) / 0.12);
-  --sa-state-success-border: oklch(var(--sa-lch-success) / 0.3);
-  --sa-state-warning-bg: oklch(var(--sa-lch-warning) / 0.12);
-  --sa-state-warning-border: oklch(var(--sa-lch-warning) / 0.3);
-  --sa-state-danger-border: oklch(var(--sa-lch-danger) / 0.3);
-  --sa-state-info-bg: oklch(var(--sa-lch-info) / 0.12);
-  --sa-state-info-border: oklch(var(--sa-lch-info) / 0.3);
 
   /* Focus / base element */
   --sa-focus-ring: 0 0 0 2px oklch(13.2% 0.012 264.5), 0 0 0 4px oklch(82% 0.13 185 / 0.42);
@@ -282,7 +273,7 @@
   --sa-bg-color-orange: oklch(var(--sa-lch-orange) / 0.16);
   --sa-bg-color-pink: oklch(var(--sa-lch-pink) / 0.16);
   --sa-border-color-gray: oklch(32% 0.026 230 / 0.22);
-  --sa-border-color-yellow: oklch(80% 0.15 85 / 0.6);
+  --sa-border-color-yellow: oklch(80% 0.15 85);
   --sa-border-color-green: oklch(var(--sa-lch-success) / 0.36);
   --sa-border-color-red: oklch(var(--sa-lch-danger) / 0.36);
   --sa-border-color-blue: oklch(var(--sa-lch-info) / 0.36);
@@ -381,15 +372,6 @@
 
   /* State */
   --sa-state-default: oklch(32% 0.026 230);
-  --sa-state-default-bg: oklch(32% 0.026 230 / 0.08);
-  --sa-state-default-border: oklch(32% 0.026 230 / 0.22);
-  --sa-state-success-bg: oklch(var(--sa-lch-success) / 0.16);
-  --sa-state-success-border: oklch(var(--sa-lch-success) / 0.36);
-  --sa-state-warning-bg: oklch(var(--sa-lch-warning) / 0.18);
-  --sa-state-warning-border: oklch(var(--sa-lch-warning) / 0.38);
-  --sa-state-danger-border: oklch(var(--sa-lch-danger) / 0.36);
-  --sa-state-info-bg: oklch(var(--sa-lch-info) / 0.14);
-  --sa-state-info-border: oklch(var(--sa-lch-info) / 0.34);
 
   /* Focus / base element */
   --sa-focus-ring: 0 0 0 2px oklch(99.4% 0.006 98), 0 0 0 4px oklch(57% 0.13 186 / 0.42);
