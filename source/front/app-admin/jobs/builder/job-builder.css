@@ -9,7 +9,7 @@
   display: grid;
   gap: var(--sa-space-lg);
   margin-inline: auto;
-  max-inline-size: var(--sa-size-lg);
+  max-inline-size: calc(48rem + 26rem + 3 * var(--sa-space-lg));
   padding: var(--sa-space-lg);
 }
 
@@ -45,7 +45,8 @@
   align-items: start;
   display: grid;
   gap: var(--sa-space-lg);
-  grid-template-columns: minmax(0, 2fr) minmax(var(--sa-size-wrap), 1fr);
+  grid-template-columns: minmax(38rem, 48rem) minmax(22rem, 26rem);
+  justify-content: center;
 }
 
 [data-app='job-cards'],

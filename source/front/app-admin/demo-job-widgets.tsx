@@ -27,12 +27,12 @@ import './demo-job-widgets.css'
 export const DemoJobWidgets: WidgetRegistry = {
   DemoUpcomingJobs: () => <JobActivity title='Upcoming Jobs' icon='calendar' items={UPCOMING_JOBS} />,
   DemoAssessmentQueue: () => (
-    <JobActivity title='Assessment Queue' icon='clipboard' items={ASSESSMENT_QUEUE} />
+    <JobActivity title='Assessment Queue' icon='list-bullet' items={ASSESSMENT_QUEUE} />
   ),
   DemoJobStatus: () => (
     <section data-app='demo-job-widget' aria-labelledby='demo-job-status-title'>
       <h3 id='demo-job-status-title'>
-        <UiIcon name='stack' />
+        <UiIcon name='bar-chart' />
         Job Status
       </h3>
       <UiList name='demo-job-status-counts'>
