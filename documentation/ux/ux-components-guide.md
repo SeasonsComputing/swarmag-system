@@ -312,8 +312,9 @@ Dropdown single-value picker.
 
 Use when the user must choose exactly one value from a known option list.
 
-A select sizes to its choices, not to its column: at least `--sa-size-wrap` wide, never wider than
-its field.
+A select's layout decides its width: it fills its cell in an `inline-wrap` or `inline-fill`
+layout, and in a stack fits its choices, at least `--sa-size-wrap` wide and never wider than its
+field.
 
 **Props**
 
@@ -938,6 +939,8 @@ and a complete time and convert them at its domain boundary.
   follows the locale's clock unless given an hour cycle, and accepts Kobalte's granularity and
   time bounds.
 - Both support `required`, `readOnly`, `disabled`, `error`, and `loading`.
+- Their layout decides their width, as a select's does: they fill their cell in an `inline-wrap`
+  or `inline-fill` layout and fit their content in a stack.
 
 ```tsx
 <UiLayout variant='inline-wrap'>
