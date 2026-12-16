@@ -42,10 +42,11 @@
 
 /* Only the shared seam changes the cards' own corners, while both panes show. */
 @container (width > 660px) {
-  /* Context sits on the first panel displayed. Here that is the aside, so main hides its copy. */
+  /* Context sits on the first panel displayed. Here that is the aside, so main hides its copy
+     and keeps its progress. */
   [data-shell='wizard']:has(> [data-shell-panel='aside'])
     > [data-shell-panel='main']
-    [data-shell-panel='header-context'] {
+    [data-shell-panel='header-context-title'] {
     display: none;
   }
 

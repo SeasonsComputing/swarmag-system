@@ -213,8 +213,7 @@ const FacetPicker = (props: {
     levels().length === 1 ? null : {
       path: () => current().path?.() ?? [],
       headerPath: () => ['Facets', ...(current().path?.() ?? [])],
-      icon: 'arrow-left',
-      returnTitle: () => 'Back',
+      returnTitle: () => levels().at(-2)?.path?.().at(-1) ?? 'Facets',
       returnToIndex: () => {
         setDirection('ascend')
         setLevels(items => items.slice(0, -1))

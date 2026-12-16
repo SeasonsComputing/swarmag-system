@@ -14,11 +14,14 @@ PanelSequenceHeader  Shared workbench detail header.
 
 SEMANTICS
 ───────────────────────────────────────────────────────────────────────────────
-At a step's Index, Back and Next are live; the final step's advance slot holds
-the commit action the host supplies. Inside a nested Detail those controls are
-absent: drill-back is the only ascend control, and the innermost Detail's Save
-takes the advance slot, validating and returning to its parent Index, or
-staying on failure. The header names the path by kind.
+At a step, Back and Next sit together in the trailing slot; Back stays in place,
+disabled, on the first step, and the final step's advance slot holds the commit
+action the host supplies. A collapsed Manager's first step returns to its
+Collection with Up in Back's place. Inside a nested Detail, Up and the innermost
+Detail's Save take the same two slots; Save validates and returns to its parent
+Index, or stays on failure. The title holds the step's encircled number and the
+path, which names where Up goes. The context line carries Step n of m, after
+the host's context when it shows one.
 
 With one step, the header reduces to the host's simple header. Glyphs, header
 states, and transition motion are defined here once; no feature restates them.
@@ -31,6 +34,7 @@ import type { DrillReturnControl } from './drill-contract.ts'
 import { PanelHeaderTitle } from './panel-header-title.tsx'
 import { PanelHeader } from './panel-header.tsx'
 import type { PanelSequenceControl } from './panel-sequence.tsx'
+import { PanelUp } from './panel-up.tsx'
 import './panel-sequence-header.css'
 
 /** Compose sequence navigation with the innermost Detail's local controls. */
@@ -48,42 +52,42 @@ export const PanelSequenceHeader = (props: {
   commit: UiActionButtonProps
   onBack: () => void
   onNext: () => void
-  firstReturn?: Pick<UiActionButtonProps, 'label' | 'onClick'>
+  firstReturn?: () => void
 }): UiComponent => {
   const title = () => props.title ?? props.sequence.current().title
-  const command = (): UiActionButtonProps | undefined => {
-    if (props.drillReturn) {
-      return {
-        icon: props.drillReturn.icon ?? 'arrow-up',
-        label: props.drillReturn.returnTitle(),
-        disabled: props.busy,
-        onClick: () => props.drillReturn?.returnToIndex()
+  const count = (): number => props.sequence.steps().length
+  const ordinal = (): number | undefined => count() > 1 ? props.sequence.index() + 1 : undefined
+  const retreat = (): UiComponent => (
+    <Show
+      when={props.sequence.isFirst() && props.firstReturn}
+      fallback={
+        <UiActionButton
+          align='start'
+          density='dense'
+          disabled={props.busy || props.sequence.isFirst()}
+          icon='arrow-left'
+          label='Back'
+          labelMode='visible'
+          onClick={props.onBack}
+        />
       }
-    }
-    if (!props.sequence.isFirst()) {
-      return {
-        icon: 'arrow-left',
-        label: 'Back',
-        disabled: props.busy,
-        onClick: props.onBack
-      }
-    }
-    return props.firstReturn
-      ? { icon: 'arrow-left', disabled: props.busy, ...props.firstReturn }
-      : undefined
-  }
+    >
+      {firstReturn => <PanelUp disabled={props.busy} onClick={firstReturn()} />}
+    </Show>
+  )
   return (
     <div data-shell='sequence-header'>
       <PanelHeader
         contextTitle={props.contextTitle}
+        progress={ordinal() ? `Step ${ordinal()} of ${count()}` : undefined}
         leading={
           <PanelHeaderTitle
+            ordinal={ordinal()}
             title={title()}
             path={props.drillReturn
               ? (props.drillReturn.headerPath?.()
                 ?? [props.sequence.current().title, ...props.drillReturn.path()])
               : undefined}
-            command={command()}
           />
         }
         trailing={
@@ -91,9 +95,13 @@ export const PanelSequenceHeader = (props: {
             <Show
               when={!props.drillReturn}
               fallback={
-                <Show when={props.trailingAction}>{action => <UiActionButton {...action()} />}</Show>
+                <>
+                  <PanelUp disabled={props.busy} onClick={() => props.drillReturn?.returnToIndex()} />
+                  <Show when={props.trailingAction}>{action => <UiActionButton {...action()} />}</Show>
+                </>
               }
             >
+              {retreat()}
               {props.leadingActions}
               <Show
                 when={props.sequence.isLast()}

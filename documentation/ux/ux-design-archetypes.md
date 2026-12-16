@@ -83,7 +83,7 @@ This vocabulary is normative. Use these words in briefs, in code, and in review.
 | **List**       | noun | One visual presentation of a Collection, usually linear                   |
 | **Select**     | verb | Establish the current Item within a Collection                            |
 | **Drill-down** | verb | Transition from the Collection context into the selected Item's Detail    |
-| **Drill-back** | verb | Return from a Detail to the immediately prior Collection context          |
+| **Drill-back** | verb | Return from a Detail to the immediately prior Collection context, by Up   |
 | **Activate**   | verb | The higher-level intent, where the provider decides what activation means |
 
 The grammar of a collection surface:
@@ -118,7 +118,7 @@ Collection → Select(Item) → Drill-down → Detail → Drill-back
 **Composed with Sequence.** A Detail too large to meet at once decomposes into a Sequence of Steps (§4.2). The Sequence's final advance position holds the Detail's commit. Which ascend control is live depends on the disclosure in effect:
 
 - **Collection-Detail, above the threshold.** The Collection is in view, and selecting another Item or creating one leaves the Detail from any Step.
-- **Index-Detail, below it.** Only one axis is live (§4.1). The first Step's ascend control returns to the Index; every later Step's returns to the previous Step. Nothing reaches the Index from a later Step.
+- **Index-Detail, below it.** Only one axis is live (§4.1). On the first Step, Up takes Back's place and returns to the Index; on every later Step, Back returns to the previous Step. Nothing reaches the Index from a later Step.
 
 **Sketch**
 
@@ -161,7 +161,7 @@ collapsed at every width, and retain their caller-labelled persisted-Item action
 
 ```
 ┌──────────────────────────────────────────────────────┐
-│  (←) Job sites                          (✓) Finish   │
+│  Job sites                      (←) Back  Finish (✓) │
 │  ┌─ Sites ────────────────────────────────────────┐  │
 │  │ (+) New                                        │  │
 │  │ South pasture                             (-)  │  │
@@ -172,7 +172,7 @@ collapsed at every width, and retain their caller-labelled persisted-Item action
    Select "South pasture"  ↓  the panel is replaced
 
 ┌──────────────────────────────────────────────────────┐
-│  (↑) Job sites / Site                     (✓) Save   │
+│  Job sites / Site                 Up (↑)    Save (✓) │
 │  ┌─ Identity ─────────────────────────────────────┐  │
 │  │ Site Label   [ South pasture              ]    │  │
 │  └────────────────────────────────────────────────┘  │
@@ -191,7 +191,8 @@ The sketch shows an Index embedded in a form, where a Detail commits into its pa
 - Drill-back restores the panel that was replaced.
 - This holds identically at every depth. A note's Detail replaces the _site's_ panel.
 - Creating an Item opens it. That is one behavior, not two.
-- Hosted inside a Sequence Step, drill-back replaces the Sequence's controls rather than joining them (§4.2).
+- Drill-back is Up, in the header's trailing slot beside the Detail's commit. The title holds only the path, and the path names where Up goes; no control sits in the title.
+- Hosted inside a Sequence Step, Up and the Detail's commit take the Sequence's two slots rather than joining its controls (§4.2).
 - An Index-Detail surface nests freely. A Collection nested inside a Detail is another Index-Detail, and the Index it replaces is the panel it was opened from.
 
 ### 3.4 Index-Opener
@@ -281,27 +282,29 @@ A Decomposition is one subject presented in Parts. The Parts are not peers to ch
 **Sketch**
 
 ```
-┌─ Customer Onboarding ─────────────────────────────────────────┐
-│  ┌────────────────────┬────────────────────────────────────┐  │
-│  │ Contact details    │ (←) Customer address      (→) Next │  │
-│  │ Customer address ◂ │ ────────────────────────────────── │  │
-│  │ Job sites          │  the current Step's form           │  │
-│  └────────────────────┴────────────────────────────────────┘  │
-└───────────────────────────────────────────────────────────────┘
+┌─ Customer Onboarding ─────────────────────────────────────────────────┐
+│  ┌────────────────────┬────────────────────────────────────────────┐  │
+│  │ Contact details    │ ② Customer address     (←) Back   Next (→) │  │
+│  │ Customer address ◂ │ ────────────────────────────────────────── │  │
+│  │ Job sites          │  the current Step's form                   │  │
+│  └────────────────────┴────────────────────────────────────────────┘  │
+└───────────────────────────────────────────────────────────────────────┘
      stepflow            the Step, in the subject panel
-                         Back and Next head the Step
+                         Back and Next trail the Step's title
 ```
 
 **Composed with Index-Detail.** A Step may host an Index-Detail. The surface then has two states, and only one axis is live in each (§4.1):
 
-- **At the Index**, the sequence axis is live. Back and Next (or Finish) head the Step, and the Step's Collection is in view.
-- **In a Detail**, the depth axis is live. The Sequence's controls are absent, drill-back is the only ascend control, and the Detail's commit takes the advance position. Returning to the Index restores the Sequence's controls.
+- **At the Index**, the sequence axis is live. Back and Next (or Finish) sit together in the header's trailing slot, and the Step's Collection is in view. Back stays in place, disabled, on the first Step.
+- **In a Detail**, the depth axis is live. The Sequence's controls are absent: Up, drill-back, takes Back's slot, and the Detail's commit takes the advance slot. Returning to the Index restores the Sequence's controls.
 
 Rules for the composition:
 
 - A Detail's commit validates, then returns to the Index it was opened from. A commit that fails validation stays on the Detail.
 - Only the innermost Detail's commit is offered.
+- A control's glyph sits on the side the control sits, so the header's trailing controls trail theirs: `Up (↑)`, `Next (→)`, `Save (✓)`. Back is the exception: its glyph leads, `(←) Back`, because it points the way it goes.
 - Drill-back from a Detail whose draft differs from the value it opened with asks before discarding. An unchanged Detail returns in one act.
+- The Step's header carries its number, encircled before its title, and its context line carries `Step n of m`, at the Index and in a Detail. Where main shows the context, the two share the line: `Customer Onboarding · Step 2 of 4`. A Sequence of one Step shows neither.
 - Depth is oriented the way the Sequence is: the Step's header names the path from the Step to the current Detail — the kinds of Item, not their instances. Selective disclosure at depth costs orientation just as it does across Steps.
 
 §3.3's sketch shows this composition at the onboarding job-sites Step.
@@ -309,9 +312,9 @@ Rules for the composition:
 **Wizard progress.** Above the collapse threshold, a titled steps panel presents the stepflow
 tree. Context sits on the first panel displayed; each step is a panel, so below the threshold
 only the first step carries it.
-Main's titles share the aside's bottom edge. Below the threshold the aside is absent. Navigation
-and guarded Close belong to main. The step title and Next or Finish orient the user when the tree
-is absent.
+Main's titles share the aside's bottom edge, and main's context line carries `Step n of m`. Below
+the threshold the aside is absent. Navigation and guarded Close belong to main. The step count,
+the step title, and Next or Finish orient the user when the tree is absent.
 
 ### 4.3 Chassis-Part
 
@@ -486,8 +489,8 @@ context and Close in the collection header. Feedback from activating a document 
 that panel.
 
 `DrillDialog` uses the same frameless sheet host. Its trigger label supplies panel context,
-while the navigator owns the title/path and Back control. `PanelClose` sits in the
-panel header. Choosing a leaf closes the sheet before running its action. Sheet remains the
+while the navigator owns the title/path and its Up control, which sits in the panel header's
+trailing slot before `PanelClose`. Choosing a leaf closes the sheet before running its action. Sheet remains the
 host sizing variant; no separate outer sheet-header wrapper is involved.
 
 ## 7. Supporting Library

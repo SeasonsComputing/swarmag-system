@@ -20,6 +20,7 @@ PUBLIC
 PanelContainerProps  Slots for a panel container composition.
 PanelHeaderProps     Context, leading, and trailing content for a panel header.
 ├ contextTitle       Optional context above the leading title.
+├ progress           Optional progress on the context line, after the context.
 ├ leading            Panel title and leading controls.
 └ trailing           Panel action content.
 PanelFeedback        Feedback shown beneath a form header.
@@ -30,6 +31,7 @@ import type { UiAlertVariant, UiComponent } from '@ux/ui'
 /** Optional context above the leading content, with trailing panel actions. */
 export type PanelHeaderProps = {
   contextTitle?: string
+  progress?: string
   leading?: UiComponent
   trailing?: UiComponent
 }

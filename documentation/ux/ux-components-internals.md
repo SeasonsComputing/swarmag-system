@@ -76,6 +76,11 @@ context title is supplied, keeping title-row geometry consistent with the editor
 panel-owned window places it among its header's trailing actions; the host supplies `onClick` and
 `disabled`.
 
+`PanelUp` is the return to a Collection: a dense action, its label shown and its glyph trailing.
+`PanelSequenceHeader` places it in a Detail and on a collapsed Manager's first Step,
+`ManagerHeader` on a collapsed Detail without Steps, and `DrillNavigator` below its root; the host
+supplies `onClick`, with any check before discarding, and `disabled`.
+
 Wizard providers may set `stepsTitle`; the stepflow header defaults to Steps. Onboarding supplies
 Onboarding steps. The tree's items and states derive from the composed sequence.
 

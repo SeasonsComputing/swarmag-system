@@ -695,6 +695,9 @@ host's own copy of the action stays in place. `PanelEmptyFrame` owns the list fr
 cue, the list content, and whether the list has content.
 `CollectionPanel` retains its own frame. `ManagerHeader` owns Manager header composition and
 collapsed-width controls for both ordinary Managers and the Facet Manager.
+`PanelHeaderTitle` holds only the title or the path and never a control. Navigation sits in the
+header's trailing slot: Back and Next at a step, Up and the Detail's Save in a Detail, and Up for
+every return to a Collection (UX Design Archetypes §3.3, §4.2).
 
 A read-only record is a `PanelForm` without feedback, its content in `PanelSections` as in the
 record's form. A read-only view shows what the record has: an absent value, short or long, and an

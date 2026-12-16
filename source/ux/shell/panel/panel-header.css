@@ -51,8 +51,7 @@
   min-inline-size: 0;
 }
 
-/* The title line is as tall with its Back command as without, so drilling in shifts the title
-   right by the command's width and never down. */
+/* The title line holds one height whatever its path, so panel headers set side by side align. */
 [data-shell-panel='header-title'] {
   min-block-size: var(--sa-panel-header-title-height);
 }
@@ -74,27 +73,27 @@
   font-size: calc(var(--sa-font-size-md) * 0.75);
 }
 
+/* A step's number, encircled at a dense ring's size, so it sits level with the header's controls. */
+[data-shell-panel='header-title-ordinal'] {
+  align-items: center;
+  block-size: var(--sa-action-button-ring-size-dense);
+  border: var(--sa-border-default);
+  border-radius: var(--sa-radius-full);
+  color: var(--sa-text-secondary);
+  display: inline-flex;
+  flex: 0 0 auto;
+  font-family: var(--sa-ui-font-family);
+  font-size: var(--sa-ui-font-size);
+  font-weight: var(--sa-ui-font-weight);
+  inline-size: var(--sa-action-button-ring-size-dense);
+  justify-content: center;
+}
+
 [data-shell-panel='header-title-separator'] {
   color: var(--sa-text-dim);
   font-family: var(--sa-ui-font-family);
   font-size: var(--sa-ui-font-size);
   font-weight: var(--sa-ui-font-weight);
-}
-
-/* An icon-only command keeps its touch box, so its glyph sits inside empty space; the command
-   moves into that space so the glyph starts where the content below it starts. */
-[data-shell-panel='header-title'] > [data-ui='action-button'][data-ui-label-mode='hidden'] {
-  margin-inline-start: calc(var(--sa-space-sm) * -1);
-}
-
-[data-shell-panel='header-title-divider'] {
-  align-self: center;
-  /* The header command is dense, so its vbar matches a dense action's own. */
-  block-size: var(--sa-action-button-ring-size-dense);
-  border-inline-start: var(--sa-border-default);
-  /* An icon-only command keeps its touch box, so its glyph sits inside empty space; the bar moves
-     into that space to sit midway between glyph and title. */
-  margin-inline-start: calc(var(--sa-space-sm) * -1);
 }
 
 [data-shell-panel='header-context'] {
@@ -104,4 +103,9 @@
   font-weight: var(--sa-font-weight-semibold);
   line-height: 1;
   text-transform: uppercase;
+}
+
+/* The separator belongs to the context, so a host that hides the context hides it too. */
+[data-shell-panel='header-context-title']:not(:last-child)::after {
+  content: ' · ';
 }

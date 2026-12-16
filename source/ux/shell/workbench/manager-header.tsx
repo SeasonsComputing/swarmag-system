@@ -35,6 +35,7 @@ import { PanelHeaderTitle } from '@ux/shell/panel/panel-header-title.tsx'
 import { PanelHeader } from '@ux/shell/panel/panel-header.tsx'
 import { PanelSequenceHeader } from '@ux/shell/panel/panel-sequence-header.tsx'
 import type { PanelSequenceControl } from '@ux/shell/panel/panel-sequence.tsx'
+import { PanelUp } from '@ux/shell/panel/panel-up.tsx'
 import { UiActionButton, UiLayout } from '@ux/ui'
 import type { UiActionButtonProps, UiComponent } from '@ux/ui'
 import './manager.css'
@@ -49,7 +50,7 @@ export type ManagerDetailHeaderProps = ManagerHeaderBaseProps & {
   busy: boolean
   actions: () => UiComponent
   detailActions?: () => UiComponent
-  returnToCollection?: Pick<UiActionButtonProps, 'label' | 'onClick'>
+  returnToCollection?: () => void
   save?: UiActionButtonProps
   sequence?: {
     control: PanelSequenceControl
@@ -85,16 +86,12 @@ export const ManagerHeader = (props: ManagerHeaderProps): UiComponent => {
       when={props.sequence}
       fallback={
         <PanelHeader
-          leading={
-            <PanelHeaderTitle
-              title={props.title}
-              command={collapsed && props.returnToCollection
-                ? { icon: 'arrow-left', disabled: props.busy, ...props.returnToCollection }
-                : undefined}
-            />
-          }
+          leading={<PanelHeaderTitle title={props.title} />}
           trailing={
             <UiLayout variant='inline-fit'>
+              <Show when={collapsed && props.returnToCollection}>
+                {returnToCollection => <PanelUp disabled={props.busy} onClick={returnToCollection()} />}
+              </Show>
               {props.detailActions?.()}
               <Show when={props.save}>{action => <UiActionButton {...action()} />}</Show>
               {props.actions()}

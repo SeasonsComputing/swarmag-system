@@ -212,7 +212,7 @@ export const DrillDown = (props: DrillDownProps): UiComponent => {
           <UiActionButton
             align='start'
             density='dense'
-            icon={frame().header()?.()?.icon ?? 'corner-top-left'}
+            icon='corner-top-left'
             label={frame().header()?.()?.returnTitle() ?? frame().parent?.title ?? props.rootTitle}
             labelMode='visible'
             onClick={() => {

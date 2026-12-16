@@ -1,44 +1,40 @@
 /*
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║ Panel header title                                                           ║
-║ Title row with an optional leading command for shell panel headers.          ║
+║ Title path for shell panel headers.                                          ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
 
 PURPOSE
 ───────────────────────────────────────────────────────────────────────────────
-Renders the reusable shell panel title composition: optional leading command,
-divider, and title text as one explicit header unit.
+Renders the reusable shell panel title composition: a step's encircled number,
+then the title or the path to the active panel, as one explicit header unit. It
+holds no control.
 
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
-PanelHeaderTitle  Shell panel title with optional leading action.
+PanelHeaderTitle  Shell panel title or path.
 */
 
 import { For, Show } from '@solid-js'
-import { UiActionButton } from '@ux/ui'
-import type { UiActionButtonProps, UiComponent } from '@ux/ui'
+import type { UiComponent } from '@ux/ui'
 
 import './panel-header.css'
 
-/** Props for a shell panel title with optional leading command. */
+/** Props for a shell panel title or path. */
 type PanelHeaderTitleProps = {
-  command?: UiActionButtonProps
+  /** A step's number, drawn encircled before the title. */
+  ordinal?: number
   path?: readonly string[]
   title: string
 }
 
-/** Renders a shell panel title with an optional leading command and divider. */
+/** Renders a shell panel title, or the path to the active panel. */
 export const PanelHeaderTitle = (props: PanelHeaderTitleProps): UiComponent => {
   const path = (): readonly string[] => props.path?.length ? props.path : [props.title]
   return (
     <span data-shell-panel='header-title'>
-      <Show when={props.command}>
-        {command => (
-          <>
-            <UiActionButton {...command()} align={command().align ?? 'start'} density='dense' />
-            <span aria-hidden='true' data-shell-panel='header-title-divider' />
-          </>
-        )}
+      <Show when={props.ordinal}>
+        {ordinal => <span aria-hidden='true' data-shell-panel='header-title-ordinal'>{ordinal()}</span>}
       </Show>
       <span data-shell-panel='header-title-path'>
         <For each={path()}>

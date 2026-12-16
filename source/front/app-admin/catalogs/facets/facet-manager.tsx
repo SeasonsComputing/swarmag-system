@@ -177,7 +177,6 @@ export const FacetManager = (props: FacetManagerProps): UiComponent => {
           <Show when={bucket()}>
             <UiActionButton
               icon='plus'
-              align='start'
               label='New Facet'
               labelMode='visible'
               density='dense'
@@ -188,7 +187,6 @@ export const FacetManager = (props: FacetManagerProps): UiComponent => {
           <Show when={namespace() && !bucket()}>
             <UiActionButton
               icon='plus'
-              align='start'
               label='New Bucket'
               labelMode='visible'
               density='dense'
@@ -231,14 +229,11 @@ export const FacetManager = (props: FacetManagerProps): UiComponent => {
                 busy={busy()}
                 actions={() => <PanelClose disabled={busy()} onClick={close} />}
                 returnToCollection={mode() === 'editor'
-                  ? {
-                    label: 'Facets',
-                    onClick: () =>
-                      guard(() => {
-                        open(levelDefault())
-                        setMode('list')
-                      })
-                  }
+                  ? () =>
+                    guard(() => {
+                      open(levelDefault())
+                      setMode('list')
+                    })
                   : undefined}
                 save={draft()
                   ? {

@@ -6,7 +6,7 @@
 
 PURPOSE
 ───────────────────────────────────────────────────────────────────────────────
-Presents declared levels, retaining the path and Back control at every depth.
+Presents declared levels, retaining the path and Up control at every depth.
 Leaf activation runs onChoose before the leaf's action.
 
 PUBLIC
@@ -52,6 +52,7 @@ import { DrillDown } from '@ux/shell/panel/drill-down.tsx'
 import type { PanelFeedback } from '@ux/shell/panel/panel-contract.ts'
 import { PanelHeaderTitle } from '@ux/shell/panel/panel-header-title.tsx'
 import { PanelList } from '@ux/shell/panel/panel-list.tsx'
+import { PanelUp } from '@ux/shell/panel/panel-up.tsx'
 import { UiAlert, UiLayout } from '@ux/ui'
 import type { UiActionButtonProps, UiBadgeColor, UiComponent } from '@ux/ui'
 import type { UiCardProps } from '@ux/ui/components/ui-card.tsx'
@@ -109,7 +110,7 @@ export type DrillNavigatorProps = {
 /** Walk declared levels without owning a dialog. */
 export const DrillNavigator = (props: DrillNavigatorProps): UiComponent => {
   const [drillReturn, setDrillReturn] = createSignal<DrillReturnControl | null>(null)
-  // The card's title owns the drill return, as a sequence header does.
+  // The card's header owns the drill return, Up in its trailing slot, as a sequence header does.
   const context: DrillHostContext = {
     registerDrillReturn: control => setDrillReturn(() => control)
   }
@@ -119,19 +120,21 @@ export const DrillNavigator = (props: DrillNavigatorProps): UiComponent => {
     const control = drillReturn()
     return control ? (activeLevel().path?.() ?? control.path()) : undefined
   }
-  const command = (): UiActionButtonProps | undefined => {
-    const control = drillReturn()
-    if (!control) return undefined
-    return { icon: 'arrow-left', label: 'Back', onClick: () => navigate(control.returnToIndex) }
-  }
   return (
     <PanelList
       variant={props.variant}
       toolbar={props.toolbar}
       header={{
         contextTitle: props.contextTitle,
-        leading: <PanelHeaderTitle title={props.title} path={path()} command={command()} />,
-        trailing: <UiLayout variant='inline-fit'>{props.hostActions}</UiLayout>
+        leading: <PanelHeaderTitle title={props.title} path={path()} />,
+        trailing: (
+          <UiLayout variant='inline-fit'>
+            <Show when={drillReturn()}>
+              {control => <PanelUp onClick={() => navigate(control().returnToIndex)} />}
+            </Show>
+            {props.hostActions}
+          </UiLayout>
+        )
       }}
     >
       <Show when={props.feedback}>

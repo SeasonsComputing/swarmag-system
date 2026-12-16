@@ -15,10 +15,10 @@ Deno.test('Library opens an asset record, returns to topics, and closes', async 
     await page.getByRole('row', { name: AssetSamples.drone.label, exact: true }).click()
     await page.getByText('This record has no documents.', { exact: true }).waitFor()
 
-    const back = page.getByRole('button', { name: 'Back', exact: true })
-    await back.click()
+    const up = page.getByRole('button', { name: 'Up', exact: true })
+    await up.click()
     await page.getByRole('row', { name: AssetSamples.drone.label, exact: true }).waitFor()
-    await back.click()
+    await up.click()
     await page.getByRole('row', { name: 'Assets', exact: true }).waitFor()
 
     await page.getByRole('row', { name: 'Assets', exact: true }).click()

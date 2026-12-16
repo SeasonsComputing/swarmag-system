@@ -418,16 +418,13 @@ export const Manager = <T extends Instance, Draft>(
                 />
               </Show>
             )}
-            returnToCollection={props.edit ? undefined : {
-              label: `${props.provider.entityLabel}s`,
-              onClick: () =>
-                requestExit(() => {
-                  setMode('list')
-                  setSource(null)
-                  setSelected(null)
-                  bumpEditorEpoch(false)
-                })
-            }}
+            returnToCollection={props.edit ? undefined : () =>
+              requestExit(() => {
+                setMode('list')
+                setSource(null)
+                setSelected(null)
+                bumpEditorEpoch(false)
+              })}
             sequence={{
               control: sequence,
               drillReturn: workbench.drillReturn(),

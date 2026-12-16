@@ -22,7 +22,6 @@ DrillHostContext          What a hosting surface gives DrillDown.
 DrillReturnControl        The hosting surface's return command.
 ├ path                    The path from the root to the active panel.
 ├ headerPath              Optional complete path replacing the host prefix.
-├ icon                    Optional return glyph (default Up).
 ├ returnTitle             The title of the panel it returns to.
 └ returnToIndex           Returns one level, asking before discarding changes.
 DrillPanelContext         Services owned by one opened panel.
@@ -51,7 +50,6 @@ export type DrillHostContext = {
 export type DrillReturnControl = {
   path: () => readonly string[]
   headerPath?: () => readonly string[]
-  icon?: string
   returnTitle: () => string
   returnToIndex: () => void
 }
