@@ -3,7 +3,7 @@
 Drafted 2026-12-15 from a CA + AI Architect look-and-feel review of the Job page. Feature. It
 reworks the Job page built by the Job Initial Assessment brief
 (`effort/completed/2026-12/2026-12-15-job-initial-assessment-brief.md`). **Dispatched; amended
-after ACE's review (Amendment 1).** It follows the Read Model brief
+after ACE's reviews (Amendments 1 and 2).** It follows the Read Model brief
 (`2026-12-15-read-model-brief.md`).
 
 ## The target
@@ -34,7 +34,7 @@ from the picture.
 3. **The Job card is full width** and is the Builder's root card, as the Workflow Builder's
    Workflow card is: a tile, `JOB` above the job's title, and the status's act at the right. The
    title is the job's label (The job's label, below); a new job without a customer reads
-   `New Job`, as New opens `New User` or `New Workflow`. Below
+   `New Job`, as New opens `New User` or `New Workflow`. _[Amended by 2.1.]_ Below
    a hairline are three columns, each under a section legend: Customer (name and address), Onsite
    assessment (date and time, assessor), and Job run (date and time, duration, planner), each
    value under its label as `PanelDetail` sets it. A count sits at the bottom right: sites,
@@ -69,7 +69,7 @@ built from what the phases have settled and grows with them. `api.createJobTitle
 (architecture-front §7.2.3) is built here, pure and client-side; the Job Lister's rows and the Job
 card's title use it. _[Its input: amended by 1.1.]_
 
-**Who · what · when,** three segments at most, joined by ` · `; a segment the job lacks is left
+**Who · what · when,** three segments at most, joined by `·`; a segment the job lacks is left
 out, never a placeholder.
 
 1. **Who:** the customer's name.
@@ -116,7 +116,8 @@ The CA's decisions on ACE's review:
 1. **The label's input is a `JobHub`.** Lists of jobs read `api.JobHubs`, one round trip over the
    `job_hubs` view (the Read Model brief), and label each row with `api.createJobTitle(hub)`. The
    Job Lister reads `api.JobHubs` in place of its jobs and its per-customer reads. The Job page
-   builds its `JobHub` from its `JobDefinition` and reads nothing more. What: a Service's name and
+   builds its `JobHub` from its `JobDefinition` and reads nothing more. _[The page: amended by
+   2.1.]_ What: a Service's name and
    category; when: the assessment's `scheduledAt`, the plan's `scheduledStart`.
 2. **A cancelled job replaces the chain.** The domain keeps no status history, so the chain cannot
    end where the job stopped. When cancelled, the chain is a short rule, the `cancelled` badge, and
@@ -134,5 +135,17 @@ The CA's decisions on ACE's review:
      with the onsite assessment's Workflow work.
    - `JobView` keeps the assessment's `pinnedNotes` apart from its `notes`, so the notepad's Pinned
      group shows what the page already reads. Risks show their empty cue.
+
+## Amendment 2 — ACE review (2026-12-15)
+
+The CA's decisions on ACE's second review:
+
+1. **An unsaved job reads `New Job`,** as an unsaved User or Workflow reads `New User` or
+   `New Workflow`; its title is not derived. A stored job's title is `api.createJobTitle(hub)`,
+   and the page reads its hub with `api.JobHubs.get` as part of the stored job it loads. The first
+   Save creates the job and repopulates the page's `JobDefinition` from the API (the Builder rule,
+   architecture-front §11.2.3), the hub included; nothing builds a `JobHub` from a draft.
+2. **This brief follows the Read Model brief's delivery:** `api.JobHubs` and the `job_hubs` view,
+   verified on stage.
 
 _End of Brief_
