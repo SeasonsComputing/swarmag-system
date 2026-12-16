@@ -40,7 +40,7 @@ Order     Required strings or numbers. Build resolves the requested order, or
 */
 
 import type { Dictionary, NominalType } from './adt.ts'
-import type { Instantiable } from './instance.ts'
+import type { Instance } from './instance.ts'
 import type { FieldAdapter } from './make-adapter.ts'
 
 /** Sort direction; cursors must match the query's direction. */
@@ -101,7 +101,7 @@ export type Query<T> = NominalType<{
  * @returns A builder enforcing the declaration's field sets and operators.
  */
 export function makeQuery<
-  T extends Instantiable,
+  T extends Instance,
   F extends FilterKey<T>,
   O extends OrderKey<T>,
   S extends SearchKey<T> = never
@@ -139,7 +139,7 @@ export function makeQuery<
 // ────────────────────────────────────────────────────────────────────────────
 
 /** Builder preserving the declaration's filter, order, search, and exact-criteria constraints. */
-interface QueryBuilder<T extends Instantiable, F extends FilterKey<T>, O extends OrderKey<T>, S> {
+interface QueryBuilder<T extends Instance, F extends FilterKey<T>, O extends OrderKey<T>, S> {
   build<W extends Criteria<Pick<T, F>> = Criteria<Pick<T, F>>>(
     input?: QueryInput<T, F, O, S, W>
   ): Query<T>

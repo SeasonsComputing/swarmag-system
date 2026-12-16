@@ -1,114 +1,120 @@
 /*
 ╔══════════════════════════════════════════════════════════════════════════════╗
-║ API contracts for CRUD, List & business rule operations                      ║
+║ API contracts for read, CRUD, junction & business rule operations            ║
 ║ Shared transport-agnostic contracts and pagination helpers                   ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
 
 PURPOSE
 ───────────────────────────────────────────────────────────────────────────────
 Defines the canonical client contracts used across the API composition layer:
-CRUD operations, junction membership, business-rule operations, uniform delete/list result shapes,
-and keyset cursor validation.
+read models, CRUD operations, junction membership, business-rule operations,
+uniform delete and list result shapes, and keyset cursor validation. Groups run
+from the client contracts down to the parts they are built from.
 
-PUBLIC
+CLIENT CONTRACTS
 ───────────────────────────────────────────────────────────────────────────────
-ApiCrudContract<T>          Extends CrudBaseContract, AdaptedUpdateContract, and CrudListContract.
+ApiCrudContract<T>          CRUD over adapter-translated stores.
+└ Extends                   CrudBase, AdaptedUpdate, and CrudList contracts.
+ApiReadContract<T>          Read identified rows from a backing store.
+└ Extends                   CrudGetContract and CrudListContract.
+ApiJunctionContract         Unordered reads and replacement from either end.
+├ Extends                   JunctionReads.
+└ replace(end, partners)    Validate all additions before deleting any links.
+ApiOrderedJunctionContract  Either-end reads and ordered-end writes.
+├ Extends                   JunctionReads.
+├ replace(end, partners)    Replace membership in order; links keep attributes.
+├ replaceLinks(links)       Replace whole links for the ordered-end ids given.
+└ list(end)                 Load a confirmed mutator bound to the ordered end.
+ApiBusRuleContract<P, R>    Generic business-rule execution contract.
+└ run(params)               Execute business rule and return typed result.
+
+WRITE CONTRACTS
+───────────────────────────────────────────────────────────────────────────────
+CrudBaseContract<T>         CRUD primitives shared across backing stores.
+├ Extends                   CrudGetContract.
+├ create(input)             Create one resource.
+└ delete(id)                Delete one resource and return DeleteResult.
+AdaptedUpdateContract<T>    Scoped update through a client-side adapter.
+└ update(scoped, source)    Update declared fields through an adapter.
+DirectUpdateContract<T>     Scoped update with no adapter translation (HTTP).
+└ update(source)            Update declared fields directly.
+DeleteResult                Uniform soft-delete response payload.
+├ id                        Deleted resource id.
+└ deletedAt                 Soft-delete timestamp.
+
+JUNCTION CONTRACTS
+───────────────────────────────────────────────────────────────────────────────
 JunctionEnd / JunctionEnds  One declared end with one id or several ids.
 JunctionReads               Read association rows from either end.
 ├ links(end)                Read complete rows for one id.
 ├ linksOf(ends)             Read complete rows grouped by requested id.
 └ count(end)                Count links without reading rows.
-ApiJunctionContract         Unordered reads and membership replacement from either end.
-└ replace(end, partners)    Validate all additions before deleting any links.
-ApiOrderedJunctionContract  Either-end reads and ordered-end writes.
-├ replace(end, partners)    Replace membership in order and retain link attributes.
-├ replaceLinks(links)       Replace whole links for the ordered-end ids present in the input.
-└ list(end)                 Load a confirmed, ordered-end-bound mutator.
 JunctionListContract        One ordered end's confirmed association rows.
 ├ links()                   Read an isolated snapshot.
 ├ add(link)                 Append a link at the next position.
-├ update(link)              Replace attributes, clearing omissions and keeping position.
+├ update(link)              Replace attributes; omissions clear, position stays.
 ├ remove(partner)           Remove one link without renumbering.
 ├ moveBack(partner)         Move one place earlier in the sequence.
 └ moveForward(partner)      Move one place later in the sequence.
 OrderedJunctionWrite        Link input whose sequence is assigned by the client.
-ApiBusRuleContract<P, R>    Generic business-rule execution contract.
-└ run(params)               Execute business rule and return typed result.
-
-ERROR HANDLING
-───────────────────────────────────────────────────────────────────────────────
-ApiError                              Standard API failure error shape.
-├ message                             Error message.
-├ status                              HTTP-like status code.
-└ details                             Optional provider detail/code.
-ApiErrorDetail                        Normalized error detail shape for mapping.
-├ message                             Optional provider message.
-├ status                              Optional provider status.
-├ details                             Optional provider detail.
-└ code                                Optional provider code.
-
-ERROR CONSUMERS
-───────────────────────────────────────────────────────────────────────────────
-apiError(error): boolean              Runtime type guard and logger for ApiError.
-
-ERROR MAPPING
-───────────────────────────────────────────────────────────────────────────────
-checkApiError(error, ...): void       Throw ApiError when provider error exists.
-throwApiError(error, ...): never      Always throw ApiError from provider error.
-checkValidatorError(result): void     Throw ApiError 422 when a validator rejects a payload.
-
-CRUD CONTRACTS
-───────────────────────────────────────────────────────────────────────────────
-CrudBaseContract<T>       Non-mutating-shape CRUD primitives shared by every realization.
-├ create(input)           Create one resource.
-├ get(id)                 Read one resource.
-└ delete(id)              Delete one resource and return DeleteResult.
-AdaptedUpdateContract<T>  Scoped update via a client-side ScopedUpdateAdapter (Supabase, IndexedDB).
-└ update(scoped, source)  Update declared fields through an adapter translation.
-DirectUpdateContract<T>   Scoped update with no adapter translation (abstraction-oriented HTTP).
-└ update(source)          Update declared fields directly.
-DeleteResult              Uniform soft-delete response payload.
-├ id                      Deleted resource id.
-└ deletedAt               Soft-delete timestamp.
-
-LISTING CONTRACTS
-───────────────────────────────────────────────────────────────────────────────
-CrudListContract<T>       Paginated listing.
-└ list(options?)          List resources with pagination.
-DEFAULT_LIMIT             Default list page size.
-MAX_LIMIT                 Maximum list page size.
-ListOptions<T>            Query and pagination request options.
-├ query                   Built query, or unfiltered default ordering.
-├ limit                   Requested page size.
-└ cursor                  Requested pagination cursor.
-ListResult<T>             Pagination response payload.
-├ data                    Page data set.
-├ cursor                  Cursor for next read position.
-└ hasMore                 True when more rows remain.
 
 LISTING CONSUMERS
 ───────────────────────────────────────────────────────────────────────────────
-listAll(client, query)    Iterate records with paging internal.
-listPageLimit(number)     Clamp the numeric page size.
+listAll(client, query)      Iterate records with paging internal.
+listPageLimit(number)       Clamp the numeric page size.
 
 LISTING STORE SUPPORT
 ───────────────────────────────────────────────────────────────────────────────
-listQuery(options)        Resolve a query or default ordering.
-resolveQueryFields(...)   Resolve query fields or throw ApiError 400.
-ListQuery<T>              Resolved query data without a brand.
-listPage(rows, ...)       Assemble a page and its cursor.
-listFingerprint(query)    Stable criteria/search fingerprint.
-readListCursor(token, issuer, query)       Validate a store-local keyset cursor.
-writeListCursor(issuer, query, value, id)  Encode a keyset cursor.
-ListCursor                Decoded store-local cursor.
+listQuery(options)          Resolve a CRUD query or its default ordering.
+readListQuery(options)      Resolve a read-model query or its default ordering.
+resolveQueryFields(...)     Resolve query fields or throw ApiError 400.
+ListQuery<T>                Resolved query data without a brand.
+listPage(rows, ...)         Assemble a page and its cursor.
+listFingerprint(query)      Stable criteria/search fingerprint.
+readListCursor(...)         Validate a store-local keyset cursor.
+writeListCursor(...)        Encode a keyset cursor.
+ListCursor                  Decoded store-local cursor.
+
+READ CONTRACTS
+───────────────────────────────────────────────────────────────────────────────
+CrudGetContract<T>          Read by id.
+└ get(id)                   Read one resource.
+CrudListContract<T>         Paginated listing.
+└ list(options?)            List resources with pagination.
+ListOptions<T>              Query and pagination request options.
+├ query                     Built query, or unfiltered default ordering.
+├ limit                     Requested page size.
+└ cursor                    Requested pagination cursor.
+ListResult<T>               Pagination response payload.
+├ data                      Page data set.
+├ cursor                    Cursor for next read position.
+└ hasMore                   True when more rows remain.
+DEFAULT_LIMIT               Default list page size.
+MAX_LIMIT                   Maximum list page size.
+
+ERRORS
+───────────────────────────────────────────────────────────────────────────────
+apiError(error)             Runtime type guard and logger for ApiError.
+checkApiError(error, ...)   Throw ApiError when a provider error exists.
+throwApiError(error, ...)   Always throw ApiError from a provider error.
+checkValidatorError(result) Throw ApiError 422 on a rejected payload.
+ApiError                    Standard API failure error shape.
+├ message                   Error message.
+├ status                    HTTP-like status code.
+└ details                   Optional provider detail/code.
+ApiErrorDetail              Normalized error detail shape for mapping.
+├ message                   Optional provider message.
+├ status                    Optional provider status.
+├ details                   Optional provider detail.
+└ code                      Optional provider code.
 
 SEMANTICS
 ───────────────────────────────────────────────────────────────────────────────
 Paging    listAll pages at MAX_LIMIT until the cursor is null; a caller may
           stop early. listPageLimit clamps to 1–MAX_LIMIT, default
-          DEFAULT_LIMIT. Without a query, lists order by createdAt then id,
-          ascending. resolveQueryFields rejects unknown fields before a store
-          evaluates the query.
+          DEFAULT_LIMIT. Without a query, read models order by id and CRUD lists
+          order by createdAt then id, ascending. resolveQueryFields rejects
+          unknown fields before a store evaluates the query.
 Ordering  Consistent within each store; cross-store parity is not promised.
           Local text ordering and cursor comparison share Intl.Collator
           ('en-US'), ties included. Chronological local timestamp comparison
@@ -132,88 +138,83 @@ import { isDictionary } from './adt.ts'
 import type { When } from './datetime.ts'
 import { isId } from './identifier.ts'
 import type { Id } from './identifier.ts'
-import type { FromInstantiable, Instantiable } from './instance.ts'
+import type { FromInstantiable, Instance, Instantiable } from './instance.ts'
 import type { Adapter, AnyFieldAdapter, FieldAdapter, ScopedUpdateAdapter } from './make-adapter.ts'
 import type { Query, QueryDirection } from './make-query.ts'
 import type { CreateFromInstantiable, ScopedUpdate } from './protocols.ts'
 import type { ExpectResult } from './validators.ts'
 
 // ────────────────────────────────────────────────────────────────────────────
-// ERROR HANDLING
+// CLIENT CONTRACTS
 // ────────────────────────────────────────────────────────────────────────────
 
-/** Error thrown when an API call fails. */
-export class ApiError extends Error {
-  constructor(
-    message: string,
-    public readonly status: number,
-    public readonly details?: string
-  ) {
-    super(message)
-    this.name = 'ApiError'
-  }
-}
+/** CRUD API contract for adapter-translated backing stores (Supabase, IndexedDB). */
+export interface ApiCrudContract<T extends Instantiable>
+  extends CrudBaseContract<T>, AdaptedUpdateContract<T>, CrudListContract<T>
+{}
 
-/** Normalized provider-error shape for ApiError mapping. */
-export type ApiErrorDetail = {
-  message?: string
-  status?: number
-  details?: string
-  code?: string
+/** Read and list identified rows through a store-independent contract. */
+export interface ApiReadContract<T extends Instance> extends CrudGetContract<T>, CrudListContract<T> {}
+
+/** Replace unordered membership as a set from either end. An empty set clears membership. */
+export interface ApiJunctionContract<J, E extends keyof J> extends JunctionReads<J, E> {
+  replace(end: JunctionEnd<E>, partners: readonly Id[]): Promise<void>
 }
 
 /**
- * Throw ApiError when provider error is present.
- * Uses fallback message when provider message is empty.
- * Details default to provider details, then provider code.
+ * Ordered-end writes use array order and reject duplicate partners.
+ * Replacement across requests is non-atomic and converges on replay without competing writers.
  */
-export function checkApiError<T extends ApiErrorDetail>(
-  error: T | null | undefined,
-  fallback: string,
-  status: number | ((error: T) => number),
-  details?: (error: T) => string | undefined
-): void {
-  if (!error) return
-  throwApiError(error, fallback, status, details)
+export interface ApiOrderedJunctionContract<J, E extends keyof J, O extends E, S extends keyof J>
+  extends JunctionReads<J, E>
+{
+  /** Preserve attributes for retained links. An empty array clears this end. */
+  replace(end: JunctionEnd<O>, partners: readonly Id[]): Promise<void>
+  /** Replace whole links for each named ordered-end id. Empty input changes nothing. */
+  replaceLinks(links: readonly OrderedJunctionWrite<J, S>[]): Promise<void>
+  /** Load one ordered end. Gaps are valid and tied positions reject opening. */
+  list(end: JunctionEnd<O>): Promise<JunctionListContract<J, S>>
 }
 
-/**
- * Always throw ApiError using provider-error details.
- * Uses fallback message when provider message is empty.
- * Details default to provider details, then provider code.
- */
-export function throwApiError<T extends ApiErrorDetail>(
-  error: T,
-  fallback: string,
-  status: number | ((error: T) => number),
-  details?: (error: T) => string | undefined
-): never {
-  const mappedStatus = typeof status === 'function' ? status(error) : status
-  const mappedDetails = details ? details(error) : error.details ?? error.code
-  throw new ApiError(error.message || fallback, mappedStatus, mappedDetails)
-}
-
-/** ApiError handler */
-export function apiError(error: unknown): boolean {
-  if (error instanceof ApiError) {
-    console.error(`${error.status}: ${error.message}`)
-    if (error.details) console.error(error.details)
-    return true
-  }
-  return false
-}
-
-/**
- * Throw ApiError 422 when a validator rejects a payload.
- * The result string is already the message — validation failures are
- * expected, user-correctable feedback, not a fault worth a console trace.
- */
-export function checkValidatorError(result: ExpectResult): void {
-  if (result !== null) throw new ApiError(result, 422)
+/** Business rule API contract. Type parameters default to Dictionary for backward compatibility. */
+export interface ApiBusRuleContract<
+  TParams extends Dictionary = Dictionary,
+  TResult = Dictionary
+> {
+  run(params: TParams): Promise<TResult>
 }
 
 // ────────────────────────────────────────────────────────────────────────────
-// CRUD, JUNCTION & BUSINESS RULE API CONTRACTS
+// WRITE CONTRACTS
+// ────────────────────────────────────────────────────────────────────────────
+
+/** Create, get, and delete primitives shared by every CRUD realization. */
+export interface CrudBaseContract<T extends Instantiable> extends CrudGetContract<T> {
+  create(input: CreateFromInstantiable<T>): Promise<T>
+  delete(id: Id): Promise<DeleteResult>
+}
+
+/** Scoped adapter-based update (Supabase, IndexedDB). */
+export interface AdaptedUpdateContract<T extends Instantiable> {
+  update<K extends keyof FromInstantiable<T>>(
+    scoped: ScopedUpdateAdapter<T, K>,
+    source: ScopedUpdate<T, K>
+  ): Promise<T>
+}
+
+/** Scoped update with no adapter translation (abstraction-oriented HTTP endpoints). */
+export interface DirectUpdateContract<T extends Instantiable> {
+  update<K extends keyof FromInstantiable<T>>(source: ScopedUpdate<T, K>): Promise<T>
+}
+
+/** Deletion result with timestamp. */
+export type DeleteResult = {
+  id: Id
+  deletedAt: When
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// JUNCTION CONTRACTS
 // ────────────────────────────────────────────────────────────────────────────
 
 /** One id at exactly one declared end of a junction. */
@@ -234,29 +235,6 @@ export interface JunctionReads<J, E extends keyof J> {
   count(end: JunctionEnd<E>): Promise<number>
 }
 
-/** Replace unordered membership as a set from either end. An empty set clears membership. */
-export interface ApiJunctionContract<J, E extends keyof J> extends JunctionReads<J, E> {
-  replace(end: JunctionEnd<E>, partners: readonly Id[]): Promise<void>
-}
-
-/** A whole-link write supplies the pair and attributes. The client assigns sequence. */
-export type OrderedJunctionWrite<J, S extends keyof J> = Omit<J, S> & { [K in S]?: never }
-
-/**
- * Ordered-end writes use array order and reject duplicate partners.
- * Replacement across requests is non-atomic and converges on replay without competing writers.
- */
-export interface ApiOrderedJunctionContract<J, E extends keyof J, O extends E, S extends keyof J>
-  extends JunctionReads<J, E>
-{
-  /** Preserve attributes for retained links. An empty array clears this end. */
-  replace(end: JunctionEnd<O>, partners: readonly Id[]): Promise<void>
-  /** Replace whole links for each named ordered-end id. Empty input changes nothing. */
-  replaceLinks(links: readonly OrderedJunctionWrite<J, S>[]): Promise<void>
-  /** Load one ordered end. Gaps are valid and tied positions reject opening. */
-  list(end: JunctionEnd<O>): Promise<JunctionListContract<J, S>>
-}
-
 /**
  * Commands serialize within this instance. Failed or unconfirmed writes invalidate the instance.
  * Reopen to reconcile persisted state. Boundary moves perform no write.
@@ -271,35 +249,12 @@ export interface JunctionListContract<J, S extends keyof J> {
   moveForward(partner: Id): Promise<void>
 }
 
-/** Non-mutating-shape CRUD primitives shared by every ApiCrudContract realization. */
-export interface CrudBaseContract<T extends Instantiable> {
-  create(input: CreateFromInstantiable<T>): Promise<T>
-  get(id: Id): Promise<T>
-  delete(id: Id): Promise<DeleteResult>
-}
+/** A whole-link write supplies the pair and attributes. The client assigns sequence. */
+export type OrderedJunctionWrite<J, S extends keyof J> = Omit<J, S> & { [K in S]?: never }
 
-/** Scoped adapter-based update (Supabase, IndexedDB). */
-export interface AdaptedUpdateContract<T extends Instantiable> {
-  update<K extends keyof FromInstantiable<T>>(
-    scoped: ScopedUpdateAdapter<T, K>,
-    source: ScopedUpdate<T, K>
-  ): Promise<T>
-}
-
-/** Scoped update with no adapter translation (abstraction-oriented HTTP endpoints). */
-export interface DirectUpdateContract<T extends Instantiable> {
-  update<K extends keyof FromInstantiable<T>>(source: ScopedUpdate<T, K>): Promise<T>
-}
-
-/** Paginated listing. */
-export interface CrudListContract<T> {
-  list(options?: ListOptions<T>): Promise<ListResult<T>>
-}
-
-/** CRUD API contract for adapter-translated backing stores (Supabase, IndexedDB). */
-export interface ApiCrudContract<T extends Instantiable>
-  extends CrudBaseContract<T>, AdaptedUpdateContract<T>, CrudListContract<T>
-{}
+// ────────────────────────────────────────────────────────────────────────────
+// LISTING CONSUMERS
+// ────────────────────────────────────────────────────────────────────────────
 
 /**
  * Every record a list yields, in order; paging is internal.
@@ -319,36 +274,6 @@ export async function* listAll<T>(
   } while (cursor !== undefined)
 }
 
-/** Business rule API contract. Type parameters default to Dictionary for backward compatibility. */
-export interface ApiBusRuleContract<
-  TParams extends Dictionary = Dictionary,
-  TResult = Dictionary
-> {
-  run(params: TParams): Promise<TResult>
-}
-
-/** Deletion result with timestamp. */
-export type DeleteResult = {
-  id: Id
-  deletedAt: When
-}
-
-// ────────────────────────────────────────────────────────────────────────────
-// LIST API CONTRACTS
-// ────────────────────────────────────────────────────────────────────────────
-
-/** Default pagination limit when not specified. */
-export const DEFAULT_LIMIT = 25
-
-/** Maximum allowed pagination limit. */
-export const MAX_LIMIT = 100
-
-/** Pagination options for list operations. */
-export type ListOptions<T> = { query?: Query<T>; limit?: number; cursor?: string }
-
-/** Paginated list result. */
-export type ListResult<T> = { data: T[]; cursor: string | null; hasMore: boolean }
-
 /**
  * Clamp a numeric page limit to 1–MAX_LIMIT, defaulting when omitted.
  * @param limit Requested number of records.
@@ -357,22 +282,71 @@ export type ListResult<T> = { data: T[]; cursor: string | null; hasMore: boolean
 export const listPageLimit = (limit: number = DEFAULT_LIMIT): number =>
   Number.isNaN(limit) ? DEFAULT_LIMIT : Math.max(1, Math.min(Math.floor(limit), MAX_LIMIT))
 
-/** Resolved list query data, including the default queryless ordering. */
-export type ListQuery<T> = Pick<Query<T>, 'where' | 'search' | 'order'>
-
-/** Decoded cursor preserving the issuing store's exact sort value. */
-export type ListCursor = {
-  issuer: string
-  field: string
-  direction: QueryDirection
-  fingerprint: string
-  value: string | number
-  id: Id
-}
+// ────────────────────────────────────────────────────────────────────────────
+// LISTING STORE SUPPORT
+// ────────────────────────────────────────────────────────────────────────────
 
 /** Resolve a supplied query or the unfiltered createdAt/id ascending order. */
 export const listQuery = <T extends Instantiable>(options?: ListOptions<T>): ListQuery<T> =>
   options?.query ?? { where: {}, order: { field: 'createdAt', direction: 'asc' } }
+
+/** Resolve a supplied read-model query or the unfiltered id ascending order. */
+export const readListQuery = <T extends Instance>(options?: ListOptions<T>): ListQuery<T> =>
+  options?.query ?? { where: {}, order: { field: 'id', direction: 'asc' } }
+
+/**
+ * Resolve every named query field and the id tie-breaker against explicit adapter metadata.
+ * @param adapter Domain adapter carrying field keys and columns.
+ * @param query Resolved query, including the unfiltered default when applicable.
+ * @returns Named field metadata; throws ApiError 400 on an unknown field.
+ */
+export const resolveQueryFields = <T>(
+  adapter: Adapter<T>,
+  query: Pick<Query<T>, 'where' | 'search' | 'order'>
+): Dictionary<AnyFieldAdapter<T>> => {
+  const resolved: Dictionary<AnyFieldAdapter<T>> = {}
+  const metadata: { [K in keyof T]-?: FieldAdapter<T, K> } = adapter
+  const keys = ['id', query.order.field, ...Object.keys(query.where), ...(query.search?.fields ?? [])]
+  for (const key of keys) {
+    const field = metadata[key as keyof T]
+    if (!field || field.key !== key || typeof field.column !== 'string') {
+      throw new ApiError(`Unknown query field: ${String(key)}`, 400)
+    }
+    resolved[key as string] = field
+  }
+  return resolved
+}
+
+/** Resolved list query data, including the default queryless ordering. */
+export type ListQuery<T> = Pick<Query<T>, 'where' | 'search' | 'order'>
+
+/**
+ * Assemble a page from a store's limit + 1 rows and retain its exact sort value.
+ * @param rows Ordered rows already restricted to at most one extra record.
+ * @param limit Requested page size.
+ * @param issuer Issuing store and resource identity.
+ * @param query Resolved query for the page's cursor fingerprint.
+ * @param sortValue Read the store-native primary sort value from a row.
+ * @param identity Read a row's id, the tie-breaker.
+ * @returns The visible rows and an opaque next-page cursor, or null at the end.
+ */
+export const listPage = <T, Row>(
+  rows: readonly Row[],
+  limit: number,
+  issuer: string,
+  query: ListQuery<T>,
+  sortValue: (row: Row) => string | number,
+  identity: (row: Row) => Id
+): ListResult<Row> => {
+  const hasMore = rows.length > limit
+  const data = rows.slice(0, limit)
+  const last = data[data.length - 1]
+  return {
+    data,
+    cursor: hasMore ? writeListCursor(issuer, query, sortValue(last), identity(last)) : null,
+    hasMore
+  }
+}
 
 /** Stable fingerprint independent of object-key insertion order. */
 export const listFingerprint = <T>(query: ListQuery<T>): string =>
@@ -449,56 +423,119 @@ export const writeListCursor = <T>(
     .replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '')
 }
 
-/**
- * Assemble a page from a store's limit + 1 rows and retain its exact sort value.
- * @param rows Ordered rows already restricted to at most one extra record.
- * @param limit Requested page size.
- * @param issuer Issuing store and resource identity.
- * @param query Resolved query for the page's cursor fingerprint.
- * @param sortValue Read the store-native primary sort value from a row.
- * @param identity Read a row's id, the tie-breaker.
- * @returns The visible rows and an opaque next-page cursor, or null at the end.
- */
-export const listPage = <T, Row>(
-  rows: readonly Row[],
-  limit: number,
-  issuer: string,
-  query: ListQuery<T>,
-  sortValue: (row: Row) => string | number,
-  identity: (row: Row) => Id
-): ListResult<Row> => {
-  const hasMore = rows.length > limit
-  const data = rows.slice(0, limit)
-  const last = data[data.length - 1]
-  return {
-    data,
-    cursor: hasMore ? writeListCursor(issuer, query, sortValue(last), identity(last)) : null,
-    hasMore
+/** Decoded cursor preserving the issuing store's exact sort value. */
+export type ListCursor = {
+  issuer: string
+  field: string
+  direction: QueryDirection
+  fingerprint: string
+  value: string | number
+  id: Id
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// READ CONTRACTS
+// ────────────────────────────────────────────────────────────────────────────
+
+/** Read one resource by id. */
+export interface CrudGetContract<T> {
+  get(id: Id): Promise<T>
+}
+
+/** Paginated listing. */
+export interface CrudListContract<T> {
+  list(options?: ListOptions<T>): Promise<ListResult<T>>
+}
+
+/** Pagination options for list operations. */
+export type ListOptions<T> = { query?: Query<T>; limit?: number; cursor?: string }
+
+/** Paginated list result. */
+export type ListResult<T> = { data: T[]; cursor: string | null; hasMore: boolean }
+
+/** Default pagination limit when not specified. */
+export const DEFAULT_LIMIT = 25
+
+/** Maximum allowed pagination limit. */
+export const MAX_LIMIT = 100
+
+// ────────────────────────────────────────────────────────────────────────────
+// ERRORS
+// ────────────────────────────────────────────────────────────────────────────
+
+/** ApiError handler */
+export function apiError(error: unknown): boolean {
+  if (error instanceof ApiError) {
+    console.error(`${error.status}: ${error.message}`)
+    if (error.details) console.error(error.details)
+    return true
   }
+  return false
 }
 
 /**
- * Resolve every named query field and the id tie-breaker against explicit adapter metadata.
- * @param adapter Domain adapter carrying field keys and columns.
- * @param query Resolved query, including the unfiltered default when applicable.
- * @returns Named field metadata; throws ApiError 400 on an unknown field.
+ * Throw ApiError when provider error is present.
+ * Uses fallback message when provider message is empty.
+ * Details default to provider details, then provider code.
  */
-export const resolveQueryFields = <T>(
-  adapter: Adapter<T>,
-  query: Pick<Query<T>, 'where' | 'search' | 'order'>
-): Dictionary<AnyFieldAdapter<T>> => {
-  const resolved: Dictionary<AnyFieldAdapter<T>> = {}
-  const metadata: { [K in keyof T]-?: FieldAdapter<T, K> } = adapter
-  const keys = ['id', query.order.field, ...Object.keys(query.where), ...(query.search?.fields ?? [])]
-  for (const key of keys) {
-    const field = metadata[key as keyof T]
-    if (!field || field.key !== key || typeof field.column !== 'string') {
-      throw new ApiError(`Unknown query field: ${String(key)}`, 400)
-    }
-    resolved[key as string] = field
-  }
-  return resolved
+export function checkApiError<T extends ApiErrorDetail>(
+  error: T | null | undefined,
+  fallback: string,
+  status: number | ((error: T) => number),
+  details?: (error: T) => string | undefined
+): void {
+  if (!error) return
+  throwApiError(error, fallback, status, details)
 }
+
+/**
+ * Always throw ApiError using provider-error details.
+ * Uses fallback message when provider message is empty.
+ * Details default to provider details, then provider code.
+ */
+export function throwApiError<T extends ApiErrorDetail>(
+  error: T,
+  fallback: string,
+  status: number | ((error: T) => number),
+  details?: (error: T) => string | undefined
+): never {
+  const mappedStatus = typeof status === 'function' ? status(error) : status
+  const mappedDetails = details ? details(error) : error.details ?? error.code
+  throw new ApiError(error.message || fallback, mappedStatus, mappedDetails)
+}
+
+/**
+ * Throw ApiError 422 when a validator rejects a payload.
+ * The result string is already the message — validation failures are
+ * expected, user-correctable feedback, not a fault worth a console trace.
+ */
+export function checkValidatorError(result: ExpectResult): void {
+  if (result !== null) throw new ApiError(result, 422)
+}
+
+/** Error thrown when an API call fails. */
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    public readonly status: number,
+    public readonly details?: string
+  ) {
+    super(message)
+    this.name = 'ApiError'
+  }
+}
+
+/** Normalized provider-error shape for ApiError mapping. */
+export type ApiErrorDetail = {
+  message?: string
+  status?: number
+  details?: string
+  code?: string
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// IMPLEMENTATION
+// ────────────────────────────────────────────────────────────────────────────
 
 /** Copy a value with object keys sorted and absent members dropped, for fingerprints. */
 const stableValue = (value: unknown): unknown => {

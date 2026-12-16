@@ -56,6 +56,7 @@ Deno.test('Supabase translation combines roles, search, and both keyset directio
     assertEquals(request.column, 'display_name')
     assertEquals(request.limit, 2)
     assertEquals(request.filters, [
+      { method: 'is', column: 'deleted_at', value: null },
       { method: 'or', expression: 'roles.cs."[\\"sales\\"]",roles.cs."[\\"operations\\"]"' },
       { method: 'contains', column: 'roles', value: '["sales"]' },
       { method: 'eq', column: 'status', value: 'active' },
@@ -85,6 +86,7 @@ Deno.test('Supabase range and in operands use native columns and fully quoted va
     }
   })
   assertEquals(makeSupabaseListRequest(Spec, { query }).filters, [
+    { method: 'is', column: 'deleted_at', value: null },
     { method: 'gte', column: 'created_at', value: '2026-10-07T03:30:32.719719+00:00' },
     { method: 'lt', column: 'created_at', value: toWhen('2026-10-08T00:00:00Z') },
     { method: 'in', column: 'primary_email', value: ['a,b@example.com', 'quote"@example.com'] },

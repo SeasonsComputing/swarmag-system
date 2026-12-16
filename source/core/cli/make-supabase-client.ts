@@ -1,17 +1,20 @@
 /*
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║ Make client implementation for API contracts over Supabase                   ║
-║ Supabase transport bindings for CRUD, list & business-rule API contracts     ║
+║ Supabase bindings for read, CRUD, junction, and business-rule contracts.     ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
 
 PURPOSE
 ───────────────────────────────────────────────────────────────────────────────
-Builds transport-agnostic CRUD/list and junction API contracts over Supabase PostgREST
+Builds transport-agnostic read, CRUD, and junction API contracts over Supabase PostgREST
 with domain-layer serialization hooks and uniform ApiError mapping.
 
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
 CrudSupabaseSpecification                CRUD Supabase configuration, including validator.
+ReadSupabaseSpecification                Read model view and row adapter.
+├ view                                   Supabase view.
+└ adapter                                Row-to-domain mapping.
 JunctionSupabaseSpecification<J>         Unordered junction configuration and key fields.
 ├ table                                  Junction table.
 ├ adapter                                Domain-to-column mapping.
@@ -32,10 +35,11 @@ SupabaseOrFilter                         Generated alternatives.
 SupabaseListFilter                       Ordered SDK filter operation union.
 SupabaseListRequest<T>                   Constructed list request and paging context.
 makeCrudSupabaseClient(spec)             Build CRUD/list client over Supabase.
+makeReadSupabaseClient(spec)             Read identified rows from a Supabase view.
 makeJunctionSupabaseClient(spec)         Read complete association rows from either end.
                                         Unordered membership can be replaced from either end.
                                         Ordered writes assign sequence and confirm affected links.
-makeSupabaseListRequest(spec, options)   Construct list operations without dispatch.
+makeSupabaseListRequest(spec, options)   Construct the CRUD list request without dispatch.
 makeBusRuleSupabaseRpcClient(spec)       Build business-rule client over Supabase RPC.
 makeBusRuleSupabaseEdgeClient(spec)      Build business-rule client over Edge Functions.
 */
@@ -47,6 +51,7 @@ import type {
   Dictionary,
   FromInstantiable,
   Id,
+  Instance,
   Instantiable,
   JunctionValidator,
   OrderedJunctionValidator,
@@ -62,6 +67,7 @@ import type {
   ApiErrorDetail,
   ApiJunctionContract,
   ApiOrderedJunctionContract,
+  ApiReadContract,
   DeleteResult,
   JunctionEnd,
   JunctionEnds,
@@ -83,6 +89,7 @@ import {
   listQuery,
   MAX_LIMIT,
   readListCursor,
+  readListQuery,
   resolveQueryFields,
   throwApiError
 } from '@core/stdx'
@@ -97,6 +104,12 @@ export type CrudSupabaseSpecification<T extends Instantiable> = {
   table: string
   adapter: Adapter<T>
   validator: Validator<T>
+}
+
+/** Configuration for a read model over a Supabase view. */
+export type ReadSupabaseSpecification<T extends Instance> = {
+  view: string
+  adapter: Adapter<T>
 }
 
 /** Configuration for an unordered junction. */
@@ -203,15 +216,7 @@ export const makeCrudSupabaseClient = <T extends Instantiable>(
   },
 
   /** Get record by id from Supabase, including soft-deleted reference targets. */
-  async get(id: Id): Promise<T> {
-    const { data, error } = await Supabase.client()
-      .from(table)
-      .select('*')
-      .eq('id', id)
-      .single()
-    checkApiError(error, 'Failed to get record', Supabase.errorToStatus)
-    return adapter.toDomain(data)
-  },
+  get: id => getSupabaseRecord(table, adapter, id),
 
   /** Apply a declared-scope update patch to an existing non-deleted Supabase record. */
   async update<K extends keyof FromInstantiable<T>>(
@@ -251,60 +256,28 @@ export const makeCrudSupabaseClient = <T extends Instantiable>(
   /** List non-deleted records through typed criteria and a store-local keyset cursor. */
   async list(options?: ListOptions<T>): Promise<ListResult<T>> {
     const request = makeSupabaseListRequest({ table, adapter }, options)
-    let builder = Supabase.client().from(table).select('*').is('deleted_at', null)
-      .order(request.column, { ascending: request.query.order.direction === 'asc' })
-    if (request.column !== adapter.id.column) {
-      builder = builder.order(adapter.id.column, {
-        ascending: request.query.order.direction === 'asc'
-      })
-    }
-    for (const filter of request.filters) {
-      switch (filter.method) {
-        case 'eq':
-          builder = builder.eq(filter.column, filter.value)
-          break
-        case 'in':
-          builder = builder.in(filter.column, filter.value)
-          break
-        case 'gt':
-          builder = builder.gt(filter.column, filter.value)
-          break
-        case 'gte':
-          builder = builder.gte(filter.column, filter.value)
-          break
-        case 'lt':
-          builder = builder.lt(filter.column, filter.value)
-          break
-        case 'lte':
-          builder = builder.lte(filter.column, filter.value)
-          break
-        case 'contains':
-          builder = builder.contains(filter.column, filter.value)
-          break
-        case 'or':
-          builder = builder.or(filter.expression)
-          break
-        default:
-          filter satisfies never
-      }
-    }
-    const { data, error } = await builder.limit(request.limit + 1)
-    checkApiError(error, 'Failed to list records', Supabase.errorToStatus)
-    const page = listPage(
-      (data ?? []) as Dictionary[],
-      request.limit,
-      request.issuer,
-      request.query,
-      row => row[request.column] as string | number,
-      row => row[adapter.id.column] as Id
-    )
-    return { ...page, data: page.data.map(row => adapter.toDomain(row)) }
+    return await listSupabaseRecords(table, adapter, request)
+  }
+})
+
+/**
+ * Read and list rows from a Supabase view that defines their visibility.
+ * @param spec View name and adapter for the projected row.
+ * @returns A client exposing get and list.
+ */
+export const makeReadSupabaseClient = <T extends Instance>(
+  { view, adapter }: ReadSupabaseSpecification<T>
+): ApiReadContract<T> => ({
+  get: id => getSupabaseRecord(view, adapter, id),
+  async list(options?: ListOptions<T>): Promise<ListResult<T>> {
+    const request = supabaseListRequest(view, adapter, readListQuery(options), options)
+    return await listSupabaseRecords(view, adapter, request)
   }
 })
 
 /** Common discriminant for targeted SDK filters and generated alternatives. */
 export type SupabaseBaseFilter = {
-  method: Exclude<QueryOperator, 'hasAny' | 'hasAll'> | 'contains' | 'or'
+  method: Exclude<QueryOperator, 'hasAny' | 'hasAll'> | 'contains' | 'is' | 'or'
 }
 
 /** Targeted scalar equality or ordered comparison. */
@@ -334,11 +307,19 @@ export type SupabaseOrFilter = SupabaseBaseFilter & {
   expression: string
 }
 
+/** Null check on a storage column. */
+type SupabaseIsFilter = SupabaseBaseFilter & {
+  method: 'is'
+  column: string
+  value: null
+}
+
 /** Ordered SDK filter operations, exposed only to test request construction. */
 export type SupabaseListFilter =
   | SupabaseScalarFilter
   | SupabaseInFilter
   | SupabaseContainsFilter
+  | SupabaseIsFilter
   | SupabaseOrFilter
 
 /** Constructed Supabase request and paging context. */
@@ -351,7 +332,8 @@ export type SupabaseListRequest<T> = {
 }
 
 /**
- * Translate a list request without dispatching it to Supabase.
+ * Translate a CRUD list request without dispatching it to Supabase: the request CRUD sends,
+ * soft-deleted records excluded first.
  * @param spec Table identity and field-column metadata.
  * @param options Typed query and optional paging token.
  * @returns Ordered SDK filters, ordering, limit, and cursor context.
@@ -360,38 +342,9 @@ export const makeSupabaseListRequest = <T extends Instantiable>(
   spec: Pick<CrudSupabaseSpecification<T>, 'table' | 'adapter'>,
   options?: ListOptions<T>
 ): SupabaseListRequest<T> => {
-  const query = listQuery(options)
-  const issuer = `supabase:${spec.table}`
-  const fields = resolveQueryFields(spec.adapter, query)
-  const cursor = readListCursor(options?.cursor, issuer, query)
-  const column = fields[query.order.field as string].column
-  const filters: SupabaseListFilter[] = []
-  for (const [field, input] of Object.entries(query.where)) {
-    const mapped = fields[field].column
-    for (const [operator, value] of Object.entries(input as Dictionary) as [QueryOperator, unknown][]) {
-      filters.push(translateOperator(mapped, operator, value))
-    }
-  }
-  if (query.search) {
-    const pattern = `%${query.search.term.replace(/[\\%_]/g, char => `\\${char}`)}%`
-    filters.push({
-      method: 'or',
-      expression: query.search.fields.map(field =>
-        `${fields[field as string].column}.ilike.${filterValue(pattern)}`
-      ).join(',')
-    })
-  }
-  if (cursor) {
-    const comparison = query.order.direction === 'asc' ? 'gt' : 'lt'
-    const value = filterValue(cursor.value)
-    const idColumn = fields.id.column
-    filters.push({
-      method: 'or',
-      expression: `${column}.${comparison}.${value},and(${column}.eq.${value},`
-        + `${idColumn}.${comparison}.${filterValue(cursor.id)})`
-    })
-  }
-  return { query, issuer, column, filters, limit: listPageLimit(options?.limit) }
+  const request = supabaseListRequest(spec.table, spec.adapter, listQuery(options), options)
+  const live: SupabaseListFilter = { method: 'is', column: 'deleted_at', value: null }
+  return { ...request, filters: [live, ...request.filters] }
 }
 
 /**
@@ -863,6 +816,112 @@ const makeOrderedJunctionClient = <
     }
   }
   return { ...reads, replace, replaceLinks, list }
+}
+
+/** Get and adapt one row from a table or view. */
+const getSupabaseRecord = async <T>(table: string, adapter: Adapter<T>, id: Id): Promise<T> => {
+  const { data, error } = await Supabase.client().from(table).select('*').eq('id', id).single()
+  checkApiError(error, 'Failed to get record', Supabase.errorToStatus)
+  return adapter.toDomain(data)
+}
+
+/** Execute a translated list request and adapt its page. */
+const listSupabaseRecords = async <T extends Instance>(
+  table: string,
+  adapter: Adapter<T>,
+  request: SupabaseListRequest<T>
+): Promise<ListResult<T>> => {
+  let builder = Supabase.client().from(table).select('*')
+    .order(request.column, { ascending: request.query.order.direction === 'asc' })
+  if (request.column !== adapter.id.column) {
+    builder = builder.order(adapter.id.column, {
+      ascending: request.query.order.direction === 'asc'
+    })
+  }
+  for (const filter of request.filters) {
+    switch (filter.method) {
+      case 'eq':
+        builder = builder.eq(filter.column, filter.value)
+        break
+      case 'in':
+        builder = builder.in(filter.column, filter.value)
+        break
+      case 'gt':
+        builder = builder.gt(filter.column, filter.value)
+        break
+      case 'gte':
+        builder = builder.gte(filter.column, filter.value)
+        break
+      case 'lt':
+        builder = builder.lt(filter.column, filter.value)
+        break
+      case 'lte':
+        builder = builder.lte(filter.column, filter.value)
+        break
+      case 'contains':
+        builder = builder.contains(filter.column, filter.value)
+        break
+      case 'is':
+        builder = builder.is(filter.column, filter.value)
+        break
+      case 'or':
+        builder = builder.or(filter.expression)
+        break
+      default:
+        filter satisfies never
+    }
+  }
+  const { data, error } = await builder.limit(request.limit + 1)
+  checkApiError(error, 'Failed to list records', Supabase.errorToStatus)
+  const page = listPage(
+    (data ?? []) as Dictionary[],
+    request.limit,
+    request.issuer,
+    request.query,
+    row => row[request.column] as string | number,
+    row => row[adapter.id.column] as Id
+  )
+  return { ...page, data: page.data.map(row => adapter.toDomain(row)) }
+}
+
+/** Translate a resolved list query using the backing resource's adapter. */
+const supabaseListRequest = <T extends Instance>(
+  table: string,
+  adapter: Adapter<T>,
+  query: ListQuery<T>,
+  options?: ListOptions<T>
+): SupabaseListRequest<T> => {
+  const issuer = `supabase:${table}`
+  const fields = resolveQueryFields(adapter, query)
+  const cursor = readListCursor(options?.cursor, issuer, query)
+  const column = fields[query.order.field as string].column
+  const filters: SupabaseListFilter[] = []
+  for (const [field, input] of Object.entries(query.where)) {
+    const mapped = fields[field].column
+    for (const [operator, value] of Object.entries(input as Dictionary) as [QueryOperator, unknown][]) {
+      filters.push(translateOperator(mapped, operator, value))
+    }
+  }
+  if (query.search) {
+    const pattern = `%${query.search.term.replace(/[\\%_]/g, char => `\\${char}`)}%`
+    filters.push({
+      method: 'or',
+      expression: query.search.fields.map(field =>
+        `${fields[field as string].column}.ilike.${filterValue(pattern)}`
+      ).join(',')
+    })
+  }
+  if (cursor) {
+    const comparison = query.order.direction === 'asc' ? 'gt' : 'lt'
+    const value = filterValue(cursor.value)
+    const idColumn = fields.id.column
+    filters.push({
+      method: 'or',
+      expression: `${column}.${comparison}.${value},and(${column}.eq.${value},`
+        + `${idColumn}.${comparison}.${filterValue(cursor.id)})`
+    })
+  }
+  return { query, issuer, column, filters, limit: listPageLimit(options?.limit) }
 }
 
 /** Compare JSON storage values independently of object key order. */

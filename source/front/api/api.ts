@@ -33,6 +33,7 @@ api                          Shared API namespace for UX applications.
 ├ AssetTypes                 Asset type catalog CRUD client.
 ├ Assets                     Asset CRUD client.
 ├ Jobs                       Job CRUD client.
+├ JobHubs                    Read model for jobs and their related records.
 ├ JobAssessments             Job assessment CRUD client.
 ├ JobAssessmentMaterials     Assessment material CRUD client.
 ├ JobServices                Services selected for a job.
@@ -52,13 +53,18 @@ api                          Shared API namespace for UX applications.
 */
 
 import { AuthSupabaseClient } from '@core/cli/auth-supabase-client.ts'
-import { makeCrudSupabaseClient, makeJunctionSupabaseClient } from '@core/cli/make-supabase-client.ts'
+import {
+  makeCrudSupabaseClient,
+  makeJunctionSupabaseClient,
+  makeReadSupabaseClient
+} from '@core/cli/make-supabase-client.ts'
 import type { Asset, AssetType } from '@domain/abstractions/asset.ts'
 import type { FacetCatalog } from '@domain/abstractions/common.ts'
 import type {
   Job,
   JobAssessment,
   JobAssessmentMaterial,
+  JobHub,
   JobPlanMaterial
 } from '@domain/abstractions/job.ts'
 import type { Material } from '@domain/abstractions/material.ts'
@@ -70,6 +76,7 @@ import {
   JobAdapter,
   JobAssessmentAdapter,
   JobAssessmentMaterialAdapter,
+  JobHubAdapter,
   JobPlanMaterialAdapter,
   JobServiceAdapter,
   JobWorkflowAdapter
@@ -175,6 +182,10 @@ export const api = {
       validateCreate: validateJobCreate,
       validateUpdate: validateJobUpdate
     }
+  }),
+  JobHubs: makeReadSupabaseClient<JobHub>({
+    view: 'job_hubs',
+    adapter: JobHubAdapter
   }),
   JobAssessments: makeCrudSupabaseClient<JobAssessment>({
     table: 'job_assessments',

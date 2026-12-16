@@ -21,6 +21,7 @@ JobPlanMaterialAdapter        Deserialize/Serialize JobPlanMaterial.
 JobPlanAssetAdapter           Deserialize/Serialize JobPlanAsset.
 JobWorkAdapter                Deserialize/Serialize JobWork.
 JobWorkLogEntryAdapter        Deserialize/Serialize JobWorkLogEntry.
+JobHubAdapter                 Deserialize JobHub, each part through its own adapter.
 */
 
 import { InstantiableAdapt, InstantiableOnlyAdapt, makeAdapter } from '@core/stdx'
@@ -28,6 +29,7 @@ import type {
   Job,
   JobAssessment,
   JobAssessmentMaterial,
+  JobHub,
   JobPlan,
   JobPlanAsset,
   JobPlanAssignment,
@@ -38,6 +40,8 @@ import type {
   JobWorkLogEntry
 } from '@domain/abstractions/job.ts'
 import { NoteAdapter, SiteAdapter } from '@domain/adapters/common-adapter.ts'
+import { CustomerAdapter } from '@domain/adapters/customer-adapter.ts'
+import { ServiceAdapter } from '@domain/adapters/service-adapter.ts'
 import { AnswerAdapter } from '@domain/adapters/workflow-adapter.ts'
 
 /** Deserialize/Serialize Job. */
@@ -135,4 +139,14 @@ export const JobWorkLogEntryAdapter = makeAdapter<JobWorkLogEntry>({
   jobId: ['job_id'],
   userId: ['user_id'],
   answer: ['answer', AnswerAdapter]
+})
+
+/** Deserialize JobHub, each part through its own adapter. */
+export const JobHubAdapter = makeAdapter<JobHub>({
+  id: ['id'],
+  job: ['job', JobAdapter],
+  customer: ['customer', CustomerAdapter],
+  services: ['services', ServiceAdapter],
+  assessment: ['assessment', JobAssessmentAdapter],
+  plan: ['plan', JobPlanAdapter]
 })

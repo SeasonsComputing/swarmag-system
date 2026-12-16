@@ -27,6 +27,7 @@ JobPlanMaterial             Planned material usage record.
 JobPlanAsset                Junction for planned assets on a job plan.
 JobWork                     Execution record for a job.
 JobWorkLogEntry             Append-only execution event.
+JobHub                      A Job read whole across its phases (View).
 */
 
 import type {
@@ -37,6 +38,7 @@ import type {
   CompositionOne,
   CompositionPositive,
   Id,
+  Instance,
   Instantiable,
   InstantiableOnly,
   When
@@ -157,4 +159,13 @@ export type JobWorkLogEntry = InstantiableOnly & {
   jobId: AssociationOne<Job>
   userId: AssociationOne<User>
   answer: CompositionOne<Answer>
+}
+
+/** A Job read whole across its phases; a row of the job_hubs view, never written. */
+export type JobHub = Instance & {
+  job: Job
+  customer: Customer
+  services: readonly Service[]
+  assessment?: JobAssessment
+  plan?: JobPlan
 }

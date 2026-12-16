@@ -6,25 +6,26 @@
 
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
-queries              Typed list query declarations.
-├ AssetTypes.search  Asset Types by label and facets.
-├ Assets.search      Assets by label and status.
-├ JobAssessments.byJob Filter assessments by Job.
-├ Materials.search   Materials by name, facets, and form.
-├ Customers.search   Customers by name and status.
-├ Questions.search   Questions by prompt and type.
-├ Services.search    Services by name, SKU, facets, and category.
-├ Tasks.search       Tasks by label, description, and facets.
-├ Users.byRole       Users by role and status; searchable by name, email, phone.
-├ Users.search       Users by name, email, phone, and status.
-└ Workflows.search   Workflows by name, description, and facets.
+queries                 Typed list query declarations.
+├ AssetTypes.search     Asset Types by label and facets.
+├ Assets.search         Assets by label and status.
+├ JobHubs.byId          Filter and order job hubs by id.
+├ JobAssessments.byJob  Filter assessments by Job.
+├ Materials.search      Materials by name, facets, and form.
+├ Customers.search      Customers by name and status.
+├ Questions.search      Questions by prompt and type.
+├ Services.search       Services by name, SKU, facets, and category.
+├ Tasks.search          Tasks by label, description, and facets.
+├ Users.byRole          Users by role and status; searchable by name, email, phone.
+├ Users.search          Users by name, email, phone, and status.
+└ Workflows.search      Workflows by name, description, and facets.
 */
 
 import { makeQuery } from '@core/stdx'
 import type { Question } from '@domain/abstractions/workflow.ts'
 import { AssetAdapter, AssetTypeAdapter } from '@domain/adapters/asset-adapter.ts'
 import { CustomerAdapter } from '@domain/adapters/customer-adapter.ts'
-import { JobAssessmentAdapter } from '@domain/adapters/job-adapter.ts'
+import { JobAssessmentAdapter, JobHubAdapter } from '@domain/adapters/job-adapter.ts'
 import { MaterialAdapter } from '@domain/adapters/material-adapter.ts'
 import { ServiceAdapter } from '@domain/adapters/service-adapter.ts'
 import { UserAdapter } from '@domain/adapters/user-adapter.ts'
@@ -45,6 +46,9 @@ export const queries = {
       search: [AssetAdapter.label],
       order: [AssetAdapter.label]
     })
+  },
+  JobHubs: {
+    byId: makeQuery({ filter: [JobHubAdapter.id], order: [JobHubAdapter.id] })
   },
   JobAssessments: {
     byJob: makeQuery({
