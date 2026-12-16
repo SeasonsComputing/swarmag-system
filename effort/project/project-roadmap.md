@@ -387,7 +387,8 @@ seeding.
   `effort/completed/2026-12/2026-12-15-job-initial-assessment-brief.md`: Services and Visit, shared
   by Onboarding for a new customer and by Jobs → New for an existing one; Onboarding's Finish
   writes the customer and the job; the Job page holds a `JobDefinition` whose Save books the visit,
-  moving the job to `assessing`.
+  moving the job to `assessing`. It completes the Onboarding Wizard, whose Initial Job Assessment
+  stage M-1 moved here.
 - **Job Assessment** — `effort/active/2026-12-10-job-assessment-brief.md`: the Job page, the Job
   Builder, one page for assessment and planning: the status chain above a Job card and its paired cards
   (Customer, Crew, Workflows, Assets & Materials) beside a notepad; onsite assessment recording
