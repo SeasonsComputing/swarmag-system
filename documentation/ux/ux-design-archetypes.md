@@ -295,7 +295,7 @@ A Decomposition is one subject presented in Parts. The Parts are not peers to ch
 
 **Composed with Index-Detail.** A Step may host an Index-Detail. The surface then has two states, and only one axis is live in each (§4.1):
 
-- **At the Index**, the sequence axis is live. Back and Next (or Finish) sit together in the header's trailing slot, and the Step's Collection is in view. Back stays in place, disabled, on the first Step.
+- **At the Index**, the sequence axis is live. Back and Next (or Finish) sit together in the header's trailing slot, and the Step's Collection is in view. The first Step has no Back.
 - **In a Detail**, the depth axis is live. The Sequence's controls are absent: Up, drill-back, takes Back's slot, and the Detail's commit takes the advance slot. Returning to the Index restores the Sequence's controls.
 
 Rules for the composition:

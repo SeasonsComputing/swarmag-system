@@ -14,14 +14,14 @@ PanelSequenceHeader  Shared workbench detail header.
 
 SEMANTICS
 ───────────────────────────────────────────────────────────────────────────────
-At a step, Back and Next sit together in the trailing slot; Back stays in place,
-disabled, on the first step, and the final step's advance slot holds the commit
-action the host supplies. A collapsed Manager's first step returns to its
-Collection with Up in Back's place. Inside a nested Detail, Up and the innermost
-Detail's Save take the same two slots; Save validates and returns to its parent
-Index, or stays on failure. The title holds the step's encircled number and the
-path, which names where Up goes. The context line carries Step n of m, after
-the host's context when it shows one.
+At a step, Back and Next sit together in the trailing slot; the first step has
+no Back, and the final step's advance slot holds the commit action the host
+supplies. A collapsed Manager's first step returns to its Collection with Up in
+Back's place. Inside a nested Detail, Up and the innermost Detail's Save take
+the same two slots; Save validates and returns to its parent Index, or stays on
+failure. The title holds the step's encircled number and the path, which names
+where Up goes. The context line carries Step n of m, after the host's context
+when it shows one.
 
 With one step, the header reduces to the host's simple header. Glyphs, header
 states, and transition motion are defined here once; no feature restates them.
@@ -59,12 +59,12 @@ export const PanelSequenceHeader = (props: {
   const ordinal = (): number | undefined => count() > 1 ? props.sequence.index() + 1 : undefined
   const retreat = (): UiComponent => (
     <Show
-      when={props.sequence.isFirst() && props.firstReturn}
+      when={props.sequence.isFirst()}
       fallback={
         <UiActionButton
           align='start'
           density='dense'
-          disabled={props.busy || props.sequence.isFirst()}
+          disabled={props.busy}
           icon='arrow-left'
           label='Back'
           labelMode='visible'
@@ -72,7 +72,9 @@ export const PanelSequenceHeader = (props: {
         />
       }
     >
-      {firstReturn => <PanelUp disabled={props.busy} onClick={firstReturn()} />}
+      <Show when={props.firstReturn}>
+        {firstReturn => <PanelUp disabled={props.busy} onClick={firstReturn()} />}
+      </Show>
     </Show>
   )
   return (
