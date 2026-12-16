@@ -1,6 +1,7 @@
 # Read Model — Brief
 
-Drafted 2026-12-15 from a CA + AI Architect session: ACE's review of the Job Page Layout brief
+**Dispatched; amended after ACE's review (Amendment 1).** Drafted 2026-12-15 from a CA + AI
+Architect session: ACE's review of the Job Page Layout brief
 (`2026-12-15-job-page-layout-brief.md`) found that a list of jobs cannot be labelled without a
 round trip per table. Foundation: it adds a `core/std` shared contract and a `core/cli` maker, under
 strict scrutiny, and a view to the schema. An M-8 enabler: the Job Page Layout brief follows it.
@@ -68,18 +69,20 @@ type JobHub = {
 }
 ```
 
-- **`job_hubs`** in `schema.sql`, under a `views` section as functions are under theirs
-  (architecture-core §5.7.4): one row per live job, its customer, its Services, its assessment and
-  its plan, each a JSONB object or array.
+- **`job_hubs`** is in `schema.sql`, under its `views` section beside the functions
+  (architecture-core §5.7.4), with its drop at the top: one row per live job, its customer, its
+  Services, and its assessment and plan by Amendment 1.2, each part its table's row as JSONB.
 - **`JobHubAdapter`** in `front/api/`, beside the declared queries: the projection is the API
   composition layer's, not the domain's. It delegates to the domain's adapters for each part.
 - **`api.JobHubs`** in `front/api/api.ts`, with a declared query in `front/api/queries.ts`.
 - `JobManifest` loses nothing: its `title` is `api.createJobTitle(hub)` when a job is cloned.
+  _[Struck: Amendment 1.4.]_
 
 ## Not in this brief
 
 - `api.createJobTitle` and the Job Lister: the Job Page Layout brief.
-- The Job page: it builds its `JobHub` from its `JobDefinition` and reads no view.
+- The Job page: it builds its `JobHub` from its `JobDefinition` and reads no view. _[Superseded:
+  Amendment 1.3.]_
 - Read models on IndexedDB or HTTP: the contract admits them; none is built.
 
 `CONVENTIONS.md` §10.6 (the CA's) and architecture-core §5.2 and architecture-front §7.2
@@ -90,5 +93,21 @@ type JobHub = {
 `deno task check` and `deno task test` green. The client's own suite covers `get`, `list` with a
 declared query, cursors across pages, and that the client exposes no write. Stage genesis creates
 `job_hubs`, and a list over it returns the stage test data's jobs with their parts.
+
+## Amendment 1 — ACE review (2026-12-15)
+
+The CA's decisions on ACE's review:
+
+1. **A read model's default order is its id.** Ids are UUID v7, so id order is creation order. The
+   query and list machinery accept a read model's row, which has an id and no life cycle
+   (`Instance`), and order it by `id` when no query orders it; CRUD keeps its `createdAt` default.
+2. **A hub holds one assessment and one plan:** the first live one by `createdAt`, `id` breaking a
+   tie, as the Job Builder reads the assessment today; the plan follows the same rule. The view
+   joins the customer whether or not it is soft-deleted, and the hub's customer carries its
+   `deletedAt` (architecture-core §3.2.5); only the job itself must be live.
+3. **The Job page reads a stored job's hub with `api.JobHubs.get`;** an unsaved job has none and
+   reads `New Job` (Job Page Layout brief, Amendment 2). architecture-front §7.2.3 says so.
+4. **Clone titles are not this brief's.** `api.createJobTitle` is the Job Page Layout brief's, and
+   the clone operation is unbuilt; the `JobManifest` line is struck.
 
 _End of Brief_

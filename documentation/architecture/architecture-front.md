@@ -278,8 +278,8 @@ have settled. It is a pure client-side computation, with no network call. The la
 · when, three segments at most, each left out while the job lacks it: the customer's name; the
 work, from the Services (one Service's name, one category for several, else a count); and the
 date that matters for the status, the visit's while `open` or `assessing`, the run's from
-`planning` on. Lists of jobs label rows read from `api.JobHubs`; the Job page labels the `JobHub`
-it builds from the job it holds.
+`planning` on. Lists of jobs label rows read from `api.JobHubs`; the Job page labels a stored job
+by the hub it reads with `api.JobHubs.get`, and an unsaved job reads `New Job`.
 
 `JobHub` is defined in `source/front/app/views/job-views.ts`.
 

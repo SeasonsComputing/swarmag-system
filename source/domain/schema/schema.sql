@@ -17,6 +17,7 @@
 -- cascade from this delete. The seed identity is recreated in seed_data.
 DELETE FROM auth.users;
 
+DROP VIEW IF EXISTS job_hubs;
 DROP FUNCTION IF EXISTS user_has_access(text);
 
 DROP TABLE IF EXISTS job_plan_assets CASCADE;
@@ -1539,6 +1540,40 @@ INSERT INTO questions (
   ('0195b5b0-3c30-7c21-8ed6-1728394a5b78', 'execution.crewCount', 'internal', 'number', true, '[]'::jsonb, now(), now(), NULL),
   ('0195b5b0-3c31-7d32-9fe7-28394a5b6c89', 'response.skipped', 'internal', 'boolean', true, '[]'::jsonb, now(), now(), NULL),
   ('0195b5b0-3c32-7e43-a0f8-394a5b6c7d9a', 'response.skipReason', 'internal', 'text', true, '[]'::jsonb, now(), now(), NULL);
+
+-- ──────────────────────────────────────────────────────────────────────────────────────
+-- views
+-- ──────────────────────────────────────────────────────────────────────────────────────
+
+-- A live job across its phases: the job, its customer (soft-deleted or not), its Services, and its
+-- first live assessment and plan by created_at, id breaking a tie. Each part is the row of its
+-- table as JSONB, read by that table's adapter. security_invoker applies each table's RLS to the
+-- caller.
+CREATE VIEW job_hubs WITH (security_invoker = true) AS
+SELECT
+  j.id,
+  to_jsonb(j) AS job,
+  to_jsonb(c) AS customer,
+  COALESCE(
+    (SELECT jsonb_agg(to_jsonb(s) ORDER BY s.name)
+       FROM job_services js
+       JOIN services s ON s.id = js.service_id
+      WHERE js.job_id = j.id),
+    '[]'::jsonb
+  ) AS services,
+  (SELECT to_jsonb(a)
+     FROM job_assessments a
+    WHERE a.job_id = j.id AND a.deleted_at IS NULL
+    ORDER BY a.created_at, a.id
+    LIMIT 1) AS assessment,
+  (SELECT to_jsonb(p)
+     FROM job_plans p
+    WHERE p.job_id = j.id AND p.deleted_at IS NULL
+    ORDER BY p.created_at, p.id
+    LIMIT 1) AS plan
+FROM jobs j
+JOIN customers c ON c.id = j.customer_id
+WHERE j.deleted_at IS NULL;
 
 -- ──────────────────────────────────────────────────────────────────────────────────────
 -- rpc_functions
