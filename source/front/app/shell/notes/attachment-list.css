@@ -1,0 +1,12 @@
+/*
+╔══════════════════════════════════════════════════════════════════════════════╗
+║ Note attachment styles                                                       ║
+║ One-line file rows for the attachment table.                                 ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+*/
+
+/* The file cell takes the columns' leftover width instead of growing to the filename. */
+[data-app='attachment-file'] {
+  inline-size: 100%;
+  max-inline-size: 0;
+}

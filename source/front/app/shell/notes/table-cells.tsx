@@ -1,7 +1,7 @@
 /*
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║ Table label content                                                          ║
-║ Wrapping text and an optional leading catalog glyph for notes tables.        ║
+║ Truncating text and an optional leading catalog glyph for notes tables.      ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
 
 PURPOSE
@@ -13,7 +13,7 @@ keyboard focus makes text primary and icons the primary accent color.
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
 LabelCellProps  Label text and optional catalog icon.
-├ text          Visible wrapping text.
+├ text          Visible text, truncated to one line.
 ├ icon          Catalog glyph name.
 └ iconLabel     Accessible name; omit for a decorative icon.
 LabelCell       Cell content, without a table-cell wrapper or action.
@@ -25,7 +25,7 @@ import type { UiComponent } from '@ux/ui'
 
 import './table-cells.css'
 
-/** Wrapping label with an optional leading catalog icon. */
+/** Truncating label with an optional leading catalog icon. */
 export type LabelCellProps = { text: string; icon?: string; iconLabel?: string }
 
 /** Render label content whose colors follow its containing interactive row. */

@@ -50,6 +50,8 @@ import {
 import type { UiComponent } from '@ux/ui'
 import { LabelCell } from './table-cells.tsx'
 
+import './attachment-list.css'
+
 /** Attachment data with read-only rows or draft-owned editing callbacks. */
 export type AttachmentListProps =
   & {
@@ -181,7 +183,7 @@ export const AttachmentList = (props: AttachmentListProps): UiComponent => {
               <For each={props.attachments()}>
                 {(attachment, index) => (
                   <UiTableRow onActivate={() => void open(attachment)}>
-                    <UiTableCell>
+                    <UiTableCell data-app='attachment-file' title={attachment.filename}>
                       <LabelCell
                         text={attachment.filename}
                         icon={AttachmentIcons[attachment.kind]}

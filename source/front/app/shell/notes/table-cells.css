@@ -1,7 +1,7 @@
 /*
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║ Table label styles                                                           ║
-║ Wrapping labels and catalog glyphs that follow interactive row state.        ║
+║ Truncating labels and catalog glyphs that follow interactive row state.      ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
 */
 
@@ -15,8 +15,9 @@
 
 [data-app='label-cell'] [data-app='label-cell-text'] {
   min-inline-size: 0;
-  overflow-wrap: anywhere;
-  white-space: normal;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 [data-app='label-cell'] [data-app='label-cell-icon'] {

@@ -114,7 +114,7 @@ export const CollectionPanel = <T extends unknown>(props: CollectionPanelProps<T
                 <For each={props.items()}>
                   {(item, index) => (
                     <UiTableRow onActivate={() => openItem(item, index())}>
-                      <UiTableCell>
+                      <UiTableCell data-shell='collection-item' title={props.label(item, index())}>
                         {props.renderLabel
                           ? props.renderLabel(item, index())
                           : props.label(item, index())}

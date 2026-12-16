@@ -19,6 +19,15 @@
   margin-block-end: var(--sa-space-xs);
 }
 
+/* One line per row: the frame is sized in rows. */
+[data-shell='collection-item'] {
+  inline-size: 100%;
+  max-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 [data-shell='collection-frame']:where([data-shell-collection-body]) {
   block-size: calc(var(--sa-touch-target-sm) * 5);
   min-inline-size: 0;
