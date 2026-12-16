@@ -24,7 +24,9 @@
   text-align: center;
 }
 
+/* The button's baseline is its glyph's bottom edge; lowering it by 0.2em centres its label on the
+   sentence's text. */
 [data-shell='panel-empty'] > [data-ui='action-button'] {
-  margin-inline: var(--sa-space-xs);
-  vertical-align: middle;
+  margin-inline: var(--sa-space-sm);
+  vertical-align: -0.2em;
 }
