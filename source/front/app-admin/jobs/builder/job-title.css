@@ -1,0 +1,32 @@
+/*
+╔══════════════════════════════════════════════════════════════════════════════╗
+║ Job title styles                                                             ║
+║ Shares responsive title presentation between the Builder and Lister.         ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+*/
+
+[data-app='job-title'] {
+  display: flex;
+  min-inline-size: 0;
+}
+
+[data-app='job-title'] > span {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+[data-app='job-title'] > span + span::before {
+  content: ' · ';
+}
+
+[data-app='job-title'] > [data-app='job-title-work'] {
+  flex: 0 100 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+}
+
+[data-app='job-title'] > [data-app='job-title-date'] {
+  flex-shrink: 0;
+}

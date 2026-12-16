@@ -14,6 +14,7 @@ JobBuilder  Authenticated page for a new or stored Job.
 */
 
 import { isId } from '@core/std'
+import type { Location, Note } from '@domain/abstractions/common.ts'
 import { JOB_STATUSES } from '@domain/abstractions/job.ts'
 import { api } from '@front/api/api.ts'
 import {
@@ -25,27 +26,30 @@ import footerLogo from '@front/app/assets/swarmag-logo-wordmark.png'
 import { BrandWidget } from '@front/app/widgets/brand-widget.tsx'
 import { createEffect, createSignal, For, onCleanup, Show, untrack } from '@solid-js'
 import { useQuery, useQueryClient } from '@tanstack/solid-query'
+import { PanelDetail } from '@ux/shell/panel/panel-detail.tsx'
+import { PanelEmpty } from '@ux/shell/panel/panel-empty.tsx'
 import { ShellFrame } from '@ux/shell/runtime/shell-frame.tsx'
 import { useShellNavigate, useShellParam } from '@ux/shell/runtime/use-shell-navigate.ts'
 import { Wizard } from '@ux/shell/workbench/wizard.tsx'
 import {
+  UiActionButton,
   UiAlert,
   UiBadge,
-  UiButton,
   UiCard,
   UiConfirmDialog,
   UiDialog,
   UiFooter,
-  UiLayout,
+  UiIcon,
   UiSpinner,
   UiText
 } from '@ux/ui'
 import type { UiComponent } from '@ux/ui'
 import { makeHelmWidget } from '@ux/widgets/make-helm-widget.tsx'
 import { CustomerLister } from './customer-lister.tsx'
-import { Jobs } from './job-api.ts'
+import { Jobs, JobStatusColors } from './job-api.ts'
 import type { JobDefinition } from './job-api.ts'
 import { JobLister } from './job-lister.tsx'
+import { JobTitle } from './job-title.tsx'
 
 import './job-builder.css'
 
@@ -110,7 +114,9 @@ export const JobBuilder = (): UiComponent => {
     try {
       const id = await job.save()
       void queryClient.invalidateQueries({ queryKey: ['jobs', 'lister'] })
-      if (job === definition() && jobId() === 'new') await navigate.replace(`/jobs/${id}`)
+      if (job !== definition()) return
+      if (jobId() === 'new') await navigate.replace(`/jobs/${id}`)
+      else await openRoute(id)
     } catch (error) {
       if (job === definition()) {
         setSaveError(error instanceof Error ? error.message : 'Unable to save job.')
@@ -187,9 +193,13 @@ export const JobBuilder = (): UiComponent => {
   )
 }
 
-/** The Job page's cards, Job, Customer, Crew, Workflows, and Assets & Materials, beside its notepad. */
+// ────────────────────────────────────────────────────────────────────────────
+// JOB CARDS
+// ────────────────────────────────────────────────────────────────────────────
+
+/** The Job page's cards and notepad. */
 const JobCards = (props: { definition: JobDefinition }): UiComponent => {
-  const { job, client, setCustomer, busy } = props.definition
+  const { job, hub, client, setCustomer, busy } = props.definition
   const [editing, setEditing] = createSignal(false)
   const [choosing, setChoosing] = createSignal(false)
   const status = () => job().status
@@ -212,103 +222,168 @@ const JobCards = (props: { definition: JobDefinition }): UiComponent => {
   }
   return (
     <div data-app='job-builder'>
-      <div data-app='job-status-chain' aria-label='Job status' role='list'>
-        <For each={JOB_STATUSES.filter(status => status !== 'cancelled')}>
-          {stage => (
-            <span role='listitem' aria-current={stage === status() ? 'step' : undefined}>
-              {UiText.label(stage)}
-            </span>
-          )}
-        </For>
-        <Show when={status() === 'cancelled'}>
-          <UiBadge variant='danger'>Cancelled</UiBadge>
-        </Show>
-      </div>
+      <Show
+        when={status() !== 'cancelled'}
+        fallback={
+          <div data-app='job-cancelled' role='group' aria-label='Job status'>
+            <UiBadge variant='color' color={JobStatusColors.cancelled}>Cancelled</UiBadge>
+          </div>
+        }
+      >
+        <div data-app='job-status-chain' aria-label='Job status' role='list'>
+          <For each={JOB_STATUSES.filter(stage => stage !== 'cancelled')}>
+            {(stage, index) => (
+              <span
+                role='listitem'
+                aria-current={stage === status() ? 'step' : undefined}
+                data-app-future={index() > JOB_STATUSES.indexOf(status()) ? '' : undefined}
+              >
+                <Show when={index() > 0}>
+                  <span aria-hidden='true'>→</span>
+                </Show>
+                <Show when={stage === status()} fallback={UiText.label(stage)}>
+                  <UiBadge variant='color' color={JobStatusColors[stage]}>
+                    {UiText.label(stage)}
+                  </UiBadge>
+                </Show>
+              </span>
+            )}
+          </For>
+        </div>
+      </Show>
       <div data-app='job-columns'>
         <div data-app='job-cards'>
-          <UiCard data-app='job-card' decoration='gradient' elevation='raised'>
+          <UiCard data-app='job-root-card'>
             <div data-app='job-card-header'>
-              <h2>Job</h2>
+              <div data-app='job-identity'>
+                <span data-app='job-tile'>
+                  <UiIcon name='stack' />
+                </span>
+                <div data-app='job-heading'>
+                  <p data-app='job-legend'>Job</p>
+                  <h1>
+                    <Show when={hub()} fallback='New Job'>
+                      {value => <JobTitle hub={value()} />}
+                    </Show>
+                  </h1>
+                </div>
+              </div>
               <Show when={status() === 'open' || status() === 'assessing'}>
-                <UiButton disabled={busy()} onClick={() => setEditing(true)}>
-                  Initial assessment
-                </UiButton>
+                <UiActionButton
+                  icon='check'
+                  label='Initial assessment'
+                  labelMode='visible'
+                  disabled={busy()}
+                  onClick={() => setEditing(true)}
+                />
               </Show>
             </div>
-            <UiLayout variant='inline-wrap'>
-              <div data-app='job-date-block'>
-                <h3>Onsite assessment</h3>
-                <p>{visit().date?.toLocaleDateString() ?? 'Unscheduled'}</p>
-                <Show when={scheduledAt()}>
-                  {time => (
-                    <p>
-                      {new Date(time()).toLocaleTimeString(undefined, {
-                        hour: 'numeric',
-                        minute: 'numeric'
-                      })}
-                    </p>
+            <div data-app='job-details'>
+              <section>
+                <h2 data-app='job-legend'>Customer</h2>
+                <Show
+                  when={job().customer}
+                  fallback={
+                    <UiActionButton
+                      icon='plus'
+                      label='Choose customer'
+                      labelMode='visible'
+                      disabled={busy()}
+                      onClick={() => setChoosing(true)}
+                    />
+                  }
+                >
+                  {customer => (
+                    <>
+                      <PanelDetail label='Name'>{customer().name}</PanelDetail>
+                      <PanelDetail label='Address'>{address(customer().location[0])}</PanelDetail>
+                    </>
                   )}
                 </Show>
-                <p>{assessorName()}</p>
-              </div>
-              <div data-app='job-date-block'>
-                <h3>Job run</h3>
-                <p>Unscheduled</p>
-              </div>
-            </UiLayout>
-            <UiLayout gap='tight'>
-              <h3>Services</h3>
-              <UiLayout variant='cluster-wrap'>
-                <For each={client.draft().services} fallback={<p>No services selected</p>}>
-                  {service => <UiBadge>{service.name}</UiBadge>}
-                </For>
-              </UiLayout>
-            </UiLayout>
+              </section>
+              <section>
+                <h2 data-app='job-legend'>Onsite assessment</h2>
+                <PanelDetail label='Date and time'>
+                  <Show when={scheduledAt()} fallback='Unscheduled'>
+                    {time =>
+                      new Date(time()).toLocaleString(undefined, {
+                        dateStyle: 'medium',
+                        timeStyle: 'short'
+                      })}
+                  </Show>
+                </PanelDetail>
+                <PanelDetail label='Assessor'>{assessorName()}</PanelDetail>
+              </section>
+              <section>
+                <h2 data-app='job-legend'>Job run</h2>
+                <PanelEmpty>Unscheduled</PanelEmpty>
+              </section>
+            </div>
+            <p data-app='job-counts'>
+              {counted(job().sites.length, 'site')} · {counted(job().workflows.length, 'workflow')}
+            </p>
           </UiCard>
-          <UiLayout variant='inline-wrap'>
-            <UiCard data-app='job-card' decoration='gradient'>
-              <h2>Customer</h2>
-              <Show
-                when={job().customer}
-                fallback={
-                  <UiButton disabled={busy()} onClick={() => setChoosing(true)}>
-                    Choose customer
-                  </UiButton>
-                }
-              >
-                {customer => <p>{customer().name}</p>}
-              </Show>
-              <For each={job().sites} fallback={<p>No assessment sites</p>}>
-                {site => <p>{site.location[0].line1}</p>}
-              </For>
-            </UiCard>
-            <UiCard data-app='job-card' decoration='gradient'>
-              <h2>Crew</h2>
-              <p>No crew assignments</p>
-            </UiCard>
-          </UiLayout>
-          <UiLayout variant='inline-wrap'>
-            <UiCard data-app='job-card' decoration='gradient'>
-              <h2>Workflows</h2>
-              <For each={job().workflows} fallback={<p>No workflows added</p>}>
-                {workflow => <p>{workflow.name}</p>}
-              </For>
-            </UiCard>
-            <UiCard data-app='job-card' decoration='gradient'>
-              <h2>Assets &amp; Materials</h2>
-              <p>No materials shown</p>
-            </UiCard>
-          </UiLayout>
-        </div>
-        <aside aria-label='Assessment notes' data-app='job-notepad'>
-          <UiCard data-app='job-card' decoration='gradient' elevation='raised'>
-            <h2>Notes · Assessment</h2>
-            <For
-              each={job().notes}
-              fallback={<p>No assessment notes</p>}
-            >
-              {note => <p>{note.content}</p>}
+          <UiCard data-app='job-card'>
+            <h2 data-app='job-legend'>Services</h2>
+            <For each={client.draft().services} fallback={<PanelEmpty>No services selected</PanelEmpty>}>
+              {service => (
+                <div data-app='job-row'>
+                  <span data-app='job-service-code'>{service.sku}</span>
+                  <strong>{service.name}</strong>
+                  <span data-app='job-meta'>{UiText.label(service.category)}</span>
+                </div>
+              )}
             </For>
+          </UiCard>
+          <UiCard data-app='job-card'>
+            <h2 data-app='job-legend'>Workflows</h2>
+            <For each={job().workflows} fallback={<PanelEmpty>No workflows added</PanelEmpty>}>
+              {(workflow, index) => (
+                <div data-app='job-row'>
+                  <span data-app='job-position'>{String(index() + 1).padStart(2, '0')}</span>
+                  <strong>{workflow.name}</strong>
+                </div>
+              )}
+            </For>
+          </UiCard>
+          <UiCard data-app='job-card'>
+            <h2 data-app='job-legend'>Sites</h2>
+            <For each={job().sites} fallback={<PanelEmpty>No assessment sites</PanelEmpty>}>
+              {site => (
+                <div data-app='job-row'>
+                  <strong>{address(site.location[0])}</strong>
+                </div>
+              )}
+            </For>
+          </UiCard>
+          <UiCard data-app='job-card'>
+            <h2 data-app='job-legend'>Crew</h2>
+            <PanelEmpty>No crew assignments</PanelEmpty>
+          </UiCard>
+          <UiCard data-app='job-card'>
+            <h2 data-app='job-legend'>Assets</h2>
+            <PanelEmpty>No assets listed</PanelEmpty>
+          </UiCard>
+          <UiCard data-app='job-card'>
+            <h2 data-app='job-legend'>Materials</h2>
+            <PanelEmpty>No materials listed</PanelEmpty>
+          </UiCard>
+        </div>
+        <aside aria-labelledby='job-notepad-heading' data-app='job-notepad'>
+          <UiCard data-app='job-card'>
+            <header>
+              <p data-app='job-legend'>{UiText.label(status())}</p>
+              <h2 id='job-notepad-heading'>Notes</h2>
+            </header>
+            <JobNotes label='Pinned' notes={job().pinnedNotes} empty='No pinned notes' />
+            <JobNotes label='Risks' notes={[]} empty='No risks shown' />
+            <JobNotes
+              label='Notes'
+              notes={job().notes.toSorted((left, right) =>
+                right.createdAt.localeCompare(left.createdAt)
+              )}
+              empty='No assessment notes'
+            />
           </UiCard>
         </aside>
       </div>
@@ -329,6 +404,46 @@ const JobCards = (props: { definition: JobDefinition }): UiComponent => {
     </div>
   )
 }
+
+/** One group of the assessment's notes. */
+const JobNotes = (props: { label: string; notes: readonly Note[]; empty: string }): UiComponent => (
+  <section data-app='job-note-group'>
+    <h3 data-app='job-legend'>{props.label}</h3>
+    <For each={props.notes} fallback={<PanelEmpty>{props.empty}</PanelEmpty>}>
+      {note => (
+        <div data-app='job-note'>
+          <p data-app='job-meta'>
+            Assessment ·{' '}
+            <time datetime={note.createdAt}>
+              {new Date(note.createdAt).toLocaleString(
+                undefined,
+                { dateStyle: 'medium', timeStyle: 'short' }
+              )}
+            </time>
+          </p>
+          <Show when={note.content}>
+            <p>{note.content}</p>
+          </Show>
+          <Show when={note.attachments.length > 0}>
+            <p data-app='job-meta'>
+              {note.attachments.map(attachment => attachment.filename).join(', ')}
+            </p>
+          </Show>
+        </div>
+      )}
+    </For>
+  </section>
+)
+
+const address = (location: Location): string =>
+  [location.line1, location.line2, `${location.city}, ${location.state} ${location.postalCode}`]
+    .filter(Boolean).join(', ')
+
+const counted = (count: number, noun: string): string => `${count} ${noun}${count === 1 ? '' : 's'}`
+
+// ────────────────────────────────────────────────────────────────────────────
+// ASSESSMENT SHEET
+// ────────────────────────────────────────────────────────────────────────────
 
 /** Dialog sheet that edits the Job initial assessment as a Wizard and commits to the Job client. */
 const AssessmentSheet = (props: { definition: JobDefinition; close: () => void }): UiComponent => {

@@ -13,6 +13,7 @@ PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
 JobDefinition  The job held by one Builder.
 ├ job          Job identity, customer, status, and card content.
+├ hub          Stored job hub for the title.
 ├ client       Initial assessment edits in memory.
 ├ setCustomer  Choose the job's customer.
 ├ stored       The job has a persisted identity.
@@ -23,18 +24,17 @@ JobDefinition  The job held by one Builder.
 Jobs           Job Builder entry points.
 ├ open         Read a stored job into the Builder.
 └ create       Open a new job in memory.
+JobStatusColors  Each Job status's badge color.
 */
 
 import { id, notValid } from '@core/std'
 import type { Id } from '@core/std'
 import type { Note, Site } from '@domain/abstractions/common.ts'
 import type { Customer } from '@domain/abstractions/customer.ts'
-import type { Job, JobAssessment, JobStatus } from '@domain/abstractions/job.ts'
-import type { Service } from '@domain/abstractions/service.ts'
+import type { JobHub, JobStatus } from '@domain/abstractions/job.ts'
 import type { User } from '@domain/abstractions/user.ts'
 import type { Workflow } from '@domain/abstractions/workflow.ts'
 import { api } from '@front/api/api.ts'
-import { queries } from '@front/api/queries.ts'
 import { scopes } from '@front/api/scopes.ts'
 import { makeInitialAssessmentSave } from '@front/app-admin/jobs/assessment/assessment-save.ts'
 import {
@@ -47,10 +47,12 @@ import type {
 } from '@front/app-admin/jobs/assessment/assessment-state.ts'
 import { createSignal, untrack } from '@solid-js'
 import { isDraftChanged } from '@ux/shell/workbench/workbench-draft.ts'
+import type { UiBadgeColor } from '@ux/ui'
 
 /** The job held in memory with the operations the Builder uses to edit it. */
 export type JobDefinition = {
   job: () => JobView
+  hub: () => JobHub | undefined
   client: InitialAssessmentClient
   setCustomer: (customer: Customer) => void
   stored: () => boolean
@@ -63,25 +65,29 @@ export type JobDefinition = {
 /** Job Builder entry points over the composed application API. */
 export const Jobs = {
   async open(owner: Id): Promise<JobDefinition> {
-    const job = await api.Jobs.get(owner)
-    if (job.deletedAt) throw new Error('This job was deleted.')
-    const [customer, assessments, serviceLinks, workflowLinks] = await Promise.all([
-      api.Customers.get(job.customerId),
-      api.JobAssessments.list({
-        query: queries.JobAssessments.byJob.build({ where: { jobId: { eq: owner } } })
-      }),
-      api.JobServices.links({ jobId: owner }),
+    const [hub, workflowLinks] = await Promise.all([
+      api.JobHubs.get(owner),
       api.JobWorkflows.links({ jobId: owner })
     ])
-    const [assessment] = assessments.data
-    const [assessor, services, workflows] = await Promise.all([
-      assessment && api.Users.get(assessment.assessorId),
-      Promise.all(serviceLinks.map(link => api.Services.get(link.serviceId))),
+    const [assessor, workflows] = await Promise.all([
+      hub.assessment && api.Users.get(hub.assessment.assessorId),
       Promise.all(workflowLinks.map(link => api.Workflows.get(link.workflowId)))
     ])
-    return makeJob({ job, customer, assessment, assessor, services, workflows })
+    return makeJob({ hub, assessor, workflows })
   },
-  create: (): JobDefinition => makeJob({ workflows: [], services: [] })
+  create: (): JobDefinition => makeJob({ workflows: [] })
+}
+
+/** Each Job status's badge color. */
+export const JobStatusColors: Record<JobStatus, UiBadgeColor> = {
+  open: 'yellow',
+  assessing: 'blue',
+  planning: 'green',
+  preparing: 'purple',
+  executing: 'orange',
+  finalizing: 'pink',
+  closed: 'gray',
+  cancelled: 'red'
 }
 
 // ────────────────────────────────────────────────────────────────────────────
@@ -94,6 +100,7 @@ type JobView = {
   customer?: Customer
   status: JobStatus
   sites: readonly Site[]
+  pinnedNotes: readonly Note[]
   notes: readonly Note[]
   assessor?: User
   workflows: readonly Workflow[]
@@ -101,42 +108,41 @@ type JobView = {
 
 /** The records read for one Job. */
 type JobRead = {
-  job?: Job
-  customer?: Customer
-  assessment?: JobAssessment
+  hub?: JobHub
   assessor?: User
   workflows: readonly Workflow[]
-  services: readonly Service[]
 }
 
 /** Builds a JobDefinition from the records read for a Job, or from nothing for a new Job. */
 const makeJob = (read: JobRead): JobDefinition => {
-  const localId = read.job?.id ?? id()
-  const [storedJob, setStoredJob] = createSignal(read.job)
-  const [customer, setCustomer] = createSignal(read.customer)
+  const localId = read.hub?.id ?? id()
+  const [storedJob, setStoredJob] = createSignal(read.hub?.job)
+  const [customer, setCustomer] = createSignal(read.hub?.customer)
   const [busy, setBusy] = createSignal(false)
   const [incomplete, setIncomplete] = createSignal(false)
-  const assessment = read.assessment
+  const assessment = read.hub?.assessment
   const client = createInitialAssessmentState(
     assessment && {
-      services: read.services,
+      services: read.hub?.services ?? [],
       visit: visitFromSchedule(assessment.assessorId, assessment.scheduledAt)
     },
     untrack(() => api.SessionState.store.userId) ?? undefined
   )
-  if (!assessment) client.setServices(read.services)
-  const [baseline, setBaseline] = createSignal({ customer: read.customer, assessment: client.draft() })
+  if (read.hub && !assessment) client.setServices(read.hub.services)
+  const [baseline, setBaseline] = createSignal({ customer: customer(), assessment: client.draft() })
   const saveAssessment = makeInitialAssessmentSave(assessment)
   const assessmentChanged = (): boolean =>
     isDraftChanged(assessmentSnapshot(client.draft()), assessmentSnapshot(baseline().assessment))
   return {
     client,
+    hub: () => read.hub,
     job: () => ({
       id: storedJob()?.id ?? localId,
       customer: customer(),
       status: storedJob()?.status ?? 'open',
       sites: assessment?.sites ?? [],
-      notes: assessment ? [...assessment.pinnedNotes, ...assessment.notes] : [],
+      pinnedNotes: assessment?.pinnedNotes ?? [],
+      notes: assessment?.notes ?? [],
       assessor: read.assessor,
       workflows: read.workflows
     }),

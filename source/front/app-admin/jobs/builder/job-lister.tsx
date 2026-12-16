@@ -16,11 +16,10 @@ JobListerProps   Job listing actions.
 └ onOpen         Open a stored Job.
 JobLister        Jobs collection.
 JobListerSheet   Dashboard route for the Jobs collection.
-JobStatusColors  Each Job status's badge color.
 */
 
 import { listAll } from '@core/stdx'
-import type { Job, JobStatus } from '@domain/abstractions/job.ts'
+import type { Job, JobHub } from '@domain/abstractions/job.ts'
 import { api } from '@front/api/api.ts'
 import { StatusBadge } from '@front/app/shell/display/status-badge.tsx'
 import { useQuery } from '@tanstack/solid-query'
@@ -29,7 +28,9 @@ import { useShellNavigate } from '@ux/shell/runtime/use-shell-navigate.ts'
 import type { CollectionContract } from '@ux/shell/workbench/collection-contract.ts'
 import { Lister } from '@ux/shell/workbench/lister.tsx'
 import { UiActionButton, UiText } from '@ux/ui'
-import type { UiBadgeColor, UiComponent } from '@ux/ui'
+import type { UiComponent } from '@ux/ui'
+import { JobStatusColors } from './job-api.ts'
+import { JobTitle } from './job-title.tsx'
 
 /** Job listing actions. */
 export type JobListerProps = {
@@ -38,32 +39,31 @@ export type JobListerProps = {
   onOpen: (job: Job) => void | Promise<void>
 }
 
-/** Jobs collection with customer names. */
+/** Jobs collection with derived job titles. */
 export const JobLister = (props: JobListerProps): UiComponent => {
   const jobs = useQuery(() => ({
     queryKey: ['jobs', 'lister'],
-    queryFn: async () => {
-      const jobs = await Array.fromAsync(listAll(api.Jobs))
-      const customers = await Promise.all(
-        [...new Set(jobs.map(job => job.customerId))].map(id => api.Customers.get(id))
-      )
-      return { jobs, names: new Map(customers.map(customer => [customer.id, customer.name])) }
-    }
+    queryFn: () => Array.fromAsync(listAll(api.JobHubs))
   }))
-  const provider: CollectionContract<Job> = {
+  const provider: CollectionContract<JobHub> = {
     formTitle: 'Jobs',
     entityLabel: 'Job',
     listColumns: [{
       label: 'Job',
-      render: job => (
+      render: hub => (
         <PanelRowIdentity
-          pill={<StatusBadge color={JobStatusColors[job.status]} label={UiText.label(job.status)} />}
-          title={jobs.data?.names.get(job.customerId) ?? 'Customer'}
-          subtitle={job.id}
+          pill={
+            <StatusBadge
+              color={JobStatusColors[hub.job.status]}
+              label={UiText.label(hub.job.status)}
+            />
+          }
+          title={<JobTitle hub={hub} />}
+          subtitle={hub.id}
         />
       )
     }],
-    list: () => jobs.isSuccess ? jobs.data.jobs : [],
+    list: () => jobs.isSuccess ? jobs.data : [],
     isListLoading: () => jobs.isPending,
     listError: () => jobs.error,
     refresh: async () => {
@@ -75,7 +75,7 @@ export const JobLister = (props: JobListerProps): UiComponent => {
       title='Select a job to open'
       provider={provider}
       onCancel={props.onCancel}
-      activate={props.onOpen}
+      activate={hub => props.onOpen(hub.job)}
       actions={
         <UiActionButton
           density='dense'
@@ -99,16 +99,4 @@ export const JobListerSheet = (props: Pick<JobListerProps, 'onCancel'>): UiCompo
       onOpen={job => navigate.redirect(`/jobs/${job.id}`)}
     />
   )
-}
-
-/** Each Job status's badge color. */
-export const JobStatusColors: Record<JobStatus, UiBadgeColor> = {
-  open: 'yellow',
-  assessing: 'blue',
-  planning: 'green',
-  preparing: 'purple',
-  executing: 'orange',
-  finalizing: 'pink',
-  closed: 'gray',
-  cancelled: 'red'
 }

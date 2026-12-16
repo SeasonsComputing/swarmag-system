@@ -18,8 +18,12 @@ makeMemoryRestBackend  Serve isolated REST tables to SDK client tests.
 
 import type { Dictionary } from '@core/std'
 import { AssetAdapter } from '@domain/adapters/asset-adapter.ts'
+import { CustomerAdapter } from '@domain/adapters/customer-adapter.ts'
+import { JobAdapter, JobAssessmentAdapter } from '@domain/adapters/job-adapter.ts'
 import { UserAdapter } from '@domain/adapters/user-adapter.ts'
 import { AssetSamples } from './asset-samples.ts'
+import { CustomerSamples } from './customer-samples.ts'
+import { JobSamples } from './job-samples.ts'
 import { UserSamples } from './user-samples.ts'
 
 /** Origin intercepted by the browser. */
@@ -49,7 +53,25 @@ export const makeMemoryBackend = (
     created_at: administrator.createdAt,
     updated_at: administrator.updatedAt
   }
+  const customer = CustomerAdapter.fromDomain(CustomerSamples.blueMesaRanch)
+  const assessment = JobSamples.ranchMappingAssessment
+  const cancelledJob = JobAdapter.fromDomain({
+    id: assessment.jobId,
+    customerId: CustomerSamples.blueMesaRanch.id,
+    status: 'cancelled',
+    createdAt: assessment.createdAt,
+    updatedAt: assessment.updatedAt
+  })
+  const cancelledAssessment = JobAssessmentAdapter.fromDomain({
+    ...assessment,
+    assessorId: administrator.id,
+    pinnedNotes: [{ createdAt: assessment.createdAt, attachments: [], content: 'Use the north gate' }]
+  })
+  const jobs = [cancelledJob]
   const tables = new Map<string, Dictionary[]>([
+    ['customers', [customer]],
+    ['jobs', jobs],
+    ['job_workflows', []],
     ['users', [UserAdapter.fromDomain(administrator)]],
     ['facet_catalogs', [{
       id: '01a23e4e-c4d7-7673-aeff-9a2371d84579',
@@ -94,7 +116,16 @@ export const makeMemoryBackend = (
       return Response.json({ statusCode: '404', message: 'Object not found' }, { status: 404 })
     }
     const table = url.pathname.split('/').at(-1) ?? ''
-    const rows = url.pathname.startsWith('/rest/v1/') && tables.get(table)
+    const rows = table === 'job_hubs'
+      ? jobs.map<Dictionary>(job => ({
+        id: job.id,
+        job,
+        customer,
+        services: [],
+        assessment: job.id === cancelledJob.id ? cancelledAssessment : null,
+        plan: null
+      }))
+      : url.pathname.startsWith('/rest/v1/') && tables.get(table)
     if (!rows) {
       return Response.json({ message: `Unexpected test request: ${request.method} ${url.pathname}` }, {
         status: 501
@@ -102,6 +133,7 @@ export const makeMemoryBackend = (
     }
     if (request.method === 'POST') {
       const row = await request.json() as Dictionary
+      if (table === 'jobs') row.status ??= 'open'
       rows.push(row)
       return Response.json(row)
     }

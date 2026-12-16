@@ -12,44 +12,45 @@ The document stores are composed in their own modules and included here.
 
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
-api                          Shared API namespace for UX applications.
-├ Auth                       Passwordless authentication and session observation.
-├ genesis                    Return this client to a fresh install.
-├ DocumentStoreAttachments   Attachment stores and clients, included as members.
-│ ├ AttachmentsInbox         Device attachment inbox.
-│ ├ AttachmentsServer        Shared Supabase attachment store.
-│ ├ AttachmentsUploads       Durable capture, placement, access, and delivery.
-│ └ Attachments              Recognition, catalog placement, and references.
-├ DocumentStoreFieldBinder   Field Binder stores and clients, included as members.
-│ ├ FieldBinderInbox         Independent Binder staging and pending delivery.
-│ ├ FieldBinderServer        Remote Binder source.
-│ ├ FieldBinderStore         Complete local reader mirror.
-│ ├ FieldBinderUploads       Uploads over the Binder pair.
-│ ├ FieldBinderSource        Source inventory management.
-│ └ FieldBinder              Local reader and explicit complete preparation.
-├ AppState                   Persistent state.
-├ SessionState               Reactive authenticated-user session state.
-├ BackgroundTasks            Reactive reports of background work and failures.
-├ AssetTypes                 Asset type catalog CRUD client.
-├ Assets                     Asset CRUD client.
-├ Jobs                       Job CRUD client.
-├ JobHubs                    Read model for jobs and their related records.
-├ JobAssessments             Job assessment CRUD client.
-├ JobAssessmentMaterials     Assessment material CRUD client.
-├ JobServices                Services selected for a job.
-├ JobWorkflows               Ordered Workflow copies for a job.
-├ JobPlanMaterials           Plan material CRUD client.
-├ Materials                  Material CRUD client.
-├ Customers                  Customer CRUD with guarded soft deletion.
-├ Facets                     Curated Registry catalog operations.
-├ Questions                  Question CRUD client.
-├ Services                   Service CRUD client.
-├ ServiceRequiredAssetTypes  Required asset type membership by Service.
-├ Tasks                      Task CRUD client.
-├ TaskQuestions              Ordered Task–Question links.
-├ Users                      User CRUD with Supabase Auth synchronization.
-├ Workflows                  Workflow CRUD client.
-└ WorkflowTasks              Ordered Workflow–Task links with crew roles.
+api                           Shared API namespace for UX applications.
+├ Auth                        Passwordless authentication and session observation.
+├ genesis                     Return this client to a fresh install.
+├ createJobTitle              Derive a display title from a job hub.
+├ DocumentStoreAttachments    Attachment stores and clients, included as members.
+│ ├ AttachmentsInbox          Device attachment inbox.
+│ ├ AttachmentsServer         Shared Supabase attachment store.
+│ ├ AttachmentsUploads        Durable capture, placement, access, and delivery.
+│ └ Attachments               Recognition, catalog placement, and references.
+├ DocumentStoreFieldBinder    Field Binder stores and clients, included as members.
+│ ├ FieldBinderInbox          Independent Binder staging and pending delivery.
+│ ├ FieldBinderServer         Remote Binder source.
+│ ├ FieldBinderStore          Complete local reader mirror.
+│ ├ FieldBinderUploads        Uploads over the Binder pair.
+│ ├ FieldBinderSource         Source inventory management.
+│ └ FieldBinder               Local reader and explicit complete preparation.
+├ AppState                    Persistent state.
+├ SessionState                Reactive authenticated-user session state.
+├ BackgroundTasks             Reactive reports of background work and failures.
+├ AssetTypes                  Asset type catalog CRUD client.
+├ Assets                      Asset CRUD client.
+├ Jobs                        Job CRUD client.
+├ JobHubs                     Read model for jobs and their related records.
+├ JobAssessments              Job assessment CRUD client.
+├ JobAssessmentMaterials      Assessment material CRUD client.
+├ JobServices                 Services selected for a job.
+├ JobWorkflows                Ordered Workflow copies for a job.
+├ JobPlanMaterials            Plan material CRUD client.
+├ Materials                   Material CRUD client.
+├ Customers                   Customer CRUD with guarded soft deletion.
+├ Facets                      Curated Registry catalog operations.
+├ Questions                   Question CRUD client.
+├ Services                    Service CRUD client.
+├ ServiceRequiredAssetTypes   Required asset type membership by Service.
+├ Tasks                       Task CRUD client.
+├ TaskQuestions               Ordered Task–Question links.
+├ Users                       User CRUD with Supabase Auth synchronization.
+├ Workflows                   Workflow CRUD client.
+└ WorkflowTasks               Ordered Workflow–Task links with crew roles.
 */
 
 import { AuthSupabaseClient } from '@core/cli/auth-supabase-client.ts'
@@ -138,6 +139,7 @@ import { DocumentStoreAttachments } from './docstore-attachments.ts'
 import { DocumentStoreFieldBinder } from './docstore-field-binder.ts'
 import { Facets } from './facets.ts'
 import { genesis } from './genesis.ts'
+import { JobTitles } from './job-title.ts'
 import { makeAuthUsers } from './make-auth-users.ts'
 import { makeCustomers } from './make-customers.ts'
 
@@ -146,8 +148,9 @@ export const api = {
   /** Passwordless authentication and session observation. */
   Auth: AuthSupabaseClient,
 
-  /** Return this client to a fresh install. */
+  /** Facilities of api. */
   genesis,
+  createJobTitle: JobTitles.text,
 
   /** Document stores. */
   ...DocumentStoreAttachments,

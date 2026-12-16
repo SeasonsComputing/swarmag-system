@@ -17,7 +17,7 @@ DemoJobWidgets        Admin dashboard demo catalog.
 */
 
 import type { JobStatus } from '@domain/abstractions/job.ts'
-import { JobStatusColors } from '@front/app-admin/jobs/builder/job-lister.tsx'
+import { JobStatusColors } from '@front/app-admin/jobs/builder/job-api.ts'
 import { StatusBadge } from '@front/app/shell/display/status-badge.tsx'
 import { For } from '@solid-js'
 import type { WidgetRegistry } from '@ux/shell/dashboard/widget-contract.ts'
