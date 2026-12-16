@@ -1,5 +1,10 @@
 # Read Model — Brief
 
+**Closed 2026-12-15: shipped in `11d2e36d`, with Amendments 1 and 2; checks and the local suite
+green; `job_hubs` on stage by genesis.** The stage suite (`job-hubs-api-test.ts`) did not run: the
+stage test harness needs hand-supplied secrets (backlog B-69). `job_hubs` is verified on stage by the
+Job Lister in the Job Page Layout brief. `JobHub` moved into the domain as a View (`7f7ae53b`).
+
 **Dispatched; amended after ACE's review (Amendment 1) and the CA's review of the build
 (Amendment 2).** Drafted 2026-12-15 from a CA + AI
 Architect session: ACE's review of the Job Page Layout brief

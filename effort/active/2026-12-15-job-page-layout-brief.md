@@ -4,7 +4,7 @@ Drafted 2026-12-15 from a CA + AI Architect look-and-feel review of the Job page
 reworks the Job page built by the Job Initial Assessment brief
 (`effort/completed/2026-12/2026-12-15-job-initial-assessment-brief.md`). **Dispatched; amended
 after ACE's reviews (Amendments 1 and 2).** It follows the Read Model brief
-(`2026-12-15-read-model-brief.md`).
+(`effort/completed/2026-12/2026-12-15-read-model-brief.md`).
 
 ## The target
 

@@ -376,6 +376,10 @@ seeding.
   class, read and written as rows; either end of an unordered junction reads, counts, and replaces by
   key object; an ordered end alone writes order; it carries `WorkflowTask.role` for the Job page's
   Workflow copy.
+- **Read Model** — closed 2026-12-15, `11d2e36d`,
+  `effort/completed/2026-12/2026-12-15-read-model-brief.md`: a fourth client family,
+  `ApiReadContract` and `makeReadSupabaseClient` over `security_invoker` views; `JobHub`, a domain
+  View, read through `api.JobHubs` for lists of jobs.
 
 **Features:**
 
@@ -389,6 +393,9 @@ seeding.
   (Customer, Crew, Workflows, Assets & Materials) beside a notepad; onsite assessment recording
   Sites, where to spray and not, and what; a job's Workflow opening in the Workflow Builder on the
   job's copy; `api.Jobs` wired.
+- **Job Page Layout** — `effort/active/2026-12-15-job-page-layout-brief.md`: the settled Job page,
+  the Job card as the Builder's root card over paired cards and the notepad, and the job's label,
+  who · what · when, for the Job Lister and the Job card.
 - **Job Planning** — `effort/active/2026-12-10-job-planning-brief.md`: schedule, assets, materials,
   and crew assignment; the Crew card as the assignment screen; the planner marking the plan
   ready, moving the job to `preparing`.

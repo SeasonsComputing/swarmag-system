@@ -776,4 +776,15 @@ options stable or reports only a changed value, and is a `ux/ui` change under st
 
 **Picking this up:** when a second consumer meets it, or with the next `ux/ui` select work.
 
+### B-69 · The stage test harness needs hand-supplied secrets
+
+**Observed:** 2026-12-15 · low
+
+Stage tests (`RUN_STAGE_TESTS=1`, architecture-devops §12.4) read their configuration from the shell.
+The stage env files hold `__SECRET__` placeholders that packaging fills from `secrets.jsonc`, so a
+stage run needs the URL, the public key, and the service role key exported by hand, and has not run in
+practice. The Read Model brief's `job-hubs-api-test.ts` is one such test.
+
+**Picking this up:** when a stage suite is next needed for acceptance.
+
 _End of Backlog Document_
