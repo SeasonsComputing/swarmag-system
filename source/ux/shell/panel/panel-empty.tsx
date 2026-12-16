@@ -52,13 +52,11 @@ export const PanelEmpty = (props: {
   action?: PanelEmptyAction
 }): UiComponent => (
   <p data-shell='panel-empty'>
-    <span>
-      {props.children}
-      <Show when={props.action}>&#32;Press</Show>
-    </span>
+    {props.children}
     <Show when={props.action}>
       {action => (
         <>
+          {' Press'}
           <UiActionButton
             align='start'
             density='dense'
@@ -68,7 +66,7 @@ export const PanelEmpty = (props: {
             disabled={action().disabled}
             onClick={action().onClick}
           />
-          <span>{action().purpose}</span>
+          {action().purpose}
         </>
       )}
     </Show>
