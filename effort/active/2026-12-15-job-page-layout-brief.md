@@ -3,7 +3,7 @@
 Drafted 2026-12-15 from a CA + AI Architect look-and-feel review of the Job page. Feature. It
 reworks the Job page built by the Job Initial Assessment brief
 (`effort/completed/2026-12/2026-12-15-job-initial-assessment-brief.md`). **Dispatched; amended
-after ACE's reviews (Amendments 1 and 2).** It follows the Read Model brief
+after ACE's reviews (Amendments 1 and 2) and the CA's review of the build (Amendment 3).** It follows the Read Model brief
 (`effort/completed/2026-12/2026-12-15-read-model-brief.md`).
 
 ## The target
@@ -147,5 +147,20 @@ The CA's decisions on ACE's second review:
    architecture-front §11.2.3), the hub included; nothing builds a `JobHub` from a draft.
 2. **This brief follows the Read Model brief's delivery:** `api.JobHubs` and the `job_hubs` view,
    verified on stage.
+
+## Amendment 3 — CA review of the build (2026-12-15)
+
+Code only; the CA tunes the style himself.
+
+1. **The Lister never reads a pending query.** `list` reads `jobs.data` only once the query has
+   succeeded (`isSuccess`, or `.latest`), so a pending read does not suspend the page.
+2. **One locale for dates.** `job-title.ts` formats with the device's locale, as the page does,
+   not a fixed `'en-US'`.
+3. **The category's text is `UiText.label`'s,** the shared kebab-to-display rule; no string trick
+   strips or capitalises it in `job-title.ts`.
+4. **`JobStatusColors` leaves `job-lister.tsx`** for `job-api.ts`, the Jobs feature API both the
+   Lister and the Builder import.
+5. **No defensive checks in `JobTitle`:** a stored hub always has its customer, so its name is
+   rendered without a `Show` (CONVENTIONS §7.3).
 
 _End of Brief_
