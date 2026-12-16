@@ -1,9 +1,9 @@
 ![Seasons Computing logo](seasonscomputing-logo.png)
 
-# Software Construction Conventions (1.27)
+# Software Construction Conventions (1.28)
 
 - Source: [CONVENTIONS.md](CONVENTIONS.md)
-- Version: 1.27
+- Version: 1.28
 - Published: 2026 December 15th
 - Author: Ted V. Kremer
 
@@ -68,6 +68,9 @@ Barrels are an exception, not a tool. Import every module through its root names
   aliases, other `core/` namespaces, higher layers, or third-party dependencies. Internal
   references use individual modules, avoiding cycles through the barrels. Consumers use
   `@core/std` for primitives and `@core/stdx` for contracts, makers, and wrappers.
+- Dependencies are acyclic, between modules and between namespaces: no module reaches itself
+  through its imports, type imports included. A piece two modules both need moves down to a
+  module both may import.
 - Do not re-implement utilities already provided by `@core/std`. Use the canonical form: `isId` not a local `isIdString`; `isWhen` not a local date-string guard; etc.
 
 ```typescript
@@ -455,6 +458,12 @@ A contract gets an interface (§8.2) when more than one implementation makes it 
 when a toolkit declares what an application must supply.
 
 A free function is right for a pure primitive used across containers, and for a maker.
+
+A file holds what its header owns, and a single function seldom earns one. This is a preference
+(§1): put a lone function in the existing module whose header owns its concern. Give it a file of
+its own only when that file is expected to grow, when no existing file owns it, as a new primitive
+of `@core/std` may need, or when the acyclic rule (§3.3) dictates, as when its owning module would
+otherwise close an import cycle.
 
 ### 8.4 Nominal types
 
@@ -1653,6 +1662,7 @@ Each published version supersedes the one before it. Versions below 1.0 were nev
 
 | Version | Published           | Change                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | ------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.28    | 2026 December 15th  | §3.3: dependencies are acyclic, between modules and between namespaces, type imports included; a piece two modules both need moves down. §8.3: a single function seldom earns a file of its own, a preference: it goes in the existing module whose header owns its concern, unless its file is expected to grow, no file owns it, or the acyclic rule dictates. |
 | 1.27    | 2026 December 15th  | §10.6: a fourth client family, the read model (`ApiReadContract`, `makeReadSupabaseClient`): rows a query composes, read and never written, joined in a `security_invoker` view whose specification names the view and the adapter; a client never sends SQL.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | 1.26    | 2026 December 14th  | §10.6: a junction is an association class, a row keyed by its two ends and read and written whole; its specification names the ends (`ends`) and, when ordered, its ordered end (`ordered`); a caller names its end by field, and set-based reads are `linksOf`. It replaces the owner-and-partner specification and partner-id membership.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | 1.25    | 2026 December 5th   | §10.8: `DocumentIdentities.from` replaces `toDocumentId` as the conversion of a stored reference to a `DocumentId`, with no lookup.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
