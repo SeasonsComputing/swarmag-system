@@ -96,7 +96,11 @@ const EditableNotes = (props: Extract<NotesEditorProps, { readOnly?: false }>): 
           />
         )}
         empty={{ message: 'No notes yet.', purpose: 'to create the first note.' }}
-        onNew={() => setPendingNote({ attachments: [], createdAt: when(), content: '' })}
+        onNew={() => {
+          const note: Note = { attachments: [], createdAt: when(), content: '' }
+          setPendingNote(note)
+          return note
+        }}
         onRemove={index => props.onChange(copyDraft(props.notes().filter((_, i) => i !== index)))}
         confirmRemove={() => ({ title: 'Delete note?', message: 'This note will be removed.' })}
         renderItem={(note, index, context) => {

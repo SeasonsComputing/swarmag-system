@@ -45,7 +45,11 @@ export const MaterialLabels = (props: MaterialLabelsProps): UiComponent => {
       items={labels}
       label={label => label.description || label.url || 'New label'}
       empty={{ message: 'No labels yet.', purpose: 'to create the first label.' }}
-      onNew={() => setPending({ url: '' })}
+      onNew={() => {
+        const label: MaterialLabel = { url: '' }
+        setPending(label)
+        return label
+      }}
       onRemove={index => props.onChange(props.labels().filter((_, i) => i !== index))}
       confirmRemove={() => ({
         title: 'Delete label?',

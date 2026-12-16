@@ -7,7 +7,9 @@
 PURPOSE
 ───────────────────────────────────────────────────────────────────────────────
 Renders a bounded collection frame with a table of activatable rows, a fixed
-New action, an empty state, and mandatory confirmation for row removal.
+New action, an empty state, and mandatory confirmation for row removal. New
+opens the item its creator returns, at the end of the collection; the panel
+never reads the collection back to find what was just created.
 
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
@@ -40,7 +42,8 @@ export type CollectionPanelProps<T> = {
   label: (item: T, index: number) => string
   renderLabel?: (item: T, index: number) => UiComponent
   empty: { message: string; purpose: string }
-  onNew: () => void
+  /** Creates the pending item and returns it; New opens what it returns. */
+  onNew: () => T
   onRemove: (index: number) => void
   confirmRemove: (item: T, index: number) => { title: string; message: string }
   renderItem: (item: T, index: number, context: DrillPanelContext) => UiComponent
@@ -65,9 +68,8 @@ export const CollectionPanel = <T extends unknown>(props: CollectionPanelProps<T
     )
   }
   const addItem = (): void => {
-    props.onNew()
-    const index = props.items().length - 1
-    openItem(props.items()[index], index)
+    const index = props.items().length
+    openItem(props.onNew(), index)
   }
   const requestRemove = (item: T, index: number): void => {
     setPendingRemove({ index, ...props.confirmRemove(item, index) })
