@@ -83,7 +83,6 @@
   flex: 0 0 auto;
   font-family: var(--sa-ui-font-family);
   font-size: calc(var(--sa-font-size-md) * 0.75);
-  font-weight: var(--sa-font-weight-semibold);
   inline-size: calc(var(--sa-font-size-md) * 1.25);
   justify-content: center;
   line-height: 1;
