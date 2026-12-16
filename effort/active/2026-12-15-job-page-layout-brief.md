@@ -162,5 +162,11 @@ Code only; the CA tunes the style himself.
    Lister and the Builder import.
 5. **No defensive checks in `JobTitle`:** a stored hub always has its customer, so its name is
    rendered without a `Show` (CONVENTIONS §7.3).
+6. **The title has one owner; its separator does not leak.** `job-title.ts` exports `JobTitles`, a
+   module singleton (CONVENTIONS §8.3), in place of `createJobTitle`, `jobTitleParts`, and
+   `JOB_TITLE_SEPARATOR`: `parts(hub)` returns `{ who, work?, when? }`, and `text(hub)` joins them
+   with a separator private to the module. `api.createJobTitle` is `JobTitles.text`. `JobTitle`
+   renders the parts, one element each, and its stylesheet draws the separator between them; it
+   never rebuilds the string. The text serves the tooltip and the accessible name.
 
 _End of Brief_
