@@ -62,6 +62,8 @@ floating elevation; light mode uses none. Full-screen phone dialogs remain shado
 Containment, responsive sizing, and modal behavior remain host responsibilities.
 
 `PanelHeader.contextTitle` renders above the leading content in `UiLayout gap='none'`.
+`PanelHeader.progress` follows it on the same line. The separator between them is drawn after the
+context, so a host that hides the context keeps the progress and loses the separator with it.
 `--sa-panel-header-context-size` and `--sa-panel-header-title-height` supply the context font size
 and title-row minimum height. Manager's full-disclosure alignment consumes those same metrics.
 `PanelContainer` lays out main and optional aside in one bounded row. It has no outer header
@@ -71,6 +73,10 @@ slot; each panel supplies its own header.
 `trailingAction` supplies the nested Detail's own action. The header owns one inline layout with
 default gaps; callers supply action contents. `CollectionTable` uses `PanelHeaderTitle` when a
 context title is supplied, keeping title-row geometry consistent with the editor.
+`PanelHeaderTitle.ordinal` draws a step's number encircled before the title, at a dense ring's
+size, hidden from assistive technology since the title names the step. `PanelSequenceHeader`
+supplies the ordinal and `Step n of m` as the header's progress from the composed sequence, and
+neither for a sequence of one step.
 
 `PanelClose` is the window's own Close: a dense, ringed icon with its accessible label. Every
 panel-owned window places it among its header's trailing actions; the host supplies `onClick` and
@@ -80,6 +86,10 @@ panel-owned window places it among its header's trailing actions; the host suppl
 `PanelSequenceHeader` places it in a Detail and on a collapsed Manager's first Step,
 `ManagerHeader` on a collapsed Detail without Steps, and `DrillNavigator` below its root; the host
 supplies `onClick`, with any check before discarding, and `disabled`.
+
+`CollectionPanel.onNew` creates the pending item and returns it. New opens what it returns at the
+end of the collection; the panel never reads the collection back after the write, which Solid
+batches.
 
 Wizard providers may set `stepsTitle`; the stepflow header defaults to Steps. Onboarding supplies
 Onboarding steps. The tree's items and states derive from the composed sequence.
