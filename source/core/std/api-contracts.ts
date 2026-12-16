@@ -12,30 +12,28 @@ and keyset cursor validation.
 
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
-ApiCrudContract<T>   CrudBaseContract<T> & AdaptedUpdateContract<T> & CrudListContract<T>
-JunctionEnd / JunctionEnds            One declared end with one id or several ids.
-JunctionReads                         Read association rows from either end.
-├ links(end)                          Read complete rows for one id.
-├ linksOf(ends)                       Read complete rows grouped by requested id.
-└ count(end)                          Count links without reading rows.
-ApiJunctionContract                   Unordered reads and membership replacement from either end.
-└ replace(end, partners)              Validate all additions before deleting any links.
-ApiOrderedJunctionContract            Either-end reads and ordered-end writes.
-                                      Writes confirm requested link identities and positions
-                                      before reporting success.
-├ replace(end, partners)               Replace membership in order and retain link attributes.
-├ replaceLinks(links)                 Replace whole links for the ordered-end ids present in the input.
-└ list(end)                           Load a confirmed, ordered-end-bound mutator.
-JunctionListContract                  One ordered end's confirmed association rows.
-├ links()                             Read an isolated snapshot.
-├ add(link)                           Append a link at the next position.
-├ update(link)                        Replace attributes, clearing omissions and keeping position.
-├ remove(partner)                     Remove one link without renumbering.
-├ moveBack(partner)                   Move one place earlier in the sequence.
-└ moveForward(partner)                Move one place later in the sequence.
-OrderedJunctionWrite                  Link input whose sequence is assigned by the client.
-ApiBusRuleContract<TParams, TResult>  Generic business-rule execution contract.
-└ run(params)                         Execute business rule and return typed result.
+ApiCrudContract<T>          Extends CrudBaseContract, AdaptedUpdateContract, and CrudListContract.
+JunctionEnd / JunctionEnds  One declared end with one id or several ids.
+JunctionReads               Read association rows from either end.
+├ links(end)                Read complete rows for one id.
+├ linksOf(ends)             Read complete rows grouped by requested id.
+└ count(end)                Count links without reading rows.
+ApiJunctionContract         Unordered reads and membership replacement from either end.
+└ replace(end, partners)    Validate all additions before deleting any links.
+ApiOrderedJunctionContract  Either-end reads and ordered-end writes.
+├ replace(end, partners)    Replace membership in order and retain link attributes.
+├ replaceLinks(links)       Replace whole links for the ordered-end ids present in the input.
+└ list(end)                 Load a confirmed, ordered-end-bound mutator.
+JunctionListContract        One ordered end's confirmed association rows.
+├ links()                   Read an isolated snapshot.
+├ add(link)                 Append a link at the next position.
+├ update(link)              Replace attributes, clearing omissions and keeping position.
+├ remove(partner)           Remove one link without renumbering.
+├ moveBack(partner)         Move one place earlier in the sequence.
+└ moveForward(partner)      Move one place later in the sequence.
+OrderedJunctionWrite        Link input whose sequence is assigned by the client.
+ApiBusRuleContract<P, R>    Generic business-rule execution contract.
+└ run(params)               Execute business rule and return typed result.
 
 ERROR HANDLING
 ───────────────────────────────────────────────────────────────────────────────
@@ -299,10 +297,9 @@ export interface CrudListContract<T> {
 }
 
 /** CRUD API contract for adapter-translated backing stores (Supabase, IndexedDB). */
-export type ApiCrudContract<T extends Instantiable> =
-  & CrudBaseContract<T>
-  & AdaptedUpdateContract<T>
-  & CrudListContract<T>
+export interface ApiCrudContract<T extends Instantiable>
+  extends CrudBaseContract<T>, AdaptedUpdateContract<T>, CrudListContract<T>
+{}
 
 /**
  * Every record a list yields, in order; paging is internal.

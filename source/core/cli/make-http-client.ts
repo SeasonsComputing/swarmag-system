@@ -58,10 +58,9 @@ export type CrudHttpSpecification<T extends Instantiable> = {
  * (Supabase, IndexedDB). `update` therefore takes the declared-scope source directly rather
  * than a `ScopedUpdateAdapter`, which this maker would never use.
  */
-export type CrudHttpContract<T extends Instantiable> =
-  & CrudBaseContract<T>
-  & DirectUpdateContract<T>
-  & CrudListContract<T>
+export interface CrudHttpContract<T extends Instantiable>
+  extends CrudBaseContract<T>, DirectUpdateContract<T>, CrudListContract<T>
+{}
 
 /**
  * Maker to produce an API client over HTTP for an abstraction-oriented endpoint.

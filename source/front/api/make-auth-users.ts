@@ -12,8 +12,9 @@ synchronization behind the topic API implementation.
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
 AuthUsersContract  Users API contract with auth synchronization operations.
-makeAuthUsers      Build the auth-synchronized Users CRUD client, validated before
-                   dispatch even though create/update proxy to edge functions.
+├ eject(id)        Revoke Auth access, keeping the domain history.
+└ hasAccess(email) Whether an email belongs to an active user.
+makeAuthUsers      Build the auth-synchronized Users CRUD client.
 */
 
 import {
@@ -36,14 +37,12 @@ import { UserAdapter } from '@domain/adapters/user-adapter.ts'
 import { validateUserCreate, validateUserUpdate } from '@domain/validators/user-validator.ts'
 
 /** Users API contract with auth synchronization operations. */
-export type AuthUsersContract =
-  & CrudBaseContract<User>
-  & DirectUpdateContract<User>
-  & CrudListContract<User>
-  & {
-    eject(id: Id): Promise<User>
-    hasAccess(email: string): Promise<boolean>
-  }
+export interface AuthUsersContract
+  extends CrudBaseContract<User>, DirectUpdateContract<User>, CrudListContract<User>
+{
+  eject(id: Id): Promise<User>
+  hasAccess(email: string): Promise<boolean>
+}
 
 /** Build the auth-synchronized Users CRUD client. */
 export const makeAuthUsers = (): AuthUsersContract => {
