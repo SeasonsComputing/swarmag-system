@@ -787,4 +787,18 @@ practice. The Read Model brief's `job-hubs-api-test.ts` is one such test.
 
 **Picking this up:** when a stage suite is next needed for acceptance.
 
+### B-70 · Fit-to-width text has no `ux/ui` control
+
+**Observed:** 2026-12-16 · low
+
+The Job card's title scales its font down to its width before its work segment truncates, as an
+Apple label does. `JobTitle` (`jobs/builder/job-title.tsx`, its `fit` prop) owns the measuring: a
+hidden full-size copy of its parts, a `ResizeObserver`, and a clamp between a floor and the full size.
+The measuring is general; the parts and which one truncates are the job's. Promoted, it is
+`UiFitText`: content as a render function, which it draws twice, and a named floor (`'base'`,
+`'sm'`); truncation stays with the content. A new `ux/ui` control is a Foundation decision.
+
+**Picking this up:** when a second surface needs it; the Workflow Builder's root card is the likely
+one.
+
 _End of Backlog Document_
