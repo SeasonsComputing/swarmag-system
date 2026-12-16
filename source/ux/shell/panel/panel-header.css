@@ -77,16 +77,19 @@
 [data-shell-panel='header-title-ordinal'] {
   align-items: center;
   block-size: var(--sa-action-button-ring-size-dense);
-  border: var(--sa-border-default);
+  border: var(--sa-border-strong);
   border-radius: var(--sa-radius-full);
-  color: var(--sa-text-secondary);
+  color: var(--sa-text-primary);
   display: inline-flex;
   flex: 0 0 auto;
   font-family: var(--sa-ui-font-family);
   font-size: var(--sa-ui-font-size);
-  font-weight: var(--sa-ui-font-weight);
+  font-weight: var(--sa-font-weight-semibold);
   inline-size: var(--sa-action-button-ring-size-dense);
   justify-content: center;
+  line-height: 1;
+  /* A digit has no descender, so the ring centers the digit itself, not its line box. */
+  text-box: trim-both cap alphabetic;
 }
 
 [data-shell-panel='header-title-separator'] {
