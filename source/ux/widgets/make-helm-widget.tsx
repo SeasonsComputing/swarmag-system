@@ -221,7 +221,7 @@ export const makeHelmWidget = (bindings: HelmBindings): WidgetComponent =>
               ? (
                 <UiActionButton
                   density='dense'
-                  align='start'
+                  align='end'
                   icon={icon(item)}
                   label={item.label}
                   labelMode='visible'

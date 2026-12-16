@@ -148,5 +148,7 @@ export const JobHubAdapter = makeAdapter<JobHub>({
   customer: ['customer', CustomerAdapter],
   services: ['services', ServiceAdapter],
   assessment: ['assessment', JobAssessmentAdapter],
-  plan: ['plan', JobPlanAdapter]
+  plan: ['plan', JobPlanAdapter],
+  customerName: ['customer_name'],
+  status: ['status']
 })

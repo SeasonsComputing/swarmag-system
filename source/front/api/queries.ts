@@ -10,6 +10,7 @@ queries                 Typed list query declarations.
 ├ AssetTypes.search     Asset Types by label and facets.
 ├ Assets.search         Assets by label and status.
 ├ JobHubs.byId          Filter and order job hubs by id.
+├ JobHubs.search        Job hubs by customer name and job status.
 ├ JobAssessments.byJob  Filter assessments by Job.
 ├ Materials.search      Materials by name, facets, and form.
 ├ Customers.search      Customers by name and status.
@@ -48,7 +49,12 @@ export const queries = {
     })
   },
   JobHubs: {
-    byId: makeQuery({ filter: [JobHubAdapter.id], order: [JobHubAdapter.id] })
+    byId: makeQuery({ filter: [JobHubAdapter.id], order: [JobHubAdapter.id] }),
+    search: makeQuery({
+      filter: [JobHubAdapter.status],
+      search: [JobHubAdapter.customerName],
+      order: [JobHubAdapter.id]
+    })
   },
   JobAssessments: {
     byJob: makeQuery({

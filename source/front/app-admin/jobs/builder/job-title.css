@@ -30,3 +30,34 @@
 [data-app='job-title'] > [data-app='job-title-date'] {
   flex-shrink: 0;
 }
+
+[data-app='job-title'][data-app-fit] {
+  font-size: clamp(
+    var(--sa-font-size-base),
+    var(--job-title-fit-size, var(--sa-heading-font-size-h2)),
+    var(--sa-heading-font-size-h2)
+  );
+  inline-size: 100%;
+  position: relative;
+}
+
+[data-app='job-title'][data-app-fit] > span {
+  white-space: pre;
+}
+
+[data-app='job-title'] > [data-app='job-title-measure'] {
+  font-size: var(--sa-heading-font-size-h2);
+  inline-size: max-content;
+  inset: 0 auto auto 0;
+  position: absolute;
+  visibility: hidden;
+  white-space: pre;
+}
+
+[data-app='job-title'] > [data-app='job-title-measure']::before {
+  content: none;
+}
+
+[data-app='job-title-measure'] > span + span::before {
+  content: ' · ';
+}

@@ -35,7 +35,7 @@ enumIn                     One enum group's chosen values as an in criterion.
 SEARCH_PAUSE_MS            How long a search waits after typing stops.
 */
 
-import type { Instance, Instantiable } from '@core/std'
+import type { Instance } from '@core/std'
 import { listAll } from '@core/stdx'
 import type { CrudListContract, Query, QuerySet } from '@core/stdx'
 import { FacetsState } from '@front/app/stores/facets-state.ts'
@@ -72,7 +72,7 @@ export type CollectionSearchCriteria = {
 }
 
 /** The read, the declared query, and the field's options. */
-export type CollectionSearchOptions<R extends Instantiable, T extends Instance = R> = {
+export type CollectionSearchOptions<R extends Instance, T extends Instance = R> = {
   key: readonly unknown[]
   client: CrudListContract<R>
   build: (criteria: CollectionSearchCriteria) => Query<R>
@@ -115,7 +115,7 @@ const toggle = (values: readonly string[], value: string): readonly string[] =>
   values.includes(value) ? values.filter(item => item !== value) : [...values, value]
 
 /** Hold a Collection's criteria and read the list its declared query narrows. */
-export const createCollectionSearch = <R extends Instantiable, T extends Instance = R>(
+export const createCollectionSearch = <R extends Instance, T extends Instance = R>(
   options: CollectionSearchOptions<R, T>
 ): CollectionSearch<T> => {
   const [text, setText] = createSignal('')

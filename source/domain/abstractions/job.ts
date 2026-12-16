@@ -161,11 +161,13 @@ export type JobWorkLogEntry = InstantiableOnly & {
   answer: CompositionOne<Answer>
 }
 
-/** A Job read whole across its phases; a row of the job_hubs view, never written. */
+/** A Job across its phases: the job with its customer, Services, assessment, and plan. */
 export type JobHub = Instance & {
   job: Job
   customer: Customer
   services: readonly Service[]
   assessment?: JobAssessment
   plan?: JobPlan
+  customerName: string
+  status: JobStatus
 }

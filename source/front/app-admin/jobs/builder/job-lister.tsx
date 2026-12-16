@@ -18,11 +18,12 @@ JobLister        Jobs collection.
 JobListerSheet   Dashboard route for the Jobs collection.
 */
 
-import { listAll } from '@core/stdx'
-import type { Job, JobHub } from '@domain/abstractions/job.ts'
+import { JOB_STATUSES } from '@domain/abstractions/job.ts'
+import type { Job, JobHub, JobStatus } from '@domain/abstractions/job.ts'
 import { api } from '@front/api/api.ts'
+import { queries } from '@front/api/queries.ts'
 import { StatusBadge } from '@front/app/shell/display/status-badge.tsx'
-import { useQuery } from '@tanstack/solid-query'
+import { createCollectionSearch, enumIn } from '@front/app/shell/retrieval/collection-search.tsx'
 import { PanelRowIdentity } from '@ux/shell/panel/panel-row-identity.tsx'
 import { useShellNavigate } from '@ux/shell/runtime/use-shell-navigate.ts'
 import type { CollectionContract } from '@ux/shell/workbench/collection-contract.ts'
@@ -41,10 +42,24 @@ export type JobListerProps = {
 
 /** Jobs collection with derived job titles. */
 export const JobLister = (props: JobListerProps): UiComponent => {
-  const jobs = useQuery(() => ({
-    queryKey: ['jobs', 'lister'],
-    queryFn: () => Array.fromAsync(listAll(api.JobHubs))
-  }))
+  const search = createCollectionSearch({
+    key: ['jobs', 'lister'],
+    client: api.JobHubs,
+    build: ({ term, enums }) =>
+      queries.JobHubs.search.build({
+        search: term,
+        where: enumIn('status', JOB_STATUSES, enums)
+      }),
+    placeholder: 'Search by customer name',
+    facets: {
+      enums: [{
+        field: 'status',
+        label: 'Status',
+        values: JOB_STATUSES,
+        color: (value: JobStatus) => JobStatusColors[value]
+      }]
+    }
+  })
   const provider: CollectionContract<JobHub> = {
     formTitle: 'Jobs',
     entityLabel: 'Job',
@@ -59,16 +74,14 @@ export const JobLister = (props: JobListerProps): UiComponent => {
             />
           }
           title={<JobTitle hub={hub} />}
-          subtitle={hub.id}
         />
       )
     }],
-    list: () => jobs.isSuccess ? jobs.data : [],
-    isListLoading: () => jobs.isPending,
-    listError: () => jobs.error,
-    refresh: async () => {
-      await jobs.refetch()
-    }
+    list: search.list,
+    isListLoading: search.isLoading,
+    listError: search.error,
+    refresh: search.refresh,
+    search: search.contract
   }
   return (
     <Lister

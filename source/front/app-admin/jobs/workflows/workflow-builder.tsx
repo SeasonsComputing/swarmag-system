@@ -243,7 +243,7 @@ export const WorkflowBuilder = (): UiComponent => {
                           icon='card-stack-plus'
                           label='Add Task'
                           labelMode='visible'
-                          align='start'
+                          align='end'
                           disabled={busy()}
                           onClick={() => edit('add-task')}
                         />
@@ -301,7 +301,7 @@ export const WorkflowBuilder = (): UiComponent => {
                               icon='card-stack-plus'
                               label='Add Question'
                               labelMode='visible'
-                              align='start'
+                              align='end'
                               disabled={busy()}
                               onClick={() => edit('add-question')}
                             />

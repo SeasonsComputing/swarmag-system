@@ -1570,7 +1570,9 @@ SELECT
      FROM job_plans p
     WHERE p.job_id = j.id AND p.deleted_at IS NULL
     ORDER BY p.created_at, p.id
-    LIMIT 1) AS plan
+    LIMIT 1) AS plan,
+  c.name AS customer_name,
+  j.status
 FROM jobs j
 JOIN customers c ON c.id = j.customer_id
 WHERE j.deleted_at IS NULL;

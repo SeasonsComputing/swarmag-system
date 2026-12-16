@@ -44,6 +44,8 @@ Deno.test({
         assertEquals(hub.job.id, hub.id)
         assertEquals(hub.customer.id, hub.job.customerId)
         assertEquals(hub.services.length, 1)
+        assertEquals(hub.customerName, hub.customer.name)
+        assertEquals(hub.status, hub.job.status)
       }
 
       const [open, assessing, planning] = hubs
@@ -63,6 +65,28 @@ Deno.test({
       assertEquals(planning.assessment?.sites[0]?.workZones[0]?.label, 'Orchard Block A')
       assertEquals(planning.plan?.jobId, planning.id)
       assertEquals(planning.plan?.durationEstimate, 6)
+
+      const byCustomer = queries.JobHubs.search.build({ search: 'jenkins family' })
+      const customerMatches = await api.JobHubs.list({ query: byCustomer })
+      assert(customerMatches.data.some(hub => hub.id === open.id))
+      assert(
+        customerMatches.data.every(hub => hub.customerName.toLowerCase().includes('jenkins family'))
+      )
+
+      const where = { status: { in: ['assessing', 'planning'] } } as const
+      const byStatus = queries.JobHubs.search.build({ where })
+      const statusMatches = await api.JobHubs.list({ query: byStatus })
+      assert(statusMatches.data.some(hub => hub.id === assessing.id))
+      assert(statusMatches.data.some(hub => hub.id === planning.id))
+      assert(statusMatches.data.every(hub => hub.status === 'assessing' || hub.status === 'planning'))
+
+      const combined = queries.JobHubs.search.build({ search: 'hollis ranch', where })
+      const combinedMatches = await api.JobHubs.list({ query: combined })
+      assert(combinedMatches.data.some(hub => hub.id === assessing.id))
+      assert(combinedMatches.data.every(hub =>
+        hub.customerName.toLowerCase().includes('hollis ranch')
+        && (hub.status === 'assessing' || hub.status === 'planning')
+      ))
     })
   }
 })

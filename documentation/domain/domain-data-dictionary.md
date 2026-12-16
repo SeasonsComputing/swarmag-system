@@ -1011,4 +1011,11 @@ Attributes: **Parts**
 | `assessment?` | JobAssessment |
 | `plan?`       | JobPlan       |
 
+Attributes: **State**
+
+| **Attribute**  | **Type**  |
+| -------------- | --------- |
+| `customerName` | string    |
+| `status`       | JobStatus |
+
 _End of Domain Data Dictionary Document_

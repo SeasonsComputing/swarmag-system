@@ -123,7 +123,9 @@ export const makeMemoryBackend = (
         customer,
         services: [],
         assessment: job.id === cancelledJob.id ? cancelledAssessment : null,
-        plan: null
+        plan: null,
+        customer_name: customer.name,
+        status: job.status
       }))
       : url.pathname.startsWith('/rest/v1/') && tables.get(table)
     if (!rows) {

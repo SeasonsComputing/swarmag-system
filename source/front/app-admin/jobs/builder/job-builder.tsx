@@ -28,6 +28,8 @@ import { createEffect, createSignal, For, onCleanup, Show, untrack } from '@soli
 import { useQuery, useQueryClient } from '@tanstack/solid-query'
 import { PanelDetail } from '@ux/shell/panel/panel-detail.tsx'
 import { PanelEmpty } from '@ux/shell/panel/panel-empty.tsx'
+import { PanelHeaderTitle } from '@ux/shell/panel/panel-header-title.tsx'
+import { PanelHeader } from '@ux/shell/panel/panel-header.tsx'
 import { ShellFrame } from '@ux/shell/runtime/shell-frame.tsx'
 import { useShellNavigate, useShellParam } from '@ux/shell/runtime/use-shell-navigate.ts'
 import { Wizard } from '@ux/shell/workbench/wizard.tsx'
@@ -38,6 +40,7 @@ import {
   UiCard,
   UiConfirmDialog,
   UiDialog,
+  UiFieldset,
   UiFooter,
   UiIcon,
   UiSpinner,
@@ -222,38 +225,9 @@ const JobCards = (props: { definition: JobDefinition }): UiComponent => {
   }
   return (
     <div data-app='job-builder'>
-      <Show
-        when={status() !== 'cancelled'}
-        fallback={
-          <div data-app='job-cancelled' role='group' aria-label='Job status'>
-            <UiBadge variant='color' color={JobStatusColors.cancelled}>Cancelled</UiBadge>
-          </div>
-        }
-      >
-        <div data-app='job-status-chain' aria-label='Job status' role='list'>
-          <For each={JOB_STATUSES.filter(stage => stage !== 'cancelled')}>
-            {(stage, index) => (
-              <span
-                role='listitem'
-                aria-current={stage === status() ? 'step' : undefined}
-                data-app-future={index() > JOB_STATUSES.indexOf(status()) ? '' : undefined}
-              >
-                <Show when={index() > 0}>
-                  <span aria-hidden='true'>→</span>
-                </Show>
-                <Show when={stage === status()} fallback={UiText.label(stage)}>
-                  <UiBadge variant='color' color={JobStatusColors[stage]}>
-                    {UiText.label(stage)}
-                  </UiBadge>
-                </Show>
-              </span>
-            )}
-          </For>
-        </div>
-      </Show>
       <div data-app='job-columns'>
         <div data-app='job-cards'>
-          <UiCard data-app='job-root-card'>
+          <UiCard decoration='gradient' data-app='job-root-card'>
             <div data-app='job-card-header'>
               <div data-app='job-identity'>
                 <span data-app='job-tile'>
@@ -263,13 +237,15 @@ const JobCards = (props: { definition: JobDefinition }): UiComponent => {
                   <p data-app='job-legend'>Job</p>
                   <h1>
                     <Show when={hub()} fallback='New Job'>
-                      {value => <JobTitle hub={value()} />}
+                      {value => <JobTitle hub={value()} fit />}
                     </Show>
                   </h1>
                 </div>
               </div>
               <Show when={status() === 'open' || status() === 'assessing'}>
                 <UiActionButton
+                  density='dense'
+                  align='end'
                   icon='check'
                   label='Initial assessment'
                   labelMode='visible'
@@ -278,14 +254,45 @@ const JobCards = (props: { definition: JobDefinition }): UiComponent => {
                 />
               </Show>
             </div>
+            <Show
+              when={status() !== 'cancelled'}
+              fallback={
+                <div data-app='job-cancelled' role='group' aria-label='Job status'>
+                  <UiBadge variant='color' color={JobStatusColors.cancelled}>Cancelled</UiBadge>
+                </div>
+              }
+            >
+              <div data-app='job-status-chain' aria-label='Job status' role='list'>
+                <For each={JOB_STATUSES.filter(stage => stage !== 'cancelled')}>
+                  {(stage, index) => (
+                    <span
+                      role='listitem'
+                      aria-current={stage === status() ? 'step' : undefined}
+                      data-app-future={index() > JOB_STATUSES.indexOf(status()) ? '' : undefined}
+                    >
+                      <Show when={index() > 0}>
+                        <span aria-hidden='true'>→</span>
+                      </Show>
+                      <Show when={stage === status()} fallback={UiText.label(stage)}>
+                        <UiBadge variant='color' color={JobStatusColors[stage]}>
+                          {UiText.label(stage)}
+                        </UiBadge>
+                      </Show>
+                    </span>
+                  )}
+                </For>
+              </div>
+            </Show>
             <div data-app='job-details'>
-              <section>
-                <h2 data-app='job-legend'>Customer</h2>
+              <UiFieldset legend='Customer'>
                 <Show
                   when={job().customer}
                   fallback={
                     <UiActionButton
-                      icon='plus'
+                      data-app='job-choose-customer'
+                      density='dense'
+                      align='start'
+                      icon='card-stack-plus'
                       label='Choose customer'
                       labelMode='visible'
                       disabled={busy()}
@@ -300,9 +307,8 @@ const JobCards = (props: { definition: JobDefinition }): UiComponent => {
                     </>
                   )}
                 </Show>
-              </section>
-              <section>
-                <h2 data-app='job-legend'>Onsite assessment</h2>
+              </UiFieldset>
+              <UiFieldset legend='Onsite assessment'>
                 <PanelDetail label='Date and time'>
                   <Show when={scheduledAt()} fallback='Unscheduled'>
                     {time =>
@@ -313,68 +319,89 @@ const JobCards = (props: { definition: JobDefinition }): UiComponent => {
                   </Show>
                 </PanelDetail>
                 <PanelDetail label='Assessor'>{assessorName()}</PanelDetail>
-              </section>
-              <section>
-                <h2 data-app='job-legend'>Job run</h2>
-                <PanelEmpty>Unscheduled</PanelEmpty>
-              </section>
+              </UiFieldset>
+              <UiFieldset legend='Work'>
+                <PanelDetail label='Date and time'>Unscheduled</PanelDetail>
+              </UiFieldset>
             </div>
             <p data-app='job-counts'>
-              {counted(job().sites.length, 'site')} · {counted(job().workflows.length, 'workflow')}
+              {[
+                counted(client.draft().services.length, 'service'),
+                counted(job().workflows.length, 'workflow'),
+                counted(job().sites.length, 'site'),
+                '0 crew',
+                '0 assets',
+                '0 materials'
+              ].join(' · ')}
             </p>
           </UiCard>
-          <UiCard data-app='job-card'>
-            <h2 data-app='job-legend'>Services</h2>
-            <For each={client.draft().services} fallback={<PanelEmpty>No services selected</PanelEmpty>}>
-              {service => (
-                <div data-app='job-row'>
-                  <span data-app='job-service-code'>{service.sku}</span>
-                  <strong>{service.name}</strong>
-                  <span data-app='job-meta'>{UiText.label(service.category)}</span>
-                </div>
-              )}
-            </For>
+          <UiCard decoration='gradient' data-app='job-card'>
+            <UiIcon name='target' data-app='job-card-icon' />
+            <UiFieldset legend='Services'>
+              <For
+                each={client.draft().services}
+                fallback={<PanelEmpty>No services selected</PanelEmpty>}
+              >
+                {service => (
+                  <div data-app='job-row'>
+                    <span data-app='job-service-code'>{service.sku}</span>
+                    <strong>{service.name}</strong>
+                    <span data-app='job-meta'>{UiText.label(service.category)}</span>
+                  </div>
+                )}
+              </For>
+            </UiFieldset>
           </UiCard>
-          <UiCard data-app='job-card'>
-            <h2 data-app='job-legend'>Workflows</h2>
-            <For each={job().workflows} fallback={<PanelEmpty>No workflows added</PanelEmpty>}>
-              {(workflow, index) => (
-                <div data-app='job-row'>
-                  <span data-app='job-position'>{String(index() + 1).padStart(2, '0')}</span>
-                  <strong>{workflow.name}</strong>
-                </div>
-              )}
-            </For>
+          <UiCard decoration='gradient' data-app='job-card'>
+            <UiIcon name='stack' data-app='job-card-icon' />
+            <UiFieldset legend='Workflows'>
+              <For each={job().workflows} fallback={<PanelEmpty>No workflows added</PanelEmpty>}>
+                {(workflow, index) => (
+                  <div data-app='job-row'>
+                    <span data-app='job-position'>{String(index() + 1).padStart(2, '0')}</span>
+                    <strong>{workflow.name}</strong>
+                  </div>
+                )}
+              </For>
+            </UiFieldset>
           </UiCard>
-          <UiCard data-app='job-card'>
-            <h2 data-app='job-legend'>Sites</h2>
-            <For each={job().sites} fallback={<PanelEmpty>No assessment sites</PanelEmpty>}>
-              {site => (
-                <div data-app='job-row'>
-                  <strong>{address(site.location[0])}</strong>
-                </div>
-              )}
-            </For>
+          <UiCard decoration='gradient' data-app='job-card'>
+            <UiIcon name='drawing-pin' data-app='job-card-icon' />
+            <UiFieldset legend='Sites'>
+              <For each={job().sites} fallback={<PanelEmpty>No assessment sites</PanelEmpty>}>
+                {site => (
+                  <div data-app='job-row'>
+                    <strong>{address(site.location[0])}</strong>
+                  </div>
+                )}
+              </For>
+            </UiFieldset>
           </UiCard>
-          <UiCard data-app='job-card'>
-            <h2 data-app='job-legend'>Crew</h2>
-            <PanelEmpty>No crew assignments</PanelEmpty>
+          <UiCard decoration='gradient' data-app='job-card'>
+            <UiIcon name='person' data-app='job-card-icon' />
+            <UiFieldset legend='Crew'>
+              <PanelEmpty>No crew assignments</PanelEmpty>
+            </UiFieldset>
           </UiCard>
-          <UiCard data-app='job-card'>
-            <h2 data-app='job-legend'>Assets</h2>
-            <PanelEmpty>No assets listed</PanelEmpty>
+          <UiCard decoration='gradient' data-app='job-card'>
+            <UiIcon name='cube' data-app='job-card-icon' />
+            <UiFieldset legend='Assets'>
+              <PanelEmpty>No assets listed</PanelEmpty>
+            </UiFieldset>
           </UiCard>
-          <UiCard data-app='job-card'>
-            <h2 data-app='job-legend'>Materials</h2>
-            <PanelEmpty>No materials listed</PanelEmpty>
+          <UiCard decoration='gradient' data-app='job-card'>
+            <UiIcon name='opacity' data-app='job-card-icon' />
+            <UiFieldset legend='Materials'>
+              <PanelEmpty>No materials listed</PanelEmpty>
+            </UiFieldset>
           </UiCard>
         </div>
-        <aside aria-labelledby='job-notepad-heading' data-app='job-notepad'>
-          <UiCard data-app='job-card'>
-            <header>
-              <p data-app='job-legend'>{UiText.label(status())}</p>
-              <h2 id='job-notepad-heading'>Notes</h2>
-            </header>
+        <aside aria-label='Notes' data-app='job-notepad'>
+          <UiCard decoration='gradient' data-app='job-card'>
+            <PanelHeader
+              contextTitle={UiText.label(status())}
+              leading={<PanelHeaderTitle title='Notes' />}
+            />
             <JobNotes label='Pinned' notes={job().pinnedNotes} empty='No pinned notes' />
             <JobNotes label='Risks' notes={[]} empty='No risks shown' />
             <JobNotes
@@ -407,8 +434,7 @@ const JobCards = (props: { definition: JobDefinition }): UiComponent => {
 
 /** One group of the assessment's notes. */
 const JobNotes = (props: { label: string; notes: readonly Note[]; empty: string }): UiComponent => (
-  <section data-app='job-note-group'>
-    <h3 data-app='job-legend'>{props.label}</h3>
+  <UiFieldset legend={props.label}>
     <For each={props.notes} fallback={<PanelEmpty>{props.empty}</PanelEmpty>}>
       {note => (
         <div data-app='job-note'>
@@ -432,7 +458,7 @@ const JobNotes = (props: { label: string; notes: readonly Note[]; empty: string 
         </div>
       )}
     </For>
-  </section>
+  </UiFieldset>
 )
 
 const address = (location: Location): string =>

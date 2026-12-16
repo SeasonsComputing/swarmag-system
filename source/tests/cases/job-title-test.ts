@@ -26,7 +26,9 @@ const hub: JobHub = {
     updatedAt
   },
   customer,
-  services: []
+  services: [],
+  customerName: customer.name,
+  status: 'open'
 }
 const service: Service = {
   id: id(),
@@ -70,7 +72,12 @@ Deno.test('Job title moves from the visit date to the run date as its status cha
     JobTitles.text({ ...hub, assessment: visit }),
     `${customer.name} · ${formatter.format(visitDate)}`
   )
-  const planning: JobHub = { ...hub, assessment: visit, job: { ...hub.job, status: 'planning' } }
+  const planning: JobHub = {
+    ...hub,
+    assessment: visit,
+    job: { ...hub.job, status: 'planning' },
+    status: 'planning'
+  }
   assertEquals(JobTitles.text(planning), customer.name)
   assertEquals(
     JobTitles.text({

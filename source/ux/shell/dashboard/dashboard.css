@@ -37,10 +37,9 @@
 }
 
 [data-shell='dashboard-row-label'] {
-  color: var(--sa-color-primary);
-  font-family: var(--sa-heading-font-family);
-  font-size: var(--sa-heading-font-size-h4);
-  font-weight: var(--sa-heading-font-weight);
+  color: var(--sa-text-secondary);
+  font-family: var(--sa-label-font-family);
+  font-size: var(--sa-label-font-size);
   margin: 0;
 }
 
