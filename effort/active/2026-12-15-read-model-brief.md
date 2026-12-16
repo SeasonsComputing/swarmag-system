@@ -1,6 +1,7 @@
 # Read Model — Brief
 
-**Dispatched; amended after ACE's review (Amendment 1).** Drafted 2026-12-15 from a CA + AI
+**Dispatched; amended after ACE's review (Amendment 1) and the CA's review of the build
+(Amendment 2).** Drafted 2026-12-15 from a CA + AI
 Architect session: ACE's review of the Job Page Layout brief
 (`2026-12-15-job-page-layout-brief.md`) found that a list of jobs cannot be labelled without a
 round trip per table. Foundation: it adds a `core/std` shared contract and a `core/cli` maker, under
@@ -109,5 +110,27 @@ The CA's decisions on ACE's review:
    reads `New Job` (Job Page Layout brief, Amendment 2). architecture-front §7.2.3 says so.
 4. **Clone titles are not this brief's.** `api.createJobTitle` is the Job Page Layout brief's, and
    the clone operation is unbuilt; the `JobManifest` line is struck.
+
+## Amendment 2 — CA review of the build (2026-12-15)
+
+`core/` is under strict scrutiny. The CA's decisions on the build:
+
+1. **A read model's default order lives with the contract.** The `api-contracts.ts` header states
+   it; `makeReadSupabaseClient` builds it inline. The default sits beside `listQuery` in
+   `api-contracts.ts`, so every store's read maker takes the same default from one place.
+2. **No boolean flag on the shared list executor.** `listSupabaseRecords(…, liveOnly: boolean)`
+   says nothing at its call sites (CONVENTIONS §7.6). The CRUD client states its own soft-delete
+   exclusion as a filter of its request (an `is` filter method), and the shared executor runs the
+   request it is given.
+3. **The `api-contracts.ts` header follows §6.2 and §5.1.** `CrudGetContract` lists `get(id)`;
+   `CrudBaseContract` lists `create` and `delete` and one line naming what it extends, never the
+   inherited `get`; `ApiReadContract` names what it extends. Its SEMANTICS lines stay within the
+   80-column comment box.
+4. **The `make-supabase-client.ts` header follows §6.3 and §6.2.** The box's lines are of equal
+   length; `ReadSupabaseSpecification` lists its members, `view` and `adapter`.
+5. **`job-hub-adapter.ts` imports `JobHub` through `@front/app/views/job-views.ts`,** never a
+   relative path out of `front/api`.
+6. **Consistency in `front/api`.** The `queries.ts` header's columns align; `api.JobHubs` passes
+   its row type, `makeReadSupabaseClient<JobHub>`, as every client declaration there does.
 
 _End of Brief_
