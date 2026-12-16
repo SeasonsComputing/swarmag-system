@@ -175,6 +175,11 @@
   overflow-wrap: anywhere;
 }
 
+/* The three sections share a row's height; a shorter one keeps its rows together at the top. */
+[data-app='job-details'] > [data-ui='fieldset'] {
+  align-content: start;
+}
+
 [data-app='job-choose-customer'] {
   align-self: start;
   justify-self: start;

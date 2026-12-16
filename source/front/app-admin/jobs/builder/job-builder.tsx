@@ -308,20 +308,16 @@ const JobCards = (props: { definition: JobDefinition }): UiComponent => {
                   )}
                 </Show>
               </UiFieldset>
-              <UiFieldset legend='Onsite assessment'>
-                <PanelDetail label='Date and time'>
+              <UiFieldset legend='Assessment'>
+                <PanelDetail label='Scheduled onsite'>
                   <Show when={scheduledAt()} fallback='Unscheduled'>
-                    {time =>
-                      new Date(time()).toLocaleString(undefined, {
-                        dateStyle: 'medium',
-                        timeStyle: 'short'
-                      })}
+                    {time => UiText.relativeTime(time())}
                   </Show>
                 </PanelDetail>
                 <PanelDetail label='Assessor'>{assessorName()}</PanelDetail>
               </UiFieldset>
               <UiFieldset legend='Work'>
-                <PanelDetail label='Date and time'>Unscheduled</PanelDetail>
+                <PanelDetail label='Scheduled start'>Unscheduled</PanelDetail>
               </UiFieldset>
             </div>
             <p data-app='job-counts'>
