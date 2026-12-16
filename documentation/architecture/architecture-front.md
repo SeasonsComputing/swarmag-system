@@ -252,7 +252,7 @@ Creates a complete field-execution copy of a job aggregate for local IndexedDB
 storage. The clone includes the job, phase records, finalized or preparatory
 workflow context, and referenced operational data required for offline execution.
 
-The returned `JobHub` is defined in `source/front/app/views/job-views.ts`.
+`JobHub` is the domain's read model of a job (`source/domain/abstractions/job.ts`).
 
 **`api.uploadJobLogs`**
 
@@ -281,7 +281,7 @@ date that matters for the status, the visit's while `open` or `assessing`, the r
 `planning` on. Lists of jobs label rows read from `api.JobHubs`; the Job page labels a stored job
 by the hub it reads with `api.JobHubs.get`, and an unsaved job reads `New Job`.
 
-`JobHub` is defined in `source/front/app/views/job-views.ts`.
+`JobHub` is defined in `source/domain/abstractions/job.ts`.
 
 #### 7.2.4 Document Storage
 
@@ -873,14 +873,14 @@ UX projection types — shapes that exist because the domain model does not surf
 
 | File                    | Location              | Types                                                             | Purpose                                             |
 | ----------------------- | --------------------- | ----------------------------------------------------------------- | --------------------------------------------------- |
-| `job-views.ts`          | `app/views/`          | `JobManifest`, `JobHub`                                           | Job display projections                             |
+| `job-views.ts`          | `app/views/`          | `JobManifest`                                                     | Device-local job manifest entry                     |
 | `dashboard-contract.ts` | `ux/shell/dashboard/` | `Dashboard`, `DashboardHeader`, `DashboardRow`, `DashboardWidget` | Dashboard seed contract types                       |
 | `workflow-views.ts`     | `app/views/`          | `WorkflowView`                                                    | Ordered tasks + questions resolved for renderer     |
 | `question-views.ts`     | `app/views/`          | `QuestionView`                                                    | Discriminated union flattened for workflow renderer |
 
 `dashboard-contract.ts` sits in `ux/shell/dashboard/` rather than either `views/` directory — it's the
 seed contract the generic dashboard host validates against, not a projection type. `job-views.ts`
-is swarmAg's own domain projection (`Job`, `JobAssessment`, `JobPlan`), not generic — the same
+is swarmAg's own projection, not generic; a job read whole is the domain's `JobHub`. The same
 test places `workflow-views.ts`/`question-views.ts` in `app/views/` once built, since `Workflow`/
 `Question` are equally swarmAg domain abstractions.
 

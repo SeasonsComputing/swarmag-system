@@ -130,22 +130,23 @@ The domain model is implemented as a TypeScript library under `source/domain`. I
 
 These abstractions represent the primary concepts of the system and form the core of the domain model. They are expressed as TypeScript types under `source/domain` and define the vocabulary used throughout the system.
 
-| Abstraction     | Description                                                                          |
-| --------------- | ------------------------------------------------------------------------------------ |
-| `Service`       | Offering provided to customers, defining the kind of work performed                  |
-| `Asset`         | Equipment or resources used to perform services                                      |
-| `Material`      | Product dispensed as part of a service: pesticide, fertilizer, seed, feed, or paint  |
-| `Workflow`      | How work is generally performed; a template, or a job's copy naming its basis        |
-| `Task`          | Reusable named grouping of questions; sequenced within workflows via junction        |
-| `Question`      | Reusable prompt used to gather structured input; sequenced within tasks via junction |
-| `Job`           | Unit of work agreed to with a customer; life-cycle anchor                            |
-| `JobAssessment` | Evaluation of a job's scope, Sites, and requirements                                 |
-| `JobWorkflow`   | The job's own Workflow copies, in order                                              |
-| `JobPlan`       | Job-specific execution plan                                                          |
-| `JobWork`       | Execution record; finalizes the workflow manifest and gates field execution          |
-| `JobWorkLog`    | Append-only record of execution events and observations                              |
-| `Customer`      | Account purchasing services                                                          |
-| `User`          | Person identity, role membership, and application access                             |
+| Abstraction     | Description                                                                             |
+| --------------- | --------------------------------------------------------------------------------------- |
+| `Service`       | Offering provided to customers, defining the kind of work performed                     |
+| `Asset`         | Equipment or resources used to perform services                                         |
+| `Material`      | Product dispensed as part of a service: pesticide, fertilizer, seed, feed, or paint     |
+| `Workflow`      | How work is generally performed; a template, or a job's copy naming its basis           |
+| `Task`          | Reusable named grouping of questions; sequenced within workflows via junction           |
+| `Question`      | Reusable prompt used to gather structured input; sequenced within tasks via junction    |
+| `Job`           | Unit of work agreed to with a customer; life-cycle anchor                               |
+| `JobAssessment` | Evaluation of a job's scope, Sites, and requirements                                    |
+| `JobWorkflow`   | The job's own Workflow copies, in order                                                 |
+| `JobPlan`       | Job-specific execution plan                                                             |
+| `JobWork`       | Execution record; finalizes the workflow manifest and gates field execution             |
+| `JobWorkLog`    | Append-only record of execution events and observations                                 |
+| `JobHub`        | A Job read whole across its phases: customer, Services, assessment, plan; never written |
+| `Customer`      | Account purchasing services                                                             |
+| `User`          | Person identity, role membership, and application access                                |
 
 These abstractions describe **domain meaning**, not persistence, API shape, or user interface concerns.
 

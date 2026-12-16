@@ -64,6 +64,7 @@ Every abstraction in the data dictionary has an explicit type classification. Th
 | `const-enum`        | `const` tuple + derived type alias          | None                                         |
 | `intersection-type` | Named `type` extending a base type          | Inherits from base                           |
 | `union-type`        | Named discriminated union of constituents   | None                                         |
+| `View`              | Named `type` extending `Instance`           | `id` only                                    |
 
 ### 3.2 Instantiable
 
@@ -217,7 +218,28 @@ export type SelectQuestion = BaseQuestion & {
 export type Question = InternalQuestion | ScalarQuestion | PhotoQuestion | SelectQuestion
 ```
 
-### 3.8 Association and Composition Relations
+### 3.8 View
+
+A View is an abstraction read whole from several records and never written: a schema view's row.
+It extends `Instance`, whose `id` is the id of the record it is about, and its parts are those
+records as stored. It has no protocol and no validator, since nothing crosses the boundary into it.
+
+```typescript
+import type { Instance } from '@core/std'
+import type { Customer } from '@domain/abstractions/customer.ts'
+import type { Service } from '@domain/abstractions/service.ts'
+
+/** A Job read whole across its phases. */
+export type JobHub = Instance & {
+  job: Job
+  customer: Customer
+  services: readonly Service[]
+  assessment?: JobAssessment
+  plan?: JobPlan
+}
+```
+
+### 3.9 Association and Composition Relations
 
 Relations from the data dictionary map directly to `@core/std` types.
 Never use raw `Id` or `T[]` where a relation type is specified.
@@ -628,11 +650,16 @@ export const NoteAdapter = makeAdapter<Note>({
 })
 ```
 
-### 6.5 Union-Type Adapters
+### 6.5 View Adapters
+
+A View's adapter maps its `id` column and delegates each part to that part's own adapter,
+so a part reads as its record does anywhere else. It lives in its topic's adapter file.
+
+### 6.6 Union-Type Adapters
 
 Union-type adapters use a single `makeAdapter` call typed to the full union — for example `makeAdapter<Question>` — with metadata covering the superset of all constituent fields. Union-type abstractions map to a single table whose columns are the union of all constituent columns; variant-only columns are nullable. No per-constituent adapter is needed.
 
-### 6.6 Round-Trip Integrity
+### 6.7 Round-Trip Integrity
 
 Every adapter must support clean round-trip behavior:
 
@@ -657,6 +684,7 @@ DDL is derived from domain abstractions per `CONVENTIONS.md` sections 10–11. T
 | `object`           | No table — serialized as JSONB within parent                                  | —                                              |
 | `const-enum`       | No table — `CHECK` constraint on parent column                                | —                                              |
 | `union-type`       | Single table; all branch fields present, optional defaults on variant columns | Base life-cycle                                |
+| `View`             | No table — a `security_invoker` view in the schema's `views` section          | `id` only                                      |
 
 ### 7.2 Table inventory
 
@@ -668,6 +696,9 @@ DDL is derived from domain abstractions per `CONVENTIONS.md` sections 10–11. T
 
 **Junction** (composite PK, no life-cycle):
 `workflow_tasks`, `task_questions`, `job_services`, `job_workflows`, `service_required_asset_types`, `job_plan_assets`
+
+**View** (`id` only):
+`job_hubs`
 
 ### 7.3 Notable table shapes
 

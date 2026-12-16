@@ -64,6 +64,7 @@ The `domain-model.md` and `domain-data-dictionary.md` go hand-in-hand in mapping
 |           |                                    | JobPlanAsset             |
 |           |                                    | JobWork                  |
 |           |                                    | JobWorkLogEntry          |
+|           |                                    | JobHub                   |
 
 ## 3. Attribute Domains
 
@@ -992,5 +993,22 @@ Attributes: **Relations**
 | `jobId`       | AssociationOne | Job             |
 | `userId`      | AssociationOne | User            |
 | `answer`      | CompositionOne | Answer          |
+
+### 12.13 JobHub
+
+Purpose: **A Job across its phases: the job with its customer, Services, assessment, and plan**
+
+Type: **View**
+
+Attributes: **Parts**
+
+| **Attribute** | **Type**      |
+| ------------- | ------------- |
+| `id`          | Id            |
+| `job`         | Job           |
+| `customer`    | Customer      |
+| `services`    | Service[]     |
+| `assessment?` | JobAssessment |
+| `plan?`       | JobPlan       |
 
 _End of Domain Data Dictionary Document_
