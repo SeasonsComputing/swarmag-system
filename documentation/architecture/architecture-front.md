@@ -208,6 +208,7 @@ All entries in `source/front/api/api.ts`:
 | `api.Workflows` | Workflow CRUD via Supabase                                |
 | `api.Jobs`      | Job CRUD via Supabase                                     |
 | `api.JobsLocal` | Job aggregate CRUD via IndexedDB (field execution)        |
+| `api.JobHubs`   | Job read model over the `job_hubs` view (lists of jobs)   |
 
 #### 7.2.3 Domain Operations
 
@@ -215,7 +216,7 @@ All entries in `source/front/api/api.ts`:
 | -------------------- | ---------------------------------------------------- |
 | `api.deepCloneJob`   | Clone job aggregate to IndexedDB for field execution |
 | `api.uploadJobLogs`  | Bulk append field logs to remote                     |
-| `api.createJobTitle` | Derive display title string from a `JobHub`          |
+| `api.createJobTitle` | Derive a job's label from a `JobHub`                 |
 
 **`api.Users`**
 
@@ -272,7 +273,13 @@ identity, answers, notes, attachments, and operational metadata.
 api.createJobTitle(job: JobHub): string
 ```
 
-Returns a display title derived from the job's current status and available phase data. This is a pure client-side computation — no network call. The derivation algorithm is status-driven and defined during jobs UI generation. For the scaffold phase, the method may be stubbed.
+Returns the job's label: a Job has no editable name, so its label is built from what its phases
+have settled. It is a pure client-side computation, with no network call. The label is who · what
+· when, three segments at most, each left out while the job lacks it: the customer's name; the
+work, from the Services (one Service's name, one category for several, else a count); and the
+date that matters for the status, the visit's while `open` or `assessing`, the run's from
+`planning` on. Lists of jobs label rows read from `api.JobHubs`; the Job page labels the `JobHub`
+it builds from the job it holds.
 
 `JobHub` is defined in `source/front/app/views/job-views.ts`.
 

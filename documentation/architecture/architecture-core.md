@@ -311,7 +311,7 @@ export const api = {
 #### 5.1.2 Key Properties
 
 - **Domain-driven** - API surface mirrors domain model, not storage technology
-- **Contract-based** - All clients conform to `ApiCrudContract`, `ApiJunctionContract`, or `ApiBusRuleContract`
+- **Contract-based** - All clients conform to `ApiCrudContract`, `ApiJunctionContract`, `ApiReadContract`, or `ApiBusRuleContract`
 - **Composition over abstraction** - Select bindings explicitly rather than runtime provider switching
 - **Type-safe** - Full TypeScript typing from domain through to storage
 
@@ -335,6 +335,14 @@ A bound mutator publishes its local state only after the database confirms the a
 A failed or unconfirmed write invalidates that instance; reopening reconciles persisted state.
 
 A table with its own id and life cycle is a record, edited through CRUD, not a junction.
+
+A read model is rows a query composes: a read of what several tables hold, such as a list showing
+each record with the parts it joins. It is read, never written, and its row carries the id of the
+record it is about. The join lives in the schema as a view, `security_invoker` so the RLS of every
+table it reads applies to its caller, under the schema's `views` section beside its functions
+(§5.7.4). Its client conforms to `ApiReadContract`, which lists as CRUD does and says nothing of
+views, so another store can serve the same contract. A client never sends SQL: the browser reaches
+SQL only through RPC, and a function that runs what it is sent bypasses RLS.
 
 This system relies on these properties of every client:
 

@@ -2,7 +2,9 @@
 
 Drafted 2026-12-15 from a CA + AI Architect look-and-feel review of the Job page. Feature. It
 reworks the Job page built by the Job Initial Assessment brief
-(`effort/completed/2026-12/2026-12-15-job-initial-assessment-brief.md`).
+(`effort/completed/2026-12/2026-12-15-job-initial-assessment-brief.md`). **Dispatched; amended
+after ACE's review (Amendment 1).** It follows the Read Model brief
+(`2026-12-15-read-model-brief.md`).
 
 ## The target
 
@@ -24,10 +26,11 @@ from the picture.
 1. **The status chain** joins the statuses with arrows. The current status is a `UiBadge` in its
    Job status colour; the statuses before it are in secondary text, those after it dim. A
    cancelled job's chain ends at the status it was cancelled from, followed by its `cancelled`
-   badge.
+   badge. _[Cancelled: amended by 1.2.]_
 2. **The cards** are plain `UiCard`s: no gradient stripe and no elevation. In a Builder the stripe
    marks the selection, and the Job page has none. Each card is headed by its label as a section
-   legend, with its add action, a bare labelled `UiActionButton`, at the right.
+   legend, with its add action, a bare labelled `UiActionButton`, at the right. _[Actions:
+   amended by 1.3.]_
 3. **The Job card is full width** and is the Builder's root card, as the Workflow Builder's
    Workflow card is: a tile, `JOB` above the job's title, and the status's act at the right. The
    title is the job's label (The job's label, below); a new job without a customer reads
@@ -42,7 +45,7 @@ from the picture.
    - **Services:** a row per Service, its code, name, and category, with remove. A job's Services
      are unordered. Add chooses from the Services lister.
    - **Workflows:** the Workflow Builder's Task rows: a numbered tile, the name, its task count,
-     its basis version, then move up, move down, and remove.
+     its basis version, then move up, move down, and remove. _[Amended by 1.3.]_
    - **Sites:** each Site is a group headed by its address, with edit and remove; its zones are
      rows beneath it, a `work` or `avoid` badge in a named colour, the label, and the acreage of a
      work zone or the first note of an avoid zone. Sites are divided by a hairline, not framed. A
@@ -64,7 +67,7 @@ from the picture.
 A Job has no editable name. It is an aggregate whose parts arrive in phases, so its label is
 built from what the phases have settled and grows with them. `api.createJobTitle`
 (architecture-front §7.2.3) is built here, pure and client-side; the Job Lister's rows and the Job
-card's title use it.
+card's title use it. _[Its input: amended by 1.1.]_
 
 **Who · what · when,** three segments at most, joined by ` · `; a segment the job lacks is left
 out, never a placeholder.
@@ -93,16 +96,43 @@ preparing   Hollis Ranch · Aerial fertilizer · Jan 5
 
 The page reads the job, its customer, its Services, the visit and its assessor, the assessment's
 Sites and notes, and the job's Workflows (`jobs/builder/job-api.ts`, `JobView`). This brief lays
-out what is read; it adds no reads and no writes. A card whose data the page does not read yet
+out what is read; it adds no reads and no writes _[the Lister's read: amended by 1.1]_. A card whose data the page does not read yet
 shows its heading and its empty cue (`PanelEmpty`), never sample rows:
 
 - **Crew, Assets, Materials, and the Job run** wait for the Job Planning brief.
 - **Zones, pinned notes, and risks** wait for the onsite assessment in the Job Assessment brief.
+  _[Pinned notes: amended by 1.3.]_
 - **The status's act** stays as it ships: Initial assessment while `open` or `assessing`.
 
 ## Governing documents
 
 The AI Architect brings each governing document to this brief before dispatch:
 ux-design-archetypes §5.3 (Builder) and the UX components guide for the controls named here.
+
+## Amendment 1 — ACE review (2026-12-15)
+
+The CA's decisions on ACE's review:
+
+1. **The label's input is a `JobHub`.** Lists of jobs read `api.JobHubs`, one round trip over the
+   `job_hubs` view (the Read Model brief), and label each row with `api.createJobTitle(hub)`. The
+   Job Lister reads `api.JobHubs` in place of its jobs and its per-customer reads. The Job page
+   builds its `JobHub` from its `JobDefinition` and reads nothing more. What: a Service's name and
+   category; when: the assessment's `scheduledAt`, the plan's `scheduledStart`.
+2. **A cancelled job replaces the chain.** The domain keeps no status history, so the chain cannot
+   end where the job stopped. When cancelled, the chain is a short rule, the `cancelled` badge, and
+   a short rule, centred: the rules frame the badge and are no wider than that needs.
+
+   ```
+   ──────  (cancelled)  ──────
+   ```
+
+3. **This effort is the layout and the label.**
+   - A card offers only the actions that work today: Initial assessment while `open` or
+     `assessing`, and choosing the customer. Add, remove, move, and the notepad's add actions come
+     with the Job Assessment and Job Planning briefs; until then they are not drawn.
+   - A Workflow row is its numbered tile and its name; the task count and the basis version come
+     with the onsite assessment's Workflow work.
+   - `JobView` keeps the assessment's `pinnedNotes` apart from its `notes`, so the notepad's Pinned
+     group shows what the page already reads. Risks show their empty cue.
 
 _End of Brief_

@@ -1,0 +1,94 @@
+# Read Model — Brief
+
+Drafted 2026-12-15 from a CA + AI Architect session: ACE's review of the Job Page Layout brief
+(`2026-12-15-job-page-layout-brief.md`) found that a list of jobs cannot be labelled without a
+round trip per table. Foundation: it adds a `core/std` shared contract and a `core/cli` maker, under
+strict scrutiny, and a view to the schema. An M-8 enabler: the Job Page Layout brief follows it.
+
+## The problem
+
+A client reads one table. A list that shows what several tables hold, such as the Job Lister's
+job label (customer, Services, visit, run), rebuilds a join by hand: a read per table per page, or a
+read per row, as the Lister does for its customers today. Joins are the common case of a relational
+read, and the clients have no way to express one.
+
+## The model
+
+1. **A read model is rows a query composes.** It is read, never written: it has no create, update, or
+   delete. Its row has an id, the id of the record it is about.
+2. **The join lives in the schema, as a view.** A view is reviewed with the tables it joins and
+   named for what it reads. It is `security_invoker`, so the RLS of every table it reads applies to
+   its caller.
+3. **The client is store-agnostic.** A read model is rows; the contract says nothing of views or of
+   SQL, so a denormalised IndexedDB store or an HTTP endpoint can serve the same contract.
+4. **Raw SQL from a client is not a read model.** The browser reaches SQL only through RPC, and a
+   function that runs the SQL it is sent bypasses RLS and invites injection.
+
+## The contract
+
+`core/std/api-contracts.ts`, a fourth client family beside CRUD, Junction, and Business rule. It is
+built from the contracts there, not restated: `get` moves out of `CrudBaseContract` into a contract
+of its own, and the read model is that and the existing `CrudListContract`. Every CRUD client is
+therefore also a read client.
+
+```ts
+interface CrudGetContract<T> { get(id: Id): Promise<T> }
+interface CrudBaseContract<T extends Instantiable> extends CrudGetContract<T> { create…; delete… }
+
+interface ApiReadContract<T extends Instance> extends CrudGetContract<T>, CrudListContract<T> {}
+```
+
+Contracts are interfaces (CONVENTIONS §8.2), as `ApiCrudContract` and `CrudHttpContract` are.
+
+A read model lists as the CRUD contract does: the same declared queries (`makeQuery`), cursors,
+limits, and `listAll`. Soft-delete exclusion is the view's own, stated in its `WHERE`.
+
+## The maker
+
+`makeReadSupabaseClient` in `core/cli/make-supabase-client.ts`, beside the CRUD maker, whose list
+request it reuses. Its specification names the view and the adapter:
+
+```ts
+const JobHubs = makeReadSupabaseClient<JobHub>({ view: 'job_hubs', adapter: JobHubAdapter })
+```
+
+## The first read model: `JobHub`
+
+`JobHub` (`front/app/views/job-views.ts`) is a job across its phases, for display. It becomes the
+row of the `job_hubs` view:
+
+```ts
+type JobHub = {
+  id: Id
+  job: Job
+  customer: Customer
+  services: readonly Service[]
+  assessment?: JobAssessment
+  plan?: JobPlan
+}
+```
+
+- **`job_hubs`** in `schema.sql`, under a `views` section as functions are under theirs
+  (architecture-core §5.7.4): one row per live job, its customer, its Services, its assessment and
+  its plan, each a JSONB object or array.
+- **`JobHubAdapter`** in `front/api/`, beside the declared queries: the projection is the API
+  composition layer's, not the domain's. It delegates to the domain's adapters for each part.
+- **`api.JobHubs`** in `front/api/api.ts`, with a declared query in `front/api/queries.ts`.
+- `JobManifest` loses nothing: its `title` is `api.createJobTitle(hub)` when a job is cloned.
+
+## Not in this brief
+
+- `api.createJobTitle` and the Job Lister: the Job Page Layout brief.
+- The Job page: it builds its `JobHub` from its `JobDefinition` and reads no view.
+- Read models on IndexedDB or HTTP: the contract admits them; none is built.
+
+`CONVENTIONS.md` §10.6 (the CA's) and architecture-core §5.2 and architecture-front §7.2
+(the AI Architect's) state the Read model family before dispatch.
+
+## Checks
+
+`deno task check` and `deno task test` green. The client's own suite covers `get`, `list` with a
+declared query, cursors across pages, and that the client exposes no write. Stage genesis creates
+`job_hubs`, and a list over it returns the stage test data's jobs with their parts.
+
+_End of Brief_
