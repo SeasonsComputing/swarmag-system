@@ -73,19 +73,18 @@
   font-size: calc(var(--sa-font-size-md) * 0.75);
 }
 
-/* A step's number, encircled at a dense ring's size, so it sits level with the header's controls. */
 [data-shell-panel='header-title-ordinal'] {
   align-items: center;
-  block-size: var(--sa-action-button-ring-size-dense);
+  block-size: calc(var(--sa-font-size-md) * 1.25);
   border: var(--sa-border-strong);
   border-radius: var(--sa-radius-full);
   color: var(--sa-text-primary);
   display: inline-flex;
   flex: 0 0 auto;
   font-family: var(--sa-ui-font-family);
-  font-size: var(--sa-ui-font-size);
+  font-size: calc(var(--sa-font-size-md) * 0.75);
   font-weight: var(--sa-font-weight-semibold);
-  inline-size: var(--sa-action-button-ring-size-dense);
+  inline-size: calc(var(--sa-font-size-md) * 1.25);
   justify-content: center;
   line-height: 1;
   /* A digit has no descender, so the ring centers the digit itself, not its line box. */
