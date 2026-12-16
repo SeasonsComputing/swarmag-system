@@ -47,13 +47,16 @@
 [data-shell-panel='header-title-path'] {
   align-items: center;
   display: inline-flex;
-  gap: var(--sa-space-xs);
   min-inline-size: 0;
 }
 
-/* The title line holds one height whatever its path, so panel headers set side by side align. */
+[data-shell-panel='header-title-path'] {
+  gap: calc(var(--sa-space-xs) * 0.75);    
+}
+
 [data-shell-panel='header-title'] {
   min-block-size: var(--sa-panel-header-title-height);
+  gap: calc(var(--sa-space-xs) * 1.5);
 }
 
 [data-shell-panel='header-leading'] > h1 {
