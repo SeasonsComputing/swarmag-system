@@ -74,19 +74,7 @@ The diagram shows the application composition. Backend orchestration is a separa
 `tests/` verifies those layers. Dependencies flow downward: lower layers never import their
 consumers, and one application never imports another application's local modules.
 
-See [Architecture Core §7](documentation/architecture/architecture-core.md#7-dependency-direction)
-for dependency rules,
-[Architecture Front §10.1](documentation/architecture/architecture-front.md#101-common-component-boundaries)
-for toolkit, suite, and app placement,
-[Architecture Back §3](documentation/architecture/architecture-back.md#3-supabase-edge-functions)
-for orchestration boundaries, and
-[Architecture DevOps §3](documentation/architecture/architecture-devops.md#3-deployable-packages)
-for deployment units.
-
-### 1.5 Namespace Architecture
-
 ![Namespace Dependency](namespace-architecture.jpg)
-
 <!--```text
 ┌─ front ────────────────────────────────────────────┐
 │  ┌─────────────┐ ┌────────────┐ ┌───────────────┐  │
@@ -119,6 +107,15 @@ for deployment units.
 │  └─────────────────────────────────────────────┘   │
 └────────────────────────────────────────────────────┘
 ```-->
+
+See [Architecture Core §7](documentation/architecture/architecture-core.md#7-dependency-direction)
+for dependency rules,
+[Architecture Front §10.1](documentation/architecture/architecture-front.md#101-common-component-boundaries)
+for toolkit, suite, and app placement,
+[Architecture Back §3](documentation/architecture/architecture-back.md#3-supabase-edge-functions)
+for orchestration boundaries, and
+[Architecture DevOps §3](documentation/architecture/architecture-devops.md#3-deployable-packages)
+for deployment units.
 
 ## 2. Repository Structure
 
