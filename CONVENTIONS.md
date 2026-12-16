@@ -1,10 +1,10 @@
 ![Seasons Computing logo](seasonscomputing-logo.png)
 
-# Software Construction Conventions (1.26)
+# Software Construction Conventions (1.27)
 
 - Source: [CONVENTIONS.md](CONVENTIONS.md)
-- Version: 1.26
-- Published: 2026 December 14th
+- Version: 1.27
+- Published: 2026 December 15th
 - Author: Ted V. Kremer
 
 **MANDATORY: THIS FILE MAY NOT BE EDITED BY ANY AI AGENT WITHOUT PRIOR AUTHORIZATION**
@@ -811,17 +811,18 @@ into its API namespace and consumed from there. Choose the family by what you ar
 | -------------- | -------------------------- | ------------------------------------------------------------- |
 | CRUD           | `ApiCrudContract`          | Records of an abstraction: create, read, update, delete, list |
 | Junction       | `ApiJunctionContract`      | The links of a many-to-many association                       |
+| Read model     | `ApiReadContract`          | Rows a query composes: a join, read and never written         |
 | Business rule  | `ApiBusRuleContract`       | One operation that runs on the server                         |
 | Document store | `ApiDocumentStoreContract` | Files and images (§10.8)                                      |
 
-The first three are declared in `@core/std/api-contracts.ts`. Then choose the maker by where the
+The first four are declared in `@core/std/api-contracts.ts`. Then choose the maker by where the
 data lives:
 
-| Store     | CRUD maker                | Update                                   | Junction maker               | Business-rule maker                                             |
-| --------- | ------------------------- | ---------------------------------------- | ---------------------------- | --------------------------------------------------------------- |
-| Supabase  | `makeCrudSupabaseClient`  | Adapted: `update(scope.adapter, source)` | `makeJunctionSupabaseClient` | `makeBusRuleSupabaseRpcClient`, `makeBusRuleSupabaseEdgeClient` |
-| IndexedDB | `makeCrudIndexedDbClient` | Adapted                                  | —                            | —                                                               |
-| HTTP      | `makeCrudHttpClient`      | Direct: `update(source)`                 | —                            | `makeBusRuleHttpClient`                                         |
+| Store     | CRUD maker                | Update                                   | Junction maker               | Read-model maker          | Business-rule maker                                             |
+| --------- | ------------------------- | ---------------------------------------- | ---------------------------- | ------------------------- | --------------------------------------------------------------- |
+| Supabase  | `makeCrudSupabaseClient`  | Adapted: `update(scope.adapter, source)` | `makeJunctionSupabaseClient` | `makeReadSupabaseClient`  | `makeBusRuleSupabaseRpcClient`, `makeBusRuleSupabaseEdgeClient` |
+| IndexedDB | `makeCrudIndexedDbClient` | Adapted                                  | —                            | —                         | —                                                               |
+| HTTP      | `makeCrudHttpClient`      | Direct: `update(source)`                 | —                            | —                         | `makeBusRuleHttpClient`                                         |
 
 Updates differ by store, because stores write differently. A Supabase or IndexedDB client is
 adapted: it writes through a scope's adapter, `update(scope.adapter, source)`, which maps fields
@@ -834,6 +835,11 @@ ordered specification also names its ordered end (`ordered`) and its sequence fi
 create and update validators. An unordered specification supplies a create validator. A caller
 names the end it stands on by its field: `links({ courseId })`.
 
+A read model is rows a query composes, read and never written; its row carries the id of the
+record it is about. The join is a view in the schema, `security_invoker`, so each table's row-level
+security applies; its specification names the view and the adapter. It lists as CRUD does. A client
+never sends SQL.
+
 Junction reads across several ids at one end use set-based access (`linksOf`), never one read per
 id. Removed pairs are hard-deleted. Ordering, replacement, and mutation semantics are stated in the
 client contract and maker headers.
@@ -841,6 +847,10 @@ client contract and maker headers.
 ```typescript
 const Questions = makeCrudSupabaseClient<Question>({ table: 'questions', adapter: QuestionAdapter })
 const cloneJob = makeBusRuleHttpClient({ basePath: '/api/jobs/deep-clone' })
+const CourseRosters = makeReadSupabaseClient<CourseRoster>({
+  view: 'course_rosters',
+  adapter: CourseRosterAdapter
+})
 const CourseStudents = makeJunctionSupabaseClient<CourseStudent>({
   table: 'course_students',
   adapter: CourseStudentAdapter,
@@ -1643,6 +1653,7 @@ Each published version supersedes the one before it. Versions below 1.0 were nev
 
 | Version | Published           | Change                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | ------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.27    | 2026 December 15th  | §10.6: a fourth client family, the read model (`ApiReadContract`, `makeReadSupabaseClient`): rows a query composes, read and never written, joined in a `security_invoker` view whose specification names the view and the adapter; a client never sends SQL. |
 | 1.26    | 2026 December 14th  | §10.6: a junction is an association class, a row keyed by its two ends and read and written whole; its specification names the ends (`ends`) and, when ordered, its ordered end (`ordered`); a caller names its end by field, and set-based reads are `linksOf`. It replaces the owner-and-partner specification and partner-id membership.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | 1.25    | 2026 December 5th   | §10.8: `DocumentIdentities.from` replaces `toDocumentId` as the conversion of a stored reference to a `DocumentId`, with no lookup.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | 1.24    | 2026 December 5th   | §18: browser scenarios. A scenario file is `cases/{surface}-ui-test.ts`; it drives an application in Chromium through `fixtures/ui-harness.ts`, which serves source through Vite and routes Supabase to `fixtures/memory-backend.ts`, with no stage, network, or secrets. Scenarios always run under `deno task test` and assert behavior, never paint. Tests that fake the backend share `memory-backend.ts`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
