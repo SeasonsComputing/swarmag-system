@@ -801,4 +801,16 @@ The measuring is general; the parts and which one truncates are the job's. Promo
 **Picking this up:** when a second surface needs it; the Workflow Builder's root card is the likely
 one.
 
+### B-71 · The `api` namespace is crowded
+
+**Observed:** 2026-12-15 · low
+
+`front/api/api.ts` composes one flat list of singletons, the CRUD, junction, and read-model clients
+beside the document stores, and it now also holds operations such as `api.createJobTitle`
+(architecture-front §7.2). The CA finds it crowded; how the namespace is organized is a design
+discussion not yet held.
+
+**Picking this up:** a CA and AI Architect design session on the namespace's shape, before it grows
+again.
+
 _End of Backlog Document_

@@ -394,7 +394,8 @@ seeding.
   (Customer, Crew, Workflows, Assets & Materials) beside a notepad; onsite assessment recording
   Sites, where to spray and not, and what; a job's Workflow opening in the Workflow Builder on the
   job's copy; `api.Jobs` wired.
-- **Job Page Layout** — `effort/active/2026-12-15-job-page-layout-brief.md`: the settled Job page,
+- **Job Page Layout** — closed 2026-12-17, `894a409`,
+  `effort/completed/2026-12/2026-12-15-job-page-layout-brief.md`: the settled Job page,
   the Job card as the Builder's root card over paired cards and the notepad, and the job's label,
   who · what · when, for the Job Lister and the Job card.
 - **Job Planning** — `effort/active/2026-12-10-job-planning-brief.md`: schedule, assets, materials,
