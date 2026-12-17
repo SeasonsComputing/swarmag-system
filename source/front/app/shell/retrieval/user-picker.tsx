@@ -79,6 +79,7 @@ export const UserPicker = (props: UserPickerProps): UiComponent => {
     <UiLayout variant='block-fit'>
       <UiSingleSelect
         name={props.name}
+        overflow='scroll-fixed'
         options={options()}
         value={props.value ?? NONE_VALUE}
         onChange={value => props.onChange(value === NONE_VALUE ? undefined : value)}

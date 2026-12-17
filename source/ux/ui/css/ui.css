@@ -600,6 +600,7 @@
 }
 
 [data-ui='single-select-content'] ul {
+  align-content: start;
   display: grid;
   gap: var(--sa-space-sm);
   border-radius: var(--sa-radius-sm);
@@ -640,6 +641,12 @@
   transition: var(--sa-transition-fast);
 }
 
+/* Bounded at the collection frame's height, then the list scrolls; fewer options keep it short. */
+[data-ui='single-select-content'][data-ui-overflow='scroll-fixed'] ul {
+  max-block-size: calc(var(--sa-touch-target-sm) * 5);
+  overflow: auto;
+}
+
 [data-ui='single-select-item']:not([data-selected]):hover,
 [data-ui='single-select-item'][data-highlighted]:not([data-selected]) {
   background: var(--sa-single-select-item-bg-hover);
@@ -676,15 +683,30 @@
 /* MULTI-SELECT                                                                */
 /* ─────────────────────────────────────────────────────────────────────────── */
 
+/* Items keep their own height; a taller frame leaves space below them. */
 [data-ui='multi-select'] {
+  align-content: start;
   background: var(--sa-input-bg);
   border: var(--sa-border-input);
   border-radius: var(--sa-radius-sm);
   display: grid;
   gap: var(--sa-space-sm);
   list-style: none;
-  overflow: auto;
   padding: var(--sa-space-sm);
+}
+
+/* Sizes as the collection frame's height, whatever the option count, and stretches to a taller
+   cell. Size containment keeps the options out of the frame's size; its width comes from its cell. */
+[data-ui='multi-select'][data-ui-overflow='scroll-fixed'] {
+  contain: size;
+  contain-intrinsic-block-size: calc(var(--sa-touch-target-sm) * 5);
+  overflow: auto;
+}
+
+/* Fills the height its field passes down. */
+[data-ui='multi-select'][data-ui-overflow='scroll-fill'] {
+  min-block-size: 0;
+  overflow: auto;
 }
 
 [data-ui='multi-select-item'] {
@@ -1773,8 +1795,8 @@
   min-block-size: 0;
 }
 
-/* A field in a filling layout passes the height to its control. */
-[data-ui='layout'][data-ui-variant='block-fill'] > [data-ui='field'] {
+/* A field passes its height to a multi-select, so the layout decides the list's frame. */
+[data-ui='field']:has(> [data-ui='multi-select']) {
   grid-template-rows: auto minmax(0, 1fr);
 }
 

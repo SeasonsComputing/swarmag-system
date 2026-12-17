@@ -255,7 +255,7 @@ export const FacetManager = (props: FacetManagerProps): UiComponent => {
             >
               {value => (
                 <UiLayout>
-                  <UiLayout variant='inline-wrap' wrap='compact' data-app='facet-location'>
+                  <UiLayout variant='inline-wrap' wrap='compact'>
                     <UiField variant='caption' label='Namespace'>
                       <UiMultiSelect
                         max={1}
@@ -274,6 +274,7 @@ export const FacetManager = (props: FacetManagerProps): UiComponent => {
                         <UiMultiSelect
                           max={1}
                           name='facet-bucket'
+                          overflow='scroll-fixed'
                           disabled={busy() || !!value().id}
                           options={bucketsIn(value().namespace).map(item => ({
                             value: item.id,

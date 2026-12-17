@@ -17,6 +17,7 @@ BUTTON_VARIANTS           Button variant examples.
 STATUSES                  Service status options.
 SERVICES                  Service category options.
 DEFAULT_SERVICES          Default multi-select service values.
+SERVICE_CATALOG           Seeded aerial and ground service options.
 ACCORDION_DEFAULT_VALUE   Default open accordion value.
 COLLECTION_CURSOR_ITEMS   Small editable collection cursor sample.
 COLLECTION_CURSOR_MANY    Larger collection cursor sample for count readout.
@@ -98,6 +99,21 @@ export const SERVICES = [
 ] as const satisfies ReadonlyArray<{ value: string; label?: string }>
 
 export const DEFAULT_SERVICES = ['Aerial', 'Ground'] as const
+
+export const SERVICE_CATALOG = [
+  { value: 'Pesticide, Herbicide' },
+  { value: 'Fertilizer' },
+  { value: 'Seed' },
+  { value: 'Pond Weeds & Algae' },
+  { value: 'Pond Feeding' },
+  { value: 'Precision Mapping' },
+  { value: 'Mesquite Herbicide' },
+  { value: 'Commercial Greenhouse Painting' },
+  { value: 'Mesquite, Hackberry, et al Removal' },
+  { value: 'Fence-line Tree Trimming' },
+  { value: 'Rock Removal, Regrade' },
+  { value: 'Brush Hogging' }
+] as const satisfies ReadonlyArray<{ value: string; label?: string }>
 
 export const ACCORDION_DEFAULT_VALUE = ['weather'] as const
 

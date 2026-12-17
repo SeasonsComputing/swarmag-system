@@ -10,7 +10,8 @@ Emits multi-select control semantics without styling concerns.
 
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
-UiMultiSelect       Inline multi-value select control with declared states.
+UiMultiSelectOverflow  Multi-select overflow behavior: hidden, fixed scroll, or fill scroll.
+UiMultiSelect          Inline multi-value select control with declared states.
 
 COMPONENT PROPERTIES
 ───────────────────────────────────────────────────────────────────────────────
@@ -22,6 +23,7 @@ UiMultiSelectProps  Multi-select control props.
 ├ max               Most values selectable; defaults to the number of options.
 ├ name              Form control name.
 ├ options           Available options.
+├ overflow          Hidden, fixed-height scroll, or fill scroll; defaults to hidden.
 ├ value             Controlled value.
 ├ defaultValue      Initial uncontrolled value.
 └ onChange          Receives user selection changes only.
@@ -33,6 +35,13 @@ import { createSignal } from '@solid-js'
 import { controlState, uiOptionLabel } from './ui-helpers.ts'
 import type { UiComponent, UiOption } from './ui-helpers.ts'
 
+/**
+ * UiMultiSelect overflow behavior. `hidden` sizes the frame to its options; `scroll-fixed` sizes
+ * it as the collection frame, whatever the option count, and scrolls; `scroll-fill` takes the
+ * height its field passes down and scrolls. Every frame stretches to a taller layout cell.
+ */
+export type UiMultiSelectOverflow = 'hidden' | 'scroll-fixed' | 'scroll-fill'
+
 /** Multi-select control props. */
 export type UiMultiSelectProps = {
   disabled?: boolean
@@ -42,6 +51,7 @@ export type UiMultiSelectProps = {
   max?: number
   name?: string
   options: ReadonlyArray<UiOption>
+  overflow?: UiMultiSelectOverflow
   value?: string[]
   defaultValue?: string[]
   onChange?: (value: string[]) => void
@@ -50,6 +60,7 @@ export type UiMultiSelectProps = {
   style?: never
   'data-ui'?: never
   'data-ui-state'?: never
+  'data-ui-overflow'?: never
 }
 
 /** Inline multi-value select control with declared states. */
@@ -73,6 +84,7 @@ export const UiMultiSelect = (props: UiMultiSelectProps): UiComponent => {
       id={props.id ?? props.name}
       data-ui='multi-select'
       data-ui-state={controlState(props)}
+      data-ui-overflow={props.overflow}
       options={props.options as UiOption[]}
       optionValue='value'
       optionTextValue={uiOptionLabel}

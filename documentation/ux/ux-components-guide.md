@@ -316,20 +316,25 @@ A select's layout decides its width: it fills its cell in an `inline-wrap` or `i
 layout, and in a stack fits its choices, at least `--sa-size-wrap` wide and never wider than its
 field.
 
+`overflow` sets the popup's height, as on `UiMultiSelect`. The default `hidden` keeps it at its
+natural height; `scroll-fixed` bounds it at the collection frame's height, `--sa-touch-target-sm`
+× 5, and scrolls, while fewer options keep it short.
+
 **Props**
 
-| Prop           | Type                      | Required | Default | Description                   |
-| -------------- | ------------------------- | -------- | ------- | ----------------------------- |
-| `options`      | `ReadonlyArray<UiOption>` | yes      | —       | Available choices.            |
-| `value`        | `string`                  | no       | unset   | Controlled selected value.    |
-| `defaultValue` | `string`                  | no       | unset   | Initial uncontrolled value.   |
-| `onChange`     | `(value: string) => void` | no       | unset   | Receives selected value.      |
-| `placeholder`  | `string`                  | no       | unset   | Text shown before selection.  |
-| `id`           | `string`                  | no       | `name`  | Trigger id for label linkage. |
-| `name`         | `string`                  | no       | unset   | Native form field name.       |
-| `disabled`     | `boolean`                 | no       | `false` | Emits disabled state.         |
-| `error`        | `boolean`                 | no       | `false` | Emits error state.            |
-| `loading`      | `boolean`                 | no       | `false` | Disables the control as busy. |
+| Prop           | Type                      | Required | Default  | Description                   |
+| -------------- | ------------------------- | -------- | -------- | ----------------------------- |
+| `options`      | `ReadonlyArray<UiOption>` | yes      | —        | Available choices.            |
+| `overflow`     | `UiSingleSelectOverflow`  | no       | `hidden` | Popup height and scrolling.   |
+| `value`        | `string`                  | no       | unset    | Controlled selected value.    |
+| `defaultValue` | `string`                  | no       | unset    | Initial uncontrolled value.   |
+| `onChange`     | `(value: string) => void` | no       | unset    | Receives selected value.      |
+| `placeholder`  | `string`                  | no       | unset    | Text shown before selection.  |
+| `id`           | `string`                  | no       | `name`   | Trigger id for label linkage. |
+| `name`         | `string`                  | no       | unset    | Native form field name.       |
+| `disabled`     | `boolean`                 | no       | `false`  | Emits disabled state.         |
+| `error`        | `boolean`                 | no       | `false`  | Emits error state.            |
+| `loading`      | `boolean`                 | no       | `false`  | Disables the control as busy. |
 
 **Behavior**
 
@@ -371,12 +376,19 @@ values may be chosen; `max={1}` chooses one, and choosing another replaces it; a
 the unchosen options are disabled once the limit is reached. The value is an array at every
 `max`.
 
+The layout decides the list's frame: the field passes its height down, the frame stretches to a
+taller cell, and items keep their own height, leaving space below them. `overflow` sets the frame:
+the default `hidden` sizes it to the options; `scroll-fixed` sizes it as the collection frame,
+`--sa-touch-target-sm` × 5, whatever the option count, and scrolls; `scroll-fill` takes the whole
+height its field receives, inside a `block-fill` layout, and scrolls.
+
 **Props**
 
 | Prop           | Type                        | Required | Default          | Description                  |
 | -------------- | --------------------------- | -------- | ---------------- | ---------------------------- |
 | `options`      | `ReadonlyArray<UiOption>`   | yes      | —                | Available choices.           |
 | `max`          | `number`                    | no       | `options.length` | Most values selectable.      |
+| `overflow`     | `UiMultiSelectOverflow`     | no       | `hidden`         | Height and scrolling.        |
 | `value`        | `string[]`                  | no       | unset            | Controlled selected values.  |
 | `defaultValue` | `string[]`                  | no       | unset            | Initial uncontrolled values. |
 | `onChange`     | `(value: string[]) => void` | no       | unset            | Receives selected values.    |
@@ -400,6 +412,7 @@ the unchosen options are disabled once the limit is reached. The value is an arr
 <UiField label='Field' variant='caption'>
   <UiMultiSelect
     max={1}
+    overflow='scroll-fixed'
     options={fieldOptions}
     value={selectedField()}
     onChange={setSelectedField}

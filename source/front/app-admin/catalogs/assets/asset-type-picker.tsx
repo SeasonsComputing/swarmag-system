@@ -63,6 +63,7 @@ export const AssetTypePicker = (props: AssetTypePickerProps): UiComponent => {
     <UiLayout variant='block-fit'>
       <UiSingleSelect
         name='type'
+        overflow='scroll-fixed'
         options={options()}
         value={props.value}
         onChange={props.onChange}

@@ -10,7 +10,8 @@ Emits select control semantics without styling concerns.
 
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
-UiSingleSelect       Single-value select control with declared states.
+UiSingleSelectOverflow  Single-select popup overflow behavior: hidden or fixed scroll.
+UiSingleSelect          Single-value select control with declared states.
 
 COMPONENT PROPERTIES
 ───────────────────────────────────────────────────────────────────────────────
@@ -21,6 +22,7 @@ UiSingleSelectProps  Select control props.
 ├ name               Form control name.
 ├ loading            Marks the loading state.
 ├ options            Available options.
+├ overflow           Hidden or fixed-height popup scroll; defaults to hidden.
 ├ value              Controlled value.
 ├ defaultValue       Initial uncontrolled value.
 ├ onChange           Receives value changes.
@@ -31,6 +33,13 @@ import { Select, type SelectRootItemComponentProps } from '@kobalte/core/select'
 import { controlState, uiOptionLabel } from './ui-helpers.ts'
 import type { UiComponent, UiOption } from './ui-helpers.ts'
 
+/**
+ * UiSingleSelect popup overflow behavior. `hidden` keeps the popup at its natural height;
+ * `scroll-fixed` bounds it at the collection frame's height and scrolls, while fewer options keep
+ * it short.
+ */
+export type UiSingleSelectOverflow = 'hidden' | 'scroll-fixed'
+
 /** Select control props. */
 export type UiSingleSelectProps = {
   disabled?: boolean
@@ -39,6 +48,7 @@ export type UiSingleSelectProps = {
   name?: string
   loading?: boolean
   options: ReadonlyArray<UiOption>
+  overflow?: UiSingleSelectOverflow
   value?: string
   defaultValue?: string
   onChange?: (value: string) => void
@@ -48,6 +58,7 @@ export type UiSingleSelectProps = {
   style?: never
   'data-ui'?: never
   'data-ui-state'?: never
+  'data-ui-overflow'?: never
 }
 
 /** Single-value select control with declared states. */
@@ -95,7 +106,7 @@ export const UiSingleSelect = (props: UiSingleSelectProps): UiComponent => {
         </Select.Icon>
       </Select.Trigger>
       <Select.Portal>
-        <Select.Content data-ui='single-select-content'>
+        <Select.Content data-ui='single-select-content' data-ui-overflow={props.overflow}>
           <Select.Listbox autofocus />
         </Select.Content>
       </Select.Portal>

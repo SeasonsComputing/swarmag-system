@@ -76,6 +76,7 @@ import {
   COLOR_SWATCHES,
   DEFAULT_SERVICES,
   EQUIPMENT,
+  SERVICE_CATALOG,
   SERVICES,
   STATUSES,
   type StyleGuideCollectionItem,
@@ -199,7 +200,7 @@ export const StyleGuide = (): UiComponent => {
     minute: 30
   })
   const [selectError, setSelectError] = createSignal(false)
-  const [selectedServices, setSelectedServices] = createSignal<string[]>([...DEFAULT_SERVICES])
+  const [selectedServices, setSelectedServices] = createSignal<string[]>(['Fertilizer', 'Seed'])
   const [selectedRow, setSelectedRow] = createSignal<string>()
   const [checkboxChecked, setCheckboxChecked] = createSignal(true)
   const [checkboxDrift, setCheckboxDrift] = createSignal(false)
@@ -654,6 +655,14 @@ export const StyleGuide = (): UiComponent => {
                     options={STATUSES}
                   />
                 </UiField>
+                <UiField label='Scrolling select' for='scrolling-select'>
+                  <UiSingleSelect
+                    name='scrolling-select'
+                    overflow='scroll-fixed'
+                    placeholder='Select a service'
+                    options={SERVICE_CATALOG}
+                  />
+                </UiField>
               </UiLayout>
             </UiFieldset>
             <form onSubmit={event => event.preventDefault()}>
@@ -687,23 +696,38 @@ export const StyleGuide = (): UiComponent => {
             <UiLayout>
               <UiLayout variant='inline-fill'>
                 <UiFieldset legend='Multi-select'>
-                  <UiMultiSelect options={SERVICES} defaultValue={[...DEFAULT_SERVICES]} />
+                  <UiMultiSelect
+                    overflow='scroll-fixed'
+                    options={SERVICE_CATALOG.slice(0, 2)}
+                    defaultValue={['Fertilizer']}
+                  />
                 </UiFieldset>
                 <UiFieldset legend='Choose 1'>
-                  <UiMultiSelect max={1} options={SERVICES} defaultValue={['Aerial']} />
+                  <UiMultiSelect
+                    max={1}
+                    overflow='scroll-fixed'
+                    options={SERVICE_CATALOG.slice(0, 10)}
+                    defaultValue={['Fertilizer']}
+                  />
                 </UiFieldset>
               </UiLayout>
               <UiLayout variant='inline-fill'>
                 <UiFieldset legend='Choose 3'>
                   <UiMultiSelect
                     max={3}
-                    options={SERVICES}
+                    overflow='scroll-fixed'
+                    options={SERVICE_CATALOG.slice(0, 5)}
                     value={selectedServices()}
                     onChange={setSelectedServices}
                   />
                 </UiFieldset>
                 <UiFieldset legend='Disabled'>
-                  <UiMultiSelect disabled options={SERVICES} defaultValue={['Aerial']} />
+                  <UiMultiSelect
+                    disabled
+                    overflow='scroll-fixed'
+                    options={SERVICE_CATALOG.slice(0, 7)}
+                    defaultValue={['Fertilizer']}
+                  />
                 </UiFieldset>
               </UiLayout>
             </UiLayout>

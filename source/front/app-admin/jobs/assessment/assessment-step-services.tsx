@@ -57,6 +57,7 @@ export const InitialAssessmentStepServices = (
           <UiField label='Services' variant='caption' required>
             <UiMultiSelect
               name='services'
+              overflow='scroll-fill'
               options={services().map(service => ({ value: service.id, label: service.name }))}
               value={selected().map(service => service.id)}
               loading={catalog.isPending}

@@ -234,19 +234,21 @@ Variants are only valid where explicitly declared.
 
 Controls and parts may additionally declare these extension attributes:
 
-| Control / Part    | Attribute             | Declared Values                                                      |
-| ----------------- | --------------------- | -------------------------------------------------------------------- |
-| `action-button`   | `data-ui-align`       | `start`, `end`                                                       |
-| `action-button`   | `data-ui-decoration`  | `ring`                                                               |
-| `action-button`   | `data-ui-icon`        | Any `icons.css` catalog name                                         |
-| `action-button`   | `data-ui-label-mode`  | `visible`, `hidden`                                                  |
-| `badge`           | `data-ui-color`       | `gray`, `yellow`, `green`, `red`, `blue`, `purple`, `orange`, `pink` |
-| `layout`          | `data-ui-gap`         | `loose`, `tight`, `none`                                             |
-| `tab-list`        | `data-ui-drag`        | `enabled`, `active`                                                  |
-| `tab-list`        | `data-ui-layout`      | `between`                                                            |
-| `table-cell`      | `data-ui-align`       | `start`, `center`, `end`                                             |
-| `table-container` | `data-ui-overflow`    | `hidden`, `scroll`                                                   |
-| `table-row`       | `data-ui-interactive` | Presence only — emitted, never valued                                |
+| Control / Part          | Attribute             | Declared Values                                                      |
+| ----------------------- | --------------------- | -------------------------------------------------------------------- |
+| `action-button`         | `data-ui-align`       | `start`, `end`                                                       |
+| `action-button`         | `data-ui-decoration`  | `ring`                                                               |
+| `action-button`         | `data-ui-icon`        | Any `icons.css` catalog name                                         |
+| `action-button`         | `data-ui-label-mode`  | `visible`, `hidden`                                                  |
+| `badge`                 | `data-ui-color`       | `gray`, `yellow`, `green`, `red`, `blue`, `purple`, `orange`, `pink` |
+| `layout`                | `data-ui-gap`         | `loose`, `tight`, `none`                                             |
+| `multi-select`          | `data-ui-overflow`    | `hidden`, `scroll-fixed`, `scroll-fill`                              |
+| `single-select-content` | `data-ui-overflow`    | `hidden`, `scroll-fixed`                                             |
+| `tab-list`              | `data-ui-drag`        | `enabled`, `active`                                                  |
+| `tab-list`              | `data-ui-layout`      | `between`                                                            |
+| `table-cell`            | `data-ui-align`       | `start`, `center`, `end`                                             |
+| `table-container`       | `data-ui-overflow`    | `hidden`, `scroll`                                                   |
+| `table-row`             | `data-ui-interactive` | Presence only — emitted, never valued                                |
 
 Rules:
 
