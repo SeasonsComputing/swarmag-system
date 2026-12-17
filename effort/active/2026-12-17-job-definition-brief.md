@@ -1,0 +1,119 @@
+# Job Definition — Brief
+
+Drafted 2026-12-17 from a CA + AI Architect session. Feature. It supersedes the Job Assessment
+brief of 2026-12-10 (`effort/completed/2026-12/2026-12-10-job-assessment-brief.md`), whose model
+and design history stand as background, and builds on the Job Initial Assessment and Job Page
+Layout briefs (`effort/completed/2026-12/`). A fresh ACE thread takes it.
+
+**It ends at the CA's review: stop, report, and wait.** The onsite assessment follows in a brief of
+its own.
+
+## The user story
+
+A job is assessed in two places (`project-user-stories.md` §2.1–2.2): in-house, where the rep
+chooses the Services and books the visit, and onsite, where the assessor settles the job's sites,
+where to work, where not to, and with what, and tailors the job's Workflows to what the site shows.
+This brief takes the Job page through the in-house part, on the object both share.
+
+## The model
+
+1. **`JobDefinition` is the Job page's application model:** the job as the rep and the assessor
+   define it, independent of the domain model and of the persistence model. It holds the job's
+   parts, `services[]` first; each brief adds the parts it builds (`workflows[]`, the assessment's
+   sites, notes, and times, `materials[]`; `crew[]` and `assets[]` with Job Planning). Opening
+   reads the stored records into it; Save maps it back onto them. It reads and writes the parts it
+   holds without loss.
+2. **The Builder's operations work over it,** as today: the stored hub, stored, busy, dirty,
+   discard, and Save as the one write (architecture-front §11.2.3).
+3. **Editors write through a handler and never know the source.** A step, a card, or a dialog is
+   given a handler for the part it edits. On the Job page the handler writes into the
+   `JobDefinition`; in Onboarding the same step is given a handler over the wizard's own draft,
+   which its Finish writes, so Onboarding completes without a `JobDefinition`. The shared steps'
+   client (`InitialAssessmentClient`) is the precedent.
+4. **The job's status decides what may be edited.** The rule is the `JobDefinition`'s: from the
+   status, it decides whether the handler it gives for a part edits, and an editor offers its
+   actions only when its handler edits. The assessment's parts are editable while the job is `open`
+   or `assessing`; once the onsite assessment is complete they are read only.
+5. **The job is written by Save or by a status's verb, and by nothing else.** Editing, including
+   Finish in the Initial assessment's steps, changes the job held in memory. A verb (Book visit,
+   Start assessment, Complete assessment, Mark plan ready) validates the job and reports what is
+   missing, or writes it and moves the status chain forward. With unsaved changes, the verb asks
+   first: a `UiConfirmDialog` saying the job's changes must be saved before it moves on, with
+   Cancel and Save; Save writes the job, then the verb moves it.
+
+## Target design
+
+The brief takes a job from New to `assessing`, its Workflows chosen, ready for the onsite
+assessment: the `JobDefinition`, the customer, the Services, the Workflows, and Book visit.
+
+1. **The customer and the Services are editable while the job is `open` or `assessing`,** and read
+   only from `planning` on (model 4). A customer chosen in error, two ranches whose owners share a
+   name, is corrected, not deleted: once a customer is set, the Customer section offers a change
+   action that opens the same Customers dialog, writing through the `JobDefinition`; Save writes
+   it. Choose customer stays as it is while the job has none.
+2. **`services[]` is the `JobDefinition`'s.** The Job page's Services handler reads and writes it.
+   The Services card and the Initial assessment's Services step edit the same Services through it.
+   Initial assessment still commits on Finish, and Cancel leaves the job unchanged.
+3. **Save writes the job and never moves its status.** It replaces the job's Services whenever they
+   changed, however they changed, and writes the visit as entered.
+4. **Book visit is the `open` status's verb** (model 5), on the Job card beside Initial assessment,
+   which edits the Services and the visit and shows the edit icon. Book visit requires a customer,
+   at least one Service, an assessor, and the visit's date and time; it reports what is missing, or
+   writes the job and moves it to `assessing`, and the status chain moves with it. With unsaved
+   changes it asks first, as model 5 states.
+5. **The Services card** lists the job's Services, one line per row: the code, the name, and the
+   category as a `UiBadge variant='color'`: `Ground`, green, for `ground-machinery-services`, and
+   `Aerial`, blue, for `aerial-drone-services`. The Job page maps each category to its word and
+   colour beside `JobStatusColors`. Named colours identify a category (design language §4.4).
+6. **The card's actions.** As in every Builder, structure changes on the page: each row's remove is
+   `trash`, bare, in its trailing slot. Choosing the Services is the card's editor: an icon-only
+   `pencil-1` with `decoration='ring'`, end-aligned on the legend line, opens the Services choice
+   over the page, writing through the handler. Every paired card takes the same edit action for its
+   own editor as its brief builds it. Changes are held until Save, and discard restores them.
+7. **The counts line** counts the Services from the `JobDefinition`.
+8. **The Visit step becomes the Onsite step,** titled Schedule onsite: both the assessment and the
+   work take place onsite. It holds the assessment's assessor, date, and time, and an optional work
+   start, when the customer wants the work done, in Onboarding and on the Job page alike. The
+   `JobDefinition` holds it; Save writes it as the plan's `scheduledStart`, creating the job's plan
+   when it has none. The Job card's Work column shows it as Scheduled start, else `Unscheduled`.
+9. **Onboarding** is unchanged in behavior: its steps write through a handler over its own draft,
+   and its Finish writes the customer and a job already `assessing`, its visit booked.
+
+10. **`workflows[]` is the `JobDefinition`'s:** the job's own Workflow copies, in order, each with its
+   Tasks and their Questions and the crew role of each Task's place (domain-model §2.5). Opening
+   reads them whole; Save writes them and their order.
+11. **The Workflows card's editor chooses templates.** Its ringed `pencil-1`, on the legend line as in
+   item 6, opens the template library over the page: the Workflows with no basis, as a searchable
+   Collection whose search starts narrowed to the keywords of the job's Services
+   (`createCollectionSearch`); clearing it shows the whole library. Choosing a template adds a copy
+   at the end of the job's order: the Workflow, its Tasks, and their Questions, each naming its
+   basis, held until Save.
+12. **The card's rows change the structure on the page:** each row moves up and down and removes,
+   `trash`, bare; activating a row opens the Workflow Builder on the job's copy. Refreshing a copy
+   is removing it and adding its template again.
+13. **Editable while `open` or `assessing`** (model 4).
+
+**Stop here for the CA's review.**
+
+## Next
+
+The onsite assessment, in its own brief, designed with the CA: Start assessment, the job's Sites
+with their work and avoid zones, the notepad, material kinds with the Services' asset types shown
+read only, and Complete assessment, moving the job to `planning`.
+
+## Governing documents
+
+The user stories §2.1–2.2; domain-model §2.3–2.5; architecture-front §11.2; UX design archetypes
+§5.3 (Builder); UX design language §4.4.
+
+## Open
+
+1. **The plan the work start creates** (item 8). `JobPlan` requires its planner and its
+   duration estimate as well as its `scheduledStart`; what a plan created from the initial
+   assessment holds for them is to be settled.
+2. **Choosing several templates at once** (item 11): whether the library adds one copy and
+   closes, or the assessor chooses several before closing.
+3. **Opening a copy in the Workflow Builder before Save** (item 12): the copy exists only in
+   memory until the job's Save.
+
+_End of Brief_

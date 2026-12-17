@@ -4,7 +4,9 @@ Drafted 2026-12-10 from a CA + AI Architect session, from the job assessment dis
 (`effort/discovery/2026-12-10-job-assessment-brief.md`) and the workflows and jobs discovery
 (`effort/discovery/2026-11-20-workflows-jobs-brief.md`). Feature. Depends on the Job Domain brief
 (`effort/completed/2026-12/2026-12-10-job-domain-brief.md`); the Job Planning brief
-(`2026-12-10-job-planning-brief.md`) works on the same Job page.
+(`2026-12-10-job-planning-brief.md`) works on the same Job page. **Superseded 2026-12-17 by the
+Job Definition brief of that date (`effort/active/2026-12-17-job-definition-brief.md`), unbuilt;
+its model and design history stand as that brief's background.**
 
 ## The user story
 
