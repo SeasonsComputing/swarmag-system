@@ -75,6 +75,7 @@ The diagram shows the application composition. Backend orchestration is a separa
 consumers, and one application never imports another application's local modules.
 
 ![Namespace Dependency](namespace-architecture.jpg)
+
 <!--```text
 ┌─ front ────────────────────────────────────────────┐
 │  ┌─────────────┐ ┌────────────┐ ┌───────────────┐  │
