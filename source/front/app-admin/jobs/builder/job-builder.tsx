@@ -476,7 +476,10 @@ const JobStatusLine = (props: { status: JobStatus }): UiComponent => (
 /** Dialog sheet that edits the Job initial assessment as a Wizard and commits to the Job client. */
 const AssessmentSheet = (props: { definition: JobDefinition; close: () => void }): UiComponent => {
   const client = untrack(() => props.definition).client
-  const draft = createInitialAssessmentState(untrack(client.draft))
+  const current = untrack(client.draft)
+  // A job with no assessor yet offers the current user as the picker's default.
+  const assessorId = current.visit.assessorId ?? untrack(() => api.SessionState.store.userId) ?? undefined
+  const draft = createInitialAssessmentState({ ...current, visit: { ...current.visit, assessorId } })
   return (
     <UiDialog open size='sheet' surface='frameless' label='Initial assessment' dismissible={false}>
       <Wizard

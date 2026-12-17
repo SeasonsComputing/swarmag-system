@@ -45,7 +45,7 @@ import type {
   InitialAssessmentClient,
   InitialAssessmentDraft
 } from '@front/app-admin/jobs/assessment/assessment-state.ts'
-import { createSignal, untrack } from '@solid-js'
+import { createSignal } from '@solid-js'
 import { isDraftChanged } from '@ux/shell/workbench/workbench-draft.ts'
 import type { UiBadgeColor } from '@ux/ui'
 
@@ -125,8 +125,7 @@ const makeJob = (read: JobRead): JobDefinition => {
     assessment && {
       services: read.hub?.services ?? [],
       visit: visitFromSchedule(assessment.assessorId, assessment.scheduledAt)
-    },
-    untrack(() => api.SessionState.store.userId) ?? undefined
+    }
   )
   if (read.hub && !assessment) client.setServices(read.hub.services)
   const [baseline, setBaseline] = createSignal({ customer: customer(), assessment: client.draft() })
