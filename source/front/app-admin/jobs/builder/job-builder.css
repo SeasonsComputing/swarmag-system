@@ -19,14 +19,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--sa-space-xs) var(--sa-space-sm);
-  justify-content: center;
-}
-
-[data-app='job-cancelled']::before,
-[data-app='job-cancelled']::after {
-  border-block-start: var(--sa-border-strong);
-  content: '';
-  inline-size: var(--sa-space-xl);
+  justify-content: start;
 }
 
 [data-app='job-status-chain'] > [role='listitem'] {
@@ -98,18 +91,34 @@
   margin: 0;
 }
 
+/* The identity's tile and heading join the header's grid, so the status line spans to its end. */
 [data-app='job-identity'] {
-  align-items: center;
-  display: flex;
-  gap: var(--sa-space-sm);
-  min-inline-size: 0;
+  display: contents;
+}
+
+[data-app='job-identity'] > [data-app='job-tile'] {
+  align-self: center;
+  grid-area: 1 / 1;
+}
+
+[data-app='job-identity'] > [data-app='job-heading'] {
+  grid-area: 1 / 2;
+}
+
+[data-app='job-card-header'] > [data-ui='action-button'] {
+  grid-area: 1 / 3;
+}
+
+[data-app='job-card-header'] > [data-app='job-status-chain'],
+[data-app='job-card-header'] > [data-app='job-cancelled'] {
+  grid-column: 2 / -1;
 }
 
 [data-app='job-card-header'] {
   align-items: start;
   display: grid;
-  gap: var(--sa-space-sm);
-  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 var(--sa-space-sm);
+  grid-template-columns: auto minmax(0, 1fr) auto;
 }
 
 [data-app='job-heading'] {
@@ -262,10 +271,11 @@
   }
 
   [data-app='job-card-header'] {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr);
   }
 
   [data-app='job-card-header'] > [data-ui='action-button'] {
+    grid-area: 3 / 1 / auto / -1;
     justify-self: end;
   }
 }

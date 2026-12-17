@@ -222,7 +222,7 @@ export const WorkflowBuilder = (): UiComponent => {
                   >
                     <div data-app='workflow-card-top'>
                       <span data-app='workflow-tile' aria-hidden='true'>
-                        <UiIcon name='stack' />
+                        <UiIcon name='stack' size='lg' />
                       </span>
                       <div data-app='workflow-titles'>
                         <button

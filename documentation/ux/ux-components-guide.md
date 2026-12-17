@@ -1194,7 +1194,7 @@ Extends native `span` attributes, excluding styling and semantic hook props.
 | Prop    | Type                           | Required | Default | Description                                                   |
 | ------- | ------------------------------ | -------- | ------- | ------------------------------------------------------------- |
 | `name`  | `string`                       | yes      | —       | Icon catalog name.                                            |
-| `size`  | `'sm' \| 'md' \| 'lg' \| 'xl'` | no       | `'md'`  | Square size from the matching `--sa-space-*` token.           |
+| `size`  | `'sm' \| 'md' \| 'lg' \| 'xl'` | no       | `'md'`  | Square size; `lg` is halfway between the md and lg spaces.    |
 | `label` | `string`                       | no       | unset   | Names the icon for assistive technology; unset, it is hidden. |
 
 An icon takes its color from its container. A host colors it from its own namespace by descending

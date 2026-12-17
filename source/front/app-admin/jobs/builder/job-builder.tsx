@@ -16,6 +16,7 @@ JobBuilder  Authenticated page for a new or stored Job.
 import { isId } from '@core/std'
 import type { Location, Note } from '@domain/abstractions/common.ts'
 import { JOB_STATUSES } from '@domain/abstractions/job.ts'
+import type { JobStatus } from '@domain/abstractions/job.ts'
 import { api } from '@front/api/api.ts'
 import {
   createInitialAssessmentState,
@@ -231,7 +232,7 @@ const JobCards = (props: { definition: JobDefinition }): UiComponent => {
             <div data-app='job-card-header'>
               <div data-app='job-identity'>
                 <span data-app='job-tile'>
-                  <UiIcon name='stack' />
+                  <UiIcon name='clipboard' size='lg' />
                 </span>
                 <div data-app='job-heading'>
                   <p data-app='job-legend'>Job</p>
@@ -242,6 +243,7 @@ const JobCards = (props: { definition: JobDefinition }): UiComponent => {
                   </h1>
                 </div>
               </div>
+              <JobStatusLine status={status()} />
               <Show when={status() === 'open' || status() === 'assessing'}>
                 <UiActionButton
                   density='dense'
@@ -254,35 +256,6 @@ const JobCards = (props: { definition: JobDefinition }): UiComponent => {
                 />
               </Show>
             </div>
-            <Show
-              when={status() !== 'cancelled'}
-              fallback={
-                <div data-app='job-cancelled' role='group' aria-label='Job status'>
-                  <UiBadge variant='color' color={JobStatusColors.cancelled}>Cancelled</UiBadge>
-                </div>
-              }
-            >
-              <div data-app='job-status-chain' aria-label='Job status' role='list'>
-                <For each={JOB_STATUSES.filter(stage => stage !== 'cancelled')}>
-                  {(stage, index) => (
-                    <span
-                      role='listitem'
-                      aria-current={stage === status() ? 'step' : undefined}
-                      data-app-future={index() > JOB_STATUSES.indexOf(status()) ? '' : undefined}
-                    >
-                      <Show when={index() > 0}>
-                        <span aria-hidden='true'>→</span>
-                      </Show>
-                      <Show when={stage === status()} fallback={UiText.label(stage)}>
-                        <UiBadge variant='color' color={JobStatusColors[stage]}>
-                          {UiText.label(stage)}
-                        </UiBadge>
-                      </Show>
-                    </span>
-                  )}
-                </For>
-              </div>
-            </Show>
             <div data-app='job-details'>
               <UiFieldset legend='Customer'>
                 <Show
@@ -462,6 +435,39 @@ const address = (location: Location): string =>
     .filter(Boolean).join(', ')
 
 const counted = (count: number, noun: string): string => `${count} ${noun}${count === 1 ? '' : 's'}`
+
+/** The job's description line: its status chain, or its cancelled badge. */
+const JobStatusLine = (props: { status: JobStatus }): UiComponent => (
+  <Show
+    when={props.status !== 'cancelled'}
+    fallback={
+      <div data-app='job-cancelled' role='group' aria-label='Job status'>
+        <UiBadge variant='color' color={JobStatusColors.cancelled}>Cancelled</UiBadge>
+      </div>
+    }
+  >
+    <div data-app='job-status-chain' aria-label='Job status' role='list'>
+      <For each={JOB_STATUSES.filter(stage => stage !== 'cancelled')}>
+        {(stage, index) => (
+          <span
+            role='listitem'
+            aria-current={stage === props.status ? 'step' : undefined}
+            data-app-future={index() > JOB_STATUSES.indexOf(props.status) ? '' : undefined}
+          >
+            <Show when={index() > 0}>
+              <span aria-hidden='true'>→</span>
+            </Show>
+            <Show when={stage === props.status} fallback={UiText.label(stage)}>
+              <UiBadge variant='color' color={JobStatusColors[stage]}>
+                {UiText.label(stage)}
+              </UiBadge>
+            </Show>
+          </span>
+        )}
+      </For>
+    </div>
+  </Show>
+)
 
 // ────────────────────────────────────────────────────────────────────────────
 // ASSESSMENT SHEET

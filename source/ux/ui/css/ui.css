@@ -1513,9 +1513,10 @@
   inline-size: var(--sa-space-sm);
 }
 
+/* A step above md, halfway to the lg space: a full space step is too large at icon size. */
 [data-ui='icon'][data-ui-size='lg'] {
-  block-size: var(--sa-space-lg);
-  inline-size: var(--sa-space-lg);
+  block-size: calc((var(--sa-space-md) + var(--sa-space-lg)) / 2);
+  inline-size: calc((var(--sa-space-md) + var(--sa-space-lg)) / 2);
 }
 
 [data-ui='icon'][data-ui-size='xl'] {
