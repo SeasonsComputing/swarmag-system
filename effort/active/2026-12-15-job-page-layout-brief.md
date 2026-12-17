@@ -3,7 +3,7 @@
 Drafted 2026-12-15 from a CA + AI Architect look-and-feel review of the Job page. Feature. It
 reworks the Job page built by the Job Initial Assessment brief
 (`effort/completed/2026-12/2026-12-15-job-initial-assessment-brief.md`). **Dispatched; amended
-after ACE's reviews (Amendments 1 and 2) and the CA's review of the build (Amendment 3).** It follows the Read Model brief
+after ACE's reviews (Amendments 1 and 2), the CA's review of the build (Amendment 3), and the CA's style pass (Amendment 4).** It follows the Read Model brief
 (`effort/completed/2026-12/2026-12-15-read-model-brief.md`).
 
 ## The target
@@ -30,7 +30,7 @@ from the picture.
 2. **The cards** are plain `UiCard`s: no gradient stripe and no elevation. In a Builder the stripe
    marks the selection, and the Job page has none. Each card is headed by its label as a section
    legend, with its add action, a bare labelled `UiActionButton`, at the right. _[Actions:
-   amended by 1.3.]_
+   amended by 1.3. Look: amended by 4.1.]_
 3. **The Job card is full width** and is the Builder's root card, as the Workflow Builder's
    Workflow card is: a tile, `JOB` above the job's title, and the status's act at the right. The
    title is the job's label (The job's label, below); a new job without a customer reads
@@ -38,7 +38,7 @@ from the picture.
    a hairline are three columns, each under a section legend: Customer (name and address), Onsite
    assessment (date and time, assessor), and Job run (date and time, duration, planner), each
    value under its label as `PanelDetail` sets it. A count sits at the bottom right: sites,
-   Workflows, crew roles.
+   Workflows, crew roles. _[Amended by 4.2–4.4.]_
 4. **Six half-width cards follow, in pairs,** top to bottom and left to right: Services and
    Workflows, Sites and Crew, Assets and Materials. Assets and Materials are separate cards:
    equipment and consumables are separate records in assessment and in planning.
@@ -81,7 +81,7 @@ out, never a placeholder.
 4. **Left out:** Sites and zones, which the cards show; status, which its badge shows; times
    and people.
 5. **Length:** the label is never shortened in the function. Where room runs out, the display
-   truncates the middle segment with an ellipsis; who and when stay whole.
+   truncates the middle segment with an ellipsis; who and when stay whole. _[Amended by 4.5.]_
 
 ```
 open        Hollis Ranch
@@ -168,5 +168,24 @@ Code only; the CA tunes the style himself.
    with a separator private to the module. `api.createJobTitle` is `JobTitles.text`. `JobTitle`
    renders the parts, one element each, and its stylesheet draws the separator between them; it
    never rebuilds the string. The text serves the tooltip and the accessible name.
+
+## Amendment 4 — CA style pass (2026-12-17)
+
+The CA's style pass on the built page (`ae7718b7`, `afa19acc`); code only, as shipped.
+
+1. **The cards carry the gradient decoration.** Each half-width card's legend has its icon:
+   Services `target`, Workflows `stack`, Sites `drawing-pin`, Crew `person`, Assets `cube`,
+   Materials `opacity`.
+2. **The status chain sits inside the Job card,** below its header and above its three columns.
+3. **The Job card's columns** are Customer; Assessment, whose Scheduled onsite reads relative to
+   now, else `Unscheduled`, and whose Assessor reads `Unassigned` until one is chosen; and Work,
+   whose Scheduled start reads `Unscheduled` until Job Planning schedules it, with duration and
+   planner arriving with that brief. Each column's rows sit at the top of the shared row height.
+4. **The counts line** counts the job's Services, Workflows, and Sites from its `JobDefinition`,
+   then reads `0 crew · 0 assets · 0 materials`, placeholders until Job Planning fills them.
+5. **The title fits its width:** it shrinks before its work segment truncates.
+6. **Initial assessment** is a dense action, aligned to the end.
+7. **The Job Lister searches by customer name and filters by status,** in the Job status colours;
+   `JobHub` carries the customer's name and the job's status (domain-data-dictionary 12.13).
 
 _End of Brief_
