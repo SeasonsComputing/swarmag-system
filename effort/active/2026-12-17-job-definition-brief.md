@@ -3,7 +3,8 @@
 Drafted 2026-12-17 from a CA + AI Architect session. Feature. It supersedes the Job Assessment
 brief of 2026-12-10 (`effort/completed/2026-12/2026-12-10-job-assessment-brief.md`), whose model
 and design history stand as background, and builds on the Job Initial Assessment and Job Page
-Layout briefs (`effort/completed/2026-12/`). A fresh ACE thread takes it.
+Layout briefs (`effort/completed/2026-12/`). A fresh ACE thread takes it. **Dispatched; amended
+after ACE's review (Amendment 1).**
 
 **It ends at the CA's review: stop, report, and wait.** The onsite assessment follows in a brief of
 its own.
@@ -75,7 +76,7 @@ assessment: the `JobDefinition`, the customer, the Services, the Workflows, and 
    work take place onsite. It holds the assessment's assessor, date, and time, and an optional work
    start, when the customer wants the work done, in Onboarding and on the Job page alike. The
    `JobDefinition` holds it; Save writes it as the plan's `scheduledStart`, creating the job's plan
-   when it has none. The Job card's Work column shows it as Scheduled start, else `Unscheduled`.
+   when it has none. The Job card's Work column shows it as Scheduled start, else `Unscheduled`. _[Amended by 1.1.]_
 9. **Onboarding** is unchanged in behavior: its steps write through a handler over its own draft,
    and its Finish writes the customer and a job already `assessing`, its visit booked.
 
@@ -87,11 +88,11 @@ assessment: the `JobDefinition`, the customer, the Services, the Workflows, and 
    Collection whose search starts narrowed to the keywords of the job's Services
    (`createCollectionSearch`); clearing it shows the whole library. Choosing a template adds a copy
    at the end of the job's order: the Workflow, its Tasks, and their Questions, each naming its
-   basis, held until Save.
+   basis, held until Save. _[Amended by 1.2.]_
 12. **The card's rows change the structure on the page:** each row moves up and down and removes,
    `trash`, bare; activating a row opens the Workflow Builder on the job's copy. Refreshing a copy
-   is removing it and adding its template again.
-13. **Editable while `open` or `assessing`** (model 4).
+   is removing it and adding its template again. _[Amended by 1.3.]_
+13. **Editable while `open` or `assessing`** (model 4). _[Amended by 1.4.]_
 
 **Stop here for the CA's review.**
 
@@ -108,12 +109,31 @@ The user stories §2.1–2.2; domain-model §2.3–2.5; architecture-front §11.
 
 ## Open
 
-1. **The plan the work start creates** (item 8). `JobPlan` requires its planner and its
-   duration estimate as well as its `scheduledStart`; what a plan created from the initial
-   assessment holds for them is to be settled.
-2. **Choosing several templates at once** (item 11): whether the library adds one copy and
-   closes, or the assessor chooses several before closing.
-3. **Opening a copy in the Workflow Builder before Save** (item 12): the copy exists only in
-   memory until the job's Save.
+None. _(Opens 1–3 settled by Amendment 1.)_
+
+## Amendment 1 — ACE review (2026-12-17)
+
+The CA's decisions on ACE's review:
+
+1. **Work scheduled, and the plan it creates.** The Onsite step's optional field is Work scheduled:
+   when the work is scheduled, the plan's `scheduledStart`, not the work's actual start, which is
+   recorded when the crew begins. Beside it is the work's duration estimate; the two are optional
+   together, and entering one requires the other. Save creates the job's plan from them, its planner
+   the person saving, whom planning may reassign. The domain is unchanged. The Job card's Work
+   column shows the plan as the Assessment column shows the visit: Scheduled start, Planner, and
+   Duration, each with its empty value (`Unscheduled`, `Unassigned`, `Unestimated`).
+2. **Choosing several at once.** The Services choice and the template library each take several
+   choices, tap after tap, before closing.
+3. **A Workflow row has four icons:** move up, move down, `pencil-1`, and `trash`. Choosing feels like
+   choosing: the copies are never shown as copies. `pencil-1` opens the Workflow Builder on the
+   job's Workflow; with unsaved changes it asks first, as model 5's verbs do, then the Builder opens
+   the stored Workflow and edits it as it does today. The row itself does not activate.
+4. **The Workflows are editable from `open` through `planning`;** a job changes its copies through
+   assessment and planning (domain-model §2.5). The customer and the Services stay `open` and
+   `assessing` (item 1).
+5. **A partial visit cannot reach Save:** the Onsite step requires its assessor, date, and time
+   before Finish, so the job holds no visit or a whole one.
+6. **Onsite is where the Services and Workflows are settled.** Model 4 already makes them editable
+   while `assessing`; choosing them in-house first is optional, as the user story has it.
 
 _End of Brief_
