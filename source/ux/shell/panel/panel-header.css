@@ -51,7 +51,7 @@
 }
 
 [data-shell-panel='header-title-path'] {
-  gap: calc(var(--sa-space-xs) * 0.75);    
+  gap: calc(var(--sa-space-xs) * 0.75);
 }
 
 [data-shell-panel='header-title'] {
