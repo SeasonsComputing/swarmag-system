@@ -4,7 +4,7 @@ Drafted 2026-12-17 from a CA + AI Architect session. Feature. It supersedes the 
 brief of 2026-12-10 (`effort/completed/2026-12/2026-12-10-job-assessment-brief.md`), whose model
 and design history stand as background, and builds on the Job Initial Assessment and Job Page
 Layout briefs (`effort/completed/2026-12/`). A fresh ACE thread takes it. **Dispatched; amended
-after ACE's reviews (Amendments 1 and 2).**
+after ACE's reviews (Amendments 1 and 2) and the CA's review of the build (Amendment 3).**
 
 **It ends at the CA's review: stop, report, and wait.** The onsite assessment follows in a brief of
 its own.
@@ -81,17 +81,17 @@ assessment: the `JobDefinition`, the customer, the Services, the Workflows, and 
    and its Finish writes the customer and a job already `assessing`, its visit booked.
 
 10. **`workflows[]` is the `JobDefinition`'s:** the job's own Workflow copies, in order, each with its
-   Tasks and their Questions and the crew role of each Task's place (domain-model §2.5). Opening
-   reads them whole; Save writes them and their order.
+    Tasks and their Questions and the crew role of each Task's place (domain-model §2.5). Opening
+    reads them whole; Save writes them and their order.
 11. **The Workflows card's editor chooses templates.** Its ringed `pencil-1`, on the legend line as in
-   item 6, opens the template library over the page: the Workflows with no basis, as a searchable
-   Collection whose search starts narrowed to the keywords of the job's Services
-   (`createCollectionSearch`); clearing it shows the whole library. Choosing a template adds a copy
-   at the end of the job's order: the Workflow, its Tasks, and their Questions, each naming its
-   basis, held until Save. _[Amended by 1.2.]_
+    item 6, opens the template library over the page: the Workflows with no basis, as a searchable
+    Collection whose search starts narrowed to the keywords of the job's Services
+    (`createCollectionSearch`); clearing it shows the whole library. Choosing a template adds a copy
+    at the end of the job's order: the Workflow, its Tasks, and their Questions, each naming its
+    basis, held until Save. _[Amended by 1.2.]_
 12. **The card's rows change the structure on the page:** each row moves up and down and removes,
-   `trash`, bare; activating a row opens the Workflow Builder on the job's copy. Refreshing a copy
-   is removing it and adding its template again. _[Amended by 1.3.]_
+    `trash`, bare; activating a row opens the Workflow Builder on the job's copy. Refreshing a copy
+    is removing it and adding its template again. _[Amended by 1.3.]_
 13. **Editable while `open` or `assessing`** (model 4). _[Amended by 1.4.]_
 
 **Stop here for the CA's review.**
@@ -154,5 +154,23 @@ The CA's decisions on ACE's review:
    shows them as required.
 4. **Adding a Task or Question in the Builder on a job's Workflow** follows domain-model §2.5: it is
    a template first, then copied into the job, so later edits stay the job's.
+
+## Amendment 3 — CA review of the build (2026-12-17)
+
+The AI Architect's quick draft of items 1–4 is in the working tree; review it and complete it within
+this amendment, replacing what does not hold.
+
+1. **The customer's change action** is a bare `pencil-1` beside the customer's name, not a control
+   of its own below the address.
+2. **The paired cards' edit action** is a stock `UiActionButton`, label visible, end-aligned:
+   `Edit | ✎`, centred on the legend line. _[Replaces item 6's ringed `pencil-1`.]_
+3. **A Services row has two lines:** the Service's name, its `trash` centred on that line; then its
+   code and its category's full name as the badge. Rows are 8px apart, a divider between them.
+4. **The search field holds at most two rows of tokens;** a toggle expands it over the table and
+   collapses it (`createCollectionSearch`).
+5. **The paired cards are a design of their own,** not fieldsets: a header with leading content (the
+   icon and the title) and trailing content (Edit), over a body that scrolls below it. It replaces
+   the fieldset overlay, the legend padding, and the absolute Edit. The Job card and the notepad keep
+   plain `UiFieldset`s.
 
 _End of Brief_
