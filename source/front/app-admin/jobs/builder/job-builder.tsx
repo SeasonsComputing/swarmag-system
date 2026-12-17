@@ -248,7 +248,7 @@ const JobCards = (props: { definition: JobDefinition }): UiComponent => {
                 <UiActionButton
                   density='dense'
                   align='end'
-                  icon='check'
+                  icon='pencil-1'
                   label='Initial assessment'
                   labelMode='visible'
                   disabled={busy()}

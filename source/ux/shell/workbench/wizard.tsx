@@ -126,7 +126,7 @@ export const Wizard = <Draft extends unknown>(props: WizardProps<Draft>): UiComp
             header={
               <PanelSequenceHeader
                 sequence={sequence}
-                contextTitle={sequence.isFirst() ? props.contract.formTitle : undefined}
+                contextTitle={props.contract.formTitle}
                 hostActions={<PanelClose disabled={committing()} onClick={cancel} />}
                 busy={committing()}
                 drillReturn={workbench.drillReturn()}

@@ -310,9 +310,8 @@ Rules for the composition:
 §3.3's sketch shows this composition at the onboarding job-sites Step.
 
 **Wizard progress.** Above the collapse threshold, a titled steps panel presents the stepflow
-tree. Context sits on the first panel displayed; each step is a panel, so below the threshold
-only the first step carries it.
-Main's titles share the aside's bottom edge, and main's context line carries `Step n of m`. Below
+tree. Main's titles share the aside's bottom edge, and main's context line carries the Wizard's
+context and `Step n of m` on every step. Below
 the threshold the aside is absent. Navigation and guarded Close belong to main. The step count,
 the step title, and Next or Finish orient the user when the tree is absent.
 

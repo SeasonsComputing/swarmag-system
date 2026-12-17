@@ -13,8 +13,9 @@ Default query refetch behavior keeps eligibility live across step remounts.
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
 USER_PICKER_QUERY_KEY  Picker queries under the intentional Users prefix.
-UserPickerProps       Role filter, stored reference, and controlled selection.
-UserPicker            User assignment control with None and reference feedback.
+UserPickerProps       Role filter, stored reference, required, and controlled selection.
+UserPicker            User assignment control: None when optional, a placeholder when
+                      required, and reference feedback.
 */
 
 import type { Id } from '@core/std'
@@ -38,9 +39,11 @@ export type UserPickerProps = {
   storedId: Id | undefined
   value: Id | undefined
   onChange: (value: Id | undefined) => void
+  /** A User must be chosen: no None, and a placeholder until one is. */
+  required?: boolean
 }
 
-/** Select an eligible User, restore the stored reference, or explicitly choose None. */
+/** Select an eligible User, restore the stored reference, or, when optional, choose None. */
 export const UserPicker = (props: UserPickerProps): UiComponent => {
   const eligible = useQuery(() => ({
     queryKey: [...USER_PICKER_QUERY_KEY, 'eligible', props.listedRoles],
@@ -65,13 +68,11 @@ export const UserPicker = (props: UserPickerProps): UiComponent => {
     const users: User[] = [...eligibleUsers]
     if (needsStored() && stored.isSuccess) users.push(stored.data)
     users.sort((a, b) => a.displayName.localeCompare(b.displayName, 'en-US') || a.id.localeCompare(b.id))
-    return [
-      { value: NONE_VALUE, label: 'None' },
-      ...users.map(user => ({
-        value: user.id,
-        label: userLabel(user, eligibleUsers.some(candidate => candidate.id === user.id))
-      }))
-    ]
+    const choices = users.map(user => ({
+      value: user.id,
+      label: userLabel(user, eligibleUsers.some(candidate => candidate.id === user.id))
+    }))
+    return props.required ? choices : [{ value: NONE_VALUE, label: 'None' }, ...choices]
   }
   const failed = (): boolean => eligible.isError || (needsStored() && stored.isError)
   const loading = (): boolean => eligible.isLoading || (needsStored() && stored.isLoading)
@@ -81,9 +82,9 @@ export const UserPicker = (props: UserPickerProps): UiComponent => {
         name={props.name}
         overflow='scroll-fixed'
         options={options()}
-        value={props.value ?? NONE_VALUE}
+        value={props.value ?? (props.required ? undefined : NONE_VALUE)}
         onChange={value => props.onChange(value === NONE_VALUE ? undefined : value)}
-        placeholder={failed() ? 'Unable to load Users' : 'Loading Users…'}
+        placeholder={failed() ? 'Unable to load Users' : loading() ? 'Loading Users…' : 'Select a user'}
         loading={loading()}
         error={failed()}
         disabled={failed()}

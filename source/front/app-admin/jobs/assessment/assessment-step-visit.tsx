@@ -53,6 +53,7 @@ export const InitialAssessmentStepVisit = (
           <UiField label='Assessor' for='assessor' required>
             <UserPicker
               name='assessor'
+              required
               listedRoles={['administrator', 'sales', 'operations']}
               storedId={client.storedAssessorId}
               value={visit().assessorId}

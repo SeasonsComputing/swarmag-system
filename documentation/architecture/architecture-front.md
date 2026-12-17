@@ -777,7 +777,8 @@ prefix intentionally allows User invalidation to refresh both reads. An absent s
 resolved with `api.Users.get` under its own query. Options compose at render: live eligible Users
 plus the stored manager when absent, ordered by display name, with a deleted indication when
 needed. The stored manager remains available throughout the edit, including after choosing None
-or another User. No other ineligible User is offered.
+or another User. No other ineligible User is offered. A required picker offers no None and shows a placeholder until a User is
+chosen; the Visit step's assessor is one.
 
 Customer state defaults assignment synchronously through `UserProvider.idWithAnyRole(['sales'])`
 only when creating a draft. Existing Customers retain their stored value, including absence.
