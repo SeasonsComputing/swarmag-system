@@ -37,7 +37,7 @@ source/
     ├── app/                         — swarmAg-suite-wide, shared across all three apps, not generic
     │   ├── assets/                  — swarmAg brand assets (logo files, flat — one asset kind today)
     │   ├── stores/                  — swarmAg-suite state beyond the toolkit baseline (asset-types-state.ts, facets-state.ts)
-    │   ├── views/                   — swarmAg domain projections (job-views.ts)
+    │   ├── views/                   — swarmAg domain projections
     │   ├── widgets/                 — swarmAg-suite widgets (e.g. BrandWidget)
     │   │   └── widget-registry.ts   — exports AppWidgetRegistry; app-tier catalog only
     │   └── shell/                   — suite features and application wiring, by namespace
@@ -139,7 +139,7 @@ The following technologies are used as implementation details of system APIs. De
 ## 5. Key Principles
 
 1. **Apps consume, don't configure** — API namespace pre-composed, just import and use
-2. **Types flow from domain** — All data structures defined in `@domain/abstractions/`; generic UX view types in `@ux/views/`, swarmAg domain projections (e.g. `job-views.ts`) in `@front/app/views/`
+2. **Types flow from domain** — All data structures defined in `@domain/abstractions/`; generic UX view types in `@ux/views/`, swarmAg domain projections (e.g. `workflow-views.ts`) in `@front/app/views/`
 3. **Storage is transparent** — Client makers handle Supabase, IndexedDB, HTTP
 4. **Import discipline enforced** — Architectural guards prevent boundary violations
 5. **UX design language** — All applications conform to a unified design-language
@@ -647,7 +647,7 @@ app/
 │   ├── display/
 │   └── retrieval/
 ├── stores/     — swarmAg-suite state beyond the toolkit baseline (asset-types-state.ts, facets-state.ts)
-├── views/      — swarmAg domain projections (job-views.ts)
+├── views/      — swarmAg domain projections
 └── widgets/    — swarmAg-suite widget catalog (e.g. BrandWidget)
 ```
 
@@ -877,16 +877,14 @@ UX projection types — shapes that exist because the domain model does not surf
 
 | File                    | Location              | Types                                                             | Purpose                                             |
 | ----------------------- | --------------------- | ----------------------------------------------------------------- | --------------------------------------------------- |
-| `job-views.ts`          | `app/views/`          | `JobManifest`                                                     | Device-local job manifest entry                     |
 | `dashboard-contract.ts` | `ux/shell/dashboard/` | `Dashboard`, `DashboardHeader`, `DashboardRow`, `DashboardWidget` | Dashboard seed contract types                       |
 | `workflow-views.ts`     | `app/views/`          | `WorkflowView`                                                    | Ordered tasks + questions resolved for renderer     |
 | `question-views.ts`     | `app/views/`          | `QuestionView`                                                    | Discriminated union flattened for workflow renderer |
 
 `dashboard-contract.ts` sits in `ux/shell/dashboard/` rather than either `views/` directory — it's the
-seed contract the generic dashboard host validates against, not a projection type. `job-views.ts`
-is swarmAg's own projection, not generic; a job read whole is the domain's `JobHub`. The same
-test places `workflow-views.ts`/`question-views.ts` in `app/views/` once built, since `Workflow`/
-`Question` are equally swarmAg domain abstractions.
+seed contract the generic dashboard host validates against, not a projection type. A job read
+whole is the domain's `JobHub`, not a view. `workflow-views.ts` and `question-views.ts` go in
+`app/views/` once built, since `Workflow` and `Question` are swarmAg domain abstractions.
 
 ## 11. Specialized Application Features
 

@@ -6,7 +6,7 @@
 
 PURPOSE
 ───────────────────────────────────────────────────────────────────────────────
-Holds lightweight JobManifest entries for jobs cloned to this device. Backed
+Holds the JobHub of each job cloned to this device. Backed
 by SolidJS createStore. Reads from IDB only — no Supabase calls. Full job
 aggregates are read from IDB on demand by the workflow engine only.
 
@@ -19,12 +19,12 @@ CA NOTE -- THIS MUST BE REFACTORED TO FOLLOW THE CONVENTIONS OF THE REST OF THE 
            SEE ux/stores
 */
 
-import type { JobManifest } from '@front/app/views/job-views.ts'
+import type { JobHub } from '@domain/abstractions/job.ts'
 import { createStore } from '@solid-js'
 
 /** Ops job manifest store shape. */
 type JobsStore = {
-  jobs: JobManifest[]
+  jobs: JobHub[]
   isLoaded: boolean
 }
 
