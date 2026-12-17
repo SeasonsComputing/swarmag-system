@@ -90,6 +90,6 @@ class RuntimeConfig {
   }
 }
 
+// Export the Strategy-inspired root provider
 const Config = new RuntimeConfig()
-
 export { Config }

@@ -11,7 +11,7 @@ behavior for Netlify Edge Function execution contexts.
 
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
-ProviderNetlify  Configuration provider for Netlify Edge Functions.
+NetlifyProvider  Configuration provider for Netlify Edge Functions.
 ├ constructor    Fail when the Netlify runtime is unavailable.
 ├ get(key)       Retrieve an environment variable from Netlify.env.
 └ fail(msg)      Throw an HTTP 500 Response.
@@ -25,7 +25,7 @@ declare const Netlify:
   | undefined
 
 /** Configuration provider for Netlify Edge Functions. */
-export class ProviderNetlify implements RuntimeContract {
+export class NetlifyProvider implements RuntimeContract {
   constructor() {
     const isNetlify = 'Netlify' in globalThis
     if (!isNetlify) this.fail('Netlify runtime not available')
