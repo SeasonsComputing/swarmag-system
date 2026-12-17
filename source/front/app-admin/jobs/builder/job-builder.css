@@ -180,11 +180,6 @@
   align-content: start;
 }
 
-[data-app='job-choose-customer'] {
-  align-self: start;
-  justify-self: start;
-}
-
 [data-app='job-row'] + [data-app='job-row'] {
   border-block-start: var(--sa-border-default);
   padding-block-start: var(--sa-space-sm);

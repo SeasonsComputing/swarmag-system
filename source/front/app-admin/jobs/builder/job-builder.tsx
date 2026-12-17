@@ -21,6 +21,7 @@ import {
   createInitialAssessmentState,
   visitSchedule
 } from '@front/app-admin/jobs/assessment/assessment-state.ts'
+import { InitialAssessmentStepCustomer } from '@front/app-admin/jobs/assessment/assessment-step-customer.tsx'
 import { initialAssessmentSteps } from '@front/app-admin/jobs/assessment/assessment-steps.tsx'
 import footerLogo from '@front/app/assets/swarmag-logo-wordmark.png'
 import { BrandWidget } from '@front/app/widgets/brand-widget.tsx'
@@ -48,7 +49,6 @@ import {
 } from '@ux/ui'
 import type { UiComponent } from '@ux/ui'
 import { makeHelmWidget } from '@ux/widgets/make-helm-widget.tsx'
-import { CustomerLister } from './customer-lister.tsx'
 import { Jobs, JobStatusColors } from './job-api.ts'
 import type { JobDefinition } from './job-api.ts'
 import { JobLister } from './job-lister.tsx'
@@ -202,9 +202,8 @@ export const JobBuilder = (): UiComponent => {
 
 /** The Job page's cards and notepad. */
 const JobCards = (props: { definition: JobDefinition }): UiComponent => {
-  const { job, hub, client, setCustomer, busy } = props.definition
+  const { job, hub, client, busy } = props.definition
   const [editing, setEditing] = createSignal(false)
-  const [choosing, setChoosing] = createSignal(false)
   const status = () => job().status
   const visit = () => client.draft().visit
   const scheduledAt = () => visitSchedule(visit())?.scheduledAt
@@ -218,7 +217,7 @@ const JobCards = (props: { definition: JobDefinition }): UiComponent => {
   })
   const assessorName = (): string => {
     const id = visit().assessorId
-    if (!id) return 'No assessor selected'
+    if (!id) return 'Unassigned'
     const assessor = job().assessor
     if (assessor?.id === id) return assessor.displayName
     return selectedAssessor.data?.displayName ?? 'Assessor selected'
@@ -287,18 +286,7 @@ const JobCards = (props: { definition: JobDefinition }): UiComponent => {
               <UiFieldset legend='Customer'>
                 <Show
                   when={job().customer}
-                  fallback={
-                    <UiActionButton
-                      data-app='job-choose-customer'
-                      density='dense'
-                      align='start'
-                      icon='card-stack-plus'
-                      label='Choose customer'
-                      labelMode='visible'
-                      disabled={busy()}
-                      onClick={() => setChoosing(true)}
-                    />
-                  }
+                  fallback={<PanelDetail label='Name'>Unassigned</PanelDetail>}
                 >
                   {customer => (
                     <>
@@ -410,17 +398,6 @@ const JobCards = (props: { definition: JobDefinition }): UiComponent => {
           </UiCard>
         </aside>
       </div>
-      <Show when={choosing()}>
-        <UiDialog open size='sheet' surface='frameless' dismissible={false} label='Customers'>
-          <CustomerLister
-            onCancel={() => setChoosing(false)}
-            onSelect={customer => {
-              setCustomer(customer)
-              setChoosing(false)
-            }}
-          />
-        </UiDialog>
-      </Show>
       <Show when={editing()}>
         <AssessmentSheet definition={props.definition} close={() => setEditing(false)} />
       </Show>
@@ -469,16 +446,29 @@ const counted = (count: number, noun: string): string => `${count} ${noun}${coun
 
 /** Dialog sheet that edits the Job initial assessment as a Wizard and commits to the Job client. */
 const AssessmentSheet = (props: { definition: JobDefinition; close: () => void }): UiComponent => {
-  const client = untrack(() => props.definition).client
+  const { client, job, setCustomer } = untrack(() => props.definition)
   const draft = createInitialAssessmentState(untrack(client.draft))
+  const [customer, setChosen] = createSignal(untrack(job).customer)
   return (
     <UiDialog open size='sheet' surface='frameless' label='Initial assessment' dismissible={false}>
       <Wizard
         contract={{
           formTitle: 'Initial assessment',
-          steps: initialAssessmentSteps(draft),
-          draft: draft.draft,
+          steps: [
+            {
+              name: 'customer',
+              fill: true,
+              title: 'Choose customer',
+              render: context => (
+                <InitialAssessmentStepCustomer value={customer} onChange={setChosen} context={context} />
+              )
+            },
+            ...initialAssessmentSteps(draft)
+          ],
+          draft: () => ({ customerId: customer()?.id, ...draft.draft() }),
           commit: () => {
+            const chosen = customer()
+            if (chosen) setCustomer(chosen)
             const { services, visit } = draft.draft()
             client.setServices(services)
             client.setVisit(visit)
