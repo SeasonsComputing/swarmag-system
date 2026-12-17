@@ -4,7 +4,7 @@ Drafted 2026-12-17 from a CA + AI Architect session. Feature. It supersedes the 
 brief of 2026-12-10 (`effort/completed/2026-12/2026-12-10-job-assessment-brief.md`), whose model
 and design history stand as background, and builds on the Job Initial Assessment and Job Page
 Layout briefs (`effort/completed/2026-12/`). A fresh ACE thread takes it. **Dispatched; amended
-after ACE's review (Amendment 1).**
+after ACE's reviews (Amendments 1 and 2).**
 
 **It ends at the CA's review: stop, report, and wait.** The onsite assessment follows in a brief of
 its own.
@@ -135,5 +135,24 @@ The CA's decisions on ACE's review:
    before Finish, so the job holds no visit or a whole one.
 6. **Onsite is where the Services and Workflows are settled.** Model 4 already makes them editable
    while `assessing`; choosing them in-house first is optional, as the user story has it.
+
+## Amendment 2 — ACE's second review (2026-12-17)
+
+1. **`JobDefinition` is an object, and persistence is a mapping.** The object is the job, its
+   Services, its Workflows with their Tasks and Questions, the visit, and the plan, with operations
+   over them; every editor works on the object and nothing else. Opening reads the records into it;
+   Save writes them back in one step, in whatever order and shape the stores require. A store's rule,
+   a required field, a record that must exist first, a load by id, is Save's to satisfy, never a
+   limit on the object or the UI. A suggested shape, old school: a read adapter from the records to
+   the object, a write adapter from the object to the records, and a `validate()` on the object that
+   holds the status rules, what may be edited and what each verb requires.
+2. **The domain model describes the solution space; it is not a sequence the code enforces.**
+   Domain-model §2.4's "plans are created after assessment" describes planning's work, not when a
+   plan record may exist. The job's plan record begins when Work scheduled is entered (Amendment 1.1)
+   and planning completes it.
+3. **Once the plan exists,** Work scheduled and its duration change but do not clear; the Onsite step
+   shows them as required.
+4. **Adding a Task or Question in the Builder on a job's Workflow** follows domain-model §2.5: it is
+   a template first, then copied into the job, so later edits stay the job's.
 
 _End of Brief_
