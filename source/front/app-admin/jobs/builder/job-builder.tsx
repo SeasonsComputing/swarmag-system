@@ -307,61 +307,73 @@ const JobCards = (props: { definition: JobDefinition }): UiComponent => {
           <UiCard decoration='gradient' data-app='job-card'>
             <UiIcon name='target' data-app='job-card-icon' />
             <UiFieldset legend='Services'>
-              <For
-                each={client.draft().services}
-                fallback={<PanelEmpty>No services selected</PanelEmpty>}
-              >
-                {service => (
-                  <div data-app='job-row'>
-                    <span data-app='job-service-code'>{service.sku}</span>
-                    <strong>{service.name}</strong>
-                    <span data-app='job-meta'>{UiText.label(service.category)}</span>
-                  </div>
-                )}
-              </For>
+              <div data-app='job-card-body'>
+                <For
+                  each={client.draft().services}
+                  fallback={<PanelEmpty>No services selected</PanelEmpty>}
+                >
+                  {service => (
+                    <div data-app='job-row'>
+                      <span data-app='job-service-code'>{service.sku}</span>
+                      <strong>{service.name}</strong>
+                      <span data-app='job-meta'>{UiText.label(service.category)}</span>
+                    </div>
+                  )}
+                </For>
+              </div>
             </UiFieldset>
           </UiCard>
           <UiCard decoration='gradient' data-app='job-card'>
             <UiIcon name='stack' data-app='job-card-icon' />
             <UiFieldset legend='Workflows'>
-              <For each={job().workflows} fallback={<PanelEmpty>No workflows added</PanelEmpty>}>
-                {(workflow, index) => (
-                  <div data-app='job-row'>
-                    <span data-app='job-position'>{String(index() + 1).padStart(2, '0')}</span>
-                    <strong>{workflow.name}</strong>
-                  </div>
-                )}
-              </For>
+              <div data-app='job-card-body'>
+                <For each={job().workflows} fallback={<PanelEmpty>No workflows added</PanelEmpty>}>
+                  {(workflow, index) => (
+                    <div data-app='job-row'>
+                      <span data-app='job-position'>{String(index() + 1).padStart(2, '0')}</span>
+                      <strong>{workflow.name}</strong>
+                    </div>
+                  )}
+                </For>
+              </div>
             </UiFieldset>
           </UiCard>
           <UiCard decoration='gradient' data-app='job-card'>
             <UiIcon name='drawing-pin' data-app='job-card-icon' />
             <UiFieldset legend='Sites'>
-              <For each={job().sites} fallback={<PanelEmpty>No assessment sites</PanelEmpty>}>
-                {site => (
-                  <div data-app='job-row'>
-                    <strong>{address(site.location[0])}</strong>
-                  </div>
-                )}
-              </For>
+              <div data-app='job-card-body'>
+                <For each={job().sites} fallback={<PanelEmpty>No assessment sites</PanelEmpty>}>
+                  {site => (
+                    <div data-app='job-row'>
+                      <strong>{address(site.location[0])}</strong>
+                    </div>
+                  )}
+                </For>
+              </div>
             </UiFieldset>
           </UiCard>
           <UiCard decoration='gradient' data-app='job-card'>
             <UiIcon name='person' data-app='job-card-icon' />
             <UiFieldset legend='Crew'>
-              <PanelEmpty>No crew assignments</PanelEmpty>
+              <div data-app='job-card-body'>
+                <PanelEmpty>No crew assignments</PanelEmpty>
+              </div>
             </UiFieldset>
           </UiCard>
           <UiCard decoration='gradient' data-app='job-card'>
             <UiIcon name='cube' data-app='job-card-icon' />
             <UiFieldset legend='Assets'>
-              <PanelEmpty>No assets listed</PanelEmpty>
+              <div data-app='job-card-body'>
+                <PanelEmpty>No assets listed</PanelEmpty>
+              </div>
             </UiFieldset>
           </UiCard>
           <UiCard decoration='gradient' data-app='job-card'>
             <UiIcon name='opacity' data-app='job-card-icon' />
             <UiFieldset legend='Materials'>
-              <PanelEmpty>No materials listed</PanelEmpty>
+              <div data-app='job-card-body'>
+                <PanelEmpty>No materials listed</PanelEmpty>
+              </div>
             </UiFieldset>
           </UiCard>
         </div>

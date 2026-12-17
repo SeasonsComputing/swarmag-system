@@ -64,8 +64,24 @@
   grid-column: 1 / -1;
 }
 
+/* The paired cards have a fixed height; their rows scroll below the legend. */
 [data-app='job-cards'] > [data-app='job-card'] {
-  min-block-size: 11.5rem;
+  block-size: 11.5rem;
+  grid-template-rows: minmax(0, 1fr);
+}
+
+[data-app='job-cards'] > [data-app='job-card'] > [data-ui='fieldset'] {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  min-block-size: 0;
+}
+
+[data-app='job-card-body'] {
+  align-content: start;
+  display: grid;
+  gap: var(--sa-space-sm);
+  min-block-size: 0;
+  overflow: auto;
 }
 
 [data-app='job-card'] > [data-app='job-card-icon'] {
