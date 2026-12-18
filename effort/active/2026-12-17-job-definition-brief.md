@@ -175,8 +175,9 @@ this amendment, replacing what does not hold.
 
 ## Amendment 4 — CA review of the build, second pass (2026-12-17)
 
-1. **The notepad's header** is `JOB`; it names no status. Notes are written until the job is
-   `preparing`.
+This amendment is a layout pass; writing notes stays with the onsite assessment's brief.
+
+1. **The notepad's header** is `JOB`; it names no status, since the notepad serves every phase.
 2. **A Builder's aside hides when the page wraps,** the Job page's notepad and the Workflow Builder's
    info panel alike; an expand action in the Helm shows it over the whole shell (UX design archetypes
    §5.3).
@@ -185,5 +186,18 @@ this amendment, replacing what does not hold.
 4. **The Workflows card numbers its rows as the design language's ordered list does**
    (`UiList variant='numbered'`), not with a sequence tile.
 5. **The notepad's sections are divided as a form's are:** `PanelSections`, a hairline between each.
+
+## Amendment 5 — AA review of the build (2026-12-18)
+
+1. **Save does not sequence the schedules.** A work schedule saves with or without a booked visit;
+   drop the "Schedule the onsite visit before the work" refusal (Amendment 2: the domain model
+   describes, it does not sequence).
+2. **The Work fieldset's third label is `Estimate`,** not `Duration estimate`.
+3. **The console global stays `$swarmAg`;** this production does not rename it.
+4. **The dashboard widget contract is unchanged.** Revert `cardDecoration` on `WidgetComponent`, its
+   read in `Dashboard`, and the `demoWidget()` wrapper; the demo widgets sit in the standard card.
+   Their title row (`DemoJobWidgetTitle`) stays.
+5. **Tidy what this production wrote:** comment banners and PUBLIC trees aligned, no trailing
+   whitespace, imports in their usual order, and no typos (`respresentation` in `job-api.ts`).
 
 _End of Brief_

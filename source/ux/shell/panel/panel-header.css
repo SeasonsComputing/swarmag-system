@@ -12,6 +12,7 @@
   gap: var(--sa-space-xs);
   justify-content: space-between;
   min-inline-size: 0;
+  align-items: flex-start;
 }
 
 [data-shell-panel='header-leading'],

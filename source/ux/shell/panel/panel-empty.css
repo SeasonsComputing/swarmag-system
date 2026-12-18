@@ -20,7 +20,7 @@
   block-size: 100%;
   inline-size: 100%;
   color: var(--sa-text-placeholder);
-  padding: var(--sa-space-lg) 0 0 0;
+  padding: var(--sa-space-2xl) 0 0 0;
   text-align: center;
 }
 
