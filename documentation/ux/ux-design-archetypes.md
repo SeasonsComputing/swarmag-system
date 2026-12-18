@@ -401,7 +401,7 @@ A Work Page is a whole page given to one activity. It is a route, not an overlay
 
 **The info panel discloses.** It shows the selection's detail, read-only, the way the part's form shows it: the same fieldsets, a label above each value, and each set through its own editor, read-only. It opens the Manager that owns the part. A Builder edits structure, never content: each part keeps the one editor it has everywhere else, and an edit there reads as what it is.
 
-**Placement.** The info panel sits beside the body, sticky, where the eye already is; it stays in view while the body scrolls and does not follow the selection. Below the collapse threshold the info panel stacks after the body.
+**Placement.** The info panel sits beside the body, sticky, where the eye already is; it stays in view while the body scrolls and does not follow the selection. Below the collapse threshold the info panel is hidden, and an expand action in the page's Helm shows it over the whole shell.
 
 **Sketch**
 

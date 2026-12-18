@@ -4,7 +4,7 @@ Drafted 2026-12-17 from a CA + AI Architect session. Feature. It supersedes the 
 brief of 2026-12-10 (`effort/completed/2026-12/2026-12-10-job-assessment-brief.md`), whose model
 and design history stand as background, and builds on the Job Initial Assessment and Job Page
 Layout briefs (`effort/completed/2026-12/`). A fresh ACE thread takes it. **Dispatched; amended
-after ACE's reviews (Amendments 1 and 2) and the CA's review of the build (Amendment 3).**
+after ACE's reviews (Amendments 1 and 2) and the CA's reviews of the build (Amendments 3 and 4).**
 
 **It ends at the CA's review: stop, report, and wait.** The onsite assessment follows in a brief of
 its own.
@@ -172,5 +172,18 @@ this amendment, replacing what does not hold.
    icon and the title) and trailing content (Edit), over a body that scrolls below it. It replaces
    the fieldset overlay, the legend padding, and the absolute Edit. The Job card and the notepad keep
    plain `UiFieldset`s.
+
+## Amendment 4 — CA review of the build, second pass (2026-12-17)
+
+1. **The notepad's header** is `JOB`; it names no status. Notes are written until the job is
+   `preparing`.
+2. **A Builder's aside hides when the page wraps,** the Job page's notepad and the Workflow Builder's
+   info panel alike; an expand action in the Helm shows it over the whole shell (UX design archetypes
+   §5.3).
+3. **`job-header-actions` is a `UiLayout`.** Before writing a custom grid or flex, check whether a
+   `UiLayout` variant serves; review the code of this production for the same.
+4. **The Workflows card numbers its rows as the design language's ordered list does**
+   (`UiList variant='numbered'`), not with a sequence tile.
+5. **The notepad's sections are divided as a form's are:** `PanelSections`, a hairline between each.
 
 _End of Brief_
