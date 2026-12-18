@@ -26,6 +26,7 @@ PanelEmpty       Render a text or component message in the shared empty cue.
 import { Show } from '@solid-js'
 import { UiActionButton, UiLayout } from '@ux/ui'
 import type { UiActionButtonProps, UiComponent, UiLayoutProps } from '@ux/ui'
+
 import './panel-empty.css'
 
 /** List frame showing its content when the caller says there is some, else the empty cue. */

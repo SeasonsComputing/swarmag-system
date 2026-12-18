@@ -17,6 +17,7 @@ import { Show, untrack } from '@solid-js'
 import type { UiComponent } from '@ux/ui'
 import type { PanelStepContext } from './panel-sequence-contract.ts'
 import type { PanelSequenceControl } from './panel-sequence.tsx'
+
 import './panel-sequence-step.css'
 
 /** Render one step, with motion derived from cursor travel. */
