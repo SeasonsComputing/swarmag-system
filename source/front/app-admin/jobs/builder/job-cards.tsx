@@ -331,7 +331,7 @@ const JobWorkflowsCard = (props: {
                 <UiLayout variant='inline-fit' gap='tight' data-app='job-workflow-line'>
                   <strong data-app='job-workflow-name' title={workflow.name}>{workflow.name}</strong>
                   <Show when={editWorkflows()}>
-                    <UiLayout variant='inline-fit' gap='tight' data-app='job-row-actions'>
+                    <UiLayout variant='inline-fit' gap='none' data-app='job-row-actions'>
                       <UiActionButton
                         density='dense'
                         icon='arrow-up'
