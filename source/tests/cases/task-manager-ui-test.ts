@@ -6,7 +6,7 @@
 */
 
 import { assertEquals } from '@std/assert'
-import { withAdminBrowser } from '../fixtures/ui-harness.ts'
+import { withAdminBrowser } from '@tests/fixtures/ui-harness.ts'
 
 Deno.test('Task Manager loads through Admin and saves or discards the intended draft', async () => {
   await withAdminBrowser(async page => {

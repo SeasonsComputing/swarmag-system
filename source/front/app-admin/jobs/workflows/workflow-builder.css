@@ -12,7 +12,7 @@
 [data-app='workflow-columns'] {
   align-items: start;
   display: grid;
-  gap: var(--sa-space-lg);
+  gap: var(--sa-rhythm-pad);
   grid-template-columns: minmax(38rem, 48rem) minmax(22rem, 26rem);
   justify-content: center;
 }
@@ -320,11 +320,6 @@
 @media (max-width: 62rem) {
   [data-app='workflow-columns'] {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  [data-app='workflow-info'] {
-    block-size: auto;
-    position: static;
   }
 }
 

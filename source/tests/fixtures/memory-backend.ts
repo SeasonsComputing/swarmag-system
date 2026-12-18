@@ -82,7 +82,8 @@ export const makeMemoryBackend = (
     ['asset_types', []],
     ['assets', [AssetAdapter.fromDomain(AssetSamples.drone)]],
     ['tasks', [first]],
-    ['task_questions', []]
+    ['task_questions', []],
+    ['services', []]
   ])
   return async request => {
     const url = new URL(request.url)

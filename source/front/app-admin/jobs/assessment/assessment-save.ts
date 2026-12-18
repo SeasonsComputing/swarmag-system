@@ -6,9 +6,9 @@
 
 PURPOSE
 ───────────────────────────────────────────────────────────────────────────────
-Maps a completed initial assessment onto a job's service links and assessment.
+Maps service links, the onsite visit, and the work schedule to the job's records.
 The save retains an acknowledged assessment so a later failure can be retried.
-The status changes only after the services and visit have been written.
+The caller owns status transitions.
 
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
@@ -16,39 +16,59 @@ makeInitialAssessmentSave   Build one save operation per editing session.
 */
 
 import { notValid } from '@core/std'
-import type { Job, JobAssessment } from '@domain/abstractions/job.ts'
+import type { Job, JobAssessment, JobPlan } from '@domain/abstractions/job.ts'
+import type { Service } from '@domain/abstractions/service.ts'
 import { api } from '@front/api/api.ts'
 import { scopes } from '@front/api/scopes.ts'
-import { visitFromSchedule, visitSchedule } from './assessment-state.ts'
+import { hasWorkSchedule, visitSchedule, workSchedule } from './assessment-state.ts'
 import type { InitialAssessmentDraft } from './assessment-state.ts'
 
-/** Save an assessment and retain its acknowledged record across retries. */
-export const makeInitialAssessmentSave = (initial?: JobAssessment) => {
+/** Map the draft to records, retaining acknowledged writes across retries. */
+export const makeInitialAssessmentSave = (
+  initial?: JobAssessment,
+  initialPlan?: JobPlan,
+  services: readonly Service[] = []
+) => {
   let assessment = initial
-  return async (job: Job, draft: InitialAssessmentDraft): Promise<Job> => {
+  let plan = initialPlan
+  let savedServices = services.map(service => service.id).sort().join(',')
+  return async (job: Job, draft: InitialAssessmentDraft): Promise<void> => {
     const visit = visitSchedule(draft.visit)
-    if (draft.services.length === 0 || !visit) {
-      return notValid('Choose services and book the onsite visit before saving the assessment.')
+    const work = workSchedule(draft.work)
+    if ((plan || hasWorkSchedule(draft.work)) && !work) {
+      return notValid('Enter the scheduled work date, time, and a positive duration.')
     }
 
-    await api.JobServices.replace({ jobId: job.id }, draft.services.map(service => service.id))
-
-    if (!assessment) {
-      assessment = await api.JobAssessments.create(
-        scopes.JobAssessments.booking.toCreate({ jobId: job.id, ...visit })
-      )
-    } else {
-      const scheduled = visitSchedule(visitFromSchedule(assessment.assessorId, assessment.scheduledAt))
-      if (visit.assessorId !== scheduled?.assessorId || visit.scheduledAt !== scheduled.scheduledAt) {
+    const serviceIds = draft.services.map(service => service.id).sort()
+    if (savedServices !== serviceIds.join(',')) {
+      await api.JobServices.replace({ jobId: job.id }, serviceIds)
+      savedServices = serviceIds.join(',')
+    }
+    if (visit) {
+      if (!assessment) {
+        assessment = await api.JobAssessments.create(
+          scopes.JobAssessments.booking.toCreate({ jobId: job.id, ...visit })
+        )
+      } else if (
+        assessment.assessorId !== visit.assessorId || assessment.scheduledAt !== visit.scheduledAt
+      ) {
         assessment = await api.JobAssessments.update(scopes.JobAssessments.visit, {
           id: assessment.id,
           ...visit
         })
       }
     }
-
-    return job.status === 'open'
-      ? api.Jobs.update(scopes.Jobs.status, { id: job.id, status: 'assessing' })
-      : job
+    if (!work) return
+    if (!plan) {
+      const plannerId = api.SessionState.store.userId
+      if (!plannerId) return notValid('Sign in to schedule work.')
+      plan = await api.JobPlans.create(
+        scopes.JobPlans.planning.toCreate({ jobId: job.id, plannerId, ...work })
+      )
+    } else if (
+      plan.scheduledStart !== work.scheduledStart || plan.durationEstimate !== work.durationEstimate
+    ) {
+      plan = await api.JobPlans.update(scopes.JobPlans.schedule, { id: plan.id, ...work })
+    }
   }
 }

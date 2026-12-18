@@ -1,0 +1,27 @@
+/*
+╔══════════════════════════════════════════════════════════════════════════════╗
+║ Builder aside styles                                                         ║
+║ Full-shell placement for expanded Builder asides.                            ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+*/
+
+/* Center the viewport-sized content in the sheet's centered, overflow-visible host. */
+[data-app='builder-aside-dialog'][data-ui='layout'][data-ui-variant='block-fill'] {
+  background: var(--sa-card-tonal-light-bg);
+  block-size: 100dvh;
+  inline-size: 100vw;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  padding: var(--sa-rhythm-pad);
+  position: fixed;
+  transform: translate(-50%, -50%);
+}
+
+[data-app='builder-aside-close'] {
+  align-self: end;
+}
+
+[data-app='builder-aside-body'] {
+  min-block-size: 0;
+  overflow: auto;
+}

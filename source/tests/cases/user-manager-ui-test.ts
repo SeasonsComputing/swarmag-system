@@ -6,8 +6,8 @@
 */
 
 import { assertEquals } from '@std/assert'
-import { UserSamples } from '../fixtures/samples.ts'
-import { withAdminBrowser } from '../fixtures/ui-harness.ts'
+import { UserSamples } from '@tests/fixtures/samples.ts'
+import { withAdminBrowser } from '@tests/fixtures/ui-harness.ts'
 
 Deno.test('User Manager keeps the selected User open when focus enters the Detail', async () => {
   await withAdminBrowser(async page => {

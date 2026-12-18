@@ -17,7 +17,7 @@ import { toId, toWhen } from '@core/std'
 import type { Dictionary, StringDictionary } from '@core/std'
 import { readStorageContract } from '@devops/scripts/storage-contract.ts'
 import { assert, assertEquals, assertRejects, assertStrictEquals } from '@std/assert'
-import { StageSession } from '../fixtures/stage-session.ts'
+import { StageSession } from '@tests/fixtures/stage-session.ts'
 
 Deno.test('stage session authenticates the public API and cleans up only its session', async context => {
   const Values: StringDictionary = {

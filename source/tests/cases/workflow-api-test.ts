@@ -17,7 +17,7 @@ import type {
 } from '@core/stdx'
 import { QuestionAdapter, TaskAdapter, WorkflowAdapter } from '@domain/adapters/workflow-adapter.ts'
 import { assert, assertEquals } from '@std/assert'
-import { StageSession } from '../fixtures/stage-session.ts'
+import { StageSession } from '@tests/fixtures/stage-session.ts'
 
 // Stage access is opt-in: configuration loads, and the API imports, only when RUN_STAGE_TESTS=1.
 const RUN_STAGE_TESTS = new DenoProvider().get('RUN_STAGE_TESTS') === '1'

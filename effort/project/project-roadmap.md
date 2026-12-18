@@ -389,7 +389,7 @@ seeding.
   writes the customer and the job; the Job page holds a `JobDefinition` whose Save books the visit,
   moving the job to `assessing`. It completes the Onboarding Wizard, whose Initial Job Assessment
   stage M-1 moved here.
-- **Job Definition** — `effort/active/2026-12-17-job-definition-brief.md`: the Job page's
+- **Job Definition** — completed 2026-12-18, `effort/completed/2026-12/2026-12-17-job-definition-brief.md`: the Job page's
   `JobDefinition` as its application model, editors writing through handlers, the job's status
   deciding what may be edited; the customer, Services, and Workflows cards; the Onsite step with its
   work start; Save that only writes, and Book visit taking a job to `assessing`. It supersedes the

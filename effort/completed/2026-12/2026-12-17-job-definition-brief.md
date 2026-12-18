@@ -3,8 +3,9 @@
 Drafted 2026-12-17 from a CA + AI Architect session. Feature. It supersedes the Job Assessment
 brief of 2026-12-10 (`effort/completed/2026-12/2026-12-10-job-assessment-brief.md`), whose model
 and design history stand as background, and builds on the Job Initial Assessment and Job Page
-Layout briefs (`effort/completed/2026-12/`). A fresh ACE thread takes it. **Dispatched; amended
-after ACE's reviews (Amendments 1 and 2) and the CA's reviews of the build (Amendments 3 and 4).**
+Layout briefs (`effort/completed/2026-12/`). A fresh ACE thread takes it. **Closed 2026-12-18:
+shipped at tag `m8-job-definition-build`, amended after ACE's reviews (Amendments 1 and 2), the
+CA's reviews of the build (Amendments 3 and 4), and the AA's review (Amendment 5).**
 
 **It ends at the CA's review: stop, report, and wait.** The onsite assessment follows in a brief of
 its own.

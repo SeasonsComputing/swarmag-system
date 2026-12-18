@@ -6,8 +6,8 @@
 */
 
 import { assertEquals } from '@std/assert'
+import { withStyleGuideBrowser } from '@tests/fixtures/ui-harness.ts'
 import type { Page } from 'playwright'
-import { withStyleGuideBrowser } from '../fixtures/ui-harness.ts'
 
 /** One Solid dev diagnostic: its code and the component its report names. */
 type Diagnostic = { code: string; component: string }

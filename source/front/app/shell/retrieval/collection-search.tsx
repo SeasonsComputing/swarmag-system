@@ -14,25 +14,26 @@ the enum groups and the catalog namespaces whose checks apply at once.
 
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
-FacetCriterion             The chosen catalog facets as one set criterion.
-EnumFacet                  A closed enum field offered as a facet group.
-├ field                    The record field and criteria key.
-├ label                    The group's title in the sheet.
-├ values                   The enum's values.
-└ color                    Optional token colour for a value.
-CollectionSearchCriteria   What the provider's query is built from.
-CollectionSearchOptions    The read, the query, and the field's options.
-├ key                      The Manager's query key; the read is keyed under it.
-├ client                   The list client read through the query.
-├ resolve                  Optional completion of the listed records.
-├ build                    Build the declared query from the criteria.
-├ placeholder              What the search matches.
-├ facets                   Catalog facets and enum groups the search offers.
-└ match                    Whether every chosen catalog facet or any must match.
-CollectionSearch           The narrowed read and the contract for the host.
-createCollectionSearch     Hold the criteria and read the narrowed list.
-enumIn                     One enum group's chosen values as an in criterion.
-SEARCH_PAUSE_MS            How long a search waits after typing stops.
+FacetCriterion            The chosen catalog facets as one set criterion.
+EnumFacet                 A closed enum field offered as a facet group.
+├ field                   The record field and criteria key.
+├ label                   The group's title in the sheet.
+├ values                  The enum's values.
+└ color                   Optional token colour for a value.
+CollectionSearchCriteria  What the provider's query is built from.
+CollectionSearchOptions   The read, the query, and the field's options.
+├ key                     The Manager's query key; the read is keyed under it.
+├ client                  The list client read through the query.
+├ resolve                 Optional completion of the listed records.
+├ build                   Build the declared query from the criteria.
+├ placeholder             What the search matches.
+├ facets                  Catalog facets and enum groups the search offers.
+├ match                   Whether every chosen catalog facet or any must match.
+└ initialFacets           Catalog facets selected when the search opens.
+CollectionSearch          The narrowed read and the contract for the host.
+createCollectionSearch    Hold the criteria and read the narrowed list.
+enumIn                    One enum group's chosen values as an in criterion.
+SEARCH_PAUSE_MS           How long a search waits after typing stops.
 */
 
 import type { Instance } from '@core/std'
@@ -43,7 +44,7 @@ import { createSignal, For, onCleanup, onSettled, Show } from '@solid-js'
 import { useQuery } from '@tanstack/solid-query'
 import { PanelClose } from '@ux/shell/panel/panel-close.tsx'
 import type { CollectionSearchContract } from '@ux/shell/workbench/collection-contract.ts'
-import { UiActionButton, UiBadge, UiDialog, UiInput, UiText } from '@ux/ui'
+import { UiActionButton, UiBadge, UiDialog, UiInput, UiLayout, UiText } from '@ux/ui'
 import type { UiBadgeColor, UiComponent } from '@ux/ui'
 import { DrillNavigator } from './drill-navigator.tsx'
 import type { DrillLevel, DrillRow } from './drill-navigator.tsx'
@@ -80,6 +81,7 @@ export type CollectionSearchOptions<R extends Instance, T extends Instance = R> 
   placeholder: string
   facets?: { catalog?: boolean; enums?: readonly EnumFacet[] }
   match?: 'all' | 'any'
+  initialFacets?: readonly string[]
 }
 
 /** The narrowed read and the host's search contract. */
@@ -120,7 +122,7 @@ export const createCollectionSearch = <R extends Instance, T extends Instance = 
 ): CollectionSearch<T> => {
   const [text, setText] = createSignal('')
   const [term, setTerm] = createSignal('')
-  const [chosen, setChosen] = createSignal<readonly string[]>([])
+  const [chosen, setChosen] = createSignal<readonly string[]>(options.initialFacets ?? [])
   const [enums, setEnums] = createSignal<Readonly<Record<string, readonly string[]>>>({})
 
   let pause: ReturnType<typeof setTimeout> | undefined
@@ -218,8 +220,44 @@ const SearchField = (props: {
   setEnums: (enums: Readonly<Record<string, readonly string[]>>) => void
 }): UiComponent => {
   const [picking, setPicking] = createSignal(false)
-  let field: HTMLDivElement | undefined
-  onSettled(() => field?.querySelector('input')?.focus())
+  let field!: HTMLDivElement
+  let tokenWindow!: HTMLDivElement
+  let tokens!: HTMLDivElement
+  let resize: ResizeObserver | undefined
+  let membership: MutationObserver | undefined
+  const [expanded, setExpanded] = createSignal(false)
+  const [overflowing, setOverflowing] = createSignal(false)
+
+  const updateTokenFocus = (open: boolean): void => {
+    const bottom = tokenWindow.getBoundingClientRect().bottom
+    for (const token of tokens.querySelectorAll<HTMLElement>('[data-app="collection-search-token"]')) {
+      token.inert = !open && token.getBoundingClientRect().bottom > bottom + 0.5
+    }
+  }
+  const measureTokens = (): void => {
+    const overflows = tokens.offsetHeight > tokenWindow.clientHeight
+    const open = overflows && expanded()
+    setOverflowing(overflows)
+    if (!overflows) setExpanded(false)
+    updateTokenFocus(open)
+  }
+  onSettled(() => {
+    field.querySelector('input')?.focus()
+    resize = new ResizeObserver(measureTokens)
+    resize.observe(tokenWindow)
+    resize.observe(tokens)
+    membership = new MutationObserver(measureTokens)
+    membership.observe(tokens, { childList: true })
+  })
+  onCleanup(() => {
+    resize?.disconnect()
+    membership?.disconnect()
+  })
+  const toggleTokens = (): void => {
+    const open = !expanded()
+    setExpanded(open)
+    updateTokenFocus(open)
+  }
   const remove = (path: string): void => props.setChosen(props.chosen().filter(item => item !== path))
   const toggleEnum = (group: EnumFacet, value: string): void =>
     props.setEnums({ ...props.enums(), [group.field]: toggle(props.enums()[group.field] ?? [], value) })
@@ -274,59 +312,78 @@ const SearchField = (props: {
   }
 
   return (
-    <div data-app='collection-search-field' ref={field}>
-      <For each={enumTokens()}>
-        {token => (
-          <span data-app='collection-search-token'>
-            <UiBadge variant='color' color={token.group.color?.(token.value) ?? 'gray'}>
-              {UiText.label(token.value)}
-            </UiBadge>
-            <UiActionButton
-              density='dense'
-              icon='cross-2'
-              label={`Remove ${token.group.label} ${UiText.label(token.value)}`}
-              labelMode='hidden'
-              onClick={() => toggleEnum(token.group, token.value)}
-            />
-          </span>
-        )}
-      </For>
-      <For each={FacetsState.order(props.chosen())}>
-        {path => (
-          <span data-app='collection-search-token'>
-            <UiBadge
-              variant='color'
-              color={NAMESPACE_COLOR[FacetsState.lineage(path)[0] ?? ''] ?? 'gray'}
-            >
-              {tokenLabel(path)}
-            </UiBadge>
-            <UiActionButton
-              density='dense'
-              icon='cross-2'
-              label={`Remove ${tokenLabel(path)}`}
-              labelMode='hidden'
-              onClick={() => remove(path)}
-            />
-          </span>
-        )}
-      </For>
-      <UiInput
-        name='collection-search'
-        aria-label={props.placeholder}
-        placeholder={props.chosen().length || enumTokens().length ? undefined : props.placeholder}
-        value={props.text()}
-        onInput={event => props.type(event.currentTarget.value)}
-        onKeyDown={keyDown}
-      />
-      <Show when={props.catalog || props.groups.length > 0}>
-        <UiActionButton
-          density='dense'
-          icon='card-stack-plus'
-          label='Facets'
-          labelMode='visible'
-          onClick={() => setPicking(true)}
+    <div
+      data-app='collection-search-field'
+      data-app-expanded={expanded() ? '' : undefined}
+      ref={field}
+    >
+      <UiLayout variant='inline-fit' gap='tight' data-app='collection-search-controls'>
+        <UiInput
+          name='collection-search'
+          aria-label={props.placeholder}
+          placeholder={props.chosen().length || enumTokens().length ? undefined : props.placeholder}
+          value={props.text()}
+          onInput={event => props.type(event.currentTarget.value)}
+          onKeyDown={keyDown}
         />
-      </Show>
+        <Show when={props.catalog || props.groups.length > 0}>
+          <UiActionButton
+            density='dense'
+            icon='card-stack-plus'
+            label='Facets'
+            labelMode='visible'
+            onClick={() => setPicking(true)}
+          />
+        </Show>
+        <Show when={overflowing() || expanded()}>
+          <UiActionButton
+            density='dense'
+            icon={expanded() ? 'chevron-up' : 'chevron-down'}
+            label={expanded() ? 'Collapse facets' : 'Expand facets'}
+            aria-expanded={expanded() ? 'true' : 'false'}
+            onClick={toggleTokens}
+          />
+        </Show>
+      </UiLayout>
+      <div data-app='collection-search-token-window' ref={tokenWindow}>
+        <UiLayout variant='cluster-wrap' gap='tight' data-app='collection-search-tokens' ref={tokens}>
+          <For each={enumTokens()}>
+            {token => (
+              <span data-app='collection-search-token'>
+                <UiBadge variant='color' color={token.group.color?.(token.value) ?? 'gray'}>
+                  {UiText.label(token.value)}
+                </UiBadge>
+                <UiActionButton
+                  density='dense'
+                  icon='cross-2'
+                  label={`Remove ${token.group.label} ${UiText.label(token.value)}`}
+                  labelMode='hidden'
+                  onClick={() => toggleEnum(token.group, token.value)}
+                />
+              </span>
+            )}
+          </For>
+          <For each={FacetsState.order(props.chosen())}>
+            {path => (
+              <span data-app='collection-search-token'>
+                <UiBadge
+                  variant='color'
+                  color={NAMESPACE_COLOR[FacetsState.lineage(path)[0] ?? ''] ?? 'gray'}
+                >
+                  {tokenLabel(path)}
+                </UiBadge>
+                <UiActionButton
+                  density='dense'
+                  icon='cross-2'
+                  label={`Remove ${tokenLabel(path)}`}
+                  labelMode='hidden'
+                  onClick={() => remove(path)}
+                />
+              </span>
+            )}
+          </For>
+        </UiLayout>
+      </div>
       <Show when={picking()}>
         <UiDialog open size='sheet' surface='frameless' dismissible={false} label='Facets'>
           <DrillNavigator

@@ -10,8 +10,8 @@ import type { JobHub } from '@domain/abstractions/job.ts'
 import type { Service } from '@domain/abstractions/service.ts'
 import { JobTitles } from '@front/api/job-title.ts'
 import { assertEquals } from '@std/assert'
-import { CustomerSamples } from '../fixtures/customer-samples.ts'
-import { JobSamples } from '../fixtures/job-samples.ts'
+import { CustomerSamples } from '@tests/fixtures/customer-samples.ts'
+import { JobSamples } from '@tests/fixtures/job-samples.ts'
 
 const assessment = JobSamples.ranchMappingAssessment
 const { createdAt, updatedAt } = assessment

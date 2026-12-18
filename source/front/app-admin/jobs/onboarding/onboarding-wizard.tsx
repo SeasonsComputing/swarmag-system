@@ -74,7 +74,10 @@ export const OnboardingWizard = (props: OnboardingWizardProps): UiComponent => {
     reconcile: draft => state.setNotes(draft.notes),
     complete: async customer => {
       job ??= await api.Jobs.create(jobScope.toCreate({ customerId: customer.id }))
-      job = await saveAssessment(job, client.draft())
+      await saveAssessment(job, client.draft())
+      if (job.status === 'open') {
+        job = await api.Jobs.update(scopes.Jobs.status, { id: job.id, status: 'assessing' })
+      }
     }
   })
   onCleanup(() => {

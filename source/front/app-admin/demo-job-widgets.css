@@ -12,20 +12,20 @@
   grid-template-rows: auto minmax(0, 1fr);
 }
 
-[data-app='demo-job-widget'] h3 {
-  align-items: center;
-  display: flex;
-  font-size: var(--sa-label-font-size);
-  font-weight: var(--sa-font-weight-bold);
-  gap: var(--sa-space-xs);
-  margin: 0;
-  padding-block-end: var(--sa-rhythm-gap-tight);
+[data-app='demo-job-widget-title'] {
+  color: var(--sa-text-h3);
+  gap: var(--sa-space-sm);
+  padding-block-end: var(--sa-space-sm);
 }
 
-[data-app='demo-job-widget'] h3 > [data-ui='icon'] {
-  --demo-job-widget-icon-size: calc(var(--sa-space-md) - 2px);
-  block-size: var(--demo-job-widget-icon-size);
-  inline-size: var(--demo-job-widget-icon-size);
+[data-app='demo-job-widget-title'] h3 {
+  color: var(--sa-color-primary);
+  font-family: var(--sa-annotation-font-family);
+  font-size: var(--sa-font-size-xs);
+  font-weight: var(--sa-annotation-font-weight);
+  letter-spacing: 0.04em;
+  margin: 0;
+  text-transform: uppercase;
 }
 
 [data-app='demo-job-widget'] [data-ui='list'] {

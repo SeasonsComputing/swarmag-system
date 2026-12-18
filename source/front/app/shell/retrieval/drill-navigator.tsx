@@ -109,7 +109,9 @@ export type DrillNavigatorProps = {
 
 /** Walk declared levels without owning a dialog. */
 export const DrillNavigator = (props: DrillNavigatorProps): UiComponent => {
-  const [drillReturn, setDrillReturn] = createSignal<DrillReturnControl | null>(null)
+  const [drillReturn, setDrillReturn] = createSignal<DrillReturnControl | null>(null, {
+    ownedWrite: true
+  })
   // The card's header owns the drill return, Up in its trailing slot, as a sequence header does.
   const context: DrillHostContext = {
     registerDrillReturn: control => setDrillReturn(() => control)

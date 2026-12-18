@@ -10,10 +10,10 @@ Shows sample Jobs, assessment activity, and status counts in dashboard cards.
 
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
-DemoJobWidgets        Admin dashboard demo catalog.
-├ DemoUpcomingJobs    Two upcoming visits.
+DemoJobWidgets      Admin dashboard demo catalog.
+├ DemoUpcomingJobs  Two upcoming visits.
 ├ DemoAssessmentQueue Two assessments awaiting action.
-└ DemoJobStatus       Sample counts by Job status.
+└ DemoJobStatus     Sample counts by Job status.
 */
 
 import type { JobStatus } from '@domain/abstractions/job.ts'
@@ -21,7 +21,7 @@ import { JobStatusColors } from '@front/app-admin/jobs/builder/job-api.ts'
 import { StatusBadge } from '@front/app/shell/display/status-badge.tsx'
 import { For } from '@solid-js'
 import type { WidgetRegistry } from '@ux/shell/dashboard/widget-contract.ts'
-import { UiIcon, UiList, UiListItem, UiText } from '@ux/ui'
+import { UiIcon, UiLayout, UiList, UiListItem, UiText } from '@ux/ui'
 import type { UiComponent } from '@ux/ui'
 
 import './demo-job-widgets.css'
@@ -64,10 +64,7 @@ export const DemoJobWidgets: WidgetRegistry = {
   ),
   DemoJobStatus: () => (
     <section data-app='demo-job-widget' aria-labelledby='demo-job-status-title'>
-      <h3 id='demo-job-status-title'>
-        <UiIcon name='bar-chart' />
-        Job Status
-      </h3>
+      <DemoJobWidgetTitle id='demo-job-status-title' title='Job Status' icon='bar-chart' />
       <UiList name='demo-job-status-counts'>
         <For each={JOB_STATUS_COUNTS}>
           {item => (
@@ -89,10 +86,7 @@ const JobActivity = (props: {
   items: readonly JobActivityItem[]
 }): UiComponent => (
   <section data-app='demo-job-widget' aria-label={props.title}>
-    <h3>
-      <UiIcon name={props.icon} />
-      {props.title}
-    </h3>
+    <DemoJobWidgetTitle title={props.title} icon={props.icon} />
     <UiList>
       <For each={props.items}>
         {item => (
@@ -107,4 +101,12 @@ const JobActivity = (props: {
       </For>
     </UiList>
   </section>
+)
+
+/** Title row shared by the dashboard's demo Job widgets. */
+const DemoJobWidgetTitle = (props: { id?: string; title: string; icon: string }): UiComponent => (
+  <UiLayout variant='inline-fit' data-app='demo-job-widget-title'>
+    <UiIcon name={props.icon} />
+    <h3 id={props.id}>{props.title}</h3>
+  </UiLayout>
 )

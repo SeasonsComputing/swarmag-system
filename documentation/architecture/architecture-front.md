@@ -659,7 +659,8 @@ root services, `SessionCoordinator`, and `UserProvider`; it renders nothing. `no
 `UserPicker`, the Drill family (`DrillNavigator`, `DrillDialog`, and their `DrillLevel`
 declarations), `LibraryLevels`, the Library's topic, record, and document levels, and
 `createCollectionSearch`, which reads a Collection's declared query from its term, catalog facets,
-and enum facets and fills `CollectionContract.search` with one field.
+and enum facets and fills `CollectionContract.search` with one field. It may open with catalog
+facets chosen (`initialFacets`); its tokens hold two rows, and a toggle expands them.
 
 `NotesEditor` in `front/app/shell/notes/` is the stock notes Index-Detail pair. It takes
 `notes: () => readonly Note[]`, `onChange: (notes: readonly Note[]) => void`,
@@ -696,8 +697,9 @@ cue, the list content, and whether the list has content.
 `CollectionPanel` retains its own frame. `ManagerHeader` owns Manager header composition and
 collapsed-width controls for both ordinary Managers and the Facet Manager.
 `PanelHeaderTitle` holds only the title or the path and never a control. Navigation sits in the
-header's trailing slot: Back and Next at a step, Up and the Detail's Save in a Detail, and Up for
-every return to a Collection (UX Design Archetypes §3.3, §4.2).
+header's trailing slot: Back and Next at a step, and Up and the Detail's Save in a Detail. A
+collapsed Manager returns to its Collection with `(←) {Collection title}`, the Collection's own
+title as the label (UX Design Archetypes §3.2, §3.3, §4.2).
 
 A read-only record is a `PanelForm` without feedback, its content in `PanelSections` as in the
 record's form. A read-only view shows what the record has: an absent value, short or long, and an
@@ -923,6 +925,8 @@ All in `source/front/app-ops/job-runner/`. Mobile-only — does not belong in `u
 #### 11.2.2 Specialized UX
 
 Assessment and planning share one Job page, the Job Builder; the job's status decides what its cards fill. Onsite assessment runs on a tablet with connectivity; the page is independent of storage, so an offline assessment is a later storage binding, not another page.
+
+The page holds a `JobDefinition`, the job's application model: an object independent of the domain and persistence models, read from and written to the job's records without loss. Its editors write through its handlers and never know the source; Save is its one write. The job's status decides what may be edited, and a status changes only by a verb (Book visit, then Start assessment, Complete assessment, Mark plan ready), which validates the job and either reports what is missing or moves it forward. With unsaved changes, a verb asks to save first.
 
 Assessment involves: the job's own Sites (the address at the gate, the zones to work and to avoid), photos, risk notes, material kinds, workflow selection, and specializing the job's Workflows.
 

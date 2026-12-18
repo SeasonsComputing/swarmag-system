@@ -7,7 +7,7 @@
 
 import { DenoProvider } from '@core/cfg/deno-provider.ts'
 import { assert, assertEquals } from '@std/assert'
-import { StageSession } from '../fixtures/stage-session.ts'
+import { StageSession } from '@tests/fixtures/stage-session.ts'
 
 const RUN_STAGE_TESTS = new DenoProvider().get('RUN_STAGE_TESTS') === '1'
 if (RUN_STAGE_TESTS) await import('../config/stage-config.ts')

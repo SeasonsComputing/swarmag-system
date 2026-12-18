@@ -28,9 +28,10 @@ import type { InitialAssessmentClient } from './assessment-state.ts'
 
 /** Render selected services and register the required selection rule. */
 export const InitialAssessmentStepServices = (
-  props: { client: InitialAssessmentClient; context: PanelStepContext }
+  props: { client: InitialAssessmentClient; context: PanelStepContext; required?: boolean }
 ): UiComponent => {
   const { client } = props
+  const required = () => props.required !== false
   let formRef: HTMLFormElement | undefined
   const catalog = useQuery(() => ({
     queryKey: ['services', 'initial-assessment'],
@@ -43,7 +44,7 @@ export const InitialAssessmentStepServices = (
     return [...available, ...selected().filter(service => !ids.has(service.id))]
   })
   const validation = useFormValidation(() => formRef, {
-    services: () => selected().length ? null : 'Select at least one service.'
+    services: () => !required() || selected().length ? null : 'Select at least one service.'
   })
   onCleanup(props.context.registerValidation(validation.validateForm))
 
@@ -54,7 +55,7 @@ export const InitialAssessmentStepServices = (
           <Show when={catalog.isError}>
             <UiAlert variant='danger'>Unable to load Services. Reopen the step to retry.</UiAlert>
           </Show>
-          <UiField label='Services' variant='caption' required>
+          <UiField label='Services' variant='caption' required={required()}>
             <UiMultiSelect
               name='services'
               overflow='scroll-fill'

@@ -7,16 +7,42 @@
 
 /* The field draws the input's box; the input inside it draws none. */
 [data-app='collection-search-field'] {
-  align-items: center;
   background: var(--sa-input-bg);
   border: var(--sa-border-input);
   border-radius: var(--sa-radius-sm);
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sa-space-xs);
-  min-height: var(--sa-touch-target-sm);
+  min-block-size: var(--sa-touch-target-sm);
   padding-block: calc(var(--sa-space-xs) / 2);
   padding-inline: var(--sa-space-xs);
+}
+
+[data-app='collection-search-controls'] {
+  inline-size: 100%;
+  min-block-size: var(--sa-action-button-ring-size-dense);
+}
+
+[data-app='collection-search-token-window'] {
+  max-block-size: calc(2 * var(--sa-action-button-ring-size-dense) + var(--sa-space-xs));
+  overflow: clip;
+  position: relative;
+}
+
+[data-app='collection-search-tokens'] {
+  align-items: stretch;
+}
+
+[data-app='collection-search-field'][data-app-expanded] > [data-app='collection-search-token-window'] {
+  block-size: calc(2 * var(--sa-action-button-ring-size-dense) + var(--sa-space-xs));
+  overflow: visible;
+  z-index: var(--sa-z-popover);
+}
+
+[data-app='collection-search-field'][data-app-expanded] [data-app='collection-search-tokens'] {
+  background: var(--sa-input-bg-focus);
+  border-radius: var(--sa-radius-sm);
+  box-shadow: var(--sa-focus-ring);
+  inset-block-start: 0;
+  inset-inline: 0;
+  position: absolute;
 }
 
 [data-app='collection-search-field']:focus-within {
@@ -25,9 +51,9 @@
   box-shadow: var(--sa-focus-ring);
 }
 
-[data-app='collection-search-field'] > :has(> [data-ui='input']) {
-  flex: 1 1 8rem;
-  min-inline-size: 8rem;
+[data-app='collection-search-controls'] > :has(> [data-ui='input']) {
+  flex: 1;
+  min-inline-size: 0;
 }
 
 [data-app='collection-search-field'] [data-ui='input'],
@@ -45,4 +71,5 @@
 [data-app='collection-search-token'] {
   align-items: center;
   display: inline-flex;
+  min-block-size: var(--sa-action-button-ring-size-dense);
 }

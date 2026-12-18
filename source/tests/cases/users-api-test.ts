@@ -16,7 +16,7 @@ import { DenoProvider } from '@core/cfg/deno-provider.ts'
 import { ApiError } from '@core/stdx'
 import type { UserCreate } from '@domain/protocols/user-protocol.ts'
 import { assert, assertEquals, assertRejects } from '@std/assert'
-import { StageSession } from '../fixtures/stage-session.ts'
+import { StageSession } from '@tests/fixtures/stage-session.ts'
 
 // Stage access is opt-in: configuration loads, and the API imports, only when RUN_STAGE_TESTS=1.
 const RUN_STAGE_TESTS = new DenoProvider().get('RUN_STAGE_TESTS') === '1'

@@ -13,10 +13,10 @@ new one held in memory.
 
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
-WORKFLOW_BUILDER_QUERY_KEY  Query key prefix for the Builder's server data.
-Selection                   One record occurrence in the displayed tree.
-Editor                      The open dialog.
-WorkflowBuilderState        Reactive state and operations for the Builder.
+WORKFLOW_BUILDER_QUERY_KEY    Query key prefix for the Builder's server data.
+Selection                     One record occurrence in the displayed tree.
+Editor                        The open dialog.
+WorkflowBuilderState          Reactive state and operations for the Builder.
 ├ tree                        The open Workflow's tree, once loaded.
 ├ client                      Writes into the open Workflow held in memory.
 ├ stored                      The open Workflow has been created.
@@ -25,6 +25,7 @@ WorkflowBuilderState        Reactive state and operations for the Builder.
 ├ select(selection)           Select a record occurrence.
 ├ editor                      The open dialog, if any.
 ├ edit(mode)                  Open a dialog.
+├ canEditItem                 The selection is ready for its content editor.
 ├ close()                     Close the open dialog.
 ├ busy                        A load or save is in flight.
 ├ error                       Last failure text.
@@ -43,7 +44,7 @@ WorkflowBuilderState        Reactive state and operations for the Builder.
 ├ changeQuestions(add, remove) Change the selected Task's Questions; added go last.
 ├ taskAction(id, action)      Move or remove a Task.
 └ questionAction(id, action)  Move or remove a Question.
-createWorkflowBuilderState  Create the state for one Builder instance.
+createWorkflowBuilderState    Create the state for one Builder instance.
 */
 
 import { notValid } from '@core/std'
@@ -87,6 +88,7 @@ export type WorkflowBuilderState = {
   select: (selection: Selection) => void
   editor: Accessor<Editor | undefined>
   edit: (mode: Editor) => void
+  canEditItem: () => boolean
   close: () => void
   busy: Accessor<boolean>
   error: Accessor<string>
@@ -143,6 +145,8 @@ export const createWorkflowBuilderState = (): WorkflowBuilderState => {
       ? 'name' in record ? record.name : 'label' in record ? record.label : record.prompt
       : 'Workflow'
   }
+
+  // Number occurrences from the current tree so the header follows unsaved reordering.
   const position = (): string => {
     const entry = parent()
     if (!entry) return 'WORKFLOW'
@@ -160,6 +164,8 @@ export const createWorkflowBuilderState = (): WorkflowBuilderState => {
     if (selection.kind === 'workflow' || !tree()) return undefined
     return selection.kind === 'task' ? selection.task : selection.question
   }
+
+  // A Task is shared by Workflows and a Question by Tasks. Count the matching links.
   const sharedQuery = useQuery(() => {
     const kind = selected().kind
     const owner = sharedOwner()
@@ -174,10 +180,12 @@ export const createWorkflowBuilderState = (): WorkflowBuilderState => {
     }
   })
 
+  // Surface the original error message when available.
   const report = (failure: unknown): void => {
     setError(failure instanceof Error ? failure.message : 'Unable to complete this change.')
   }
-  /** Runs a held change, reporting its refusal. */
+
+  // Runs a held change, reporting its refusal.
   const attempt = (action: () => void): void => {
     setError('')
     try {
@@ -187,14 +195,14 @@ export const createWorkflowBuilderState = (): WorkflowBuilderState => {
     }
   }
 
-  /** Ends the open Workflow's unsaved attachments before another takes its place. */
+  // Ends the open Workflow's unsaved attachments before another takes its place.
   const replace = (next: BuilderWorkflow | undefined): void => {
     void untrack(workflow)?.discard()
     setWorkflow(next)
   }
   onCleanup(() => void workflow()?.discard())
 
-  /** Opens a Workflow to build; a deleted one is not built. */
+  // Opens a Workflow to build; a deleted one is not built.
   const open = async (id: Id): Promise<void> => {
     replace(undefined)
     const next = await Workflows.open(id)
@@ -204,6 +212,8 @@ export const createWorkflowBuilderState = (): WorkflowBuilderState => {
     setWorkflow(next)
     setSelected({ kind: 'workflow' })
   }
+
+  // Keep overlapping operations from racing changes to the open Workflow.
   const run = async (action: () => Promise<void>): Promise<void> => {
     if (untrack(busy)) return
     setBusy(true)
@@ -220,6 +230,12 @@ export const createWorkflowBuilderState = (): WorkflowBuilderState => {
     run(async () => {
       try {
         await building().save()
+        // First Save replaces a new job-owned member's draft id.
+        const selection = selected()
+        if (selection.kind === 'task' && !parent()) setSelected({ kind: 'workflow' })
+        if (selection.kind === 'question' && !question()) {
+          setSelected(parent() ? { kind: 'task', task: selection.task } : { kind: 'workflow' })
+        }
       } finally {
         await queryClient.invalidateQueries({ queryKey: WORKFLOW_BUILDER_QUERY_KEY })
       }
@@ -297,6 +313,10 @@ export const createWorkflowBuilderState = (): WorkflowBuilderState => {
     select: setSelected,
     editor,
     edit: setEditor,
+    canEditItem: () => {
+      const record = item()
+      return Boolean(record && !record.deletedAt && !workflow()?.pending(record.id))
+    },
     close: () => setEditor(undefined),
     busy,
     error,

@@ -5,8 +5,8 @@
 ╚══════════════════════════════════════════════════════════════════════════════╝
 */
 
-import { AssetSamples } from '../fixtures/asset-samples.ts'
-import { withAdminBrowser } from '../fixtures/ui-harness.ts'
+import { AssetSamples } from '@tests/fixtures/asset-samples.ts'
+import { withAdminBrowser } from '@tests/fixtures/ui-harness.ts'
 
 Deno.test('Library opens an asset record, returns to topics, and closes', async () => {
   await withAdminBrowser(async page => {

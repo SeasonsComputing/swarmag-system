@@ -118,7 +118,7 @@ Collection → Select(Item) → Drill-down → Detail → Drill-back
 **Composed with Sequence.** A Detail too large to meet at once decomposes into a Sequence of Steps (§4.2). The Sequence's final advance position holds the Detail's commit. Which ascend control is live depends on the disclosure in effect:
 
 - **Collection-Detail, above the threshold.** The Collection is in view, and selecting another Item or creating one leaves the Detail from any Step.
-- **Index-Detail, below it.** Only one axis is live (§4.1). On the first Step, Up takes Back's place and returns to the Index; on every later Step, Back returns to the previous Step. Nothing reaches the Index from a later Step.
+- **Index-Detail, below it.** Only one axis is live (§4.1). On the first Step, the return to the Index, `(←) {Collection title}`, takes Back's place; on every later Step, Back returns to the previous Step. Nothing reaches the Index from a later Step.
 
 **Sketch**
 

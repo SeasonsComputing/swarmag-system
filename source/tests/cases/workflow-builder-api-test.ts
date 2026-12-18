@@ -15,7 +15,13 @@ import type {
   JunctionListContract,
   OrderedJunctionWrite
 } from '@core/stdx'
-import type { Task, TaskQuestion, Workflow, WorkflowTask } from '@domain/abstractions/workflow.ts'
+import type {
+  Question,
+  Task,
+  TaskQuestion,
+  Workflow,
+  WorkflowTask
+} from '@domain/abstractions/workflow.ts'
 import { assert, assertEquals, assertRejects } from '@std/assert'
 import { WorkflowSamples } from '@tests/fixtures/workflow-samples.ts'
 
@@ -202,11 +208,57 @@ Deno.test('complete tree reads batch Task junctions and retain deleted reference
     test.links.set(test.workflow.id, [test.first.id, test.second.id])
     test.first.deletedAt = test.first.updatedAt
     const tree = await Workflows.tree(test.workflow.id)
-    assertEquals(test.batches(), 1)
+    // One batched read per junction level: Workflow Tasks, then Task Questions.
+    assertEquals(test.batches(), 2)
     assertEquals(tree.tasks[0].link?.role, 'pilot')
     assertEquals(tree.tasks.map(entry => entry.task.id), [test.first.id, test.second.id])
     assert(tree.tasks[0].task.deletedAt)
     assertEquals(tree.tasks[0].questions[0].id, WorkflowSamples.photoInspection.id)
     assertEquals(tree.tasks[1].questions, [])
+  })
+})
+
+Deno.test('job Workflow copies retain basis and role across failed writes', async () => {
+  await withTree(async ({ workflow, first }) => {
+    const workflows: Workflow[] = []
+    const tasks: Task[] = []
+    const questions: Question[] = []
+    let failLink = true
+    api.Workflows.create = input => {
+      const record = instantiable<Workflow>(input)
+      workflows.push(record)
+      return Promise.resolve(record)
+    }
+    api.Tasks.create = input => {
+      const record = instantiable<Task>(input)
+      tasks.push(record)
+      return Promise.resolve(record)
+    }
+    api.Questions.create = input => {
+      const record = { ...input, id: id(), createdAt: first.createdAt, updatedAt: first.updatedAt }
+      questions.push(record)
+      return Promise.resolve(record)
+    }
+    api.TaskQuestions.replace = ({ taskId }, partners) => {
+      assertEquals(taskId, tasks[0].id)
+      assertEquals(partners, [questions[0].id])
+      return Promise.resolve()
+    }
+    api.WorkflowTasks.replaceLinks = links => {
+      assertEquals(links, [{ workflowId: workflows[0].id, taskId: tasks[0].id, role: 'pilot' }])
+      if (failLink) {
+        failLink = false
+        return Promise.reject(new Error('Workflow link failed'))
+      }
+      return Promise.resolve()
+    }
+    const copy = await Workflows.copy(workflow)
+    assertEquals(copy.tree.tasks[0].link?.role, 'pilot')
+    assertEquals(workflows.length, 0)
+    await assertRejects(copy.save, Error, 'Workflow link failed')
+    assertEquals(await copy.save(), workflows[0].id)
+    assertEquals(workflows.map(record => record.basisId), [workflow.id])
+    assertEquals(tasks.map(record => record.basisId), [first.id])
+    assertEquals(questions.map(record => record.basisId), [WorkflowSamples.photoInspection.id])
   })
 })
