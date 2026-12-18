@@ -16,8 +16,8 @@ SEMANTICS
 ───────────────────────────────────────────────────────────────────────────────
 At a step, Back and Next sit together in the trailing slot; the first step has
 no Back, and the final step's advance slot holds the commit action the host
-supplies. A collapsed Manager's first step returns to its Collection with Up in
-Back's place. Inside a nested Detail, Up and the innermost Detail's Save take
+supplies. A collapsed Manager's first step uses Back to return to its Collection.
+Inside a nested Detail, Up and the innermost Detail's Save take
 the same two slots; Save validates and returns to its parent Index, or stays on
 failure. The title holds the step's encircled number and the path, which names
 where Up goes. The context line carries Step n of m, after the host's context
@@ -35,6 +35,7 @@ import { PanelHeaderTitle } from './panel-header-title.tsx'
 import { PanelHeader } from './panel-header.tsx'
 import type { PanelSequenceControl } from './panel-sequence.tsx'
 import { PanelUp } from './panel-up.tsx'
+
 import './panel-sequence-header.css'
 
 /** Compose sequence navigation with the innermost Detail's local controls. */
@@ -73,7 +74,17 @@ export const PanelSequenceHeader = (props: {
       }
     >
       <Show when={props.firstReturn}>
-        {firstReturn => <PanelUp disabled={props.busy} onClick={firstReturn()} />}
+        {firstReturn => (
+          <UiActionButton
+            align='start'
+            density='dense'
+            disabled={props.busy}
+            icon='chevron-left'
+            label='Back'
+            labelMode='visible'
+            onClick={() => firstReturn()()}
+          />
+        )}
       </Show>
     </Show>
   )
