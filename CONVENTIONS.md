@@ -3,8 +3,8 @@
 # Software Construction Conventions (1.28)
 
 - Source: [CONVENTIONS.md](CONVENTIONS.md)
-- Version: 1.28
-- Published: 2026 December 15th
+- Version: 1.29
+- Published: 2026 December 18th
 - Author: Ted V. Kremer
 
 **MANDATORY: THIS FILE MAY NOT BE EDITED BY ANY AI AGENT WITHOUT PRIOR AUTHORIZATION**
@@ -370,7 +370,51 @@ site, and the contract is stated (§10.1).
 
 ## 8. Types and Containers
 
-### 8.1 Primitives and ADTs
+### 8.1 Standard library
+
+The standard library is the complete catalog of core facilities, exported through two barrels
+published as aliases.
+
+#### 8.1.1 Core Standard
+
+Foundational building blocks that work on data alone, with no system context: primitives, types,
+lifecycle, relations, and validators.
+
+```typescript
+import type { Dictionary, Id } from '@core/std'
+```
+
+- `adt.ts`: algebraic data types for safe computation and error handling.
+- `datetime.ts`: date and time operations.
+- `identifier.ts`: id generation and validation.
+- `instance.ts`: lifecycle shapes (`Instantiable`).
+- `protocols.ts`: boundary shapes derived from an abstraction (`CreateFromInstantiable`,
+  `UpdateFromInstantiable`).
+- `registry-grammar.ts`: grammar rules for parsing registry catalogs.
+- `relations.ts`: relation and composition types.
+- `validators.ts`: runtime validation primitives.
+
+#### 8.1.2 Core Standard Extended
+
+System contracts, structural interfaces, and the makers and wrappers that build application
+infrastructure and request pipelines: API, auth, and document store contracts, adapters, scopes,
+queries, and HTTP utilities.
+
+```typescript
+import type { Adapter, AdapterPatch } from '@core/stdx'
+import { makeAdapter } from '@core/stdx'
+```
+
+- `api-contracts.ts`: client contracts, CRUD, junction, read model, and business rule (§10.6).
+- `auth-contract.ts`: authentication contract (§10.7).
+- `docstore-contract.ts`: document store contract (§10.8).
+- `registry-catalog-contract.ts`: catalog registration contract.
+- `make-adapter.ts`: maps an abstraction to storage columns and back (§10.3).
+- `make-query.ts`: declared list queries (§10.5).
+- `make-scope.ts`: the attributes one editing surface owns (§10.4).
+- `wrap-http-handler.ts`: wraps an operation as an HTTP service (§12).
+
+### 8.2 Primitives and ADTs
 
 The standard vocabulary comes from `@core/std`: primitives, containers, life-cycle shapes, and
 relations. `Id` is a UUID v7 string, `When` an ISO 8601 UTC string, and so on. This catalog is
@@ -405,14 +449,14 @@ Use types from `@core/std` instead of ad-hoc primitives and container generics.
   `Dictionary`; never use `Record<string, unknown>`.
 - Use `StringDictionary` for key/value string/string maps.
 
-### 8.2 Type vs. interface
+### 8.3 Type vs. interface
 
 Use `type` for data shapes, abstractions, aliases, and unions. Use `interface` for encapsulated API
 contracts that something explicitly implements. In the ambiguous case, decide on meta-type vs. data:
 an `interface` is a meta-type whose behavior methods and attribute metadata are immutable
 specification; an attribute whose value is a callback is a data shape.
 
-### 8.3 Containers
+### 8.4 Containers
 
 Encapsulate behavior in a named container. This is a preference, applied with judgment (§1): when
 you write a function, first ask which container owns it.
@@ -454,7 +498,7 @@ export const SelectOptionAdapter = makeAdapter<SelectOption>({
 })
 ```
 
-A contract gets an interface (§8.2) when more than one implementation makes it substitutable, or
+A contract gets an interface (§8.3) when more than one implementation makes it substitutable, or
 when a toolkit declares what an application must supply.
 
 A free function is right for a pure primitive used across containers, and for a maker.
@@ -465,7 +509,7 @@ its own only when that file is expected to grow, when no existing file owns it, 
 of `@core/std` may need, or when the acyclic rule (§3.3) dictates, as when its owning module would
 otherwise close an import cycle.
 
-### 8.4 Nominal types
+### 8.5 Nominal types
 
 TypeScript compares types by shape, so `type Id = string` is another name for `string`, and any
 string passes as one. A nominal type is a base type the compiler tells apart from all others. Use
@@ -891,7 +935,7 @@ minimum every consumer needs; a provider is as capable as it is, and a capabilit
 when its cost is worth paying.
 
 A store is composed, not made: `DocumentStore`, the kernel, is constructed over a provider, a class
-per binding that implements `DocumentProviderContract` (§8.3). The kernel mints ids, validates
+per binding that implements `DocumentProviderContract` (§8.4). The kernel mints ids, validates
 names and addresses, resolves addresses, and produces the nominal identities; a link's lifetime is
 fixed when it is constructed.
 
@@ -1662,6 +1706,7 @@ Each published version supersedes the one before it. Versions below 1.0 were nev
 
 | Version | Published           | Change                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | ------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.29    | 2026 December 18th  | New §8.1 Standard library: the two barrels, `@core/std` and `@core/stdx`, and the files each exports; §8.1–§8.4 become §8.2–§8.5.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | 1.28    | 2026 December 15th  | §3.3: dependencies are acyclic, between modules and between namespaces, type imports included; a piece two modules both need moves down. §8.3: a single function seldom earns a file of its own, a preference: it goes in the existing module whose header owns its concern, unless its file is expected to grow, no file owns it, or the acyclic rule dictates.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | 1.27    | 2026 December 15th  | §10.6: a fourth client family, the read model (`ApiReadContract`, `makeReadSupabaseClient`): rows a query composes, read and never written, joined in a `security_invoker` view whose specification names the view and the adapter; a client never sends SQL.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | 1.26    | 2026 December 14th  | §10.6: a junction is an association class, a row keyed by its two ends and read and written whole; its specification names the ends (`ends`) and, when ordered, its ordered end (`ordered`); a caller names its end by field, and set-based reads are `linksOf`. It replaces the owner-and-partner specification and partner-id membership.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |

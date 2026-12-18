@@ -3,8 +3,8 @@
 # swarmAg Operations System — AI Agent Protocol (2.1)
 
 - Source: [AGENTS.md](AGENTS.md)
-- Version: 2.1
-- Published: 2026 August 18th
+- Version: 2.2
+- Published: 2026 December 18th
 - Author: Ted V. Kremer
 
 **MANDATORY: THIS FILE MAY NOT BE EDITED BY ANY AI AGENT WITHOUT PRIOR AUTHORIZATION**
@@ -46,7 +46,7 @@ Topic context combines the base context with any declared or observed topic cont
 
 | Context              | Documents                                                                                                                                                                                                                                               |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Base                 | 1. `CONVENTIONS.md`<br>2. `documentation/domain/domain-model.md`<br>3. `documentation/architecture/architecture-core.md`                                                                                                                                |
+| Base                 | 1. `README.md`<br>2. `CONVENTIONS.md`<br>3. `documentation/domain/domain-model.md`<br>4. `documentation/architecture/architecture-core.md`                                                                                                              |
 | Domain internals     | 1. `documentation/domain/domain-seed-data.md`<br>2. `documentation/domain/domain-data-dictionary.md`<br>3. `documentation/domain/domain-archetypes.md`                                                                                                  |
 | UX internals         | 1. `documentation/architecture/architecture-front.md`<br>2. `documentation/ux/ux-design-archetypes.md`<br>3. `documentation/ux/ux-design-language.md`<br>4. `documentation/ux/ux-components-guide.md`                                                   |
 | Application features | 1. `documentation/architecture/architecture-front.md`<br>2. `documentation/ux/ux-design-archetypes.md`<br>3. `documentation/ux/ux-design-language.md`<br>4. `documentation/ux/ux-components-guide.md`<br>5. `documentation/domain/domain-archetypes.md` |
