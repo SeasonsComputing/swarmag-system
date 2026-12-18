@@ -33,13 +33,13 @@ export const Dashboard = (props: {
   const dashboard = props.state.store
   const widgets = props.widgets
 
-  /** Primary dashboard identity widget in the header. */
+  // Primary dashboard identity widget in the header.
   const headerIdentity = () => dashboard.header.widgets[0]
 
-  /** Dashboard header widgets rendered between identity and terminal slots. */
+  // Dashboard header widgets rendered between identity and terminal slots.
   const headerFields = () => dashboard.header.widgets.slice(1, -1)
 
-  /** Optional terminal dashboard header widget. */
+  // Optional terminal dashboard header widget.
   const headerTerminal = () => {
     const headerWidgets = dashboard.header.widgets
     return headerWidgets.length > 1 ? headerWidgets.at(-1) : undefined
