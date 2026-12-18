@@ -88,7 +88,7 @@ export const Dashboard = (props: {
         data-shell-type={props.widget.type}
         data-shell-shape={props.widget.settings.shape}
       >
-        <UiCard decoration='gradient'>
+        <UiCard>
           <DashboardWidgetContent widget={props.widget} />
         </UiCard>
       </div>
