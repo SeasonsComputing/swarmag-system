@@ -394,6 +394,9 @@ seeding.
   deciding what may be edited; the customer, Services, and Workflows cards; the Onsite step with its
   work start; Save that only writes, and Book visit taking a job to `assessing`. It supersedes the
   Job Assessment brief of 2026-12-10, now in `effort/completed/2026-12/`.
+- **Workflow Lister** — `effort/active/2026-12-18-workflow-lister-brief.md`: the Job page's
+  Workflows sheet selecting as the library picker does, Save applying it to the `JobDefinition`;
+  the expanded search tokens as a popover layer; showing search again restoring its opening facets.
 - **Job Assessment** — the onsite assessment, its brief to be designed: Start assessment, Sites and
   zones, the notepad, material kinds, and Complete assessment.
 - **Job Page Layout** — closed 2026-12-17, `894a409`,
