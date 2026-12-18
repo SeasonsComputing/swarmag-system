@@ -16,8 +16,6 @@ JobCards  Summary, part cards, and responsive notepad.
 import type { Id, When } from '@core/std'
 import { demandOne } from '@core/std'
 import type { Location, Note } from '@domain/abstractions/common.ts'
-import { JOB_STATUSES } from '@domain/abstractions/job.ts'
-import type { JobStatus } from '@domain/abstractions/job.ts'
 import { api } from '@front/api/api.ts'
 import { visitSchedule, workSchedule } from '@front/app-admin/jobs/assessment/assessment-state.ts'
 import { createSignal, For, Show } from '@solid-js'
@@ -35,15 +33,15 @@ import {
   UiIcon,
   UiLayout,
   UiList,
-  UiListItem,
-  UiText
+  UiListItem
 } from '@ux/ui'
 import type { UiComponent, UiComponentProps } from '@ux/ui'
 import { BuilderAsideDialog } from './builder-aside.tsx'
 import type { createBuilderAside } from './builder-aside.tsx'
-import { JobServiceCategories, JobStatusColors } from './job-api.ts'
+import { JobServiceCategories } from './job-api.ts'
 import type { JobDefinition } from './job-api.ts'
 import { AssessmentSheet, CustomerSheet, ServicesSheet, WorkflowSheet } from './job-editor-dialog.tsx'
+import { JobStatusChain } from './job-status-chain.tsx'
 import { JobTitle } from './job-title.tsx'
 
 /** The Job page's cards and notepad. */
@@ -167,19 +165,8 @@ const JobSummaryCard = (props: {
             </h1>
           </UiLayout>
         </div>
-        <JobStatusLine status={status()} />
+        <JobStatusChain status={status()} />
         <UiLayout variant='cluster-wrap' data-app='job-header-actions'>
-          <Show when={editAssessment()}>
-            <UiActionButton
-              density='dense'
-              align='end'
-              icon='pencil-1'
-              label='Assessment'
-              labelMode='visible'
-              disabled={busy()}
-              onClick={props.editAssessment}
-            />
-          </Show>
           <Show when={status() === 'open'}>
             <UiActionButton
               density='dense'
@@ -188,6 +175,17 @@ const JobSummaryCard = (props: {
               labelMode='visible'
               disabled={busy()}
               onClick={props.book}
+            />
+          </Show>
+          <Show when={editAssessment()}>
+            <UiActionButton
+              density='dense'
+              align='end'
+              icon='pencil-1'
+              label='Edit'
+              labelMode='visible'
+              disabled={busy()}
+              onClick={props.editAssessment}
             />
           </Show>
         </UiLayout>
@@ -435,51 +433,6 @@ const scheduleLabel = (when: When): string =>
   new Date(when).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 
 const counted = (count: number, noun: string): string => `${count} ${noun}${count === 1 ? '' : 's'}`
-
-// The job's description line: its status chain, or its cancelled badge.
-const JobStatusLine = (props: { status: JobStatus }): UiComponent => (
-  <Show
-    when={props.status !== 'cancelled'}
-    fallback={
-      <UiLayout
-        variant='cluster-wrap'
-        gap='tight'
-        data-app='job-cancelled'
-        role='group'
-        aria-label='Job status'
-      >
-        <UiBadge variant='color' color={JobStatusColors.cancelled}>Cancelled</UiBadge>
-      </UiLayout>
-    }
-  >
-    <UiLayout
-      variant='cluster-wrap'
-      gap='tight'
-      data-app='job-status-chain'
-      aria-label='Job status'
-      role='list'
-    >
-      <For each={JOB_STATUSES.filter(stage => stage !== 'cancelled')}>
-        {(stage, index) => (
-          <span
-            role='listitem'
-            aria-current={stage === props.status ? 'step' : undefined}
-            data-app-future={index() > JOB_STATUSES.indexOf(props.status) ? '' : undefined}
-          >
-            <Show when={index() > 0}>
-              <span aria-hidden='true'>→</span>
-            </Show>
-            <Show when={stage === props.status} fallback={UiText.label(stage)}>
-              <UiBadge variant='color' color={JobStatusColors[stage]}>
-                {UiText.label(stage)}
-              </UiBadge>
-            </Show>
-          </span>
-        )}
-      </For>
-    </UiLayout>
-  </Show>
-)
 
 // A paired Job card with a fixed header and a scrollable body.
 const JobPartCard = (
