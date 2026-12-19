@@ -10,7 +10,7 @@ Narrowing a Collection is query input: the term and the chosen facets build the
 provider's declared query, read under the Manager's key. A closed enum on the
 records is a facet in search, as the user meets it. The field shows the chosen
 facets as removable tokens, then the term, then Facets, which opens a sheet of
-the enum groups and the catalog namespaces whose checks apply at once.
+the enum groups and the catalog namespaces. Done applies the sheet's checks.
 
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
@@ -43,12 +43,13 @@ import { FacetsState } from '@front/app/stores/facets-state.ts'
 import { createSignal, For, onCleanup, onSettled, Show } from '@solid-js'
 import { useQuery } from '@tanstack/solid-query'
 import { PanelClose } from '@ux/shell/panel/panel-close.tsx'
+import { PanelHeaderTitle } from '@ux/shell/panel/panel-header-title.tsx'
+import { PanelList } from '@ux/shell/panel/panel-list.tsx'
 import type { CollectionSearchContract } from '@ux/shell/workbench/collection-contract.ts'
-import { UiActionButton, UiBadge, UiDialog, UiInput, UiLayout, UiText } from '@ux/ui'
+import { UiActionButton, UiBadge, UiDialog, UiLayout, UiText, UiTextArea } from '@ux/ui'
 import type { UiBadgeColor, UiComponent } from '@ux/ui'
-import { DrillNavigator } from './drill-navigator.tsx'
-import type { DrillLevel, DrillRow } from './drill-navigator.tsx'
-import { FacetNavigatorLevels } from './facet-navigator-levels.ts'
+import { FacetPicker, toggleFacetEnum } from './facet-picker.tsx'
+import type { FacetSelection } from './facet-picker.tsx'
 import { NAMESPACE_COLOR } from './facets-editor.tsx'
 
 import './collection-search.css'
@@ -112,18 +113,14 @@ export const enumIn = <K extends string, V extends string>(
   return { [field]: { in: set } } as { [P in K]?: { in: QuerySet<V> } }
 }
 
-/** Add a value to a set, or remove it when present. */
-const toggle = (values: readonly string[], value: string): readonly string[] =>
-  values.includes(value) ? values.filter(item => item !== value) : [...values, value]
-
 /** Hold a Collection's criteria and read the list its declared query narrows. */
 export const createCollectionSearch = <R extends Instance, T extends Instance = R>(
   options: CollectionSearchOptions<R, T>
 ): CollectionSearch<T> => {
   const [text, setText] = createSignal('')
   const [term, setTerm] = createSignal('')
-  const [chosen, setChosen] = createSignal<readonly string[]>(options.initialFacets ?? [])
-  const [enums, setEnums] = createSignal<Readonly<Record<string, readonly string[]>>>({})
+  const initialFacets = options.initialFacets ?? []
+  const [facets, setFacets] = createSignal<FacetSelection>({ chosen: initialFacets, enums: {} })
 
   let pause: ReturnType<typeof setTimeout> | undefined
   onCleanup(() => clearTimeout(pause))
@@ -143,9 +140,12 @@ export const createCollectionSearch = <R extends Instance, T extends Instance = 
     const set = criterion(facets)
     return set ? { facets: set } : {}
   }
+  const narrowed = () =>
+    term() !== '' || facets().chosen.length > 0 || Object.keys(facets().enums).length > 0
   // The search is read once, where the key is built; the fetch uses the values its key names.
   const query = useQuery(() => {
-    const search = { term: term(), chosen: chosen(), enums: enums() }
+    const search = { term: term(), ...facets() }
+    const keepPrevious = narrowed()
     return {
       queryKey: [
         ...options.key,
@@ -165,15 +165,14 @@ export const createCollectionSearch = <R extends Instance, T extends Instance = 
         // Without resolve, T is its default, R.
         return options.resolve ? options.resolve(records) : records as unknown as T[]
       },
-      placeholderData: (previous: T[] | undefined) => previous
+      placeholderData: (previous: T[] | undefined) => keepPrevious ? previous : undefined
     }
   })
   const clear = (): void => {
     clearTimeout(pause)
     setText('')
     setTerm('')
-    setChosen([])
-    setEnums({})
+    setFacets({ chosen: [], enums: {} })
   }
 
   return {
@@ -184,20 +183,18 @@ export const createCollectionSearch = <R extends Instance, T extends Instance = 
       await query.refetch()
     },
     contract: {
-      narrowed: () =>
-        term() !== '' || chosen().length > 0 || Object.values(enums()).some(values => values.length > 0),
+      narrowed,
       clear,
       field: () => (
         <SearchField
+          restoreFacets={() => setFacets({ chosen: initialFacets, enums: {} })}
           placeholder={options.placeholder}
           catalog={options.facets?.catalog ?? false}
           groups={options.facets?.enums ?? []}
           text={text}
           type={type}
-          chosen={chosen}
-          setChosen={setChosen}
-          enums={enums}
-          setEnums={setEnums}
+          facets={facets}
+          setFacets={setFacets}
         />
       )
     }
@@ -207,146 +204,94 @@ export const createCollectionSearch = <R extends Instance, T extends Instance = 
 /** One enum token: the group's field and one of its values. */
 type EnumToken = { group: EnumFacet; value: string }
 
+const SEARCH_ROW_COUNTS = [1, 2, 3, 5] as const
+
 /** Facet tokens, the term, and Facets in one field. */
 const SearchField = (props: {
+  restoreFacets: () => void
   placeholder: string
   catalog: boolean
   groups: readonly EnumFacet[]
   text: () => string
   type: (value: string) => void
-  chosen: () => readonly string[]
-  setChosen: (paths: readonly string[]) => void
-  enums: () => Readonly<Record<string, readonly string[]>>
-  setEnums: (enums: Readonly<Record<string, readonly string[]>>) => void
+  facets: () => FacetSelection
+  setFacets: (facets: FacetSelection) => void
 }): UiComponent => {
   const [picking, setPicking] = createSignal(false)
+  const [heightStep, setHeightStep] = createSignal(0)
+  const rows = () => SEARCH_ROW_COUNTS[heightStep()]
+  const canExpand = () => heightStep() < SEARCH_ROW_COUNTS.length - 1
+  const canCollapse = () => heightStep() > 0
   let field!: HTMLDivElement
-  let tokenWindow!: HTMLDivElement
-  let tokens!: HTMLDivElement
-  let resize: ResizeObserver | undefined
-  let membership: MutationObserver | undefined
-  const [expanded, setExpanded] = createSignal(false)
-  const [overflowing, setOverflowing] = createSignal(false)
-
-  const updateTokenFocus = (open: boolean): void => {
-    const bottom = tokenWindow.getBoundingClientRect().bottom
-    for (const token of tokens.querySelectorAll<HTMLElement>('[data-app="collection-search-token"]')) {
-      token.inert = !open && token.getBoundingClientRect().bottom > bottom + 0.5
+  onSettled(() => {
+    props.restoreFacets()
+    field.querySelector('textarea')?.focus()
+  })
+  const stepHeight = (direction: -1 | 1): void => {
+    const next = heightStep() + direction
+    setHeightStep(next)
+    if (next === 0 || next === SEARCH_ROW_COUNTS.length - 1) {
+      const target = next === 0 ? 'textarea' : '[data-app="collection-search-collapse"]'
+      queueMicrotask(() => field.querySelector<HTMLElement>(target)?.focus())
     }
   }
-  const measureTokens = (): void => {
-    const overflows = tokens.offsetHeight > tokenWindow.clientHeight
-    const open = overflows && expanded()
-    setOverflowing(overflows)
-    if (!overflows) setExpanded(false)
-    updateTokenFocus(open)
+  const saveFacets = (value: FacetSelection): void => {
+    const previous = props.facets()
+    const added = value.chosen.some(path => !FacetsState.includes(previous.chosen, path))
+      || Object.entries(value.enums).some(([group, values]) =>
+        values.some(item => !previous.enums[group]?.includes(item))
+      )
+    props.setFacets(value)
+    if (added && !canCollapse()) setHeightStep(1)
+    setPicking(false)
   }
-  onSettled(() => {
-    field.querySelector('input')?.focus()
-    resize = new ResizeObserver(measureTokens)
-    resize.observe(tokenWindow)
-    resize.observe(tokens)
-    membership = new MutationObserver(measureTokens)
-    membership.observe(tokens, { childList: true })
-  })
-  onCleanup(() => {
-    resize?.disconnect()
-    membership?.disconnect()
-  })
-  const toggleTokens = (): void => {
-    const open = !expanded()
-    setExpanded(open)
-    updateTokenFocus(open)
-  }
-  const remove = (path: string): void => props.setChosen(props.chosen().filter(item => item !== path))
-  const toggleEnum = (group: EnumFacet, value: string): void =>
-    props.setEnums({ ...props.enums(), [group.field]: toggle(props.enums()[group.field] ?? [], value) })
+  const chosen = () => props.facets().chosen
+  const remove = (path: string): void =>
+    props.setFacets({ ...props.facets(), chosen: chosen().filter(item => item !== path) })
+  const removeEnum = (group: EnumFacet, value: string): void =>
+    props.setFacets(toggleFacetEnum(props.facets(), group.field, value))
   const enumTokens = (): EnumToken[] =>
     props.groups.flatMap(group =>
-      group.values.filter(value => props.enums()[group.field]?.includes(value)).map(value => ({
+      group.values.filter(value => props.facets().enums[group.field]?.includes(value)).map(value => ({
         group,
         value
       }))
     )
   const keyDown = (event: KeyboardEvent): void => {
+    if (event.isComposing) return
+    if (event.key === 'Enter') event.preventDefault()
     if (event.key !== 'Backspace' || props.text() !== '') return
-    const path = FacetsState.order(props.chosen()).at(-1)
+    const path = FacetsState.order(chosen()).at(-1)
     const token = enumTokens().at(-1)
     if (path) remove(path)
-    else if (token) toggleEnum(token.group, token.value)
-  }
-  const groupLevel = (group: EnumFacet): DrillLevel => {
-    const rows = (): readonly DrillRow[] =>
-      group.values.map(value => ({
-        label: UiText.label(value),
-        checked: () => props.enums()[group.field]?.includes(value) ?? false,
-        choose: () => toggleEnum(group, value)
-      }))
-    return {
-      column: group.label,
-      empty: `No ${group.label.toLowerCase()} values.`,
-      rows,
-      load: () => Promise.resolve(rows()),
-      path: () => [group.label]
-    }
-  }
-  const groupRows = (): readonly DrillRow[] =>
-    props.groups.map(group => ({ label: group.label, open: () => groupLevel(group) }))
-  const catalog = props.catalog
-    ? FacetNavigatorLevels.root({
-      checked: entry => FacetsState.includes(props.chosen(), entry.path),
-      choose: entry =>
-        props.setChosen(
-          FacetsState.includes(props.chosen(), entry.path)
-            ? props.chosen().filter(path => !FacetsState.includes([path], entry.path))
-            : [...props.chosen(), entry.path]
-        )
-    })
-    : undefined
-  const root: DrillLevel = {
-    ...catalog,
-    column: 'Facet',
-    empty: 'No facets.',
-    rows: () => [...groupRows(), ...(catalog?.rows?.() ?? [])],
-    load: async () => [...groupRows(), ...(catalog ? await catalog.load() : [])]
+    else if (token) removeEnum(token.group, token.value)
   }
 
   return (
-    <div
-      data-app='collection-search-field'
-      data-app-expanded={expanded() ? '' : undefined}
-      ref={field}
-    >
-      <UiLayout variant='inline-fit' gap='tight' data-app='collection-search-controls'>
-        <UiInput
-          name='collection-search'
-          aria-label={props.placeholder}
-          placeholder={props.chosen().length || enumTokens().length ? undefined : props.placeholder}
-          value={props.text()}
-          onInput={event => props.type(event.currentTarget.value)}
-          onKeyDown={keyDown}
-        />
-        <Show when={props.catalog || props.groups.length > 0}>
-          <UiActionButton
-            density='dense'
-            icon='card-stack-plus'
-            label='Facets'
-            labelMode='visible'
-            onClick={() => setPicking(true)}
+    <div data-app='collection-search-slot'>
+      <div data-app='collection-search-field' data-app-rows={rows()} ref={field}>
+        <UiLayout
+          variant='cluster-wrap'
+          gap='tight'
+          data-app='collection-search-content'
+          role='group'
+          aria-label='Search text and facets'
+          tabindex={0}
+        >
+          <UiTextArea
+            name='collection-search'
+            aria-label={props.placeholder}
+            placeholder={chosen().length || enumTokens().length ? undefined : props.placeholder}
+            rows={1}
+            value={props.text()}
+            onInput={event => {
+              const input = event.currentTarget
+              const text = input.value.replace(/[\r\n]+/g, ' ')
+              if (text !== input.value) input.value = text
+              props.type(text)
+            }}
+            onKeyDown={keyDown}
           />
-        </Show>
-        <Show when={overflowing() || expanded()}>
-          <UiActionButton
-            density='dense'
-            icon={expanded() ? 'chevron-up' : 'chevron-down'}
-            label={expanded() ? 'Collapse facets' : 'Expand facets'}
-            aria-expanded={expanded() ? 'true' : 'false'}
-            onClick={toggleTokens}
-          />
-        </Show>
-      </UiLayout>
-      <div data-app='collection-search-token-window' ref={tokenWindow}>
-        <UiLayout variant='cluster-wrap' gap='tight' data-app='collection-search-tokens' ref={tokens}>
           <For each={enumTokens()}>
             {token => (
               <span data-app='collection-search-token'>
@@ -358,12 +303,12 @@ const SearchField = (props: {
                   icon='cross-2'
                   label={`Remove ${token.group.label} ${UiText.label(token.value)}`}
                   labelMode='hidden'
-                  onClick={() => toggleEnum(token.group, token.value)}
+                  onClick={() => removeEnum(token.group, token.value)}
                 />
               </span>
             )}
           </For>
-          <For each={FacetsState.order(props.chosen())}>
+          <For each={FacetsState.order(chosen())}>
             {path => (
               <span data-app='collection-search-token'>
                 <UiBadge
@@ -383,17 +328,95 @@ const SearchField = (props: {
             )}
           </For>
         </UiLayout>
+        <UiLayout variant='inline-fit' gap='tight' data-app='collection-search-controls'>
+          <Show when={props.catalog || props.groups.length > 0}>
+            <UiActionButton
+              density='dense'
+              icon='card-stack-plus'
+              label='Facets'
+              labelMode='visible'
+              onClick={() => setPicking(true)}
+            />
+          </Show>
+          <Show when={canCollapse()}>
+            <UiLayout variant='block-fit' gap='none'>
+              <UiActionButton
+                data-app='collection-search-collapse'
+                density='dense'
+                icon='chevron-up'
+                label='Collapse search'
+                onClick={() => stepHeight(-1)}
+              />
+              <Show when={canExpand()}>
+                <UiActionButton
+                  density='dense'
+                  icon='chevron-down'
+                  label='Expand search'
+                  onClick={() => stepHeight(1)}
+                />
+              </Show>
+            </UiLayout>
+          </Show>
+        </UiLayout>
       </div>
       <Show when={picking()}>
-        <UiDialog open size='sheet' surface='frameless' dismissible={false} label='Facets'>
-          <DrillNavigator
-            variant='tonal-dark'
-            title='Facets'
-            root={root}
-            hostActions={<PanelClose onClick={() => setPicking(false)} />}
-          />
-        </UiDialog>
+        <SearchFacetPicker
+          initial={props.facets()}
+          catalog={props.catalog}
+          groups={props.groups}
+          save={saveFacets}
+          close={() => setPicking(false)}
+        />
       </Show>
     </div>
   )
 }
+
+/** Host the shared facet picker over the Collection and apply its Done to search. */
+const SearchFacetPicker = (props: {
+  initial: FacetSelection
+  catalog: boolean
+  groups: readonly EnumFacet[]
+  save: (facets: FacetSelection) => void
+  close: () => void
+}): UiComponent => (
+  <UiDialog open size='sheet' surface='frameless' dismissible={false} label='Facets'>
+    <FacetPicker
+      initial={props.initial}
+      catalog={props.catalog}
+      groups={props.groups}
+      onSave={props.save}
+    >
+      {picker => (
+        <PanelList
+          variant='tonal-dark'
+          header={{
+            contextTitle: picker.header().contextTitle,
+            leading: (
+              <PanelHeaderTitle
+                title={picker.header().headerPath()[0]}
+                path={picker.header().headerPath()}
+              />
+            ),
+            trailing: (
+              <UiLayout variant='inline-fit'>
+                <Show when={picker.header().returnToIndex}>
+                  {back => (
+                    <UiActionButton
+                      {...picker.header().returnAction}
+                      onClick={() => back()()}
+                    />
+                  )}
+                </Show>
+                <UiActionButton {...picker.save()} />
+                <PanelClose onClick={props.close} />
+              </UiLayout>
+            )
+          }}
+        >
+          {picker.body}
+        </PanelList>
+      )}
+    </FacetPicker>
+  </UiDialog>
+)

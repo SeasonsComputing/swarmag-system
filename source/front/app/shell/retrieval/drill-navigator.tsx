@@ -37,6 +37,7 @@ DrillNavigatorProps  Navigation inputs.
 ├ title              Root heading and path title.
 ├ contextTitle       Optional workbench context above the title.
 ├ hostActions        Host-owned actions beside navigation.
+├ returnAction       Optional presentation for the return action.
 ├ toolbar            Optional panel-local controls above the document body.
 ├ feedback           Host operation feedback.
 ├ root               First level.
@@ -53,7 +54,7 @@ import type { PanelFeedback } from '@ux/shell/panel/panel-contract.ts'
 import { PanelHeaderTitle } from '@ux/shell/panel/panel-header-title.tsx'
 import { PanelList } from '@ux/shell/panel/panel-list.tsx'
 import { PanelUp } from '@ux/shell/panel/panel-up.tsx'
-import { UiAlert, UiLayout } from '@ux/ui'
+import { UiActionButton, UiAlert, UiLayout } from '@ux/ui'
 import type { UiActionButtonProps, UiBadgeColor, UiComponent } from '@ux/ui'
 import type { UiCardProps } from '@ux/ui/components/ui-card.tsx'
 import { DrillLevelTable } from './drill-level-table.tsx'
@@ -99,6 +100,7 @@ export type DrillNavigatorProps = {
   title: string
   contextTitle?: string
   hostActions?: UiComponent
+  returnAction?: DrillReturnControl['returnAction']
   toolbar?: UiComponent
   feedback?: PanelFeedback | null
   root: DrillLevel
@@ -112,7 +114,7 @@ export const DrillNavigator = (props: DrillNavigatorProps): UiComponent => {
   const [drillReturn, setDrillReturn] = createSignal<DrillReturnControl | null>(null, {
     ownedWrite: true
   })
-  // The card's header owns the drill return, Up in its trailing slot, as a sequence header does.
+  // The card's header owns the drill return in its trailing slot.
   const context: DrillHostContext = {
     registerDrillReturn: control => setDrillReturn(() => control)
   }
@@ -132,7 +134,14 @@ export const DrillNavigator = (props: DrillNavigatorProps): UiComponent => {
         trailing: (
           <UiLayout variant='inline-fit'>
             <Show when={drillReturn()}>
-              {control => <PanelUp onClick={() => navigate(control().returnToIndex)} />}
+              {control => {
+                const goBack = () => navigate(control().returnToIndex)
+                return (
+                  <Show when={props.returnAction} fallback={<PanelUp onClick={goBack} />}>
+                    {action => <UiActionButton {...action()} onClick={goBack} />}
+                  </Show>
+                )
+              }}
             </Show>
             {props.hostActions}
           </UiLayout>

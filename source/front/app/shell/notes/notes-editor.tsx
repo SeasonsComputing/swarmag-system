@@ -7,8 +7,8 @@
 PURPOSE
 ───────────────────────────────────────────────────────────────────────────────
 Edits notes within a step-owned drill host without persisting. New notes remain
-local until Save; existing timestamps and attachments survive content edits.
-Save requires text or an attachment; either supplies the Note's content.
+local until Done; existing timestamps and attachments survive content edits.
+Done requires text or an attachment; either supplies the Note's content.
 Read-only mode presents notes and attachments in a navigation-only cursor.
 
 PUBLIC
@@ -188,7 +188,7 @@ const NotePanel = (props: NotePanelProps): UiComponent => {
   }
   props.context.registerSave(() => ({
     icon: 'check',
-    label: 'Save',
+    label: 'Done',
     labelMode: 'visible',
     density: 'dense',
     error: error(),

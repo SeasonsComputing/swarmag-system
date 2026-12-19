@@ -13,12 +13,13 @@ PUBLIC
 Wizard       The wizard host component.
 WizardProps  Props for the wizard host.
 ├ contract   Aggregate draft, composed steps, and final commit.
+├ commitLabel 'save' or 'done': the commit's label.
 ├ onFinish   Called after a successful commit.
 └ onCancel   Closes the wizard after discard protection.
 
 SEMANTICS
 ───────────────────────────────────────────────────────────────────────────────
-Commits once, at Finish; the commit may write one abstraction, several, or
+Commits once, at Save or Done; the commit may write one abstraction, several, or
 none. Above its container threshold, it presents a titled stepflow tree in its
 aside (PanelStepflow). Below the threshold, the aside is absent. Context,
 navigation, and guarded Close belong to the main panel; there is no horizontal
@@ -51,11 +52,13 @@ import './wizard.css'
 /** Props for the wizard host component. */
 export type WizardProps<Draft> = {
   contract: WizardContract<Draft>
+  /** The commit's label: 'save' when the commit stores, 'done' when it writes into an enclosing draft. */
+  commitLabel: 'save' | 'done'
   onFinish: () => void
   onCancel: () => void
 }
 
-/** Host a complete sequence and persist only at Finish. */
+/** Host a complete sequence and persist only at Save or Done. */
 export const Wizard = <Draft extends unknown>(props: WizardProps<Draft>): UiComponent => {
   const baseline = copyDraft(untrack(props.contract.draft))
   const sequence = createPanelSequence(() => props.contract.steps)
@@ -136,7 +139,7 @@ export const Wizard = <Draft extends unknown>(props: WizardProps<Draft>): UiComp
                 onNext={() => void advance()}
                 commit={{
                   icon: 'check',
-                  label: 'Finish',
+                  label: props.commitLabel === 'save' ? 'Save' : 'Done',
                   labelMode: 'visible',
                   density: 'dense',
                   disabled: committing(),

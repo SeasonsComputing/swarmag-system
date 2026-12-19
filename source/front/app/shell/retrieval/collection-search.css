@@ -1,48 +1,66 @@
 /*
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║ Collection search styles                                                     ║
-║ One field holding facet tokens, the term, and Add Facet.                     ║
+║ One scrollable field holding the term, facet tokens, and controls.           ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
 */
 
-/* The field draws the input's box; the input inside it draws none. */
-[data-app='collection-search-field'] {
-  background: var(--sa-input-bg);
-  border: var(--sa-border-input);
-  border-radius: var(--sa-radius-sm);
-  min-block-size: var(--sa-touch-target-sm);
-  padding-block: calc(var(--sa-space-xs) / 2);
-  padding-inline: var(--sa-space-xs);
-}
-
-[data-app='collection-search-controls'] {
-  inline-size: 100%;
-  min-block-size: var(--sa-action-button-ring-size-dense);
-}
-
-[data-app='collection-search-token-window'] {
-  max-block-size: calc(2 * var(--sa-action-button-ring-size-dense) + var(--sa-space-xs));
-  overflow: clip;
+/* Reserve the resting row while the field changes height above the table. */
+[data-app='collection-search-slot'] {
+  --collection-search-row: var(--sa-action-button-ring-size-dense);
   position: relative;
 }
 
-[data-app='collection-search-tokens'] {
-  align-items: stretch;
+[data-app='collection-search-slot']::before {
+  block-size: var(--collection-search-row);
+  border: var(--sa-border-input);
+  box-sizing: content-box;
+  content: '';
+  display: block;
+  padding-block: calc(var(--sa-space-xs) / 2);
+  visibility: hidden;
 }
 
-[data-app='collection-search-field'][data-app-expanded] > [data-app='collection-search-token-window'] {
-  block-size: calc(2 * var(--sa-action-button-ring-size-dense) + var(--sa-space-xs));
-  overflow: visible;
-  z-index: var(--sa-z-popover);
-}
-
-[data-app='collection-search-field'][data-app-expanded] [data-app='collection-search-tokens'] {
-  background: var(--sa-input-bg-focus);
+[data-app='collection-search-field'] {
+  --collection-search-rows: 1;
+  align-items: end;
+  background: var(--sa-input-bg);
+  border: var(--sa-border-input);
   border-radius: var(--sa-radius-sm);
-  box-shadow: var(--sa-focus-ring);
+  display: grid;
+  gap: var(--sa-space-xs);
+  grid-template-columns: minmax(0, 1fr) auto;
   inset-block-start: 0;
   inset-inline: 0;
+  padding-block: calc(var(--sa-space-xs) / 2);
+  padding-inline: var(--sa-space-xs);
   position: absolute;
+}
+
+[data-app='collection-search-field'][data-app-rows='2'] {
+  --collection-search-rows: 2;
+}
+
+[data-app='collection-search-field'][data-app-rows='3'] {
+  --collection-search-rows: 3;
+}
+
+[data-app='collection-search-field'][data-app-rows='5'] {
+  --collection-search-rows: 5;
+}
+
+[data-app='collection-search-controls'][data-ui='layout'][data-ui-variant='inline-fit'] {
+  align-items: end;
+}
+
+[data-app='collection-search-content'][data-ui='layout'][data-ui-variant='cluster-wrap'] {
+  align-content: start;
+  align-items: start;
+  block-size: calc(
+    var(--collection-search-row) * var(--collection-search-rows) +
+      var(--sa-space-xs) * (var(--collection-search-rows) - 1)
+  );
+  overflow: auto;
 }
 
 [data-app='collection-search-field']:focus-within {
@@ -51,25 +69,43 @@
   box-shadow: var(--sa-focus-ring);
 }
 
-[data-app='collection-search-controls'] > :has(> [data-ui='input']) {
-  flex: 1;
-  min-inline-size: 0;
+[data-app='collection-search-field']:not([data-app-rows='1']) {
+  background: var(--sa-bg-popup);
+  box-shadow: var(--sa-shadow-card);
+  z-index: var(--sa-z-popover);
 }
 
-[data-app='collection-search-field'] [data-ui='input'],
-[data-app='collection-search-field'] [data-ui='input']:hover,
-[data-app='collection-search-field'] [data-ui='input']:focus-visible {
+[data-app='collection-search-content'] > :has(> [data-ui='textarea']) {
+  max-inline-size: 100%;
+  min-inline-size: min(8ch, 100%);
+}
+
+[data-app='collection-search-content'] [data-ui='textarea'],
+[data-app='collection-search-content'] [data-ui='textarea']:hover,
+[data-app='collection-search-content'] [data-ui='textarea']:focus-visible {
   background: transparent;
   border: none;
   box-shadow: none;
-  inline-size: 100%;
-  min-height: 0;
-  padding-inline: var(--sa-space-xs);
+  field-sizing: content;
+  inline-size: auto;
+  line-height: var(--collection-search-row);
+  max-inline-size: 100%;
+  min-block-size: var(--collection-search-row);
+  min-inline-size: min(8ch, 100%);
+  padding: 0;
+  resize: none;
 }
 
 /* A token is its badge with its remove control beside it. */
 [data-app='collection-search-token'] {
   align-items: center;
   display: inline-flex;
-  min-block-size: var(--sa-action-button-ring-size-dense);
+  max-inline-size: 100%;
+  min-block-size: var(--collection-search-row);
+}
+
+[data-app='collection-search-token'] [data-ui='badge'] {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
 }

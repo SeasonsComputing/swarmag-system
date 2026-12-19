@@ -6,7 +6,7 @@
 
 PURPOSE
 ───────────────────────────────────────────────────────────────────────────────
-Composes the Customer and initial assessment steps. Finish saves the Customer
+Composes the Customer and initial assessment steps. Save stores the Customer
 with its attachments, then creates the Job, links its Services, and books the
 visit. The Customer save completes the aggregate; the wizard retains the
 acknowledged Customer and Job, so a retry never creates a second of either.
@@ -51,7 +51,7 @@ type OnboardingDraft = {
   assessment: InitialAssessmentDraft
 }
 
-/** Customer intake and visit booking persist at Finish. */
+/** Customer intake and visit booking persist at Save. */
 export const OnboardingWizard = (props: OnboardingWizardProps): UiComponent => {
   const state = createCustomerState()
   const client = createInitialAssessmentState(
@@ -99,7 +99,12 @@ export const OnboardingWizard = (props: OnboardingWizardProps): UiComponent => {
   }
   return (
     <div data-app='onboarding-page'>
-      <Wizard contract={contract} onFinish={props.onCancel} onCancel={props.onCancel} />
+      <Wizard
+        contract={contract}
+        commitLabel='save'
+        onFinish={props.onCancel}
+        onCancel={props.onCancel}
+      />
     </div>
   )
 }

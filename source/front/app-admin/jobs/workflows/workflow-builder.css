@@ -152,7 +152,7 @@
 [data-app='workflow-titles'] > [data-app='workflow-select'] {
   display: flex;
   flex-direction: column;
-  gap: var(--sa-space-xx);
+  gap: calc(var(--sa-space-xs) / 2);
 }
 
 [data-app='workflow-heading'] > [data-app='workflow-select'] {

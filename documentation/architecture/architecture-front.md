@@ -659,8 +659,13 @@ root services, `SessionCoordinator`, and `UserProvider`; it renders nothing. `no
 `UserPicker`, the Drill family (`DrillNavigator`, `DrillDialog`, and their `DrillLevel`
 declarations), `LibraryLevels`, the Library's topic, record, and document levels, and
 `createCollectionSearch`, which reads a Collection's declared query from its term, catalog facets,
-and enum facets and fills `CollectionContract.search` with one field. It may open with catalog
-facets chosen (`initialFacets`); its tokens hold two rows, and a toggle expands them.
+and enum facets and fills `CollectionContract.search` with one field. Search text and facet
+badges wrap in the same scrollable field. It rests at one row with no height controls,
+including when it opens with catalog facets chosen (`initialFacets`). Saving a newly chosen
+facet raises it to two rows. Above one row, Collapse sits above Expand at the lower end of the
+field, with no gap. Expand steps from two to three to five rows and disappears at five.
+Collapse steps back through the same heights to one row. The field expands over the table.
+Other changes to the term, facets, viewport, or scroll position leave the height as set.
 
 `NotesEditor` in `front/app/shell/notes/` is the stock notes Index-Detail pair. It takes
 `notes: () => readonly Note[]`, `onChange: (notes: readonly Note[]) => void`,
@@ -696,6 +701,8 @@ host's own copy of the action stays in place. `PanelEmptyFrame` owns the list fr
 cue, the list content, and whether the list has content.
 `CollectionPanel` retains its own frame. `ManagerHeader` owns Manager header composition and
 collapsed-width controls for both ordinary Managers and the Facet Manager.
+The Manager's main editor header shows New or Edit in the standard context line and the entity
+or active step in the title. A drill uses the header of its active panel.
 `PanelHeaderTitle` holds only the title or the path and never a control. Navigation sits in the
 header's trailing slot: Back and Next at a step, and Up and the Detail's Save in a Detail. A
 collapsed Manager returns to its Collection with `(←) {Collection title}`, the Collection's own
@@ -708,10 +715,17 @@ its value, as `UiField` sets a label above its control. A set is its own editor 
 `NotesEditor` steps through Notes in a read-only `UiCollectionCursor`, and `FacetsEditor` shows its
 badges as labels. In read-only mode an editor takes its data only.
 
-A drilled panel may register an active header override through `DrillPanelContext`: its own path
-and return command replace the host's default while registered. The facet picker uses this for
-horizontal navigation within one draft panel; its top level restores the host's ordinary Up.
-Existing panels retain the default header and return behavior.
+A drilled panel may register an active header override through `DrillPanelContext`. It supplies the
+fields it owns, such as context, title path, return action, and return command. The host supplies
+the defaults for fields the panel leaves open.
+
+The search sheet and the record editor host the same `FacetPicker` from `app/shell/retrieval`. It
+owns the level stack, the draft, and the header actions for navigating and saving that draft.
+The sheet places its header and body in a `PanelList` and applies Save to search. The record editor
+supplies the same picker to the workbench step and applies Save to the containing record draft.
+Inside either picker, Back returns one level without discarding checks. At the root, Back in
+the record editor returns to the record through the host's ordinary discard handling. The
+search sheet has Close at its root.
 
 Workbench steps, the shared panel sequence, the Wizard, the Manager, the Lister, and drill-down
 are built as CONVENTIONS §17 describes; their behavior is in their module headers.

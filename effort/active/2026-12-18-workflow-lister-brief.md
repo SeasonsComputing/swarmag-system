@@ -23,17 +23,30 @@ template and copying it into the application model is not a write.
    draws on the opaque surface and with the elevation of the design language's popovers (the
    select's and the menu's), never the input's focus fill; on the dark theme it must not merge with
    the table below it.
-3. **Hiding search leaves no unseen filter, and showing it again restores how it opened.** Hiding
-   still clears the term and the facets, so the list is unfiltered while search is hidden. Showing
-   it again starts from the facets the search opened with (`initialFacets`: on the Workflows sheet,
-   the facets of the job's Services), never an empty field and never the facets last chosen
+3. _[Superseded by the amendment "Workflows sheet opens unfiltered", item 1.]_ **Hiding search
+   leaves no unseen filter, and showing it again restores how it opened.** Hiding still clears the
+   term and the facets, so the list is unfiltered while search is hidden. Showing it again starts
+   from the facets the search opened with (`initialFacets`: on the Workflows sheet, the facets of
+   the job's Services), never an empty field and never the facets last chosen
    (`createCollectionSearch`, `CollectionTable`).
 
 ## Governing documents
 
-- `documentation/architecture/architecture-front.md` §11.2 (the Job page's application model), the
-  `createCollectionSearch` paragraph.
+- `documentation/architecture/architecture-front.md` §10.1.2 (the `createCollectionSearch`
+  paragraph) and §11.2 (the Job page's application model).
 - `documentation/ux/ux-design-archetypes.md`, `ux-design-language.md`, `ux-components-guide.md`.
 - `CONVENTIONS.md`.
+
+## Amendment — 2026-12-19 — Workflows sheet opens unfiltered
+
+The CA's decision on the Workflows sheet's search: the sheet opens unfiltered, and filters are
+chosen in the Facets sheet, not restored from the search.
+
+1. **The Workflows sheet opens unfiltered.** Search opens on demand, with an empty term and no
+   facets. Hiding Search clears the term and facets, so showing it again starts empty. Users choose
+   filters in the Facets sheet and apply them with Save. Supersedes The target, item 3.
+2. **Citation corrected.** The `createCollectionSearch` paragraph is in `architecture-front.md`
+   §10.1.2, not §11.2; Governing documents now cites both, §11.2 for the Job page's application
+   model.
 
 _End of Brief_

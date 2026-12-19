@@ -46,17 +46,3 @@
   opacity: 1;
   pointer-events: auto;
 }
-
-[data-app='facet-picker'][data-app-direction='descend'] > * {
-  animation: sa-slide-in-end var(--sa-motion-page-fade) ease;
-}
-
-[data-app='facet-picker'][data-app-direction='ascend'] > * {
-  animation: sa-slide-in-start var(--sa-motion-page-fade) ease;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  [data-app='facet-picker'] > * {
-    animation: none;
-  }
-}

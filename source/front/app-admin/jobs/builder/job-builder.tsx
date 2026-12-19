@@ -131,7 +131,7 @@ export const JobBuilder = (): UiComponent => {
             settings={{
               toolbar: {
                 items: [
-                  { action: '@open-job', label: 'Open', icon: 'enter' },
+                  { action: '@open-job', label: 'Open', icon: 'list-bullet' },
                   { action: '@new-job', label: 'New', icon: 'plus' },
                   { action: '@save-job', label: 'Save', icon: 'check' },
                   ...(aside.wrapped() && definition()

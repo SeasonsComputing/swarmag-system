@@ -15,7 +15,7 @@ WizardContract  Provider contract for a guided sequence.
 ├ steps         Composed sequence of reusable steps.
 ├ stepsTitle    Optional title for the stepflow panel; defaults to Steps.
 ├ draft         Current aggregate draft projection.
-├ commit        Persist the aggregate once, at Finish.
+├ commit        Persist the aggregate once, at its commit (Save or Done).
 └ feedback      Optional workflow feedback.
 
 SEMANTICS
@@ -28,7 +28,7 @@ local drafts. The provider owns persistence through commit.
 import type { PanelFeedback } from '@ux/shell/panel/panel-contract.ts'
 import type { PanelSequence } from '@ux/shell/panel/panel-sequence-contract.ts'
 
-/** Provider contract for a wizard that commits once at Finish. */
+/** Provider contract for a wizard that commits once at Save or Done. */
 export type WizardContract<Draft> = {
   formTitle: string
   steps: PanelSequence

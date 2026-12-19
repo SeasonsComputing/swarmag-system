@@ -16,7 +16,6 @@ JobCards  Summary, part cards, and responsive notepad.
 import type { Id, When } from '@core/std'
 import { demandOne } from '@core/std'
 import type { Location, Note } from '@domain/abstractions/common.ts'
-import type { ServiceCategory } from '@domain/abstractions/service.ts'
 import { api } from '@front/api/api.ts'
 import { visitSchedule, workSchedule } from '@front/app-admin/jobs/assessment/assessment-state.ts'
 import { createSignal, For, Show } from '@solid-js'
@@ -264,12 +263,6 @@ const JobSummaryCard = (props: {
   )
 }
 
-// Custom name abreveiations to shrink badge width
-const JobServiceCategoryLabels: Record<ServiceCategory, string> = {
-  'aerial-drone-services': 'Aerial',
-  'ground-machinery-services': 'Ground'
-}
-
 // The selected Services and their removal actions.
 const JobServicesCard = (props: { definition: JobDefinition; open: () => void }): UiComponent => {
   const { client, busy, editAssessment } = props.definition
@@ -290,10 +283,10 @@ const JobServicesCard = (props: { definition: JobDefinition; open: () => void })
             <UiLayout variant='cluster-wrap' data-app='job-service-meta'>
               <span data-app='job-service-code'>{service.sku}</span>
               <UiBadge variant='color' color={JobServiceCategories[service.category].color}>
-                {JobServiceCategoryLabels[service.category]}
+                {JobServiceCategories[service.category].label}
               </UiBadge>
             </UiLayout>
-            <UiLayout variant='inline-fit' gap='tight' data-app='job-row-actions'>
+            <UiLayout variant='inline-fit' gap='none' data-app='job-row-actions'>
               <Show when={editAssessment()}>
                 <UiActionButton
                   density='dense'

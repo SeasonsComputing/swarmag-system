@@ -22,8 +22,11 @@ DrillHostContext          What a hosting surface gives DrillDown.
 DrillReturnControl        The hosting surface's return command.
 ├ path                    The path from the root to the active panel.
 ├ headerPath              Optional complete path replacing the host prefix.
+├ contextTitle            Optional context above the active header path.
+├ returnAction            Optional presentation of the active return action.
 ├ returnTitle             The title of the panel it returns to.
 └ returnToIndex           Returns one level, asking before discarding changes.
+DrillHeaderOverride       Panel-owned header fields over the host defaults.
 DrillPanelContext         Services owned by one opened panel.
 ├ isActive                The panel is the one on screen.
 ├ registerDirty           Joins the panel's dirty check.
@@ -50,9 +53,14 @@ export type DrillHostContext = {
 export type DrillReturnControl = {
   path: () => readonly string[]
   headerPath?: () => readonly string[]
+  contextTitle?: string
+  returnAction?: Omit<UiActionButtonProps, 'onClick' | 'disabled'>
   returnTitle: () => string
   returnToIndex: () => void
 }
+
+/** Header fields an active panel can supply while retaining other host defaults. */
+export type DrillHeaderOverride = Partial<DrillReturnControl>
 
 /** Services for one draft panel; cover retains state, close releases it. */
 export type DrillPanelContext = {
@@ -60,5 +68,5 @@ export type DrillPanelContext = {
   registerDirty: (check: () => boolean) => () => void
   registerSave: (action: () => UiActionButtonProps | undefined) => () => void
   returnToParent: () => void
-  registerHeader: (control: () => DrillReturnControl | null) => () => void
+  registerHeader: (control: () => DrillHeaderOverride | null) => () => void
 }

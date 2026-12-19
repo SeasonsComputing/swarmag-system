@@ -14,10 +14,11 @@ ManagerHeaderBaseProps       Detail or collection discriminator.
 └ kind                       Header role.
 ManagerDetailHeaderProps     Extends ManagerHeaderBaseProps.
 ├ kind                       Detail discriminator.
+├ contextTitle               Optional editor mode above the main title.
 ├ title                      Draft or active Step title.
 ├ busy                       Disable navigation during writes.
 ├ actions                    Construct independent controls for each header copy.
-├ detailActions              Optional controls placed before Save.
+├ detailActions              Optional controls placed before navigation and Save.
 ├ returnToCollection         Optional collapsed return.
 ├ save                       Optional single-form commit.
 └ sequence                   Sequence controller, nested return, actions, and commit.
@@ -46,6 +47,7 @@ export type ManagerHeaderBaseProps = { kind: 'detail' | 'collection' }
 /** Inputs for an ordinary or single-form Manager's Detail. */
 export type ManagerDetailHeaderProps = ManagerHeaderBaseProps & {
   kind: 'detail'
+  contextTitle?: string
   title: string
   busy: boolean
   actions: () => UiComponent
@@ -86,9 +88,11 @@ export const ManagerHeader = (props: ManagerHeaderProps): UiComponent => {
       when={props.sequence}
       fallback={
         <PanelHeader
+          contextTitle={props.contextTitle}
           leading={<PanelHeaderTitle title={props.title} />}
           trailing={
             <UiLayout variant='inline-fit'>
+              {props.detailActions?.()}
               <Show when={collapsed && props.returnToCollection}>
                 {returnToCollection => (
                   <UiActionButton
@@ -102,7 +106,6 @@ export const ManagerHeader = (props: ManagerHeaderProps): UiComponent => {
                   />
                 )}
               </Show>
-              {props.detailActions?.()}
               <Show when={props.save}>{action => <UiActionButton {...action()} />}</Show>
               {props.actions()}
             </UiLayout>
@@ -113,6 +116,7 @@ export const ManagerHeader = (props: ManagerHeaderProps): UiComponent => {
       {sequence => (
         <PanelSequenceHeader
           sequence={sequence().control}
+          contextTitle={sequence().drillReturn ? undefined : props.contextTitle}
           title={props.title}
           busy={props.busy}
           drillReturn={sequence().drillReturn}

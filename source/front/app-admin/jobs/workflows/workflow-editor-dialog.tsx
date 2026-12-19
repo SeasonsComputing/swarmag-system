@@ -119,7 +119,7 @@ export const WorkflowEditorDialog = (props: { state: WorkflowBuilderState }): Ui
 
 /**
  * A library picker that edits the stack's members, as the facet picker does: a check means a
- * member, choosing a row toggles it, and Save removes the unchecked and adds the newly checked,
+ * member, choosing a row toggles it, and Done removes the unchecked and adds the newly checked,
  * last, in the order checked. Close asks before discarding changed checks.
  */
 const LibraryPicker = <T extends { id: Id }>(props: {
@@ -140,7 +140,7 @@ const LibraryPicker = <T extends { id: Id }>(props: {
   onSave: (add: readonly T[], remove: readonly T[]) => void
   onClose: () => void
 }): UiComponent => {
-  // The members when the picker opened: Save changes the stack relative to them.
+  // The members when the picker opened: Done changes the stack relative to them.
   const members = props.members
   const [draft, setDraft] = createSignal<readonly T[]>(members)
   const within = (items: readonly T[], item: T): boolean =>
@@ -245,7 +245,7 @@ const LibraryPicker = <T extends { id: Id }>(props: {
                   density='dense'
                   disabled={!dirty()}
                   icon='check'
-                  label='Save'
+                  label='Done'
                   labelMode='visible'
                   onClick={save}
                 />

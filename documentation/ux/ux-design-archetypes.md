@@ -191,7 +191,10 @@ The sketch shows an Index embedded in a form, where a Detail commits into its pa
 - Drill-back restores the panel that was replaced.
 - This holds identically at every depth. A note's Detail replaces the _site's_ panel.
 - Creating an Item opens it. That is one behavior, not two.
-- Drill-back is Up, in the header's trailing slot beside the Detail's commit. The title holds only the path, and the path names where Up goes; no control sits in the title.
+- Drill-back is Up, in the header's trailing slot beside the Detail's commit. Inside the Facet
+  picker, Back in that slot returns one level while keeping pending checks. At the root of the
+  inline picker, Back returns to the record. The Facet Catalog Manager also uses Back within its
+  catalog navigator. The title holds only the path, and no control sits in the title.
 - Hosted inside a Sequence Step, Up and the Detail's commit take the Sequence's two slots rather than joining its controls (§4.2).
 - An Index-Detail surface nests freely. A Collection nested inside a Detail is another Index-Detail, and the Index it replaces is the panel it was opened from.
 
@@ -491,6 +494,11 @@ that panel.
 while the navigator owns the title/path and its Up control, which sits in the panel header's
 trailing slot before `PanelClose`. Choosing a leaf closes the sheet before running its action. Sheet remains the
 host sizing variant; no separate outer sheet-header wrapper is involved.
+
+The search Facets sheet and the inline Facet Editor share the same picker. Facets is the
+standard context line, above the current title or path. The first table is headed Namespaces;
+deeper tables use the namespace or bucket name. The picker shows `Save (n)` for a nonzero
+count of checked facets across all levels and `Save` at zero.
 
 ## 7. Supporting Library
 

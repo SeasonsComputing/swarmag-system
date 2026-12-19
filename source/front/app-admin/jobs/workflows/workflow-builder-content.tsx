@@ -110,7 +110,7 @@ export const WorkflowBuilderContent = (props: {
                 <UiActionButton
                   density='dense'
                   icon='card-stack-plus'
-                  label='Add Task'
+                  label='Task'
                   labelMode='visible'
                   align='end'
                   disabled={busy()}
@@ -156,9 +156,11 @@ export const WorkflowBuilderContent = (props: {
                     onClick={() => select({ kind: 'task', task: entry.task.id })}
                   >
                     <span data-app='workflow-label'>{entry.task.label}</span>
-                    <span data-app='workflow-meta'>
-                      {counted(entry.questions.length, 'question')}
-                    </span>
+                    <Show when={parent()?.task.id !== entry.task.id}>
+                      <span data-app='workflow-meta'>
+                        {counted(entry.questions.length, 'question')}
+                      </span>
+                    </Show>
                   </button>
                   <Show when={entry.task.deletedAt}>
                     <UiBadge variant='color' color='gray'>Deleted</UiBadge>
@@ -167,7 +169,7 @@ export const WorkflowBuilderContent = (props: {
                     <UiActionButton
                       density='dense'
                       icon='card-stack-plus'
-                      label='Add Question'
+                      label='Question'
                       labelMode='visible'
                       align='end'
                       disabled={busy()}

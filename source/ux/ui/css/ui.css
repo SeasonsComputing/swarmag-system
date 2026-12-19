@@ -143,17 +143,16 @@
   transition: var(--sa-transition-fast);
 }
 
-/* The bar sits midway between glyph and label. A labelled action's frame shrinks to its glyph,
-   since the label already makes the control a large target; each glyph draws about 2px inside
-   its box, so the frame moves that far toward the bar. */
-[data-ui='action-button'][data-ui-label-mode='visible'] [data-ui='action-button-frame'] {
+/* Bare labelled actions fit their glyph. Ringed actions keep a square frame. */
+[data-ui='action-button'][data-ui-label-mode='visible']:not([data-ui-decoration='ring'])
+  [data-ui='action-button-frame'] {
   border: none;
   inline-size: auto;
   margin-inline-start: calc(var(--sa-space-xs) * -0.5);
 }
 
 /* With the glyph leading, the bar is on the frame's other side. */
-[data-ui='action-button'][data-ui-label-mode='visible'][data-ui-align='start']
+[data-ui='action-button'][data-ui-label-mode='visible'][data-ui-align='start']:not([data-ui-decoration='ring'])
   [data-ui='action-button-frame'] {
   margin-inline-end: calc(var(--sa-space-xs) * -0.5);
   margin-inline-start: 0;
@@ -883,6 +882,17 @@
 [data-ui='action-button'][data-ui-decoration='ring'] [data-ui='action-button-frame'] {
   background: var(--sa-bg-control);
   border: var(--sa-border-default);
+}
+
+[data-ui='action-button'][data-ui-decoration='ring'][data-ui-label-mode='visible']
+  [data-ui='action-button-frame'] {
+  --sa-action-button-ring-size: var(--sa-action-button-ring-size-dense);
+}
+
+[data-ui='action-button'][data-ui-decoration='ring'][data-ui-label-mode='visible'][data-ui-density='dense']
+  [data-ui='action-button-frame'] {
+  --sa-action-button-icon-size: 0.875rem;
+  --sa-action-button-ring-size: calc(var(--sa-action-button-ring-size-dense) - var(--sa-space-xs));
 }
 
 [data-ui='action-button'][data-ui-decoration='ring']:not([data-ui-state='disabled']):hover

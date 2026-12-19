@@ -16,6 +16,7 @@ ServicesSheet    Edit the selected Services.
 WorkflowSheet    Choose Workflow templates.
 */
 
+import type { Id } from '@core/std'
 import type { Workflow } from '@domain/abstractions/workflow.ts'
 import { api } from '@front/api/api.ts'
 import { queries } from '@front/api/queries.ts'
@@ -27,11 +28,12 @@ import { InitialAssessmentStepServices } from '@front/app-admin/jobs/assessment/
 import { initialAssessmentSteps } from '@front/app-admin/jobs/assessment/assessment-steps.tsx'
 import { createCollectionSearch } from '@front/app/shell/retrieval/collection-search.tsx'
 import { createSignal, Show, untrack } from '@solid-js'
+import { PanelClose } from '@ux/shell/panel/panel-close.tsx'
 import { PanelRowIdentity } from '@ux/shell/panel/panel-row-identity.tsx'
 import type { CollectionContract } from '@ux/shell/workbench/collection-contract.ts'
-import { Lister } from '@ux/shell/workbench/lister.tsx'
+import { CollectionTable } from '@ux/shell/workbench/collection-table.tsx'
 import { Wizard } from '@ux/shell/workbench/wizard.tsx'
-import { UiActionButton, UiAlert, UiDialog } from '@ux/ui'
+import { UiActionButton, UiDialog, UiIcon } from '@ux/ui'
 import type { UiComponent } from '@ux/ui'
 import { CustomerLister } from './customer-lister.tsx'
 import type { JobDefinition } from './job-api.ts'
@@ -73,6 +75,7 @@ export const AssessmentSheet = (props: EditorProps): UiComponent => {
             client.setWork(work)
           }
         }}
+        commitLabel='done'
         onCancel={props.close}
         onFinish={props.close}
       />
@@ -100,6 +103,7 @@ export const ServicesSheet = (props: EditorProps): UiComponent => {
           draft: draft.draft,
           commit: () => client.setServices(draft.draft().services)
         }}
+        commitLabel='done'
         onCancel={props.close}
         onFinish={props.close}
       />
@@ -107,18 +111,42 @@ export const ServicesSheet = (props: EditorProps): UiComponent => {
   )
 }
 
-/** Choose multiple templates into the draft before closing the library. */
+/** Edit the Job's template selection in a cancelable draft. */
 export const WorkflowSheet = (props: EditorProps): UiComponent => {
-  const [failure, setFailure] = createSignal<string>()
-  const facets = [
-    ...new Set(props.definition.client.draft().services.flatMap(service => service.facets))
-  ]
+  const definition = props.definition
+  const initial = new Set(
+    untrack(() => definition.job().workflows)
+      .map(workflow => workflow.basisId)
+      .filter(basis => basis !== undefined)
+  )
+  const [checked, setChecked] = createSignal(
+    new Map<Id, Workflow | undefined>(
+      Array.from(initial, basis => [basis, undefined])
+    )
+  )
+  const [failure, setFailure] = createSignal<string | null>(null)
+  const added = () =>
+    [...checked().values()].filter(template => template !== undefined)
+      .filter(template => !initial.has(template.id))
+  const removed = () => [...initial].filter(basis => !checked().has(basis))
+  const dirty = () => added().length > 0 || removed().length > 0
+  const saveLabel = () => {
+    const count = checked().size
+    return count > 0 ? `Done (${count})` : 'Done'
+  }
+  const toggle = (template: Workflow): void => {
+    if (definition.busy()) return
+    setFailure(null)
+    const next = new Map(checked())
+    if (next.has(template.id)) next.delete(template.id)
+    else next.set(template.id, template)
+    setChecked(next)
+  }
   const search = createCollectionSearch({
     key: ['jobs', 'workflow-templates'],
     client: api.Workflows,
     build: ({ term, catalog }) => queries.Workflows.search.build({ search: term, where: catalog }),
-    resolve: records => Promise.resolve(records.filter(record => !record.basisId)),
-    initialFacets: facets,
+    resolve: records => Promise.resolve(records.filter(record => !record.basisId && !record.deletedAt)),
     facets: { catalog: true },
     match: 'any',
     placeholder: 'Search by name or description'
@@ -126,43 +154,56 @@ export const WorkflowSheet = (props: EditorProps): UiComponent => {
   const provider: CollectionContract<Workflow> = {
     formTitle: 'Workflows',
     entityLabel: 'Workflow',
-    listColumns: [{ label: 'Workflow', render: item => <PanelRowIdentity title={item.name} /> }],
+    listColumns: [
+      { label: 'Workflow', render: item => <PanelRowIdentity title={item.name} /> },
+      {
+        label: '',
+        align: 'end',
+        render: item => (
+          <Show when={checked().has(item.id)}>
+            <UiIcon name='check' label='Selected' />
+          </Show>
+        )
+      }
+    ],
     list: search.list,
     isListLoading: search.isLoading,
     listError: search.error,
     refresh: search.refresh,
     search: search.contract
   }
-  const add = async (template: Workflow): Promise<void> => {
-    setFailure(undefined)
+  const save = async (): Promise<void> => {
+    if (definition.busy() || !dirty()) return
+    setFailure(null)
     try {
-      await props.definition.addWorkflow(template)
+      await definition.changeWorkflows(added(), removed())
+      props.close()
     } catch (error) {
-      setFailure(error instanceof Error ? error.message : 'Unable to add the Workflow.')
+      setFailure(error instanceof Error ? error.message : 'Unable to apply the Workflow selection.')
     }
   }
   return (
     <UiDialog open size='sheet' surface='frameless' label='Workflow templates' dismissible={false}>
-      <Show when={failure()}>
-        {message => <UiAlert variant='danger'>{message()}</UiAlert>}
-      </Show>
-      <Lister
+      <CollectionTable
+        variant='tonal-dark'
+        contextTitle={provider.formTitle}
         title='Choose Workflows'
         provider={provider}
-        onCancel={props.close}
-        activate={add}
-        rowActions={template => (
-          <UiActionButton
-            density='dense'
-            icon='plus'
-            label={`Add ${template.name}`}
-            disabled={props.definition.busy()}
-            onClick={event => {
-              event.stopPropagation()
-              void add(template)
-            }}
-          />
-        )}
+        activate={toggle}
+        error={failure()}
+        headingActions={
+          <>
+            <UiActionButton
+              density='dense'
+              icon='check'
+              label={saveLabel()}
+              labelMode='visible'
+              disabled={definition.busy() || !dirty()}
+              onClick={() => void save()}
+            />
+            <PanelClose disabled={definition.busy()} onClick={props.close} />
+          </>
+        }
       />
     </UiDialog>
   )

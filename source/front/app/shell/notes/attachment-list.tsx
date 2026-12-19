@@ -19,7 +19,7 @@ AttachmentListProps  Attachment data and optional editing callbacks.
 ├ onChange           Replace the draft attachments.
 ├ attach             Start a chosen file's upload task; return its row.
 ├ kinds              Accepted attachment kinds.
-└ busy               Report row capture to the note Save gate.
+└ busy               Report row capture to the note Done gate.
 AttachmentList       Render the attachment collection.
 */
 
@@ -272,7 +272,7 @@ export const AttachmentList = (props: AttachmentListProps): UiComponent => {
                         setRename(null)
                       }}
                     >
-                      Save
+                      Done
                     </UiButton>
                   </UiFormActions>
                 </UiLayout>

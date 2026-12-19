@@ -103,7 +103,7 @@ export const WorkflowBuilder = (): UiComponent => {
             settings={{
               toolbar: {
                 items: [
-                  { action: '@open-workflow', label: 'Open', icon: 'enter' },
+                  { action: '@open-workflow', label: 'Open', icon: 'list-bullet' },
                   { action: '@new-workflow', label: 'New', icon: 'plus' },
                   { action: '@save-workflow', label: 'Save', icon: 'check' },
                   { command: '@tasks', label: 'Background Tasks', icon: 'update' },

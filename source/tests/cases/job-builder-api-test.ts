@@ -9,6 +9,7 @@ import { Config } from '@core/cfg/config.ts'
 import { instantiable, toWhen } from '@core/std'
 import type { Job, JobAssessment, JobPlan } from '@domain/abstractions/job.ts'
 import type { Service } from '@domain/abstractions/service.ts'
+import type { Workflow } from '@domain/abstractions/workflow.ts'
 import { assert, assertEquals, assertRejects } from '@std/assert'
 import { CustomerSamples } from '@tests/fixtures/customer-samples.ts'
 import { UserSamples } from '@tests/fixtures/user-samples.ts'
@@ -28,9 +29,73 @@ Config.init({
 ])
 const { api } = await import('@front/api/api.ts')
 const { Jobs } = await import('@front/app-admin/jobs/builder/job-api.ts')
+const { Workflows } = await import('@front/app-admin/jobs/workflows/workflow-api.ts')
 const { visitFromSchedule, workFromSchedule } = await import(
   '@front/app-admin/jobs/assessment/assessment-state.ts'
 )
+
+Deno.test('Workflow choices apply together in check order and persist only on Job Save', async () => {
+  const template = (name: string) =>
+    instantiable<Workflow>({ basisId: undefined, name, version: '1.0', facets: [], notes: [] })
+  const retained = template('Retained')
+  const removed = template('Removed')
+  const first = template('First checked')
+  const second = template('Second checked')
+  const definition = Jobs.create()
+  const readTree = Workflows.tree
+  const createWorkflow = api.Workflows.create
+  const replaceLinks = api.WorkflowTasks.replaceLinks
+  const createJob = api.Jobs.create
+  const replaceWorkflows = api.JobWorkflows.replace
+  const written: Workflow[] = []
+  let order: readonly string[] = []
+  let fail = false
+  Workflows.tree = owner => {
+    const workflow = [retained, removed, first, second].find(item => item.id === owner)!
+    if (fail && owner === second.id) return Promise.reject(new Error('Template read failed'))
+    return Promise.resolve({ workflow, tasks: [] })
+  }
+  api.Workflows.create = input => {
+    const workflow = instantiable<Workflow>(input)
+    written.push(workflow)
+    return Promise.resolve(workflow)
+  }
+  api.WorkflowTasks.replaceLinks = () => Promise.resolve()
+  api.Jobs.create = input => Promise.resolve(instantiable<Job>(input))
+  api.JobWorkflows.replace = (_owner, ids) => {
+    order = ids
+    return Promise.resolve()
+  }
+  try {
+    definition.setCustomer(CustomerSamples.blueMesaRanch)
+    await definition.changeWorkflows([retained, removed, removed], [])
+    const before = definition.job().workflows
+    fail = true
+    await assertRejects(
+      () => definition.changeWorkflows([first, second], [removed.id]),
+      Error,
+      'Template read failed'
+    )
+    assertEquals(definition.job().workflows, before)
+    fail = false
+    await definition.changeWorkflows([first, second], [removed.id])
+    const chosen = definition.job().workflows
+    assertEquals(chosen.map(workflow => workflow.basisId), [retained.id, first.id, second.id])
+    assertEquals(chosen[0], before[0])
+    assertEquals(written, [])
+    assertEquals(order, [])
+
+    await definition.save()
+    assertEquals(written.map(workflow => workflow.basisId), [retained.id, first.id, second.id])
+    assertEquals(order, written.map(workflow => workflow.id))
+  } finally {
+    Workflows.tree = readTree
+    api.Workflows.create = createWorkflow
+    api.WorkflowTasks.replaceLinks = replaceLinks
+    api.Jobs.create = createJob
+    api.JobWorkflows.replace = replaceWorkflows
+  }
+})
 
 Deno.test('Save retries plan writes and Book visit moves the job to assessing', async () => {
   const customer = CustomerSamples.blueMesaRanch

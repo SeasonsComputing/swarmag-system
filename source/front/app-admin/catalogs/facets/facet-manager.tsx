@@ -171,6 +171,13 @@ export const FacetManager = (props: FacetManagerProps): UiComponent => {
       variant='tonal-dark'
       root={root}
       navigate={guard}
+      returnAction={{
+        align: 'start',
+        density: 'dense',
+        icon: 'chevron-left',
+        label: 'Back',
+        labelMode: 'visible'
+      }}
       feedback={collectionError() ? { message: collectionError() ?? '', variant: 'danger' } : null}
       hostActions={
         <>
@@ -206,7 +213,12 @@ export const FacetManager = (props: FacetManagerProps): UiComponent => {
   const title = (): string => {
     const value = draft()
     if (!value) return 'Facet Catalog'
-    return `${value.id ? 'Edit' : 'New'} ${value.kind === 'bucket' ? 'Bucket' : 'Facet'}`
+    return value.kind === 'bucket' ? 'Bucket' : 'Facet'
+  }
+  const contextTitle = (): string | undefined => {
+    const value = draft()
+    if (!value) return undefined
+    return value.id ? 'Edit' : 'New'
   }
   return (
     <UiLayout variant='block-fill' data-app='facet-manager-page'>
@@ -225,6 +237,7 @@ export const FacetManager = (props: FacetManagerProps): UiComponent => {
             header={
               <ManagerHeader
                 kind='detail'
+                contextTitle={contextTitle()}
                 title={title()}
                 busy={busy()}
                 actions={() => <PanelClose disabled={busy()} onClick={close} />}

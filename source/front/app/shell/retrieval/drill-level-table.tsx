@@ -46,16 +46,19 @@ import './drill-navigator.css'
 
 /** One level's table: loading, then its rows or its empty text. */
 export const DrillLevelTable = (
-  props: {
-    level: DrillLevel
-    drill: DrillContract
-    onChoose?: () => void
-    preloaded?: readonly DrillRow[]
-    navigate?: (action: () => void) => void
-    active: () => boolean
-    onActive?: (level: DrillLevel) => void
-    onOpen?: (row: DrillBranch) => void
-  }
+  props:
+    & {
+      level: DrillLevel
+      onChoose?: () => void
+      preloaded?: readonly DrillRow[]
+      navigate?: (action: () => void) => void
+      active: () => boolean
+      onActive?: (level: DrillLevel) => void
+    }
+    & (
+      | { drill: DrillContract; onOpen?: never }
+      | { drill?: never; onOpen: (row: DrillBranch) => void }
+    )
 ): UiComponent => {
   // A level opened from a row arrives loaded, so the drill's entry motion plays on its rows,
   // not on a spinner. The root, or a level whose load failed, loads here.
@@ -71,20 +74,20 @@ export const DrillLevelTable = (
       props.onOpen(row)
       return
     }
+    const drill = props.drill
     const level = row.open()
     const preloaded = level.rows ? undefined : await level.load().catch(() => undefined)
-    props.drill.open(
+    drill.open(
       context => {
         return (
           <DrillLevelTable
             level={level}
-            drill={props.drill}
+            drill={drill}
             onChoose={props.onChoose}
             preloaded={preloaded}
             active={context.isActive}
             onActive={props.onActive}
             navigate={props.navigate}
-            onOpen={props.onOpen}
           />
         )
       },

@@ -49,6 +49,7 @@ import { UiActionButton, UiConfirmDialog } from '@ux/ui'
 import type { UiActionButtonProps, UiComponent } from '@ux/ui'
 import type {
   DrillContract,
+  DrillHeaderOverride,
   DrillHostContext,
   DrillPanelContext,
   DrillReturnControl
@@ -76,7 +77,7 @@ type DrillFrame = {
   dispose: () => void
   dirty: Set<() => boolean>
   save: () => (() => UiActionButtonProps | undefined) | null
-  header: () => (() => DrillReturnControl | null) | null
+  header: () => (() => DrillHeaderOverride | null) | null
 }
 
 /** Renders retained nested drafts with active Save and contextual discard protection. */
@@ -122,7 +123,7 @@ export const DrillDown = (props: DrillDownProps): UiComponent => {
         const [save, setSave] = createSignal<(() => UiActionButtonProps | undefined) | null>(null, {
           ownedWrite: true
         })
-        const [header, setHeader] = createSignal<(() => DrillReturnControl | null) | null>(null, {
+        const [header, setHeader] = createSignal<(() => DrillHeaderOverride | null) | null>(null, {
           ownedWrite: true
         })
         const current: DrillFrame = {
@@ -178,13 +179,14 @@ export const DrillDown = (props: DrillDownProps): UiComponent => {
 
   createEffect(() => {
     const current = frame()
-    const control: DrillReturnControl | null = current.header()?.() ?? (current.parent
+    const control: DrillReturnControl | null = current.parent
       ? {
         path: (): readonly string[] => frame().path,
         returnTitle: (): string => frame().parent?.title ?? props.rootTitle,
-        returnToIndex: requestReturn
+        returnToIndex: requestReturn,
+        ...current.header()?.()
       }
-      : null)
+      : null
     return { control, save: current.save() }
   }, ({ control, save }) => {
     props.context?.registerDrillReturn(control)
@@ -213,11 +215,11 @@ export const DrillDown = (props: DrillDownProps): UiComponent => {
             align='start'
             density='dense'
             icon='corner-top-left'
-            label={frame().header()?.()?.returnTitle() ?? frame().parent?.title ?? props.rootTitle}
+            label={frame().header()?.()?.returnTitle?.() ?? frame().parent?.title ?? props.rootTitle}
             labelMode='visible'
             onClick={() => {
               const override = frame().header()?.()
-              if (override) override.returnToIndex()
+              if (override?.returnToIndex) override.returnToIndex()
               else requestReturn()
             }}
           />

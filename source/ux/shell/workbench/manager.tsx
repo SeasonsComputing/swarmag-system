@@ -358,12 +358,6 @@ export const Manager = <T extends Instance, Draft>(
       ? <ManagerHeader kind='collection' active={mode() === 'list'} actions={allManagerActions()} />
       : allManagerActions()
 
-  /** Editor title copy for new and existing items. */
-  const editorTitle = (): string =>
-    selected()
-      ? `Edit ${props.provider.entityLabel}`
-      : `New ${props.provider.entityLabel}`
-
   /** Each open creates one owned state lifetime, shared across its step mounts. */
   const Detail = (): UiComponent => {
     const copying = untrack(source)
@@ -403,7 +397,8 @@ export const Manager = <T extends Instance, Draft>(
         header={
           <ManagerHeader
             kind='detail'
-            title={detail.steps.length === 1 ? editorTitle() : sequence.current().title}
+            contextTitle={selected() ? 'Edit' : 'New'}
+            title={detail.steps.length === 1 ? props.provider.entityLabel : sequence.current().title}
             busy={savePending() || actionPending()}
             actions={() => managerActions()}
             detailActions={() => (

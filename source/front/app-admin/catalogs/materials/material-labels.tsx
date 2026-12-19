@@ -94,7 +94,7 @@ const LabelPanel = (props: LabelPanelProps): UiComponent => {
   props.context.registerDirty(() => isDraftChanged(draft(), original))
   props.context.registerSave(() => ({
     icon: 'check',
-    label: 'Save',
+    label: 'Done',
     labelMode: 'visible',
     error: attempted() && !isUrl(url().trim(), ['https', 'http']),
     onClick: () => {

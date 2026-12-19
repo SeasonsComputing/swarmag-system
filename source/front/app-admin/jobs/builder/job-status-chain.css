@@ -1,7 +1,7 @@
 /*
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║ Job status chain styles                                                      ║
-║ Styles lifecycle steps and their separators.                                 ║
+║ Styles lifecycle steps.                                                      ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
 */
 
@@ -14,7 +14,6 @@
   gap: var(--sa-space-sm);
 }
 
-[data-app='job-status-chain'] > [data-app-future],
-[data-app='job-status-chain'] > [role='listitem']:has(~ [aria-current='step']) {
+[data-app='job-status-chain'] > [role='listitem']:not([aria-current='step']) {
   color: var(--sa-text-dim);
 }

@@ -1,7 +1,7 @@
 # Acyclic Guard — Brief
 
 Drafted 2026-12-15 from a CA + AI Architect session. Foundation: a new guard, the CA's guard
-strategy. It enforces the acyclic rule CONVENTIONS 1.28 states in §3.3.
+strategy. It enforces the acyclic rule CONVENTIONS 1.29 states in §3.3.
 
 ## The problem
 

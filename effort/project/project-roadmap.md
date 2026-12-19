@@ -389,14 +389,14 @@ seeding.
   writes the customer and the job; the Job page holds a `JobDefinition` whose Save books the visit,
   moving the job to `assessing`. It completes the Onboarding Wizard, whose Initial Job Assessment
   stage M-1 moved here.
-- **Job Definition** — completed 2026-12-18, `effort/completed/2026-12/2026-12-17-job-definition-brief.md`: the Job page's
+- **Job Definition** — closed 2026-12-18, `930b04c0`, `effort/completed/2026-12/2026-12-17-job-definition-brief.md`: the Job page's
   `JobDefinition` as its application model, editors writing through handlers, the job's status
   deciding what may be edited; the customer, Services, and Workflows cards; the Onsite step with its
   work start; Save that only writes, and Book visit taking a job to `assessing`. It supersedes the
   Job Assessment brief of 2026-12-10, now in `effort/completed/2026-12/`.
 - **Workflow Lister** — `effort/active/2026-12-18-workflow-lister-brief.md`: the Job page's
   Workflows sheet selecting as the library picker does, Save applying it to the `JobDefinition`;
-  the expanded search tokens as a popover layer; showing search again restoring its opening facets.
+  the expanded search tokens as a popover layer; the sheet opening unfiltered, search on demand.
 - **Job Assessment** — the onsite assessment, its brief to be designed: Start assessment, Sites and
   zones, the notepad, material kinds, and Complete assessment.
 - **Job Page Layout** — closed 2026-12-17, `894a409`,

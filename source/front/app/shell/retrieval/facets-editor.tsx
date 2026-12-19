@@ -24,14 +24,12 @@ NAMESPACE_COLOR    Each fixed namespace's badge colour.
 
 import { FacetsState } from '@front/app/stores/facets-state.ts'
 import { createSignal, For, Show } from '@solid-js'
-import type { DrillContract, DrillPanelContext } from '@ux/shell/panel/drill-contract.ts'
+import type { DrillContract } from '@ux/shell/panel/drill-contract.ts'
 import { PanelEmpty, PanelEmptyFrame } from '@ux/shell/panel/panel-empty.tsx'
-import { copyDraft, isDraftChanged } from '@ux/shell/workbench/workbench-draft.ts'
 import { UiActionButton, UiBadge, UiConfirmDialog, UiFieldset, UiLayout } from '@ux/ui'
 import type { UiBadgeColor, UiComponent } from '@ux/ui'
-import { DrillLevelTable } from './drill-level-table.tsx'
-import type { DrillLevel } from './drill-navigator.tsx'
-import { FacetNavigatorLevels } from './facet-navigator-levels.ts'
+import { FacetPicker } from './facet-picker.tsx'
+
 import './facets-editor.css'
 
 /** Facet data with either read-only display or Manager-owned editing callbacks. */
@@ -99,11 +97,21 @@ const EditableFacets = (props: Extract<FacetsEditorProps, { readOnly?: false }>)
     props.drill.open(
       context => (
         <FacetPicker
-          facets={props.facets()}
-          context={context}
-          onSave={props.onChange}
-          drill={props.drill}
-        />
+          initial={{ chosen: props.facets(), enums: {} }}
+          catalog
+          active={context.isActive}
+          onSave={value => {
+            props.onChange(value.chosen)
+            context.returnToParent()
+          }}
+        >
+          {picker => {
+            context.registerDirty(picker.dirty)
+            context.registerSave(picker.save)
+            context.registerHeader(picker.header)
+            return picker.body
+          }}
+        </FacetPicker>
       ),
       'Facets'
     )
@@ -174,67 +182,5 @@ const EditableFacets = (props: Extract<FacetsEditorProps, { readOnly?: false }>)
         )}
       </Show>
     </UiFieldset>
-  )
-}
-
-/** A picker owns checks until its Save applies them to the containing record draft. */
-const FacetPicker = (props: {
-  facets: readonly string[]
-  drill: DrillContract
-  context: DrillPanelContext
-  onSave: (facets: readonly string[]) => void
-}): UiComponent => {
-  const original = copyDraft(props.facets)
-  const [draft, setDraft] = createSignal(original)
-  props.context.registerDirty(() => isDraftChanged(draft(), original))
-  props.context.registerSave(() => ({
-    icon: 'check',
-    label: 'Save',
-    labelMode: 'visible',
-    density: 'dense',
-    onClick: () => {
-      props.onSave(copyDraft(draft()))
-      props.context.returnToParent()
-    }
-  }))
-  const root = FacetNavigatorLevels.root({
-    checked: entry => FacetsState.includes(draft(), entry.path),
-    choose: entry =>
-      setDraft(paths =>
-        FacetsState.includes(paths, entry.path)
-          ? paths.filter(path => !FacetsState.includes([path], entry.path))
-          : [...paths, entry.path]
-      )
-  })
-  const [levels, setLevels] = createSignal<readonly DrillLevel[]>([root])
-  const [direction, setDirection] = createSignal<'descend' | 'ascend'>()
-  const current = (): DrillLevel => levels()[levels().length - 1]
-  props.context.registerHeader(() =>
-    levels().length === 1 ? null : {
-      path: () => current().path?.() ?? [],
-      headerPath: () => ['Facets', ...(current().path?.() ?? [])],
-      returnTitle: () => levels().at(-2)?.path?.().at(-1) ?? 'Facets',
-      returnToIndex: () => {
-        setDirection('ascend')
-        setLevels(items => items.slice(0, -1))
-      }
-    }
-  )
-  return (
-    <div data-app='facet-picker' data-app-direction={direction()}>
-      <Show when={current()} keyed>
-        {level => (
-          <DrillLevelTable
-            level={level}
-            drill={props.drill}
-            active={props.context.isActive}
-            onOpen={row => {
-              setDirection('descend')
-              setLevels(items => [...items, row.open()])
-            }}
-          />
-        )}
-      </Show>
-    </div>
   )
 }

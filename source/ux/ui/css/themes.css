@@ -43,7 +43,7 @@
 
   /* Panel header */
   --sa-panel-header-context-size: calc(var(--sa-font-size-xs) * 0.9);
-  --sa-panel-header-title-height: calc(var(--sa-touch-target-sm) - var(--sa-space-sm));
+  --sa-panel-header-title-height: calc(var(--sa-touch-target-sm) - var(--sa-space-md));
 
   /* Action button */
   --sa-action-button-ring-size-dense: calc(var(--sa-touch-target-sm) - var(--sa-space-md));

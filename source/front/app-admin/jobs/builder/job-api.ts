@@ -18,7 +18,7 @@ JobDefinition         The job held by one Builder.
 ├ setCustomer         Choose the job's customer.
 ├ editAssessment      Whether Customer, Services, and Onsite are editable.
 ├ editWorkflows       Whether the workflow structure is editable.
-├ addWorkflow         Copy a template into the job draft.
+├ changeWorkflows     Apply template choices to the job draft.
 ├ moveWorkflow        Move a workflow in the job draft.
 ├ removeWorkflow      Remove a workflow from the job draft.
 ├ workflowId          Resolve the stored id of a saved copy.
@@ -32,6 +32,8 @@ Jobs                  Job Builder entry points.
 ├ open                Read a stored job into the Builder.
 └ create              Open a new job in memory.
 JobStatusColors       Each Job status's badge color.
+JobStatusStep         A step the status chain shows.
+JobStatusSteps        The chain of steps shown for each Job status.
 JobServiceCategories  Service category labels and named badge colors.
 */
 
@@ -71,7 +73,7 @@ export type JobDefinition = {
   setCustomer: (customer: Customer) => void
   editAssessment: () => boolean
   editWorkflows: () => boolean
-  addWorkflow: (template: Workflow) => Promise<void>
+  changeWorkflows: (add: readonly Workflow[], remove: readonly Id[]) => Promise<void>
   moveWorkflow: (workflow: Id, to: number) => void
   removeWorkflow: (workflow: Id) => void
   workflowId: (workflow: Id) => Id
@@ -112,10 +114,25 @@ export const JobStatusColors: Record<JobStatus, UiBadgeColor> = {
   cancelled: 'red'
 }
 
-/** Named category colors on the Services card. */
+/** A step the status chain shows: a status, or the aggregate Job or Work stage. */
+export type JobStatusStep = Exclude<JobStatus, 'cancelled'> | 'job' | 'work'
+
+/** The chain of steps shown for each Job status. */
+export const JobStatusSteps: Record<JobStatus, readonly JobStatusStep[]> = {
+  open: ['open', 'job', 'work', 'closed'],
+  assessing: ['open', 'assessing', 'work', 'closed'],
+  planning: ['open', 'assessing', 'planning', 'work', 'closed'],
+  preparing: ['open', 'assessing', 'planning', 'preparing', 'closed'],
+  executing: ['open', 'assessing', 'planning', 'preparing', 'executing', 'closed'],
+  finalizing: ['open', 'assessing', 'planning', 'preparing', 'executing', 'finalizing', 'closed'],
+  closed: ['open', 'job', 'work', 'closed'],
+  cancelled: []
+}
+
+/** Category labels and named colors on the Services card. */
 export const JobServiceCategories: Record<ServiceCategory, { label: string; color: UiBadgeColor }> = {
-  'ground-machinery-services': { label: 'Ground Machinery Services', color: 'green' },
-  'aerial-drone-services': { label: 'Aerial Drone Services', color: 'blue' }
+  'ground-machinery-services': { label: 'Ground', color: 'green' },
+  'aerial-drone-services': { label: 'Aerial', color: 'blue' }
 }
 
 // ────────────────────────────────────────────────────────────────────────────
@@ -256,12 +273,20 @@ const makeJob = (read: JobRead): JobDefinition => {
     },
     editAssessment,
     editWorkflows,
-    async addWorkflow(template) {
-      if (!editWorkflows() || busy()) return
+    async changeWorkflows(add, remove) {
+      if (!editWorkflows() || busy()) return notValid('Workflows cannot be edited right now.')
       setBusy(true)
       try {
-        const draft = await Workflows.copy(template)
-        setWorkflows(current => [...current, draft])
+        const copies: JobWorkflowDraft[] = []
+        for (const template of add) copies.push(await Workflows.copy(template))
+        const removed = new Set(remove)
+        setWorkflows(current => [
+          ...current.filter(entry => {
+            const basis = entry.tree.workflow.basisId
+            return basis === undefined || !removed.has(basis)
+          }),
+          ...copies
+        ])
       } finally {
         setBusy(false)
       }
