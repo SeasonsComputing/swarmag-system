@@ -22,6 +22,7 @@ DrillLevel           One level's columns, rows, and empty text.
 DrillRow             Branch or leaf.
 DrillRowAction       Independent row action callback.
 DrillRowBase         Shared row presentation.
+├ key                Optional stable key naming the row in a DrillTarget.
 ├ label              Row text.
 ├ pill               Optional badge left of the label.
 ├ subtitle           Optional second line under the label.
@@ -33,6 +34,10 @@ DrillBranch          Opens a level; extends DrillRowBase.
 └ open               Produce the child level.
 DrillLeaf            Activates an item; extends DrillRowBase.
 └ choose             Run the consumer's action.
+DrillTarget          Where to go: branch keys from the root, then the row.
+├ branches           Branch keys to open, in order from the root.
+└ row                Key of the row to select.
+revealLevels         Open each branch by key; returns the level stack.
 DrillNavigatorProps  Navigation inputs.
 ├ title              Root heading and path title.
 ├ contextTitle       Optional workbench context above the title.
@@ -77,6 +82,7 @@ export type DrillRow = DrillBranch | DrillLeaf
 
 /** What every row shows. */
 export type DrillRowBase = {
+  key?: string
   label: string
   pill?: { label: string; color: UiBadgeColor }
   subtitle?: string
@@ -94,6 +100,30 @@ export type DrillBranch = DrillRowBase & { open: () => DrillLevel }
 
 /** A row that chooses; choosing runs the consumer action. */
 export type DrillLeaf = DrillRowBase & { choose: () => void }
+
+/** Where to go: the branch keys to open from the root, then the row to select. */
+export type DrillTarget = { branches: readonly string[]; row: string }
+
+/**
+ * Opens each branch by key from the root, awaiting each level's load; returns the level stack.
+ * Each opened level takes its branch label as its column, as a picker's drill does.
+ * @throws when a branch key names no branch in its level.
+ */
+export const revealLevels = async (
+  root: DrillLevel,
+  target: DrillTarget
+): Promise<readonly DrillLevel[]> => {
+  const opened: DrillLevel[] = []
+  let level = root
+  for (const key of target.branches) {
+    const rows = level.rows ? level.rows() : await level.load()
+    const branch = rows.find((row): row is DrillBranch => 'open' in row && row.key === key)
+    if (!branch) throw new Error(`Drill branch "${key}" was not found.`)
+    level = { ...branch.open(), column: branch.label }
+    opened.push(level)
+  }
+  return [root, ...opened]
+}
 
 /** Navigation inputs and the optional action before a leaf chooses. */
 export type DrillNavigatorProps = {

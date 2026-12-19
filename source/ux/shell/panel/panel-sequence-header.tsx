@@ -17,7 +17,8 @@ SEMANTICS
 At a step, Back and Next sit together in the trailing slot; the first step has
 no Back, and the final step's advance slot holds the commit action the host
 supplies. A collapsed Manager's first step uses Back to return to its Collection.
-Inside a nested Detail, its return action and Save take the same two slots.
+Inside a nested Detail, its return action and Save take the same two slots;
+the active panel's optional leading control renders first, before the return action.
 Up is the default return action. Save validates and returns to its parent Index,
 or stays on failure. The title holds the step's encircled number and the path.
 The context line carries Step n of m after the active context when one is supplied.
@@ -108,6 +109,7 @@ export const PanelSequenceHeader = (props: {
               when={!props.drillReturn}
               fallback={
                 <>
+                  {props.drillReturn?.leading?.()}
                   <Show
                     when={props.drillReturn?.returnAction}
                     fallback={

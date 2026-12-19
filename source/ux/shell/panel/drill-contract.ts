@@ -24,6 +24,7 @@ DrillReturnControl        The hosting surface's return command.
 ├ headerPath              Optional complete path replacing the host prefix.
 ├ contextTitle            Optional context above the active header path.
 ├ returnAction            Optional presentation of the active return action.
+├ leading                 Optional control placed just before the active Save.
 ├ returnTitle             The title of the panel it returns to.
 └ returnToIndex           Returns one level, asking before discarding changes.
 DrillHeaderOverride       Panel-owned header fields over the host defaults.
@@ -32,7 +33,7 @@ DrillPanelContext         Services owned by one opened panel.
 ├ registerDirty           Joins the panel's dirty check.
 ├ registerSave            Supplies the panel's Save while it is active.
 ├ returnToParent          Returns to the panel it was opened from.
-└ registerHeader          Override the active path and return command.
+└ registerHeader          Override the active path, return command, and leading control.
 */
 
 import type { UiActionButtonProps, UiComponent } from '@ux/ui'
@@ -55,6 +56,7 @@ export type DrillReturnControl = {
   headerPath?: () => readonly string[]
   contextTitle?: string
   returnAction?: Omit<UiActionButtonProps, 'onClick' | 'disabled'>
+  leading?: () => UiComponent
   returnTitle: () => string
   returnToIndex: () => void
 }

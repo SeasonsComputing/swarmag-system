@@ -20,12 +20,13 @@ CollectionTableProps  Props for the shared Collection presentation.
 ├ headingActions      Optional controls beside the heading.
 ├ renderActions       Optional Actions column content for each Item.
 ├ error               Optional host action failure copy.
+├ reveal              Optional token naming the row to scroll into view and select; a new token re-reveals the same row.
 └ variant             Optional light or dark tonal surface; defaults to a raised card.
 CollectionTable       Collection heading, feedback, and table.
 */
 
-import type { Instance } from '@core/std'
-import { createSignal, For, Show, untrack } from '@solid-js'
+import type { Id, Instance } from '@core/std'
+import { createEffect, createSignal, For, Show, untrack } from '@solid-js'
 import { PanelHeaderTitle } from '@ux/shell/panel/panel-header-title.tsx'
 import { PanelList } from '@ux/shell/panel/panel-list.tsx'
 import {
@@ -55,6 +56,7 @@ export type CollectionTableProps<T extends Instance> =
     headingActions?: UiComponent
     renderActions?: (item: T) => UiComponent
     error?: string | null
+    reveal?: () => { id: Id } | undefined
   }
   & Pick<UiCardProps, 'variant'>
 
@@ -70,11 +72,23 @@ export const CollectionTable = <T extends Instance>(props: CollectionTableProps<
     untrack(() => props.provider.search?.narrowed() ?? false)
   )
   const toggleSearch = (): void => {
-    if (searching()) props.provider.search?.clear()
     setSearching(!searching())
   }
   const title = (): string => props.title ?? `${props.provider.entityLabel}s`
   const entities = (): string => `${props.provider.entityLabel.toLowerCase()}s`
+
+  // Rows register by id so a reveal can find them; a row that mounts later reveals itself.
+  // The reveal is a token, so a fresh token re-reveals a row that is already the revealed one.
+  const rowElements = new Map<Id, HTMLTableRowElement>()
+  const isRevealed = (id: Id): boolean => props.reveal?.()?.id === id
+  const revealRow = (element: HTMLTableRowElement): void => {
+    element.scrollIntoView({ block: 'nearest' })
+    element.focus()
+  }
+  createEffect(() => props.reveal?.(), reveal => {
+    const element = reveal === undefined ? undefined : rowElements.get(reveal.id)
+    if (element) revealRow(element)
+  })
 
   return (
     <PanelList
@@ -142,7 +156,15 @@ export const CollectionTable = <T extends Instance>(props: CollectionTableProps<
               >
                 <For each={props.provider.list()}>
                   {item => (
-                    <UiTableRow onActivate={() => props.activate(item)}>
+                    <UiTableRow
+                      ref={element => {
+                        rowElements.set(item.id, element)
+                        if (isRevealed(item.id)) queueMicrotask(() => revealRow(element))
+                      }}
+                      aria-selected={isRevealed(item.id)}
+                      data-shell-selected={isRevealed(item.id) ? 'true' : undefined}
+                      onActivate={() => props.activate(item)}
+                    >
                       <For each={props.provider.listColumns}>
                         {column => <UiTableCell align={column.align}>{column.render(item)}</UiTableCell>}
                       </For>

@@ -59,6 +59,7 @@ export const FacetNavigatorLevels = {
         'Facet',
         () =>
           FacetsState.facets(bucket.id).map(entry => ({
+            key: entry.id,
             label: FacetsState.label(entry.path),
             choose: () => consumer.choose(entry, namespace, bucket),
             checked: checked && (() => checked(entry)),
@@ -82,6 +83,7 @@ export const FacetNavigatorLevels = {
         'Bucket',
         () =>
           FacetsState.buckets(namespace.id).map(entry => ({
+            key: entry.id,
             label: FacetsState.label(entry.path),
             selected: selected && (() => selected(entry)),
             action: edit
@@ -98,6 +100,7 @@ export const FacetNavigatorLevels = {
       )
     return level('Namespace', () =>
       Facets.namespaces.map(entry => ({
+        key: entry.id,
         label: entry.name,
         open: () => buckets(entry)
       })), () => consumer.enter?.())

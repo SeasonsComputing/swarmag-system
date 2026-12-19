@@ -1,7 +1,7 @@
 /*
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║ Collection search styles                                                     ║
-║ One scrollable field holding the term, facet tokens, and controls.           ║
+║ One field holding the term, facet tokens, and controls; it grows downward.   ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
 */
 
@@ -21,15 +21,17 @@
   visibility: hidden;
 }
 
+/* The field always reads as the input. Its background sits over an opaque underlay, because
+   more than one row overlays the table below it. */
 [data-app='collection-search-field'] {
   --collection-search-rows: 1;
-  align-items: end;
-  background: var(--sa-input-bg);
+  align-items: start;
+  background: linear-gradient(var(--sa-input-bg), var(--sa-input-bg)), var(--sa-bg-popup);
   border: var(--sa-border-input);
   border-radius: var(--sa-radius-sm);
   display: grid;
   gap: var(--sa-space-xs);
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   inset-block-start: 0;
   inset-inline: 0;
   padding-block: calc(var(--sa-space-xs) / 2);
@@ -41,43 +43,61 @@
   --collection-search-rows: 2;
 }
 
-[data-app='collection-search-field'][data-app-rows='3'] {
-  --collection-search-rows: 3;
-}
-
 [data-app='collection-search-field'][data-app-rows='5'] {
   --collection-search-rows: 5;
 }
 
-[data-app='collection-search-controls'][data-ui='layout'][data-ui-variant='inline-fit'] {
-  align-items: end;
-}
-
-[data-app='collection-search-content'][data-ui='layout'][data-ui-variant='cluster-wrap'] {
+/* The input fills the first line; the tokens stack directly below it, with no gap between them.
+   The rows count covers both lines. */
+[data-app='collection-search-content'][data-ui='layout'] {
   align-content: start;
-  align-items: start;
-  block-size: calc(
-    var(--collection-search-row) * var(--collection-search-rows) +
-      var(--sa-space-xs) * (var(--collection-search-rows) - 1)
-  );
+  block-size: calc(var(--collection-search-row) * var(--collection-search-rows));
   overflow: auto;
 }
 
+/* The first line is one row of the resting height: the field takes the remaining width, and the
+   controls sit flush right, centred on the text line. The field is UiTextArea's own root, a wrapper
+   around the textarea, so it is the row's growing child; the controls never grow. */
+[data-app='collection-search-input-row'][data-ui='layout'][data-ui-variant='inline-fill'] {
+  align-items: center;
+  block-size: var(--collection-search-row);
+}
+
+[data-app='collection-search-input-row'][data-ui='layout'][data-ui-variant='inline-fill'] > :not([data-ui='action-button']) {
+  block-size: var(--collection-search-row);
+  flex: 1 1 auto;
+  margin-inline-end: var(--sa-space-xs);
+  min-inline-size: 0;
+}
+
+[data-app='collection-search-input-row'][data-ui='layout'][data-ui-variant='inline-fill'] > [data-ui='action-button'] {
+  block-size: var(--collection-search-row);
+  flex: none;
+}
+
+/* Choose facets and Clear search stay centred on the first line and never shrink beside the text. */
+[data-app='collection-search-facets'],
+[data-app='collection-search-clear'] {
+  align-self: center;
+  flex: none;
+}
+
+/* Tokens flow from the left content edge and wrap onto further rows. */
+[data-app='collection-search-tokens'][data-ui='layout'][data-ui-variant='cluster-wrap'] {
+  align-content: start;
+  align-items: start;
+  justify-content: flex-start;
+}
+
 [data-app='collection-search-field']:focus-within {
-  background: var(--sa-input-bg-focus);
+  background: linear-gradient(var(--sa-input-bg-focus), var(--sa-input-bg-focus)), var(--sa-bg-popup);
   border-color: var(--sa-border-input-focus);
   box-shadow: var(--sa-focus-ring);
 }
 
-[data-app='collection-search-field']:not([data-app-rows='1']) {
-  background: var(--sa-bg-popup);
-  box-shadow: var(--sa-shadow-card);
+/* Past one row, the slot takes the popover layer, painting above the table's sticky head. */
+[data-app='collection-search-slot']:has([data-app-expanded]) {
   z-index: var(--sa-z-popover);
-}
-
-[data-app='collection-search-content'] > :has(> [data-ui='textarea']) {
-  max-inline-size: 100%;
-  min-inline-size: min(8ch, 100%);
 }
 
 [data-app='collection-search-content'] [data-ui='textarea'],
@@ -87,7 +107,7 @@
   border: none;
   box-shadow: none;
   field-sizing: content;
-  inline-size: auto;
+  inline-size: 100%;
   line-height: var(--collection-search-row);
   max-inline-size: 100%;
   min-block-size: var(--collection-search-row);

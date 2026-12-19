@@ -27,6 +27,7 @@ import {
 import { InitialAssessmentStepServices } from '@front/app-admin/jobs/assessment/assessment-step-services.tsx'
 import { initialAssessmentSteps } from '@front/app-admin/jobs/assessment/assessment-steps.tsx'
 import { createCollectionSearch } from '@front/app/shell/retrieval/collection-search.tsx'
+import { SelectionStepper, stepPosition } from '@front/app/shell/retrieval/selection-stepper.tsx'
 import { createSignal, Show, untrack } from '@solid-js'
 import { PanelClose } from '@ux/shell/panel/panel-close.tsx'
 import { PanelRowIdentity } from '@ux/shell/panel/panel-row-identity.tsx'
@@ -130,10 +131,6 @@ export const WorkflowSheet = (props: EditorProps): UiComponent => {
       .filter(template => !initial.has(template.id))
   const removed = () => [...initial].filter(basis => !checked().has(basis))
   const dirty = () => added().length > 0 || removed().length > 0
-  const saveLabel = () => {
-    const count = checked().size
-    return count > 0 ? `Done (${count})` : 'Done'
-  }
   const toggle = (template: Workflow): void => {
     if (definition.busy()) return
     setFailure(null)
@@ -172,6 +169,20 @@ export const WorkflowSheet = (props: EditorProps): UiComponent => {
     refresh: search.refresh,
     search: search.contract
   }
+  // Steps through the checked rows in the order the table displays them, which is provider order.
+  const [position, setPosition] = createSignal(0)
+  // A fresh token per step, so stepping to the same row again still reveals it.
+  const [reveal, setReveal] = createSignal<{ id: Id }>()
+  const targets = (): readonly Workflow[] => provider.list().filter(item => checked().has(item.id))
+  // Clamped against the checked set, so a removed check pulls the position back in range.
+  const current = (): number => Math.min(position(), targets().length)
+  const step = (direction: -1 | 1): void => {
+    const next = stepPosition(current(), targets().length, direction)
+    if (next === 0) return
+    setPosition(next)
+    const target = targets()[next - 1]
+    setReveal(target ? { id: target.id } : undefined)
+  }
   const save = async (): Promise<void> => {
     if (definition.busy() || !dirty()) return
     setFailure(null)
@@ -191,12 +202,19 @@ export const WorkflowSheet = (props: EditorProps): UiComponent => {
         provider={provider}
         activate={toggle}
         error={failure()}
+        reveal={reveal}
         headingActions={
           <>
+            <SelectionStepper
+              count={() => targets().length}
+              position={current}
+              onPrevious={() => step(-1)}
+              onNext={() => step(1)}
+            />
             <UiActionButton
               density='dense'
               icon='check'
-              label={saveLabel()}
+              label='Done'
               labelMode='visible'
               disabled={definition.busy() || !dirty()}
               onClick={() => void save()}

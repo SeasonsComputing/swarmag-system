@@ -108,7 +108,7 @@ const EditableFacets = (props: Extract<FacetsEditorProps, { readOnly?: false }>)
           {picker => {
             context.registerDirty(picker.dirty)
             context.registerSave(picker.save)
-            context.registerHeader(picker.header)
+            context.registerHeader(() => ({ ...picker.header(), leading: picker.stepper }))
             return picker.body
           }}
         </FacetPicker>

@@ -14,6 +14,13 @@
   overflow-wrap: anywhere;
 }
 
+/* The revealed row takes the Selection tint the drill rows take. Named through the table so it
+   outranks the resting fill and the interactive hover tint. */
+[data-shell='collection-table'] [data-ui='table-body']
+  [data-ui='table-row'][data-shell-selected='true'] {
+  background: var(--sa-bg-selected);
+}
+
 /* The disclosed search sits under the heading, a rhythm step above the table; its other sides
    clear the field's 4px focus ring, which the scrolling body would clip. */
 [data-shell='collection-search'] {

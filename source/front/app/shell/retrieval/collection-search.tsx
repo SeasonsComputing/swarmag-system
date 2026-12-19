@@ -8,9 +8,14 @@ PURPOSE
 ───────────────────────────────────────────────────────────────────────────────
 Narrowing a Collection is query input: the term and the chosen facets build the
 provider's declared query, read under the Manager's key. A closed enum on the
-records is a facet in search, as the user meets it. The field shows the chosen
-facets as removable tokens, then the term, then Facets, which opens a sheet of
-the enum groups and the catalog namespaces. Done applies the sheet's checks.
+records is a facet in search, as the user meets it. The field's first line holds the
+term, then Choose facets, which opens a sheet of the enum groups and the catalog
+namespaces, then Clear search. The chosen facets follow as removable tokens below.
+Done applies the sheet's checks, and a field at one row opens to two when tokens result.
+Clicking the term's line steps the field's visible rows through one, two, and five.
+Tapping outside the field collapses it to one row; the tokens stay, scrolled out of view.
+Clear search empties the term and the facets.
+Hiding the search does not change the term or the facets; showing it again shows them.
 
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
@@ -187,7 +192,6 @@ export const createCollectionSearch = <R extends Instance, T extends Instance = 
       clear,
       field: () => (
         <SearchField
-          restoreFacets={() => setFacets({ chosen: initialFacets, enums: {} })}
           placeholder={options.placeholder}
           catalog={options.facets?.catalog ?? false}
           groups={options.facets?.enums ?? []}
@@ -195,6 +199,7 @@ export const createCollectionSearch = <R extends Instance, T extends Instance = 
           type={type}
           facets={facets}
           setFacets={setFacets}
+          clear={clear}
         />
       )
     }
@@ -204,11 +209,10 @@ export const createCollectionSearch = <R extends Instance, T extends Instance = 
 /** One enum token: the group's field and one of its values. */
 type EnumToken = { group: EnumFacet; value: string }
 
-const SEARCH_ROW_COUNTS = [1, 2, 3, 5] as const
+const SEARCH_ROW_COUNTS = [1, 2, 5] as const
 
 /** Facet tokens, the term, and Facets in one field. */
 const SearchField = (props: {
-  restoreFacets: () => void
   placeholder: string
   catalog: boolean
   groups: readonly EnumFacet[]
@@ -216,35 +220,35 @@ const SearchField = (props: {
   type: (value: string) => void
   facets: () => FacetSelection
   setFacets: (facets: FacetSelection) => void
+  clear: () => void
 }): UiComponent => {
   const [picking, setPicking] = createSignal(false)
   const [heightStep, setHeightStep] = createSignal(0)
-  const rows = () => SEARCH_ROW_COUNTS[heightStep()]
-  const canExpand = () => heightStep() < SEARCH_ROW_COUNTS.length - 1
-  const canCollapse = () => heightStep() > 0
+  let slot!: HTMLDivElement
   let field!: HTMLDivElement
   onSettled(() => {
-    props.restoreFacets()
     field.querySelector('textarea')?.focus()
   })
-  const stepHeight = (direction: -1 | 1): void => {
-    const next = heightStep() + direction
-    setHeightStep(next)
-    if (next === 0 || next === SEARCH_ROW_COUNTS.length - 1) {
-      const target = next === 0 ? 'textarea' : '[data-app="collection-search-collapse"]'
-      queueMicrotask(() => field.querySelector<HTMLElement>(target)?.focus())
-    }
+  // Returning from the sheet puts the caret back in the search, once the sheet has unmounted.
+  const endPicking = (): void => {
+    setPicking(false)
+    requestAnimationFrame(() => field.querySelector('textarea')?.focus())
   }
   const saveFacets = (value: FacetSelection): void => {
-    const previous = props.facets()
-    const added = value.chosen.some(path => !FacetsState.includes(previous.chosen, path))
-      || Object.entries(value.enums).some(([group, values]) =>
-        values.some(item => !previous.enums[group]?.includes(item))
-      )
     props.setFacets(value)
-    if (added && !canCollapse()) setHeightStep(1)
-    setPicking(false)
+    // Applied tokens open a field still at one row to two; a field already open keeps its height.
+    const enumed = props.groups.some(group => (value.enums[group.field]?.length ?? 0) > 0)
+    if ((value.chosen.length > 0 || enumed) && heightStep() === 0) setHeightStep(1)
+    endPicking()
   }
+  // A tap outside the field collapses it to one row. The Facets sheet is an overlay, so taps
+  // inside it do not count while it is open.
+  const collapseOutside = (event: PointerEvent): void => {
+    if (picking() || slot.contains(event.target as Node)) return
+    setHeightStep(0)
+  }
+  onSettled(() => document.addEventListener('pointerdown', collapseOutside, true))
+  onCleanup(() => document.removeEventListener('pointerdown', collapseOutside, true))
   const chosen = () => props.facets().chosen
   const remove = (path: string): void =>
     props.setFacets({ ...props.facets(), chosen: chosen().filter(item => item !== path) })
@@ -257,6 +261,11 @@ const SearchField = (props: {
         value
       }))
     )
+  const rows = () => SEARCH_ROW_COUNTS[heightStep()]
+  // Each click advances one count and wraps: one, two, five, one.
+  const cycleRows = (): void => {
+    setHeightStep((heightStep() + 1) % SEARCH_ROW_COUNTS.length)
+  }
   const keyDown = (event: KeyboardEvent): void => {
     if (event.isComposing) return
     if (event.key === 'Enter') event.preventDefault()
@@ -268,93 +277,127 @@ const SearchField = (props: {
   }
 
   return (
-    <div data-app='collection-search-slot'>
-      <div data-app='collection-search-field' data-app-rows={rows()} ref={field}>
+    <div data-app='collection-search-slot' ref={slot}>
+      <div
+        data-app='collection-search-field'
+        data-app-rows={rows()}
+        data-app-expanded={rows() > 1 ? '' : undefined}
+        ref={field}
+      >
         <UiLayout
-          variant='cluster-wrap'
-          gap='tight'
+          gap='none'
           data-app='collection-search-content'
           role='group'
           aria-label='Search text and facets'
           tabindex={0}
         >
-          <UiTextArea
-            name='collection-search'
-            aria-label={props.placeholder}
-            placeholder={chosen().length || enumTokens().length ? undefined : props.placeholder}
-            rows={1}
-            value={props.text()}
-            onInput={event => {
-              const input = event.currentTarget
-              const text = input.value.replace(/[\r\n]+/g, ' ')
-              if (text !== input.value) input.value = text
-              props.type(text)
-            }}
-            onKeyDown={keyDown}
-          />
-          <For each={enumTokens()}>
-            {token => (
-              <span data-app='collection-search-token'>
-                <UiBadge variant='color' color={token.group.color?.(token.value) ?? 'gray'}>
-                  {UiText.label(token.value)}
-                </UiBadge>
-                <UiActionButton
-                  density='dense'
-                  icon='cross-2'
-                  label={`Remove ${token.group.label} ${UiText.label(token.value)}`}
-                  labelMode='hidden'
-                  onClick={() => removeEnum(token.group, token.value)}
-                />
-              </span>
-            )}
-          </For>
-          <For each={FacetsState.order(chosen())}>
-            {path => (
-              <span data-app='collection-search-token'>
-                <UiBadge
-                  variant='color'
-                  color={NAMESPACE_COLOR[FacetsState.lineage(path)[0] ?? ''] ?? 'gray'}
-                >
-                  {tokenLabel(path)}
-                </UiBadge>
-                <UiActionButton
-                  density='dense'
-                  icon='cross-2'
-                  label={`Remove ${tokenLabel(path)}`}
-                  labelMode='hidden'
-                  onClick={() => remove(path)}
-                />
-              </span>
-            )}
-          </For>
-        </UiLayout>
-        <UiLayout variant='inline-fit' gap='tight' data-app='collection-search-controls'>
-          <Show when={props.catalog || props.groups.length > 0}>
-            <UiActionButton
-              density='dense'
-              icon='card-stack-plus'
-              label='Facets'
-              labelMode='visible'
-              onClick={() => setPicking(true)}
+          <UiLayout
+            variant='inline-fill'
+            gap='none'
+            data-app='collection-search-input-row'
+            onClick={cycleRows}
+          >
+            <UiTextArea
+              name='collection-search'
+              aria-label={props.placeholder}
+              placeholder={props.placeholder}
+              rows={1}
+              value={props.text()}
+              onInput={event => {
+                const input = event.currentTarget
+                const text = input.value.replace(/[\r\n]+/g, ' ')
+                if (text !== input.value) input.value = text
+                props.type(text)
+              }}
+              onKeyDown={keyDown}
             />
-          </Show>
-          <Show when={canCollapse()}>
-            <UiLayout variant='block-fit' gap='none'>
+            <Show when={props.catalog || props.groups.length > 0}>
               <UiActionButton
-                data-app='collection-search-collapse'
                 density='dense'
-                icon='chevron-up'
-                label='Collapse search'
-                onClick={() => stepHeight(-1)}
+                icon='card-stack-plus'
+                label='Choose facets'
+                labelMode='hidden'
+                data-app='collection-search-facets'
+                onClick={event => {
+                  // The row's click cycles the height; the facets control must not.
+                  event.stopPropagation()
+                  setPicking(true)
+                }}
               />
-              <Show when={canExpand()}>
-                <UiActionButton
-                  density='dense'
-                  icon='chevron-down'
-                  label='Expand search'
-                  onClick={() => stepHeight(1)}
-                />
-              </Show>
+            </Show>
+            <Show when={props.text().length > 0 || chosen().length > 0 || enumTokens().length > 0}>
+              <UiActionButton
+                density='dense'
+                icon='eraser'
+                label='Clear search'
+                labelMode='hidden'
+                data-app='collection-search-clear'
+                // Pressing the control must not move focus off the search text.
+                onPointerDown={event => event.preventDefault()}
+                onMouseDown={event => event.preventDefault()}
+                onClick={event => {
+                  // The row's click cycles the height; the clear control must not.
+                  event.stopPropagation()
+                  props.clear()
+                  // Clear empties the term and the tokens; the field returns to one row.
+                  setHeightStep(0)
+                  // Focus after Solid has re-rendered the field, as endPicking does.
+                  requestAnimationFrame(() => field.querySelector('textarea')?.focus())
+                }}
+              />
+            </Show>
+          </UiLayout>
+          <Show when={chosen().length > 0 || enumTokens().length > 0}>
+            <UiLayout variant='cluster-wrap' gap='tight' data-app='collection-search-tokens'>
+              <For each={enumTokens()}>
+                {token => (
+                  <span data-app='collection-search-token'>
+                    <UiBadge variant='color' color={token.group.color?.(token.value) ?? 'gray'}>
+                      {UiText.label(token.value)}
+                    </UiBadge>
+                    <UiActionButton
+                      density='dense'
+                      icon='cross-2'
+                      label={`Remove ${token.group.label} ${UiText.label(token.value)}`}
+                      labelMode='hidden'
+                      // Pressing the control must not move focus off the search text.
+                      onPointerDown={event => event.preventDefault()}
+                      onMouseDown={event => event.preventDefault()}
+                      onClick={() => {
+                        removeEnum(token.group, token.value)
+                        // Focus after Solid has re-rendered the field, as endPicking does.
+                        requestAnimationFrame(() => field.querySelector('textarea')?.focus())
+                      }}
+                    />
+                  </span>
+                )}
+              </For>
+              <For each={FacetsState.order(chosen())}>
+                {path => (
+                  <span data-app='collection-search-token'>
+                    <UiBadge
+                      variant='color'
+                      color={NAMESPACE_COLOR[FacetsState.lineage(path)[0] ?? ''] ?? 'gray'}
+                    >
+                      {tokenLabel(path)}
+                    </UiBadge>
+                    <UiActionButton
+                      density='dense'
+                      icon='cross-2'
+                      label={`Remove ${tokenLabel(path)}`}
+                      labelMode='hidden'
+                      // Pressing the control must not move focus off the search text.
+                      onPointerDown={event => event.preventDefault()}
+                      onMouseDown={event => event.preventDefault()}
+                      onClick={() => {
+                        remove(path)
+                        // Focus after Solid has re-rendered the field, as endPicking does.
+                        requestAnimationFrame(() => field.querySelector('textarea')?.focus())
+                      }}
+                    />
+                  </span>
+                )}
+              </For>
             </UiLayout>
           </Show>
         </UiLayout>
@@ -365,7 +408,7 @@ const SearchField = (props: {
           catalog={props.catalog}
           groups={props.groups}
           save={saveFacets}
-          close={() => setPicking(false)}
+          close={endPicking}
         />
       </Show>
     </div>
@@ -400,6 +443,7 @@ const SearchFacetPicker = (props: {
             ),
             trailing: (
               <UiLayout variant='inline-fit'>
+                {picker.stepper()}
                 <Show when={picker.header().returnToIndex}>
                   {back => (
                     <UiActionButton

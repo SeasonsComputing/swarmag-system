@@ -1,0 +1,29 @@
+/*
+╔══════════════════════════════════════════════════════════════════════════════╗
+║ Selection stepper styles                                                     ║
+║ Steady count width so the k/n text does not shift as it changes.             ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+*/
+
+/* The count reads as the action labels beside it: same label role, same colour, same line box. */
+[data-app='selection-stepper'] [data-app='selection-stepper-count'] {
+  color: var(--sa-text-secondary);
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--sa-label-font-family);
+  font-size: var(--sa-label-font-size);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--sa-label-font-weight);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* The chevrons keep their dense touch box; the gap to the count is the box's inset pulled back, */
+/* leaving a visible space of --sa-space-xs between each glyph and the count.                    */
+[data-app='selection-stepper'] > [data-ui='action-button']:first-child {
+  margin-inline-end: calc(var(--sa-space-xs) - (var(--sa-action-button-ring-size) - var(--sa-action-button-icon-size)) / 2);
+}
+
+[data-app='selection-stepper'] > [data-ui='action-button']:last-child {
+  margin-inline-start: calc(var(--sa-space-xs) - (var(--sa-action-button-ring-size) - var(--sa-action-button-icon-size)) / 2);
+}

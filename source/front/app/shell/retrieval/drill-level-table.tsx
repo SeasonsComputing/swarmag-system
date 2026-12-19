@@ -18,6 +18,7 @@ DrillLevelTable  Render rows and open child levels through the supplied host.
 ├ navigate       Optional host navigation guard.
 ├ active         Whether this retained panel is on screen.
 ├ onActive       Receive the active level.
+├ reveal         Optional token naming the row key to scroll into view and select; a new token re-reveals the same row.
 └ onOpen         Optional in-panel branch navigation instead of a new panel.
 */
 
@@ -54,6 +55,7 @@ export const DrillLevelTable = (
       navigate?: (action: () => void) => void
       active: () => boolean
       onActive?: (level: DrillLevel) => void
+      reveal?: () => { key: string } | undefined
     }
     & (
       | { drill: DrillContract; onOpen?: never }
@@ -69,6 +71,19 @@ export const DrillLevelTable = (
     }
   })
   const rows = createMemo(() => props.level.rows?.() ?? props.preloaded ?? props.level.load())
+  // Rows register by key so a reveal can find them; a row that mounts later reveals itself.
+  // The reveal is a token, so a fresh token re-reveals a row that is already the revealed one.
+  const rowElements = new Map<string, HTMLTableRowElement>()
+  const isRevealed = (row: DrillRow): boolean =>
+    row.key !== undefined && props.reveal?.()?.key === row.key
+  const revealRow = (element: HTMLTableRowElement): void => {
+    element.scrollIntoView({ block: 'nearest' })
+    element.focus()
+  }
+  createEffect(() => props.reveal?.(), reveal => {
+    const element = reveal === undefined ? undefined : rowElements.get(reveal.key)
+    if (element) revealRow(element)
+  })
   const descend = async (row: DrillBranch): Promise<void> => {
     if (props.onOpen) {
       props.onOpen(row)
@@ -116,9 +131,15 @@ export const DrillLevelTable = (
           <For each={rows()} fallback={<EmptyRow message={props.level.empty} />}>
             {row => (
               <UiTableRow
+                ref={element => {
+                  if (row.key === undefined) return
+                  rowElements.set(row.key, element)
+                  if (isRevealed(row)) queueMicrotask(() => revealRow(element))
+                }}
                 data-app='drill-row'
-                aria-selected={row.checked?.() ?? row.selected?.()}
-                data-app-selected={row.selected?.() ? 'true' : undefined}
+                data-app-key={row.key}
+                aria-selected={row.checked?.() ?? (isRevealed(row) || row.selected?.())}
+                data-app-selected={isRevealed(row) || row.selected?.() ? 'true' : undefined}
                 onActivate={() => activate(row)}
               >
                 <UiTableCell>
