@@ -1,7 +1,7 @@
 /*
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║ Job Builder styles                                                           ║
-║ Job status, responsive cards and sticky assessment notes.                    ║
+║ Responsive cards and sticky assessment notes.                                ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
 */
 
@@ -9,19 +9,6 @@
   margin-inline: auto;
   max-inline-size: calc(48rem + 26rem + 2 * var(--sa-space-lg) + var(--sa-rhythm-pad));
   padding: var(--sa-space-lg);
-}
-
-[data-app='job-status-chain'] > [role='listitem'] {
-  align-items: center;
-  color: var(--sa-text-secondary);
-  display: inline-flex;
-  font-family: var(--sa-label-font-family);
-  font-size: var(--sa-ui-font-size-compact);
-  gap: var(--sa-space-sm);
-}
-
-[data-app='job-status-chain'] > [data-app-future] {
-  color: var(--sa-text-dim);
 }
 
 [data-app='job-columns'] {

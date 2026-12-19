@@ -97,7 +97,10 @@ export const WorkflowBuilderContent = (props: {
                   onClick={() => select({ kind: 'workflow' })}
                 >
                   <span data-app='workflow-kicker'>WORKFLOW</span>
-                  <span data-app='workflow-title'>{current().workflow.name}</span>
+                  <span data-app='workflow-title-row'>
+                    <span data-app='workflow-title'>{current().workflow.name}</span>
+                    <UiBadge data-app='workflow-version'>v{current().workflow.version}</UiBadge>
+                  </span>
                 </button>
                 <Show when={current().workflow.description}>
                   <p data-app='workflow-description'>{current().workflow.description}</p>
@@ -113,7 +116,6 @@ export const WorkflowBuilderContent = (props: {
                   disabled={busy()}
                   onClick={() => edit('add-task')}
                 />
-                <UiBadge>v{current().workflow.version}</UiBadge>
               </div>
             </div>
             <div data-app='workflow-card-bottom'>

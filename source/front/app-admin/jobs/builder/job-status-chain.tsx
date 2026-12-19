@@ -16,39 +16,29 @@ JobStatusChain  Display the job's current step in the lifecycle.
 
 import type { JobStatus } from '@domain/abstractions/job.ts'
 import { createMemo, For, Show } from '@solid-js'
-import { UiBadge, UiLayout } from '@ux/ui'
+import { UiBadge, UiLayout, UiText } from '@ux/ui'
 import type { UiComponent } from '@ux/ui'
 import { JobStatusColors } from './job-api.ts'
 
-const JOB_STATUS_STEPS = ['open', 'job', 'work', 'closed'] as const
-type JobStatusStep = (typeof JOB_STATUS_STEPS)[number]
+import './job-status-chain.css'
 
-const JobStatusDisplay: Record<JobStatus, { step: JobStatusStep | 'cancelled'; label: string }> = {
-  open: { step: 'open', label: 'Open' },
-  assessing: { step: 'job', label: 'Job: Assessing' },
-  planning: { step: 'job', label: 'Job: Planning' },
-  preparing: { step: 'work', label: 'Work: Preparing' },
-  executing: { step: 'work', label: 'Work: Executing' },
-  finalizing: { step: 'work', label: 'Work: Finalizing' },
-  closed: { step: 'closed', label: 'Closed' },
-  cancelled: { step: 'cancelled', label: 'Cancelled' }
+type JobStatusStep = Exclude<JobStatus, 'cancelled'> | 'job' | 'work'
+
+const JobStatusSteps: Record<JobStatus, readonly JobStatusStep[]> = {
+  open: ['open', 'job', 'work', 'closed'],
+  assessing: ['open', 'assessing', 'work', 'closed'],
+  planning: ['open', 'assessing', 'planning', 'work', 'closed'],
+  preparing: ['open', 'assessing', 'planning', 'preparing', 'closed'],
+  executing: ['open', 'assessing', 'planning', 'preparing', 'executing', 'closed'],
+  finalizing: ['open', 'assessing', 'planning', 'preparing', 'executing', 'finalizing', 'closed'],
+  closed: ['open', 'job', 'work', 'closed'],
+  cancelled: []
 }
 
 /** Display the job's current step in the lifecycle. */
 export const JobStatusChain = (props: { status: JobStatus }): UiComponent => {
-  const display = () => JobStatusDisplay[props.status]
-  const currentIndex = createMemo(() => JOB_STATUS_STEPS.findIndex(step => step === display().step))
-  const stepLabel = (step: JobStatusStep): string => {
-    switch (step) {
-      case 'job':
-        return display().step === 'work' ? 'Job: Ready' : 'Job'
-      case 'work':
-        return display().step === 'closed' ? 'Work: Completed' : 'Work'
-      case 'open':
-      case 'closed':
-        return JobStatusDisplay[step].label
-    }
-  }
+  const steps = () => JobStatusSteps[props.status]
+  const currentIndex = createMemo(() => steps().findIndex(step => step === props.status))
   return (
     <Show
       when={props.status !== 'cancelled'}
@@ -60,7 +50,7 @@ export const JobStatusChain = (props: { status: JobStatus }): UiComponent => {
           role='group'
           aria-label='Job status'
         >
-          <UiBadge variant='color' color={JobStatusColors.cancelled}>{display().label}</UiBadge>
+          <UiBadge variant='color' color={JobStatusColors.cancelled}>Cancelled</UiBadge>
         </UiLayout>
       }
     >
@@ -71,19 +61,19 @@ export const JobStatusChain = (props: { status: JobStatus }): UiComponent => {
         aria-label='Job status'
         role='list'
       >
-        <For each={JOB_STATUS_STEPS}>
+        <For each={steps()}>
           {(step, index) => (
             <span
               role='listitem'
-              aria-current={step === display().step ? 'step' : undefined}
+              aria-current={step === props.status ? 'step' : undefined}
               data-app-future={index() > currentIndex() ? '' : undefined}
             >
               <Show when={index() > 0}>
                 <span aria-hidden='true'>→</span>
               </Show>
-              <Show when={step === display().step} fallback={stepLabel(step)}>
+              <Show when={step === props.status} fallback={UiText.label(step)}>
                 <UiBadge variant='color' color={JobStatusColors[props.status]}>
-                  {display().label}
+                  {UiText.label(step)}
                 </UiBadge>
               </Show>
             </span>

@@ -114,12 +114,8 @@
   gap: var(--sa-space-sm);
 }
 
-/* New Task and the version share one centered line at the row's top. */
 [data-app='workflow-card-actions'] {
-  align-items: center;
-  display: flex;
   flex: none;
-  gap: var(--sa-space-md);
   position: relative;
   z-index: var(--sa-z-raised);
 }
@@ -176,10 +172,22 @@
   text-transform: uppercase;
 }
 
+[data-app='workflow-title-row'] {
+  align-items: center;
+  display: flex;
+  gap: var(--sa-space-sm);
+}
+
 [data-app='workflow-title'] {
   font-family: var(--sa-heading-font-family);
   font-size: var(--sa-heading-font-size-h2);
   line-height: 1.1;
+  min-inline-size: 0;
+}
+
+[data-app='workflow-version'] {
+  flex: none;
+  white-space: nowrap;
 }
 
 [data-app='workflow-label'] {
