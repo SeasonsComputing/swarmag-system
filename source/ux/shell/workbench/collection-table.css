@@ -16,7 +16,8 @@
 
 /* The revealed row takes the Selection tint the drill rows take. Named through the table so it
    outranks the resting fill and the interactive hover tint. */
-[data-shell='collection-table'] [data-ui='table-body']
+[data-shell='collection-table']
+  [data-ui='table-body']
   [data-ui='table-row'][data-shell-selected='true'] {
   background: var(--sa-bg-selected);
 }

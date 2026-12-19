@@ -21,9 +21,13 @@
 /* The chevrons keep their dense touch box; the gap to the count is the box's inset pulled back, */
 /* leaving a visible space of --sa-space-xs between each glyph and the count.                    */
 [data-app='selection-stepper'] > [data-ui='action-button']:first-child {
-  margin-inline-end: calc(var(--sa-space-xs) - (var(--sa-action-button-ring-size) - var(--sa-action-button-icon-size)) / 2);
+  margin-inline-end: calc(
+    var(--sa-space-xs) - (var(--sa-action-button-ring-size) - var(--sa-action-button-icon-size)) / 2
+  );
 }
 
 [data-app='selection-stepper'] > [data-ui='action-button']:last-child {
-  margin-inline-start: calc(var(--sa-space-xs) - (var(--sa-action-button-ring-size) - var(--sa-action-button-icon-size)) / 2);
+  margin-inline-start: calc(
+    var(--sa-space-xs) - (var(--sa-action-button-ring-size) - var(--sa-action-button-icon-size)) / 2
+  );
 }
