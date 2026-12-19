@@ -1,10 +1,10 @@
 ![swarmAg Operations System](swarmag-ops-logo.png)
 
-# swarmAg Operations System — AI Agent Protocol (2.1)
+# swarmAg Operations System — AI Agent Protocol (2.3)
 
 - Source: [AGENTS.md](AGENTS.md)
-- Version: 2.2
-- Published: 2026 December 18th
+- Version: 2.3
+- Published: 2026 December 19th
 - Author: Ted V. Kremer
 
 **MANDATORY: THIS FILE MAY NOT BE EDITED BY ANY AI AGENT WITHOUT PRIOR AUTHORIZATION**
@@ -17,7 +17,7 @@ Operating sessions are characterized by seeding the session context, declaring t
 
 **Conversation Decorum**
 
-All sessions are conversational.
+All sessions are conversational between a Chief Architect and an AI Agent.
 
 ```
 session begin
@@ -26,9 +26,11 @@ loop {
      CA: initiates topic dialogue
      AI: builds topic context
   CA+AI: topic conversation
-     CA: concludes with scope|production directive
+     CA: concludes with a scope or production directive
 } until session end
 ```
+
+The [Three-Role Model](https://seasonscomputing.com/markdown.html?documentation/tvk-mod-3rm.md) §7 shapes the dialog by the kind of work: strategic, tactical, mechanical, or repair. Whatever its shape, decorum remains in effect, and every production is gated (§2.1).
 
 As trust is established within a session, the Chief Architect may relax conversational decorum for that session. This does not waive constitutional authority, production gates, or explicit scope boundaries.
 
@@ -46,15 +48,21 @@ Topic context combines the base context with any declared or observed topic cont
 
 | Context              | Documents                                                                                                                                                                                                                                               |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Base                 | 1. `README.md`<br>2. `CONVENTIONS.md`<br>3. `documentation/domain/domain-model.md`<br>4. `documentation/architecture/architecture-core.md`                                                                                                              |
+| Base                 | 1. `README.md`<br>2. `documentation/domain/domain-model.md`                                                                                                                                                                                             |
 | Domain internals     | 1. `documentation/domain/domain-seed-data.md`<br>2. `documentation/domain/domain-data-dictionary.md`<br>3. `documentation/domain/domain-archetypes.md`                                                                                                  |
 | UX internals         | 1. `documentation/architecture/architecture-front.md`<br>2. `documentation/ux/ux-design-archetypes.md`<br>3. `documentation/ux/ux-design-language.md`<br>4. `documentation/ux/ux-components-guide.md`                                                   |
 | Application features | 1. `documentation/architecture/architecture-front.md`<br>2. `documentation/ux/ux-design-archetypes.md`<br>3. `documentation/ux/ux-design-language.md`<br>4. `documentation/ux/ux-components-guide.md`<br>5. `documentation/domain/domain-archetypes.md` |
-| DevOps               | 1. `documentation/architecture/architecture-back.md`<br>2. `documentation/architecture/architecture-front.md`<br>3. `documentation/architecture/architecture-devops.md`                                                                                 |
+| DevOps               | 1. `documentation/architecture/architecture-core.md`<br>2. `documentation/architecture/architecture-back.md`<br>3. `documentation/architecture/architecture-front.md`<br>4. `documentation/architecture/architecture-devops.md`                         |
+
+**Production Ingestion**
+
+Before stating the first production gate of a session (§2.1), ingest `CONVENTIONS.md`. It stays in
+context for the session's later productions; after the session's context is compacted, ingest it
+again with the rest of the session context.
 
 **For all other sessions:**
 
-Report that the session has minimal context (constitution, domain model, core architecture and development conventions) and advise the Chief Architect to provide additional context prior to initiating any productions.
+Report that the session has minimal context (constitution, README, and domain model) and advise the Chief Architect to provide additional context prior to initiating any productions.
 
 ### 1.2 Operating Mode
 
