@@ -20,7 +20,7 @@ supplies. A collapsed Manager's first step uses Back to return to its Collection
 Inside a nested Detail, its return action and Save take the same two slots;
 the active panel's optional leading control renders first, before the return action.
 Up is the default return action. Save validates and returns to its parent Index,
-or stays on failure. The title holds the step's encircled number and the path.
+or stays on failure. The title holds the path.
 The context line carries Step n of m after the active context when one is supplied.
 
 With one step, the header reduces to the host's simple header. Glyphs, header
@@ -95,7 +95,6 @@ export const PanelSequenceHeader = (props: {
         progress={ordinal() ? `Step ${ordinal()} of ${count()}` : undefined}
         leading={
           <PanelHeaderTitle
-            ordinal={ordinal()}
             title={title()}
             path={props.drillReturn
               ? (props.drillReturn.headerPath?.()
