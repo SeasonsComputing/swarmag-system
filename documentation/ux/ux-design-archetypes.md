@@ -85,6 +85,8 @@ This vocabulary is normative. Use these words in briefs, in code, and in review.
 | **Drill-down** | verb | Transition from the Collection context into the selected Item's Detail    |
 | **Drill-back** | verb | Return from a Detail to the immediately prior Collection context, by Up   |
 | **Activate**   | verb | The higher-level intent, where the provider decides what activation means |
+| **Save**       | verb | Store to the backend                                                      |
+| **Done**       | verb | End an edit held in an enclosing draft, which a later Save stores         |
 
 The grammar of a collection surface:
 
@@ -161,7 +163,7 @@ collapsed at every width, and retain their caller-labelled persisted-Item action
 
 ```
 ┌──────────────────────────────────────────────────────┐
-│  Job sites                      (←) Back  Finish (✓) │
+│  Job sites                        (←) Back  Save (✓) │
 │  ┌─ Sites ────────────────────────────────────────┐  │
 │  │ (+) New                                        │  │
 │  │ South pasture                             (-)  │  │
@@ -172,7 +174,7 @@ collapsed at every width, and retain their caller-labelled persisted-Item action
    Select "South pasture"  ↓  the panel is replaced
 
 ┌──────────────────────────────────────────────────────┐
-│  Job sites / Site                 Up (↑)    Save (✓) │
+│  Job sites / Site                 Up (↑)    Done (✓) │
 │  ┌─ Identity ─────────────────────────────────────┐  │
 │  │ Site Label   [ South pasture              ]    │  │
 │  └────────────────────────────────────────────────┘  │
@@ -287,7 +289,7 @@ A Decomposition is one subject presented in Parts. The Parts are not peers to ch
 ```
 ┌─ Customer Onboarding ─────────────────────────────────────────────────┐
 │  ┌────────────────────┬────────────────────────────────────────────┐  │
-│  │ Contact details    │ ② Customer address     (←) Back   Next (→) │  │
+│  │ Contact details    │ ② Customer address    (←) Back   Next (→) │  │
 │  │ Customer address ◂ │ ────────────────────────────────────────── │  │
 │  │ Job sites          │  the current Step's form                   │  │
 │  └────────────────────┴────────────────────────────────────────────┘  │
@@ -298,25 +300,19 @@ A Decomposition is one subject presented in Parts. The Parts are not peers to ch
 
 **Composed with Index-Detail.** A Step may host an Index-Detail. The surface then has two states, and only one axis is live in each (§4.1):
 
-- **At the Index**, the sequence axis is live. Back and Next (or Finish) sit together in the header's trailing slot, and the Step's Collection is in view. The first Step has no Back.
+- **At the Index**, the sequence axis is live. Back and Next (or Save) sit together in the header's trailing slot, and the Step's Collection is in view. The first Step has no Back.
 - **In a Detail**, the depth axis is live. The Sequence's controls are absent: Up, drill-back, takes Back's slot, and the Detail's commit takes the advance slot. Returning to the Index restores the Sequence's controls.
 
 Rules for the composition:
 
 - A Detail's commit validates, then returns to the Index it was opened from. A commit that fails validation stays on the Detail.
 - Only the innermost Detail's commit is offered.
-- A control's glyph sits on the side the control sits, so the header's trailing controls trail theirs: `Up (↑)`, `Next (→)`, `Save (✓)`. Back is the exception: its glyph leads, `(←) Back`, because it points the way it goes.
 - Drill-back from a Detail whose draft differs from the value it opened with asks before discarding. An unchanged Detail returns in one act.
-- The Step's header carries its number, encircled before its title, and its context line carries `Step n of m`, at the Index and in a Detail. Where main shows the context, the two share the line: `Customer Onboarding · Step 2 of 4`. A Sequence of one Step shows neither.
 - Depth is oriented the way the Sequence is: the Step's header names the path from the Step to the current Detail — the kinds of Item, not their instances. Selective disclosure at depth costs orientation just as it does across Steps.
 
 §3.3's sketch shows this composition at the onboarding job-sites Step.
 
-**Wizard progress.** Above the collapse threshold, a titled steps panel presents the stepflow
-tree. Main's titles share the aside's bottom edge, and main's context line carries the Wizard's
-context and `Step n of m` on every step. Below
-the threshold the aside is absent. Navigation and guarded Close belong to main. The step count,
-the step title, and Next or Finish orient the user when the tree is absent.
+**Wizard progress.** Wizard progress is displayed on a step panel to indicate progress.
 
 ### 4.3 Chassis-Part
 
@@ -473,7 +469,7 @@ Address fields are a form composition pattern, not a single compound field.
 - **Commit with progression** — each Step or Item writes as the user leaves it. State is real the moment it is entered.
 - **Commit on completion** — edits are held as a draft and written once, when the user explicitly confirms the surface is done. Nothing is real until then.
 
-**Neither is the default, and a surface may choose differently at each level it uses.** The customer onboarding wizard commits on completion throughout: the Sequence writes once at Finish rather than after each Step, and each Item opened through its nested Index-Detail (a Site, a Note) holds a local draft that commits into its parent only on that panel's own Save, discarding on drill-back otherwise. That combination suits Onboarding, where an abandoned or cancelled flow must leave nothing behind. It is not a rule for every Sequence or Index-Detail — a surface editing a record that already exists, where each Step is a change to something real rather than a step toward creating it, may have good reason to commit with progression instead.
+**Neither is the default, and a surface may choose differently at each level it uses.** The customer onboarding wizard commits on completion throughout: the Sequence writes once at Save rather than after each Step, and each Item opened through its nested Index-Detail (a Site, a Note) holds a local draft that commits into its parent only on that panel's own Done, discarding on drill-back otherwise. That combination suits Onboarding, where an abandoned or cancelled flow must leave nothing behind. It is not a rule for every Sequence or Index-Detail — a surface editing a record that already exists, where each Step is a change to something real rather than a step toward creating it, may have good reason to commit with progression instead.
 
 **Leaving a changed draft asks.** Any act that would discard a draft differing from the value it opened with asks before discarding. That includes selecting another Item, creating one, drilling back, and cancelling the surface. An unchanged draft is left in one act. This holds wherever a draft is held, at every depth.
 
@@ -494,11 +490,6 @@ that panel.
 while the navigator owns the title/path and its Up control, which sits in the panel header's
 trailing slot before `PanelClose`. Choosing a leaf closes the sheet before running its action. Sheet remains the
 host sizing variant; no separate outer sheet-header wrapper is involved.
-
-The search Facets sheet and the inline Facet Editor share the same picker. Facets is the
-standard context line, above the current title or path. The first table is headed Namespaces;
-deeper tables use the namespace or bucket name. The picker shows `Save (n)` for a nonzero
-count of checked facets across all levels and `Save` at zero.
 
 ## 7. Supporting Library
 

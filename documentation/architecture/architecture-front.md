@@ -659,13 +659,14 @@ root services, `SessionCoordinator`, and `UserProvider`; it renders nothing. `no
 `UserPicker`, the Drill family (`DrillNavigator`, `DrillDialog`, and their `DrillLevel`
 declarations), `LibraryLevels`, the Library's topic, record, and document levels, and
 `createCollectionSearch`, which reads a Collection's declared query from its term, catalog facets,
-and enum facets and fills `CollectionContract.search` with one field. Search text and facet
-badges wrap in the same scrollable field. It rests at one row with no height controls,
-including when it opens with catalog facets chosen (`initialFacets`). Saving a newly chosen
-facet raises it to two rows. Above one row, Collapse sits above Expand at the lower end of the
-field, with no gap. Expand steps from two to three to five rows and disappears at five.
-Collapse steps back through the same heights to one row. The field expands over the table.
-Other changes to the term, facets, viewport, or scroll position leave the height as set.
+and enum facets and fills `CollectionContract.search` with one field. The field's first line
+holds the search text, Add, which opens the Facets sheet, and Clear, which empties the text and
+the facets and returns the field to one row. Facet badges flow on the lines below. The field
+rests at one row; a tap on its first line steps it to two, then five, then back to one, and a
+tap outside it returns it to one row. Applying facets from the sheet raises a one-row field to
+two. Taller than one row, the field overlays the table, and its contents scroll within it.
+Hiding the search keeps the text and facets; showing it again shows them. Focus stays in the
+search text through Clear, badge removal, and the return from the Facets sheet.
 
 `NotesEditor` in `front/app/shell/notes/` is the stock notes Index-Detail pair. It takes
 `notes: () => readonly Note[]`, `onChange: (notes: readonly Note[]) => void`,
@@ -721,8 +722,13 @@ the defaults for fields the panel leaves open.
 
 The search sheet and the record editor host the same `FacetPicker` from `app/shell/retrieval`. It
 owns the level stack, the draft, and the header actions for navigating and saving that draft.
-The sheet places its header and body in a `PanelList` and applies Save to search. The record editor
-supplies the same picker to the workbench step and applies Save to the containing record draft.
+Facets is its context line, above the current title or path. The first table is headed
+Namespaces; deeper tables use the namespace or bucket name.
+The sheet places its header and body in a `PanelList` and applies Done to search. The record editor
+supplies the same picker to the workbench step and applies Done to the containing record draft.
+Either header leads with `SelectionStepper`, `‹ k/n ›`, which steps through the checked facets in
+bucket order, opening each one's bucket and revealing its row. The Workflows sheet carries the
+same stepper over its checked rows.
 Inside either picker, Back returns one level without discarding checks. At the root, Back in
 the record editor returns to the record through the host's ordinary discard handling. The
 search sheet has Close at its root.
@@ -755,7 +761,7 @@ size variant retains its responsive behavior independently of panel-header compo
   seeds state from the opened Customer, or blank for New.
 - `OnboardingWizard` is the only composer of Onboarding's sequence. It builds that sequence from
   `catalogs/customers/` and from Initial Job Assessment's steps. Its `commit` writes the aggregate once, at
-  Finish. Its Onboarding steps tree derives from that sequence and is absent below the
+  Save. Its Onboarding steps tree derives from that sequence and is absent below the
   collapse threshold.
 - `UserManager` returns the single `user-step-detail` step; `user-state.ts` owns the state,
   `UserDraft`, and the `userDraft(state)` projection.
@@ -801,7 +807,7 @@ only when creating a draft. Existing Customers retain their stored value, includ
 Selecting None sets the draft assignment to `undefined`; the update projection writes `null`.
 The default is established before discard baselines, and None survives step remounts.
 
-Onboarding inherits the three Customer steps and account-note editing, retaining its create-only workflow and single commit at Finish.
+Onboarding inherits the three Customer steps and account-note editing, retaining its create-only workflow and single commit at Save.
 
 ### 10.2 Build Composition
 

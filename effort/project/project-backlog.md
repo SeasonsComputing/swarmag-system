@@ -163,6 +163,10 @@ There is no state to style. `UiTableRow` takes `onActivate` and emits
 consumer cannot supply one. The fix belongs in the catalog rather than in the manager — a
 selected state on `UiTableRow` that any Collection-Detail surface opts into.
 
+When it lands, it replaces two local selected-row rules that tint a revealed row for the
+selection stepper: `[data-shell-selected]` in `ux/shell/workbench/collection-table.css` and
+`[data-app-selected]` in `front/app/shell/retrieval/drill-navigator.css`.
+
 ### B-6 · The overlay controls over-specify their triggers
 
 **Observed:** 2026-10-13 · normal
