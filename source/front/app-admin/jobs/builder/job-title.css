@@ -11,8 +11,16 @@
 }
 
 [data-app='job-title'] > span {
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+}
+
+/* In a list row the title is capped by its sheet's width, less an allowance for the widest
+   status badge and the row padding, so it stays on one line and never widens the sheet. */
+[data-app='job-title']:not([data-app-fit]) {
+  max-inline-size: calc(100cqi - 9rem);
 }
 
 [data-app='job-title'] > span + span::before {
