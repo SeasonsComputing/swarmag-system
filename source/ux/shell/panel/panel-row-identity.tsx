@@ -36,7 +36,7 @@ export type PanelRowIdentityProps = {
 /** Present title, subtitle, and annotation with shared line styles. */
 export const PanelRowIdentity = (props: PanelRowIdentityProps): UiComponent => (
   <div data-shell-panel='row-identity'>
-    <UiLayout variant='block-fit' gap='tight'>
+    <UiLayout variant='block-fit' gap={props.pill !== undefined ? 'tight' : 'none'}>
       <span data-shell-panel='row-headline'>
         <Show when={props.pill !== undefined}>{props.pill}</Show>
         <span data-shell-panel='row-title'>{props.title}</span>
