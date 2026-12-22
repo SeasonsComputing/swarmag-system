@@ -20,7 +20,7 @@ import { createSignal, onCleanup, Show, untrack } from '@solid-js'
 import { PanelSections } from '@ux/shell/panel/panel-sections.tsx'
 import type { PanelStepContext } from '@ux/shell/panel/panel-sequence-contract.ts'
 import { useFormValidation } from '@ux/shell/workbench/use-form-validation.ts'
-import { UiAlert, UiDate, UiField, UiInput, UiLayout, UiText, UiTime } from '@ux/ui'
+import { UiAlert, UiDate, UiField, UiFieldset, UiInput, UiLayout, UiText, UiTime } from '@ux/ui'
 import type { UiComponent } from '@ux/ui'
 import { hasWorkSchedule, visitSchedule, workSchedule } from './assessment-state.ts'
 import type { InitialAssessmentClient } from './assessment-state.ts'
@@ -77,7 +77,7 @@ export const InitialAssessmentStepOnsite = (
   return (
     <form ref={formRef} onSubmit={event => event.preventDefault()}>
       <PanelSections>
-        <UiLayout>
+        <UiFieldset legend='Assessment'>
           <UiField label='Assessor' for='assessor' required={visitRequired()}>
             <UserPicker
               name='assessor'
@@ -97,7 +97,7 @@ export const InitialAssessmentStepOnsite = (
             </Show>
           </UiField>
           <UiLayout variant='inline-wrap' wrap='compact'>
-            <UiField label='Visit schedule' for='visit-date' required={visitRequired()}>
+            <UiField label='Onsite visit' for='visit-date' required={visitRequired()}>
               <UiDate
                 name='visit-date'
                 value={visit().date}
@@ -129,8 +129,10 @@ export const InitialAssessmentStepOnsite = (
               />
             </UiField>
           </UiLayout>
+        </UiFieldset>
+        <UiFieldset legend='Work'>
           <UiLayout variant='inline-wrap' wrap='compact'>
-            <UiField label='Work schedule' for='work-date' required={workRequired()}>
+            <UiField label='Start date' for='work-date' required={workRequired()}>
               <UiDate
                 name='work-date'
                 value={work().date}
@@ -143,7 +145,7 @@ export const InitialAssessmentStepOnsite = (
               />
             </UiField>
             <UiField
-              label='Work time'
+              label='Start time'
               labelId='work-time-label'
               variant='caption'
               required={workRequired()}
@@ -176,7 +178,7 @@ export const InitialAssessmentStepOnsite = (
               />
             </UiField>
           </UiLayout>
-        </UiLayout>
+        </UiFieldset>
       </PanelSections>
     </form>
   )

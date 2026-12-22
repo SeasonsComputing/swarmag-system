@@ -175,9 +175,9 @@ export const AttachmentList = (props: AttachmentListProps): UiComponent => {
             <UiTableHeader>
               <UiTableCell>File</UiTableCell>
               <UiTableCell align='end'>Size</UiTableCell>
-              { /*TODO*/ /*<Show when={!props.readOnly}>
+              <Show when={!props.readOnly}>
                 <UiTableCell align='end'>Actions</UiTableCell>
-              </Show>*/}
+              </Show>
             </UiTableHeader>
             <UiTableBody>
               <For each={props.attachments()}>
