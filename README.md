@@ -28,8 +28,7 @@ above every specification: [`CONSTITUTION.md` §1](CONSTITUTION.md#1-purpose--au
 | **SolidJS**  | Application UX               | PWA, SPA, TanStack, Kobalte, Chart.js, Vanilla CSS              |
 | **Deno**     | TypeScript runtime           | Development, testing, backend edge functions                    |
 
-Platform responsibilities are in
-[Architecture Core §2](documentation/architecture/architecture-core.md#2-core-platforms).
+Platform responsibilities are in [Architecture Core §2](documentation/architecture/architecture-core.md#2-core-platforms).
 
 ### 1.3 Physical Architecture
 
@@ -48,11 +47,7 @@ under row-level security; edge functions exist only for orchestration that simpl
 express. The Ops application carries a job's complete working set onto the device and returns only
 an append-only log, so field work never needs a two-way sync.
 
-Deployment details, packages, and environment files are in
-[Architecture DevOps](documentation/architecture/architecture-devops.md); application runtime
-profiles are in
-[Architecture Front §3](documentation/architecture/architecture-front.md#3-application-runtime-profiles),
-and edge functions in [Architecture Back](documentation/architecture/architecture-back.md).
+Deployment details, packages, and environment files are in [Architecture DevOps](documentation/architecture/architecture-devops.md); application runtime profiles are in [Architecture Front §3](documentation/architecture/architecture-front.md#3-application-runtime-profiles), and edge functions in [Architecture Back](documentation/architecture/architecture-back.md).
 
 ### 1.4 Layered Namespace Structure
 
@@ -109,14 +104,7 @@ consumers, and one application never imports another application's local modules
 └────────────────────────────────────────────────────┘
 ```-->
 
-See [Architecture Core §7](documentation/architecture/architecture-core.md#7-dependency-direction)
-for dependency rules,
-[Architecture Front §10.1](documentation/architecture/architecture-front.md#101-common-component-boundaries)
-for toolkit, suite, and app placement,
-[Architecture Back §3](documentation/architecture/architecture-back.md#3-supabase-edge-functions)
-for orchestration boundaries, and
-[Architecture DevOps §3](documentation/architecture/architecture-devops.md#3-deployable-packages)
-for deployment units.
+See [Architecture Core §7](documentation/architecture/architecture-core.md#7-dependency-direction) for dependency rules, [Architecture Front §10.1](documentation/architecture/architecture-front.md#101-common-component-boundaries) for toolkit, suite, and app placement, [Architecture Back §3](documentation/architecture/architecture-back.md#3-supabase-edge-functions) for orchestration boundaries, and [Architecture DevOps §3](documentation/architecture/architecture-devops.md#3-deployable-packages) for deployment units.
 
 ## 2. Repository Structure
 
