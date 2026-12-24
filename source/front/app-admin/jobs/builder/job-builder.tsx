@@ -95,8 +95,9 @@ export const JobBuilder = (): UiComponent => {
       const owner = await operate(job)
       void queryClient.invalidateQueries({ queryKey: ['jobs', 'lister'] })
       if (job !== definition()) return
-      if (openWorkflow) await navigate.redirect(`/workflows/${job.workflowId(openWorkflow)}`)
-      else if (jobId() === 'new') await navigate.replace(`/jobs/${owner}`)
+      if (openWorkflow) {
+        await navigate.redirect(`/jobs/${owner}/workflows/${job.workflowId(openWorkflow)}`)
+      } else if (jobId() === 'new') await navigate.replace(`/jobs/${owner}`)
       else await openRoute(owner)
     } catch (error) {
       if (job === definition()) {
@@ -122,27 +123,22 @@ export const JobBuilder = (): UiComponent => {
       '@exit': { disabled: busy, execute: () => leave(() => navigateTo('/')) }
     }
   })
+  const toolbar = () => ({
+    items: [
+      { action: '@open-job', label: 'Open', icon: 'list-bullet' },
+      { action: '@new-job', label: 'New', icon: 'plus' },
+      { action: '@save-job', label: 'Save', icon: 'check' },
+      ...(aside.wrapped() && definition()
+        ? [{ command: '@show-notes', label: 'Show notes', icon: 'enter-full-screen' }]
+        : []),
+      { command: '@exit', label: 'Exit', icon: 'exit' }
+    ]
+  })
   return (
     <ShellFrame
       header={{
         brand: <BrandWidget title='Job Builder' />,
-        toolbar: (
-          <HelmWidget
-            settings={{
-              toolbar: {
-                items: [
-                  { action: '@open-job', label: 'Open', icon: 'list-bullet' },
-                  { action: '@new-job', label: 'New', icon: 'plus' },
-                  { action: '@save-job', label: 'Save', icon: 'check' },
-                  ...(aside.wrapped() && definition()
-                    ? [{ command: '@show-notes', label: 'Show notes', icon: 'enter-full-screen' }]
-                    : []),
-                  { command: '@exit', label: 'Exit', icon: 'exit' }
-                ]
-              }
-            }}
-          />
-        )
+        toolbar: <HelmWidget settings={{ toolbar: toolbar() }} />
       }}
       footer={() => <UiFooter logo={footerLogo} alt='swarmAg' />}
     >

@@ -17,6 +17,7 @@ WorkflowBuilder  Workflow authoring Work Page.
 */
 
 import { isId } from '@core/std'
+import { api } from '@front/api/api.ts'
 import { createBuilderAside } from '@front/app-admin/jobs/builder/builder-aside.tsx'
 import { BrandWidget } from '@front/app/widgets/brand-widget.tsx'
 import { createEffect, createSignal, Show } from '@solid-js'
@@ -50,6 +51,21 @@ export const WorkflowBuilder = (): UiComponent => {
   // The route names the Workflow, or `new` for one held in memory; a change of route opens it.
   // A first save routes to the Workflow it created, so the stored Workflow replaces the one held.
   const workflowId = useShellParam('workflowId')
+  // Opened from a Job (`/jobs/$jobId/workflows/$workflowId`), the Builder names that Job and
+  // returns to it in place of Exit.
+  const jobId = useShellParam('jobId')
+  const [jobTitle, setJobTitle] = createSignal<string>()
+  createEffect(jobId, id => {
+    setJobTitle(undefined)
+    if (!isId(id)) return
+    // The title is a caption: a failed read leaves the Builder's own.
+    void api.JobHubs.get(id).then(
+      hub => {
+        if (jobId() === id) setJobTitle(api.createJobTitle(hub))
+      },
+      () => undefined
+    )
+  })
   const [listing, setListing] = createSignal(false)
   const openRoute = (id: string | undefined): void => {
     setListing(false)
@@ -68,12 +84,14 @@ export const WorkflowBuilder = (): UiComponent => {
     const id = tree()?.workflow.id
     if (workflowId() === 'new' && state.stored() && id) void navigate.replace(`/workflows/${id}`)
   }
+
   // Leaving the open Workflow asks before discarding unsaved structure.
   const [leaving, setLeaving] = createSignal<() => void>()
   const leave = (go: () => void): void => {
     if (state.dirty()) setLeaving(() => go)
     else go()
   }
+
   const HelmWidget = makeHelmWidget({
     commands: {
       '@open-workflow': {
@@ -90,32 +108,37 @@ export const WorkflowBuilder = (): UiComponent => {
       },
       '@show-info': { execute: aside.expand },
       '@exit': {
-        execute: () => leave(() => void navigate.redirect('/'))
+        execute: () => leave(() => void navigate.redirect(jobId() ? `/jobs/${jobId()}` : '/'))
       }
     }
   })
+
+  // Workflow actions
+  const file = [
+    { action: '@open-workflow', label: 'Open', icon: 'list-bullet' },
+    { action: '@new-workflow', label: 'New', icon: 'plus' }
+  ]
+  const core = [
+    { action: '@save-workflow', label: 'Save', icon: 'check' },
+    { command: '@tasks', label: 'Background Tasks', icon: 'update' }
+  ]
+  const info = { command: '@show-info', label: 'Info', icon: 'enter-full-screen' }
+  const repli = { command: '@exit', label: 'Job', icon: 'paper-plane' }
+  const exit = { command: '@exit', label: 'Exit', icon: 'exit' }
+
+  // Workflow toolbar
+  const expand = () => aside.wrapped() && tree() ? [info] : []
+  const toolbar = () => ({
+    items: jobId()
+      ? [...core, ...expand(), repli]
+      : [...file, ...core, ...expand(), exit]
+  })
+
   return (
     <ShellFrame
       header={{
         brand: <BrandWidget title='Workflow Builder' />,
-        toolbar: (
-          <HelmWidget
-            settings={{
-              toolbar: {
-                items: [
-                  { action: '@open-workflow', label: 'Open', icon: 'list-bullet' },
-                  { action: '@new-workflow', label: 'New', icon: 'plus' },
-                  { action: '@save-workflow', label: 'Save', icon: 'check' },
-                  { command: '@tasks', label: 'Background Tasks', icon: 'update' },
-                  ...(aside.wrapped() && tree()
-                    ? [{ command: '@show-info', label: 'Show workflow info', icon: 'enter-full-screen' }]
-                    : []),
-                  { command: '@exit', label: 'Exit', icon: 'exit' }
-                ]
-              }
-            }}
-          />
-        )
+        toolbar: <HelmWidget settings={{ toolbar: toolbar() }} />
       }}
       footer={() => <UiFooter logo={footerLogo} alt='swarmAg' />}
     >
@@ -141,7 +164,15 @@ export const WorkflowBuilder = (): UiComponent => {
             </Show>
           }
         >
-          {current => <WorkflowBuilderContent state={state} current={current} aside={aside} />}
+          {current => (
+            <WorkflowBuilderContent
+              state={state}
+              current={current}
+              aside={aside}
+              fromJob={() => isId(jobId())}
+              jobTitle={jobTitle}
+            />
+          )}
         </Show>
       </UiLayout>
       <WorkflowEditorDialog state={state} />

@@ -424,7 +424,7 @@ Deno.test('Workflow Builder opens its wrapped info panel from the Helm', async (
   await withAdminBrowser(async page => {
     await page.setViewportSize({ width: 640, height: 900 })
     await page.goto('/workflows/new')
-    await page.getByRole('button', { name: 'Show workflow info', exact: true }).click()
+    await page.getByRole('button', { name: 'Info', exact: true }).click()
     const info = page.getByRole('dialog', { name: 'Workflow info', exact: true })
     await info.getByRole('button', { name: 'Edit', exact: true }).waitFor()
     await info.getByRole('button', { name: 'Close', exact: true }).click()

@@ -25,21 +25,13 @@ import { PanelEmpty } from '@ux/shell/panel/panel-empty.tsx'
 import { PanelHeaderTitle } from '@ux/shell/panel/panel-header-title.tsx'
 import { PanelHeader } from '@ux/shell/panel/panel-header.tsx'
 import { PanelSections } from '@ux/shell/panel/panel-sections.tsx'
-import {
-  UiActionButton,
-  UiBadge,
-  UiCard,
-  UiFieldset,
-  UiIcon,
-  UiLayout,
-  UiList,
-  UiListItem
-} from '@ux/ui'
+import { UiActionButton, UiBadge, UiCard, UiFieldset, UiIcon, UiLayout } from '@ux/ui'
 import type { UiComponent, UiComponentProps } from '@ux/ui'
 import { BuilderAsideDialog } from './builder-aside.tsx'
 import type { createBuilderAside } from './builder-aside.tsx'
 import { JobServiceCategories } from './job-api.ts'
 import type { JobDefinition } from './job-api.ts'
+import { JobCardList } from './job-card-list.tsx'
 import { AssessmentSheet, CustomerSheet, ServicesSheet, WorkflowSheet } from './job-editor-dialog.tsx'
 import { JobStatusChain } from './job-status-chain.tsx'
 import { JobTitle } from './job-title.tsx'
@@ -73,13 +65,11 @@ export const JobCards = (props: {
             editWorkflow={props.editWorkflow}
           />
           <JobPartCard title='Sites' icon='drawing-pin'>
-            <For each={job().sites} fallback={<PanelEmpty>No assessment sites</PanelEmpty>}>
-              {site => (
-                <div data-app='job-row'>
-                  <strong>{address(site.location[0])}</strong>
-                </div>
-              )}
-            </For>
+            <JobCardList
+              items={job().sites}
+              empty='No assessment sites'
+              label={site => address(site.location[0])}
+            />
           </JobPartCard>
           <JobPartCard title='Crew' icon='person'>
             <PanelEmpty>No crew assignments</PanelEmpty>
@@ -273,36 +263,28 @@ const JobServicesCard = (props: { definition: JobDefinition; open: () => void })
       edit={editAssessment() ? props.open : undefined}
       busy={busy()}
     >
-      <For
-        each={client.draft().services}
-        fallback={<PanelEmpty>No services selected</PanelEmpty>}
-      >
-        {service => (
-          <div data-app='job-row' data-app-two-line=''>
-            <strong>{service.name}</strong>
-            <UiLayout variant='cluster-wrap' data-app='job-service-meta'>
-              <span data-app='job-service-code'>{service.sku}</span>
-              <UiBadge variant='color' color={JobServiceCategories[service.category].color}>
-                {JobServiceCategories[service.category].label}
-              </UiBadge>
-            </UiLayout>
-            <UiLayout variant='inline-fit' gap='none' data-app='job-row-actions'>
-              <Show when={editAssessment()}>
-                <UiActionButton
-                  density='dense'
-                  icon='trash'
-                  label={`Remove ${service.name}`}
-                  disabled={busy()}
-                  onClick={() =>
-                    client.setServices(
-                      client.draft().services.filter(item => item !== service)
-                    )}
-                />
-              </Show>
-            </UiLayout>
-          </div>
+      <JobCardList
+        items={client.draft().services}
+        empty='No services selected'
+        label={service => service.name}
+        pill={service => (
+          <UiBadge variant='color' color={JobServiceCategories[service.category].color}>
+            {service.sku}
+          </UiBadge>
         )}
-      </For>
+        actions={service => (
+          <Show when={editAssessment()}>
+            <UiActionButton
+              density='dense'
+              icon='trash'
+              label={`Remove ${service.name}`}
+              disabled={busy()}
+              onClick={() =>
+                client.setServices(client.draft().services.filter(item => item !== service))}
+            />
+          </Show>
+        )}
+      />
     </JobPartCard>
   )
 }
@@ -321,51 +303,44 @@ const JobWorkflowsCard = (props: {
       edit={editWorkflows() ? props.open : undefined}
       busy={busy()}
     >
-      <Show when={job().workflows.length} fallback={<PanelEmpty>No workflows added</PanelEmpty>}>
-        <UiList variant='numbered' data-app='job-workflow-list'>
-          <For each={job().workflows}>
-            {(workflow, index) => (
-              <UiListItem data-app='job-workflow-row'>
-                <UiLayout variant='inline-fit' gap='tight' data-app='job-workflow-line'>
-                  <strong data-app='job-workflow-name' title={workflow.name}>{workflow.name}</strong>
-                  <Show when={editWorkflows()}>
-                    <UiLayout variant='inline-fit' gap='none' data-app='job-row-actions'>
-                      <UiActionButton
-                        density='dense'
-                        icon='arrow-up'
-                        label={`Move ${workflow.name} up`}
-                        disabled={busy() || index() === 0}
-                        onClick={() => props.definition.moveWorkflow(workflow.id, index() - 1)}
-                      />
-                      <UiActionButton
-                        density='dense'
-                        icon='arrow-down'
-                        label={`Move ${workflow.name} down`}
-                        disabled={busy() || index() === job().workflows.length - 1}
-                        onClick={() => props.definition.moveWorkflow(workflow.id, index() + 1)}
-                      />
-                      <UiActionButton
-                        density='dense'
-                        icon='pencil-1'
-                        label={`Edit ${workflow.name}`}
-                        disabled={busy()}
-                        onClick={() => props.editWorkflow(workflow.id)}
-                      />
-                      <UiActionButton
-                        density='dense'
-                        icon='trash'
-                        label={`Remove ${workflow.name}`}
-                        disabled={busy()}
-                        onClick={() => props.definition.removeWorkflow(workflow.id)}
-                      />
-                    </UiLayout>
-                  </Show>
-                </UiLayout>
-              </UiListItem>
-            )}
-          </For>
-        </UiList>
-      </Show>
+      <JobCardList
+        items={job().workflows}
+        empty='No workflows added'
+        numbered
+        label={workflow => workflow.name}
+        actions={(workflow, index) => (
+          <Show when={editWorkflows()}>
+            <UiActionButton
+              density='dense'
+              icon='arrow-up'
+              label={`Move ${workflow.name} up`}
+              disabled={busy() || index === 0}
+              onClick={() => props.definition.moveWorkflow(workflow.id, index - 1)}
+            />
+            <UiActionButton
+              density='dense'
+              icon='arrow-down'
+              label={`Move ${workflow.name} down`}
+              disabled={busy() || index === job().workflows.length - 1}
+              onClick={() => props.definition.moveWorkflow(workflow.id, index + 1)}
+            />
+            <UiActionButton
+              density='dense'
+              icon='pencil-1'
+              label={`Edit ${workflow.name}`}
+              disabled={busy()}
+              onClick={() => props.editWorkflow(workflow.id)}
+            />
+            <UiActionButton
+              density='dense'
+              icon='trash'
+              label={`Remove ${workflow.name}`}
+              disabled={busy()}
+              onClick={() => props.definition.removeWorkflow(workflow.id)}
+            />
+          </Show>
+        )}
+      />
     </JobPartCard>
   )
 }

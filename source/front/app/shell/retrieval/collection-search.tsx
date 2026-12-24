@@ -102,9 +102,6 @@ export type CollectionSearch<T extends Instance> = {
 /** How long a search waits after typing stops. */
 export const SEARCH_PAUSE_MS = 250
 
-/** A token names its bucket and facet; its colour names its namespace. */
-const tokenLabel = (path: string): string => FacetsState.lineage(path).slice(1).join(' / ')
-
 /** One enum group's chosen values as an in criterion keyed by its field. */
 export const enumIn = <K extends string, V extends string>(
   field: K,
@@ -379,12 +376,12 @@ const SearchField = (props: {
                       variant='color'
                       color={NAMESPACE_COLOR[FacetsState.lineage(path)[0] ?? ''] ?? 'gray'}
                     >
-                      {tokenLabel(path)}
+                      {FacetsState.qualifiedLabel(path)}
                     </UiBadge>
                     <UiActionButton
                       density='dense'
                       icon='cross-2'
-                      label={`Remove ${tokenLabel(path)}`}
+                      label={`Remove ${FacetsState.qualifiedLabel(path)}`}
                       labelMode='hidden'
                       // Pressing the control must not move focus off the search text.
                       onPointerDown={event => event.preventDefault()}

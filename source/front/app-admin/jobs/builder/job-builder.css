@@ -31,7 +31,7 @@
   align-content: start;
   display: grid;
   font-size: var(--sa-ui-font-size);
-  gap: var(--sa-space-md);
+  gap: var(--sa-space-sm);
   min-inline-size: 0;
   padding: var(--sa-card-panel-pad);
 }
@@ -165,56 +165,6 @@
   justify-self: start;
 }
 
-/* Rows are 8px apart, the divider centered in the gap. */
-[data-app='job-row'] + [data-app='job-row'] {
-  margin-block-start: var(--sa-space-sm);
-  position: relative;
-}
-
-[data-app='job-row'] + [data-app='job-row']::before {
-  border-block-start: var(--sa-border-default);
-  content: '';
-  inset-block-start: calc(-0.5 * var(--sa-space-sm));
-  inset-inline: 0;
-  position: absolute;
-  transform: translateY(-50%);
-}
-
-[data-app='job-row'] + [data-app='job-row'][data-app-two-line] {
-  margin-block-start: calc(var(--sa-space-sm) + 2 * var(--sa-space-xs));
-}
-
-/* Balance the badge edge above against the name's font leading below. */
-[data-app='job-row'] + [data-app='job-row'][data-app-two-line]::before {
-  inset-block-start: calc(-1.5 * var(--sa-space-xs));
-}
-
-[data-app='job-row'] {
-  overflow-wrap: anywhere;
-}
-
-/* Two lines: the name and its actions, then the meta line under the name. */
-[data-app='job-row'][data-app-two-line] {
-  display: grid;
-  gap: calc(0.5 * var(--sa-space-xs)) var(--sa-space-sm);
-  grid-template-columns: minmax(0, 1fr) auto;
-}
-
-[data-app='job-row'][data-app-two-line] > strong {
-  align-self: center;
-}
-
-[data-app='job-row'][data-app-two-line] > [data-app='job-row-actions'] {
-  /* Keep the button centered without letting its hit area size the name line. */
-  align-self: center;
-  block-size: 1lh;
-  grid-area: 1 / 2;
-}
-
-[data-app='job-row'][data-app-two-line] [data-app='job-service-code'] {
-  color: var(--sa-color-accent);
-}
-
 [data-app='job-meta'],
 [data-app='job-counts'] {
   color: var(--sa-text-secondary);
@@ -272,33 +222,4 @@
 
 [data-app='job-header-actions'] {
   justify-content: end;
-}
-
-[data-app='job-row-actions'] {
-  margin-inline-start: auto;
-}
-
-[data-app='job-workflow-list'][data-ui='list'][data-ui-variant='numbered'] {
-  min-inline-size: 0;
-  padding-inline-start: 2ch;
-}
-
-[data-app='job-workflow-row'][data-ui='list-item'] {
-  padding-inline-start: var(--sa-space-xs);
-}
-
-[data-app='job-workflow-line'][data-ui='layout'][data-ui-variant='inline-fit'] {
-  inline-size: 100%;
-}
-
-[data-app='job-workflow-name'] {
-  flex: 1;
-  min-inline-size: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-[data-app='job-workflow-line'] > [data-app='job-row-actions'] {
-  flex: none;
 }

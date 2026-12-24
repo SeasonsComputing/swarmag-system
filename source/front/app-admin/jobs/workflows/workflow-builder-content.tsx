@@ -11,6 +11,11 @@ Renders the ordered Workflow tree, its row actions, and the Builder aside.
 PUBLIC
 ───────────────────────────────────────────────────────────────────────────────
 WorkflowBuilderContent  Workflow stack and responsive selection detail.
+├ state                 The Builder's state.
+├ current               The open Workflow tree.
+├ aside                 The Builder's aside.
+├ fromJob               Whether a Job opened this Workflow, its own copy.
+└ jobTitle              Optional title of that Job.
 */
 
 import type { Id } from '@core/std'
@@ -36,6 +41,8 @@ export const WorkflowBuilderContent = (props: {
   state: WorkflowBuilderState
   current: () => WorkflowTree
   aside: ReturnType<typeof createBuilderAside>
+  fromJob: () => boolean
+  jobTitle: () => string | undefined
 }): UiComponent => {
   const { state, current, aside } = props
   const { selected, select, edit, busy, parent, question } = state
@@ -75,6 +82,11 @@ export const WorkflowBuilderContent = (props: {
       />
     </div>
   )
+
+  const kicker = (): string => {
+    const title = props.jobTitle()
+    return title ? `Job · ${title}` : 'Workflow'
+  }
   return (
     <div data-app='workflow-columns'>
       <div data-app='workflow-stack'>
@@ -96,10 +108,16 @@ export const WorkflowBuilderContent = (props: {
                   data-app='workflow-select'
                   onClick={() => select({ kind: 'workflow' })}
                 >
-                  <span data-app='workflow-kicker'>WORKFLOW</span>
+                  <span data-app='workflow-kicker'>{kicker()}</span>
                   <span data-app='workflow-title-row'>
                     <span data-app='workflow-title'>{current().workflow.name}</span>
                     <UiBadge data-app='workflow-version'>v{current().workflow.version}</UiBadge>
+                    <Show
+                      when={props.fromJob()}
+                      fallback={<UiBadge variant='danger'>Shared</UiBadge>}
+                    >
+                      <UiBadge variant='success'>Copy</UiBadge>
+                    </Show>
                   </span>
                 </button>
                 <Show when={current().workflow.description}>
@@ -155,7 +173,7 @@ export const WorkflowBuilderContent = (props: {
                     data-app='workflow-select'
                     onClick={() => select({ kind: 'task', task: entry.task.id })}
                   >
-                    <span data-app='workflow-label'>{entry.task.label}</span>
+                    <span>{entry.task.label}</span>
                     <Show when={parent()?.task.id !== entry.task.id}>
                       <span data-app='workflow-meta'>
                         {counted(entry.questions.length, 'question')}

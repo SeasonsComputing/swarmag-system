@@ -104,12 +104,12 @@ export const Jobs = {
 
 /** Each Job status's badge color. */
 export const JobStatusColors: Record<JobStatus, UiBadgeColor> = {
-  open: 'yellow',
-  assessing: 'blue',
-  planning: 'green',
+  open: 'blue',
+  assessing: 'yellow',
+  planning: 'pink',
   preparing: 'purple',
-  executing: 'orange',
-  finalizing: 'pink',
+  executing: 'green',
+  finalizing: 'yellow',
   closed: 'gray',
   cancelled: 'red'
 }

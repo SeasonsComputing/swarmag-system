@@ -19,6 +19,7 @@ FacetsStateContract  Extends SessionServiceContract.
 ├ facets             List facets in a bucket.
 ├ label              Prefer the current label and retain retired labels.
 ├ lineage            Labels of a path's lineage, namespace to facet.
+├ qualifiedLabel     A path's labels below its namespace: Bucket/Facet.
 ├ order              Sort paths in catalog order.
 ├ includes           Compare canonical facet identities.
 ├ createBucket       Create an empty bucket.
@@ -47,6 +48,7 @@ export interface FacetsStateContract extends SessionServiceContract {
   facets: (bucket: Id) => readonly FacetEntry[]
   label: (path: string) => string
   lineage: (path: string) => readonly string[]
+  qualifiedLabel: (path: string) => string
   order: (paths: readonly string[]) => string[]
   includes: (paths: readonly string[], path: string) => boolean
   createBucket: (namespace: Id, name: string, id?: Id) => Promise<void>
@@ -88,6 +90,9 @@ const labelOf = (path: string): string => facetsStore.levels?.label(path) ?? pat
 /** Labels of a path's lineage, from its namespace to the path itself. */
 const lineageOf = (path: string): readonly string[] => facetsStore.levels?.lineage(path) ?? [path]
 
+/** A path's labels below its namespace: Bucket/Facet. */
+const qualifiedLabelOf = (path: string): string => lineageOf(path).slice(1).join('/')
+
 /** Sort paths in catalog order; one no longer in the catalog follows, as given. */
 const orderOf = (paths: readonly string[]): string[] => facetsStore.levels?.order(paths) ?? [...paths]
 
@@ -126,6 +131,7 @@ export const FacetsState: FacetsStateContract = {
   facets: facetsIn,
   label: labelOf,
   lineage: lineageOf,
+  qualifiedLabel: qualifiedLabelOf,
   order: orderOf,
   includes: includesFacet,
   createBucket,

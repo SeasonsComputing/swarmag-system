@@ -690,12 +690,7 @@ from `wizard.tsx`.
 
 **Observed:** 2026-12-04 · normal
 
-Ops assigns the shared `light` theme (`app-ops/index.html`, `data-theme='light'`). It gets its own
-theme, "Slate": a third `[data-theme='slate']` block in `themes.css` beside `dark` and `light`,
-which Ops assigns in its `index.html`. Creation is delegated to a subagent working from the two
-existing theme blocks; the CA reviews the result on screen.
-
-**Picking this up:** with the Ops app work.
+[Theme Foundation brief](../pending/2026-12-23-theme-foundation-brief.md).
 
 ### B-64 · The Facets Editor cannot find a facet by name
 

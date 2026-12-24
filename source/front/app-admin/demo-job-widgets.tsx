@@ -92,7 +92,7 @@ const JobActivity = (props: {
         {item => (
           <UiListItem data-app='demo-job-widget-row'>
             <div data-app='demo-job-widget-identity'>
-              <strong>{item.customer}</strong>
+              <span>{item.customer}</span>
               <span>{item.detail}</span>
             </div>
             <StatusBadge color={JobStatusColors[item.status]} label={UiText.label(item.status)} />

@@ -57,9 +57,6 @@ export const NAMESPACE_COLOR: Readonly<Record<string, UiBadgeColor>> = {
   Material: 'orange'
 }
 
-/** A badge names its bucket and facet; its colour names its namespace. */
-const badgeLabel = (path: string): string => FacetsState.lineage(path).slice(1).join(' / ')
-
 /** Noninteractive facet badges without a legend; renders nothing when empty. */
 export const FacetBadges = (props: { facets: () => readonly string[] }): UiComponent => (
   <Show when={props.facets().length}>
@@ -70,7 +67,7 @@ export const FacetBadges = (props: { facets: () => readonly string[] }): UiCompo
             variant='color'
             color={NAMESPACE_COLOR[FacetsState.lineage(path)[0] ?? ''] ?? 'gray'}
           >
-            {badgeLabel(path)}
+            {FacetsState.qualifiedLabel(path)}
           </UiBadge>
         )}
       </For>
@@ -152,13 +149,13 @@ const EditableFacets = (props: Extract<FacetsEditorProps, { readOnly?: false }>)
                   variant='color'
                   color={NAMESPACE_COLOR[FacetsState.lineage(path)[0] ?? ''] ?? 'gray'}
                 >
-                  {badgeLabel(path)}
+                  {FacetsState.qualifiedLabel(path)}
                 </UiBadge>
                 <UiActionButton
                   data-app='facet-remove'
                   density='dense'
                   icon='cross-2'
-                  label={`Remove ${badgeLabel(path)}`}
+                  label={`Remove ${FacetsState.qualifiedLabel(path)}`}
                   labelMode='hidden'
                   onClick={() => setRemove(path)}
                 />
@@ -171,7 +168,7 @@ const EditableFacets = (props: Extract<FacetsEditorProps, { readOnly?: false }>)
         {path => (
           <UiConfirmDialog
             title='Remove facet?'
-            message={`Remove ${badgeLabel(path())}?`}
+            message={`Remove ${FacetsState.qualifiedLabel(path())}?`}
             action={{ label: 'Remove' }}
             onCancel={() => setRemove(undefined)}
             onConfirm={() => {

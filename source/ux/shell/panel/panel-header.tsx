@@ -20,7 +20,7 @@ export const PanelHeader = (props: PanelHeaderProps) => (
   <header data-shell-panel='header'>
     <div data-shell-panel='header-leading'>
       <Show when={props.contextTitle || props.progress} fallback={props.leading}>
-        <UiLayout gap='none'>
+        <UiLayout gap='tight'>
           <span data-shell-panel='header-context'>
             <Show when={props.contextTitle}>
               {title => <span data-shell-panel='header-context-title'>{title()}</span>}

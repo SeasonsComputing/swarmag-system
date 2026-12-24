@@ -1,0 +1,41 @@
+/*
+╔══════════════════════════════════════════════════════════════════════════════╗
+║ Job card list styles                                                         ║
+║ One-line rows divided by a rule centered in their gap.                       ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+*/
+
+[data-app='job-card-list'] {
+  --job-card-list-row-height: calc(var(--sa-touch-target-sm) * 0.85);
+  display: grid;
+  gap: var(--sa-space-xs);
+  min-inline-size: 0;
+}
+
+[data-app='job-card-list-row'] {
+  align-items: center;
+  display: flex;
+  gap: var(--sa-space-xx);
+  min-block-size: var(--job-card-list-row-height);
+  min-inline-size: 0;
+  position: relative;
+}
+
+[data-app='job-card-list-number'] {
+  color: var(--sa-color-accent);
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-app='job-card-list-label'] {
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-app='job-card-list-actions'] {
+  display: inline-flex;
+  flex: none;
+}

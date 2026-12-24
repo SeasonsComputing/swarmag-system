@@ -1364,12 +1364,13 @@
   border-radius: var(--sa-radius-full);
   display: inline-flex;
   font-family: var(--sa-ui-font-family);
-  font-size: var(--sa-ui-font-size-compact);
+  font-size: calc(var(--sa-ui-font-size-compact) * 0.9);
   font-weight: var(--sa-ui-font-weight-strong);
   gap: var(--sa-space-xs);
-  padding-block: calc(var(--sa-space-xs) / 4);
-  padding-inline: var(--sa-space-sm);
+  padding-block: calc(var(--sa-space-sm) * 0.75);
+  padding-inline: calc(var(--sa-space-sm) * 1.25);
   white-space: nowrap;
+  line-height: 1;
 }
 
 [data-ui='badge'][data-ui-variant='success'] {
@@ -1450,7 +1451,7 @@
 
 [data-ui='alert'] {
   background: var(--sa-state-default-bg);
-  border-inline: var(--sa-state-border-width-strong) solid var(--sa-state-default-border);
+  border-inline: var(--sa-state-default-border) solid var(--sa-state-border-width-strong);
   color: var(--sa-state-default-text);
   border-radius: var(--sa-radius-sm);
   font-family: var(--sa-ui-font-family);
@@ -1905,7 +1906,6 @@
   font-family: var(--sa-annotation-font-family);
   font-size: var(--sa-font-size-xs);
   font-weight: var(--sa-annotation-font-weight);
-  letter-spacing: 0.04em;
   padding-block-end: var(--sa-space-sm);
   text-transform: uppercase;
 }

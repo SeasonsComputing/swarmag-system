@@ -995,13 +995,21 @@ export const StyleGuide = (): UiComponent => {
           </SgSection>
 
           <SgSection title='UiBadge'>
-            <UiFieldset legend='Variants'>
+            <UiFieldset legend='No variant'>
               <UiLayout variant='cluster-wrap'>
-                <UiBadge>Pending</UiBadge>
-                <UiBadge variant='success'>Field ready</UiBadge>
-                <UiBadge variant='warning'>Wind watch</UiBadge>
-                <UiBadge variant='danger'>Blocked</UiBadge>
-                <UiBadge variant='info'>Assessment</UiBadge>
+                <UiBadge>Default</UiBadge>
+              </UiLayout>
+            </UiFieldset>
+            <UiFieldset legend='State Variants'>
+              <UiLayout variant='cluster-wrap'>
+                <UiBadge variant='success'>Success</UiBadge>
+                <UiBadge variant='warning'>Warning</UiBadge>
+                <UiBadge variant='danger'>Danger</UiBadge>
+                <UiBadge variant='info'>Info</UiBadge>
+              </UiLayout>
+            </UiFieldset>
+            <UiFieldset legend='Color Variants'>
+              <UiLayout variant='cluster-wrap'>
                 <UiBadge variant='color' color='gray'>Gray</UiBadge>
                 <UiBadge variant='color' color='yellow'>Yellow</UiBadge>
                 <UiBadge variant='color' color='green'>Green</UiBadge>
@@ -1017,11 +1025,15 @@ export const StyleGuide = (): UiComponent => {
           <SgSection title='UiAlert'>
             <UiFieldset legend='Variants'>
               <UiLayout>
-                <UiAlert>Service record updated by dispatch.</UiAlert>
-                <UiAlert variant='success'>North Field completed and ready for customer review.</UiAlert>
-                <UiAlert variant='warning'>Wind speed approaching service threshold.</UiAlert>
-                <UiAlert variant='danger'>Chemical label missing required re-entry interval.</UiAlert>
-                <UiAlert variant='info'>Crew assignment changed for the morning window.</UiAlert>
+                <UiAlert>Service record updated by dispatch • default</UiAlert>
+                <UiAlert variant='success'>
+                  North Field completed and ready for customer review • success
+                </UiAlert>
+                <UiAlert variant='warning'>Wind speed approaching service threshold • warning</UiAlert>
+                <UiAlert variant='danger'>
+                  Chemical label missing required re-entry interval • danger
+                </UiAlert>
+                <UiAlert variant='info'>Crew assignment changed for the morning window • info</UiAlert>
               </UiLayout>
             </UiFieldset>
           </SgSection>

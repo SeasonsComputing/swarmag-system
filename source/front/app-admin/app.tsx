@@ -123,6 +123,7 @@ void bootstrap(
       ),
       makeAuthenticatedShell([
         Routes.page('/workflows/$workflowId', WorkflowBuilder),
+        Routes.page('/jobs/$jobId/workflows/$workflowId', WorkflowBuilder),
         Routes.page('/jobs/$jobId', JobBuilder)
       ])
     ],

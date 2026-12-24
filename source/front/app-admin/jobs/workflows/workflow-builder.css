@@ -167,7 +167,6 @@
   font-family: var(--sa-ui-font-family);
   font-size: var(--sa-panel-header-context-size);
   font-weight: var(--sa-font-weight-semibold);
-  letter-spacing: 0.08em;
   line-height: 1;
   text-transform: uppercase;
 }
@@ -190,10 +189,6 @@
   white-space: nowrap;
 }
 
-[data-app='workflow-label'] {
-  font-weight: var(--sa-font-weight-bold);
-}
-
 [data-app='workflow-meta'],
 [data-app='workflow-number'] {
   color: var(--sa-text-secondary);
@@ -205,7 +200,6 @@
 [data-app='workflow-questions'] {
   display: grid;
   gap: var(--sa-space-sm);
-  margin-block-start: var(--sa-space-sm);
   margin-inline-start: var(--sa-space-md);
   padding-inline-start: var(--sa-space-lg);
   position: relative;
