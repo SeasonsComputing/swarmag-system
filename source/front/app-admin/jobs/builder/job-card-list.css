@@ -6,7 +6,7 @@
 */
 
 [data-app='job-card-list'] {
-  --job-card-list-row-height: calc(var(--sa-touch-target-sm) * 0.85);
+  --job-card-list-row-height: calc(var(--sa-touch-target-sm) * 0.65);
   display: grid;
   gap: var(--sa-space-xs);
   min-inline-size: 0;
